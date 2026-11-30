@@ -611,13 +611,151 @@ func _initialize() -> void:
 	var sh_ctrl_layer := arena.wish_panel.get_parent() as CanvasLayer
 	_check(arena.shenron_summon.z_index > arena._field_overlay_node.z_index and sh_parent_layer != null and sh_parent_layer.follow_viewport_enabled and main_hud_layer != null and sh_parent_layer.layer > main_hud_layer.layer and sh_ctrl_layer != null and sh_ctrl_layer.layer > sh_parent_layer.layer, "9.10f: Shenron layer (CanvasLayer=%d, z=%d) renders strictly above HP/Mana FieldOverlay (z=%d) and HUDLayer (CanvasLayer=%d)" % [sh_parent_layer.layer if sh_parent_layer != null else -1, arena.shenron_summon.z_index, arena._field_overlay_node.z_index, main_hud_layer.layer if main_hud_layer != null else -1])
 
-	# (f) Right end of Sườn núi Teinan (wy=792): physically touching slim 26px portal displays pending Map 3 notice!
+	# (e3) Verify Teinan Slope vertical camera follow has ZERO step discontinuity & smooth critically-damped flight/fall tracking (LRN-160)!
+	arena.call(&"apply_device_profile", "redmi_k70e")
+	var cam_ts: Camera2D = arena.get("_arena_camera") as Camera2D
+	p_ts.set("is_ssj", true)
+	p_ts.set("ki", 50.0)
+	p_ts.position = Vector2(2593.0, 895.0)
+	arena.call(&"_update_follow_camera")
+	var prev_snap_cy: float = cam_ts.position.y if cam_ts != null else 0.0
+	var max_snap_slope: float = 0.0
+	for sweep_y in range(894, 59, -1):
+		p_ts.position.y = float(sweep_y)
+		arena.call(&"_update_follow_camera")
+		var step_cy: float = absf(cam_ts.position.y - prev_snap_cy)
+		max_snap_slope = maxf(max_snap_slope, step_cy)
+		prev_snap_cy = cam_ts.position.y
+	p_ts.position = Vector2(2593.0, 895.0)
+	p_ts.set("flight_state", "flying")
+	arena.set("player_vy", 0.0)
+	arena.call(&"_update_follow_camera")
+	var smooth_prev_cy: float = cam_ts.position.y
+	var smooth_prev_dy: float = 0.0
+	var max_fly_up_dy: float = 0.0
+	var max_fly_up_d2: float = 0.0
+	for _fu in range(150):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0, -1, false, false, false, Vector2(0.0, -1.0))
+		arena.call(&"_update_follow_camera", 1.0 / 60.0)
+		var fdy: float = cam_ts.position.y - smooth_prev_cy
+		max_fly_up_dy = maxf(max_fly_up_dy, absf(fdy))
+		max_fly_up_d2 = maxf(max_fly_up_d2, absf(fdy - smooth_prev_dy))
+		smooth_prev_cy = cam_ts.position.y
+		smooth_prev_dy = fdy
+	p_ts.call(&"trigger_fast_drop_from_flight")
+	arena.set("player_vy", 520.0)
+	var max_fall_dn_dy: float = 0.0
+	var max_fall_dn_d2: float = 0.0
+	smooth_prev_dy = 0.0
+	for _fd in range(80):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0, 0, false, false, false, Vector2.ZERO)
+		arena.call(&"_update_follow_camera", 1.0 / 60.0)
+		var ddy: float = cam_ts.position.y - smooth_prev_cy
+		max_fall_dn_dy = maxf(max_fall_dn_dy, absf(ddy))
+		max_fall_dn_d2 = maxf(max_fall_dn_d2, absf(ddy - smooth_prev_dy))
+		smooth_prev_cy = cam_ts.position.y
+		smooth_prev_dy = ddy
+	var cam_within_world := cam_ts != null and cam_ts.position.y >= 330.0 - 0.1 and cam_ts.position.y <= 600.0 + 0.1
+	_check(max_snap_slope <= 1.05 and max_fly_up_dy <= 8.0 and max_fly_up_d2 <= 1.5 and max_fall_dn_dy <= 22.0 and max_fall_dn_d2 <= 3.0 and cam_within_world, "9.10g: Teinan Slope vertical camera continuous & smooth on fly up/fall down (snap_slope=%.2f, up_dy=%.2f/d2=%.2f, dn_dy=%.2f/d2=%.2f)" % [max_snap_slope, max_fly_up_dy, max_fly_up_d2, max_fall_dn_dy, max_fall_dn_d2])
+	p_ts.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+
+	# (f) Right end of Sườn núi Teinan (wy=792): physically touching slim 26px portal auto-transitions to Bờ sông Teinan (Map 3) & preserves SSJ1!
 	var max_wx_ts: float = float(arena.get("walkable_max_x"))
 	p_ts.position = Vector2(max_wx_ts, float(arena.call(&"_ground_y_at", max_wx_ts)))
 	arena.set("_map_transition_cooldown_s", 0.0)
 	arena.call(&"step_player_movement", 0.05, 1)
-	var t_st_pend: Dictionary = arena.call(&"get_map_transition_state")
-	_check(str(arena.get("current_map_id")) == "teinan_slope" and absf(p_ts.position.y - 792.0) < 2.0 and absf(float(t_st_pend.get("portal_width_px", 0.0)) - 26.0) < 0.5 and bool(t_st_pend.get("pending_next_map", false)) and float(arena.get("_wish_notice_timer_s")) > 0.0, "9.9a: Physically touching slim 26px right portal at wy=792 displays pending Map 3 notice without leaving map")
+	await process_frame
+	var rb_w: float = float(arena.get("_map_right_x")) - float(arena.get("_map_left_x"))
+	var rb_h: float = float(arena.get("_map_bottom_y")) - float(arena.get("_map_top_y"))
+	var p_rb: Node2D = arena.player_node
+	_check(str(arena.get("current_map_id")) == "teinan_riverbank" and absf(rb_w - 4800.0) < 0.5 and absf(rb_h - 1350.0) < 0.5 and absf(p_rb.position.x - (-120.0)) < 2.0 and absf(p_rb.position.y - 755.0) < 2.0 and bool(p_rb.get("is_ssj")) and (fm.get("slots") as Array).size() == 0, "9.9a: Physically touching right portal of Sườn núi Teinan auto-transitioned to Bờ sông Teinan (4800x1350, 0 monsters, spawn (-120,755), preserved SSJ1)")
+
+	# (f1) Verify Owner red-line organic ground contour on Bờ sông Teinan (755, 836, knoll=708, ridge=666, shoulder=706, terrace=736, flagstones=840)!
+	var rb_y0: float = float(arena.call(&"_ground_y_at", 0.0))
+	var rb_y1: float = float(arena.call(&"_ground_y_at", 300.0))
+	var rb_y2: float = float(arena.call(&"_ground_y_at", 630.0))
+	var rb_y3: float = float(arena.call(&"_ground_y_at", 1300.0))
+	var rb_y4: float = float(arena.call(&"_ground_y_at", 2369.0))
+	var rb_y4s: float = float(arena.call(&"_ground_y_at", 2492.0))
+	var rb_y5: float = float(arena.call(&"_ground_y_at", 2925.0))
+	var rb_y6: float = float(arena.call(&"_ground_y_at", 4000.0))
+	_check(absf(rb_y0 - 755.0) < 0.5 and absf(rb_y1 - 836.0) < 0.5 and absf(rb_y2 - 708.0) < 0.5 and absf(rb_y3 - 836.0) < 0.5 and absf(rb_y4 - 666.0) < 0.5 and absf(rb_y4s - 706.0) < 1.0 and absf(rb_y5 - 736.0) < 0.5 and absf(rb_y6 - 840.0) < 0.5, "9.11a: Bờ sông Teinan Owner red-line organic floor_profile matches measured elevations (%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f)" % [rb_y0, rb_y1, rb_y2, rb_y3, rb_y4, rb_y4s, rb_y5, rb_y6])
+
+	# Steep boulder cliff (Deck 1->Knoll #1 at x=478, 836->708) blocks uphill walk without jump/fly; Deck 0 bank (836->755, 81px) clears in 1 tap jump;
+	# gentle organic shoulder (Deck 4->5, x=2431..2616, 669->745) walks smoothly both ways; steep knoll edge (x=742) falls on frame 1; projectiles hit hill!
+	p_rb.position = Vector2(400.0, 836.0)
+	arena.set("player_vy", 0.0)
+	for _rbw in range(25):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	var blocked_up2: bool = p_rb.position.x < 478.0 and absf(p_rb.position.y - 836.0) < 1.5
+	# Single-tap jump up Deck 1 -> Deck 0 bank (x=148->108, delta=81px < 100px Goku jump apex!)
+	p_rb.position = Vector2(195.0, 836.0)
+	arena.set("player_vy", 0.0)
+	arena.call(&"step_player_movement", 1.0 / 60.0, -1, 0, true)
+	for _rbj in range(42):
+		arena.call(&"step_player_movement", 1.0 / 60.0, -1)
+	var climbed_up0: bool = p_rb.position.x < 108.0 and absf(p_rb.position.y - 755.0) < 2.0
+	# Smooth organic slope walk down & up Deck 4 -> Deck 5 shoulder (x=2420..2640, 669<->745) without getting blocked or bouncing!
+	p_rb.position = Vector2(2420.0, float(arena.call(&"_ground_y_at", 2420.0)))
+	arena.set("player_vy", 0.0)
+	arena.set("_prev_player_on_ground", true)
+	var max_slope_dn_err: float = 0.0
+	for _rbs in range(70):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+		max_slope_dn_err = maxf(max_slope_dn_err, absf(p_rb.position.y - float(arena.call(&"_ground_y_at", p_rb.position.x))))
+	var walked_slope_down: bool = p_rb.position.x > 2616.0 and max_slope_dn_err < 2.5
+	var max_slope_up_err: float = 0.0
+	for _rbsu in range(75):
+		arena.call(&"step_player_movement", 1.0 / 60.0, -1)
+		max_slope_up_err = maxf(max_slope_up_err, absf(p_rb.position.y - float(arena.call(&"_ground_y_at", p_rb.position.x))))
+	var walked_slope_up: bool = p_rb.position.x < 2431.0 and max_slope_up_err < 2.5
+	# First frame stepping past Knoll #1 right boulder crest (x=742, y=708) must start falling by gravity!
+	p_rb.position = Vector2(741.0, 708.0)
+	arena.set("player_vy", 0.0)
+	arena.set("_prev_player_on_ground", true)
+	arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	var fell_first_frame: bool = p_rb.position.x > 742.0 and float(arena.get("player_vy")) > 0.0 and p_rb.position.y > 708.0
+	var proj_blocked_wall2: bool = bool(arena.call(&"terrain_blocks_segment", Vector2(400.0, 760.0), Vector2(600.0, 760.0)))
+	var proj_clear_above2: bool = not bool(arena.call(&"terrain_blocks_segment", Vector2(400.0, 680.0), Vector2(600.0, 680.0)))
+	_check(blocked_up2 and climbed_up0 and walked_slope_down and walked_slope_up and fell_first_frame and proj_blocked_wall2 and proj_clear_above2, "9.11b: Bờ sông Teinan hybrid organic slope + steep boulder collision (blocked_up=%s, jump_climb=%s, slope_dn=%s, slope_up=%s, first_frame_fall=%s, proj_block=%s, proj_clear=%s)" % [str(blocked_up2), str(climbed_up0), str(walked_slope_down), str(walked_slope_up), str(fell_first_frame), str(proj_blocked_wall2), str(proj_clear_above2)])
+
+	# (f2) Quick MapSelectorDropdown exists, synced to 'teinan_riverbank' and covered by mobile HUD touch hit-test!
+	var map_sel: OptionButton = arena.get("map_selector") as OptionButton
+	var sel_meta: String = str(map_sel.get_item_metadata(map_sel.selected)) if (map_sel != null and map_sel.selected >= 0) else ""
+	var sel_blocks_touch: bool = map_sel != null and bool(arena.call(&"_is_point_over_hud_controls", map_sel.get_global_rect().get_center()))
+	_check(map_sel != null and map_sel.item_count >= 4 and sel_meta == "teinan_riverbank" and sel_blocks_touch, "9.11c: MapSelectorDropdown synced to teinan_riverbank (%s) & blocks touch passthrough (%s)" % [sel_meta, str(sel_blocks_touch)])
+
+	# (f3) Bờ sông Teinan vertical camera smooth continuity (zero step jump when flying up/falling down)
+	arena.call(&"apply_device_profile", "redmi_k70e")
+	var cam_rb: Camera2D = arena.get("_arena_camera") as Camera2D
+	p_rb.position = Vector2(1300.0, 838.0)
+	arena.call(&"_update_follow_camera")
+	var prev_rb_cy: float = cam_rb.position.y if cam_rb != null else 0.0
+	var max_rb_slope: float = 0.0
+	for rsy in range(837, 59, -1):
+		p_rb.position.y = float(rsy)
+		arena.call(&"_update_follow_camera")
+		max_rb_slope = maxf(max_rb_slope, absf(cam_rb.position.y - prev_rb_cy))
+		prev_rb_cy = cam_rb.position.y
+	_check(max_rb_slope <= 1.05, "9.11d: Bờ sông Teinan vertical camera continuous (max_slope=%.2f)" % max_rb_slope)
+
+	# (f4) Right end of Bờ sông Teinan (wy=840): physically touching slim 26px portal displays pending Map 4 notice!
+	var max_wx_rb: float = float(arena.get("walkable_max_x"))
+	p_rb.position = Vector2(max_wx_rb, float(arena.call(&"_ground_y_at", max_wx_rb)))
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"step_player_movement", 0.05, 1)
+	var t_rb_pend: Dictionary = arena.call(&"get_map_transition_state")
+	_check(str(arena.get("current_map_id")) == "teinan_riverbank" and absf(p_rb.position.y - 840.0) < 2.0 and absf(float(t_rb_pend.get("portal_width_px", 0.0)) - 26.0) < 0.5 and bool(t_rb_pend.get("pending_next_map", false)) and float(arena.get("_wish_notice_timer_s")) > 0.0, "9.11e: Physically touching right portal of Bờ sông Teinan at wy=840 displays pending Map 4 notice")
+
+	# (f5) Left end of Bờ sông Teinan: touching slim 26px left portal returns to Sườn núi Teinan facing left preserving SSJ1!
+	var min_wx_rb: float = float(arena.get("walkable_min_x"))
+	p_rb.position = Vector2(min_wx_rb, float(arena.call(&"_ground_y_at", min_wx_rb)))
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"step_player_movement", 0.05, -1)
+	await process_frame
+	p_ts = arena.player_node
+	_check(str(arena.get("current_map_id")) == "teinan_slope" and p_ts.position.x > 4200.0 and bool(arena.get("player_facing_left")) and bool(p_ts.get("is_ssj")), "9.11f: Physically touching left portal of Bờ sông Teinan returned to Sườn núi Teinan facing left preserving SSJ1")
 
 	# (g) Walking left (-1) to physically touch slim 26px left portal auto-returns to Núi Teinan AND preserves Son Goku SSJ1!
 	var min_wx_ts: float = float(arena.get("walkable_min_x"))

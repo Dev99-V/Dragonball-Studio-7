@@ -1,0 +1,301 @@
+{
+  "schema_version": "dr7.arena_stage.v1",
+  "stage_id": "teinan_riverbank",
+  "display_name": "Bờ sông Teinan",
+  "monsters_enabled": false,
+  "has_transition_header": true,
+  "transitions": {
+    "left": {
+      "target_map_id": "teinan_slope",
+      "target_display_name": "Sườn núi Teinan",
+      "portal_width_px": 26.0,
+      "portal_height_px": 208.0,
+      "spawn_x": 4440.0,
+      "facing_left": true
+    },
+    "right": {
+      "target_map_id": "",
+      "target_display_name": "Khu vực tiếp theo",
+      "pending_next_map": true,
+      "pending_notice": "◆ Khu vực tiếp theo sắp mở (chờ kết nối Map 4)!",
+      "portal_width_px": 26.0,
+      "portal_height_px": 185.0,
+      "spawn_x": 0.0,
+      "facing_left": false
+    }
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "aspect_ratio": "16:9",
+    "orientation": "landscape",
+    "stretch_mode": "canvas_items",
+    "stretch_aspect": "expand",
+    "stretch_scale_mode": "fractional",
+    "pixel_perfect_toggle_supported": true,
+    "pixel_perfect_min_height_px": 1080,
+    "renderer": "gl_compatibility",
+    "device_profiles_path": "assets/maps/rocky_plateau/device-profiles.json",
+    "handheld_orientation_code": 0,
+    "ppu_reference": 64,
+    "tile_px": 32
+  },
+  "map": {
+    "background_path": "assets/maps/teinan_riverbank/teinan-riverbank-bg.jpg",
+    "background_res_path": "res://assets/maps/teinan_riverbank/teinan-riverbank-bg.jpg",
+    "background_web_path": "/assets/maps/teinan_riverbank/teinan-riverbank-bg.jpg",
+    "source_size_px": [
+      1192,
+      670
+    ],
+    "sha256": "10e6f1a3b5627fbc888bf958c55c31485318bd614d0346cd92e9b82916bae6a2",
+    "render_rect_px": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fit_mode": "cover_16_9",
+    "extended_map": {
+      "approved_by_owner": false,
+      "demo_status": "demo_v2_organic_soft_terrain_pending_owner_human_test",
+      "background_path": "assets/maps/teinan_riverbank/teinan-riverbank-extended.png",
+      "background_res_path": "res://assets/maps/teinan_riverbank/teinan-riverbank-extended.png",
+      "background_web_path": "/assets/maps/teinan_riverbank/teinan-riverbank-extended.png",
+      "sha256": "1161996b3b30e11f65dd21f21c2b90710b12ee3341e4ef551ab9b3f60d86b261",
+      "image_size_px": [
+        4800,
+        1350
+      ],
+      "world_bounds": {
+        "left_x": -240,
+        "right_x": 4560,
+        "top_y": -210,
+        "bottom_y": 1140
+      },
+      "camera_vertical_follow": {
+        "enabled": true,
+        "player_y_offset_px": -230.0,
+        "min_cam_y": 480.0,
+        "max_cam_y": 580.0,
+        "sky_follow_ratio": 0.65,
+        "smooth_omega": 15.0
+      },
+      "steps": [
+        {
+          "drop_x": 108,
+          "wall_x": 148,
+          "drop_y": 81
+        },
+        {
+          "drop_x": 478,
+          "wall_x": 530,
+          "drop_y": -47
+        },
+        {
+          "drop_x": 742,
+          "wall_x": 802,
+          "drop_y": 81
+        },
+        {
+          "drop_x": 1760,
+          "wall_x": 1815,
+          "drop_y": -49
+        },
+        {
+          "drop_x": 2431,
+          "wall_x": 2616,
+          "drop_y": -10
+        },
+        {
+          "drop_x": 3172,
+          "wall_x": 3235,
+          "drop_y": 85
+        }
+      ],
+      "interactive_water": {
+        "enabled": false
+      },
+      "foreground_trees": {
+        "path": "",
+        "res_path": "",
+        "web_path": "",
+        "z_index": -15,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "placements": [],
+        "auxiliary_props": {
+          "path": "",
+          "res_path": "",
+          "web_path": "",
+          "z_index": -19,
+          "placements": []
+        }
+      }
+    }
+  },
+  "gameplay": {
+    "ground_y": 755,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 755.0
+      },
+      {
+        "x": 108.0,
+        "y": 755.0
+      },
+      {
+        "x": 148.0,
+        "y": 836.0
+      },
+      {
+        "x": 478.0,
+        "y": 836.0
+      },
+      {
+        "x": 530.0,
+        "y": 708.0
+      },
+      {
+        "x": 742.0,
+        "y": 708.0
+      },
+      {
+        "x": 802.0,
+        "y": 836.0
+      },
+      {
+        "x": 1760.0,
+        "y": 836.0
+      },
+      {
+        "x": 1815.0,
+        "y": 706.0
+      },
+      {
+        "x": 1937.0,
+        "y": 696.0
+      },
+      {
+        "x": 2122.0,
+        "y": 681.0
+      },
+      {
+        "x": 2307.0,
+        "y": 669.0
+      },
+      {
+        "x": 2369.0,
+        "y": 666.0
+      },
+      {
+        "x": 2431.0,
+        "y": 669.0
+      },
+      {
+        "x": 2492.0,
+        "y": 706.0
+      },
+      {
+        "x": 2554.0,
+        "y": 728.0
+      },
+      {
+        "x": 2616.0,
+        "y": 745.0
+      },
+      {
+        "x": 2801.0,
+        "y": 741.0
+      },
+      {
+        "x": 2925.0,
+        "y": 736.0
+      },
+      {
+        "x": 3110.0,
+        "y": 738.0
+      },
+      {
+        "x": 3172.0,
+        "y": 745.0
+      },
+      {
+        "x": 3235.0,
+        "y": 822.0
+      },
+      {
+        "x": 3295.0,
+        "y": 840.0
+      },
+      {
+        "x": 4560.0,
+        "y": 840.0
+      }
+    ],
+    "walkable_bounds_x": [
+      -216,
+      4536
+    ],
+    "player_spawn_x": -120,
+    "player_spawn_facing_left_x": 920,
+    "dummy_spawn_x": 640,
+    "character_scale_default": 2,
+    "character_scale_options": [
+      1,
+      2,
+      3
+    ],
+    "character_scale_min": 0.5,
+    "character_scale_max": 3.0,
+    "character_scale_step": 0.05,
+    "character_scale_presets": [
+      1,
+      1.25,
+      1.5,
+      1.75,
+      2,
+      2.5,
+      3
+    ],
+    "texture_filter": "nearest",
+    "screen_shake_enabled": false,
+    "ground_shadow_ellipse_enabled": false,
+    "burrow_dust_scale_default": 2.65,
+    "burrow_dust_scale_options": [
+      1,
+      1.5,
+      2.25,
+      2.65
+    ],
+    "flight": {
+      "min_y": -140,
+      "max_y": 890,
+      "default_y": 420,
+      "screen_middle_y": 460,
+      "middle_offset_px": -260,
+      "vertical_speed_px_per_s": 240
+    },
+    "jump_velocity_px_per_s": -780,
+    "gravity_px_per_s2": 2000,
+    "utility_ai": {
+      "enabled_by_default": false,
+      "distance_metric": "body_edge_2d",
+      "close_edge_px": 50,
+      "mid_max_edge_px": 200,
+      "heavy_max_edge_px": 200,
+      "attack_cooldown_s": 1.0,
+      "light_hits_before_heavy": 2,
+      "zone_width_max_px": 500,
+      "zone_width_default_px": 480,
+      "monster_count_per_map": [
+        0,
+        0
+      ],
+      "monster_spacing_max_px": 500
+    }
+  }
+}

@@ -34,12 +34,13 @@ func _ready() -> void:
 	flash_overlay.color = Color(1, 1, 1, 0)
 	flash_layer.add_child(flash_overlay)
 	config = JSON.parse_string(FileAccess.get_file_as_string(CONTRACT))
-	atlas = load("res://" + str(config["atlas"])) as Texture2D
 	body_export = JSON.parse_string(FileAccess.get_file_as_string("res://" + str(config["behavior"]["body_bundle"])))
 
 func start_from(caster_origin: Vector2) -> bool:
 	if active or config.is_empty():
 		return false
+	if atlas == null and config.has("atlas"):
+		atlas = load("res://" + str(config["atlas"])) as Texture2D
 	if dragon == null:
 		var roster: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/roster.json"))
 		for entry in roster.get("characters", []):

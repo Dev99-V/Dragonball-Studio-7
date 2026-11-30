@@ -314,13 +314,29 @@ html = html.replace(needle, "#canvas {\n\tdisplay: block;\n\timage-rendering: pi
 sw_guard = """<script>
 if ((location.hostname === 'localhost' || location.hostname === '127.0.0.1') && 'serviceWorker' in navigator) {
   navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
-  if (window.caches && caches.keys) { caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {}); }
+  if (window.caches && caches.keys) { caches.keys().then(ks => ks.forEach(k => { if (k !== 'dr7-godot-hash-v1') caches.delete(k); })).catch(() => {}); }
 }
 </script>
 </head>"""
 if "navigator.serviceWorker.getRegistrations()" not in html and "</head>" in html:
     html = html.replace("</head>", sw_guard, 1)
 shell.write_text(html, encoding="utf-8")
+PY
+    python3 - "$ROOT_DIR/build/web/index.wasm" <<'PY'
+import gzip, os
+from pathlib import Path
+import sys
+src = Path(sys.argv[1])
+if src.is_file():
+    dst = src.with_name(src.name + ".gz")
+    tmp = dst.with_name(dst.name + ".tmp")
+    with src.open("rb") as fin, gzip.open(tmp, "wb", compresslevel=5) as fout:
+        while True:
+            chunk = fin.read(1024 * 1024)
+            if not chunk:
+                break
+            fout.write(chunk)
+    os.replace(tmp, dst)
 PY
     echo "[OK] Godot Web export sẵn sàng tại build/web/index.html"
     ;;

@@ -24,7 +24,7 @@ import threading
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ASSETS_DIR = REPO_ROOT / "assets"
@@ -79,15 +79,97 @@ def is_godot_web_built(web_dir: Path | None = None) -> bool:
     return all((target_dir / name).is_file() for name in ("index.html", "index.pck", "index.wasm", "index.js"))
 
 
+_WASM_HASH_CACHE: dict[str, tuple[int, int, str]] = {}
+_GZ_BUILD_LOCK = threading.Lock()
+_BUNDLES_RESP_LOCK = threading.Lock()
+_BUNDLES_RESP_CACHE: tuple[tuple, bytes] | None = None
+
+
+def _path_sig(p: Path) -> tuple[str, int, int]:
+    try:
+        st = p.stat()
+        return (str(p), int(st.st_size), int(st.st_mtime_ns))
+    except OSError:
+        return (str(p), -1, -1)
+
+
+def _bundles_cache_fingerprint() -> tuple:
+    pck_p = WEB_EXPORT_DIR / "index.pck"
+    wasm_p = WEB_EXPORT_DIR / "index.wasm"
+    items_sig = [_path_sig(CATALOG_JSON)]
+    if CATALOG_JSON.is_file():
+        items_sig.extend(_path_sig(p) for p in sorted((ASSETS_DIR / "items").glob("*/*/engine-export.json")))
+    rocky_dir = ASSETS_DIR / "maps" / "rocky_plateau"
+    return (
+        _path_sig(ROSTER_JSON),
+        _path_sig(REVIEW_ROOT / "review-roster.json"),
+        _path_sig(rocky_dir / "arena-stage.json"),
+        _path_sig(rocky_dir / "terrain.json"),
+        _path_sig(rocky_dir / "device-profiles.json"),
+        _path_sig(ASSETS_DIR / "maps" / "teinan_slope" / "arena-stage.json"),
+        _path_sig(ASSETS_DIR / "maps" / "teinan_riverbank" / "arena-stage.json"),
+        _path_sig(ASSETS_DIR / "rituals" / "shenron_summon" / "sequence.json"),
+        _path_sig(ANDROID_APK_PATH),
+        _path_sig(IOS_IPA_PATH),
+        _path_sig(IOS_BASE_IPA_PATH),
+        _path_sig(pck_p),
+        _path_sig(wasm_p),
+        str(_GODOT_BOOTSTRAP_STATE.get("state", "")),
+        tuple(items_sig),
+    )
+
+
+def _cached_file_sha256_12(path: Path) -> str:
+    if not path.is_file():
+        return ""
+    st = path.stat()
+    key = str(path)
+    prev = _WASM_HASH_CACHE.get(key)
+    if prev is not None and prev[0] == st.st_size and prev[1] == int(st.st_mtime_ns):
+        return prev[2]
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        while True:
+            chunk = fh.read(1024 * 1024)
+            if not chunk:
+                break
+            h.update(chunk)
+    digest = h.hexdigest()[:12]
+    _WASM_HASH_CACHE[key] = (st.st_size, int(st.st_mtime_ns), digest)
+    return digest
+
+
+def _ensure_precompressed_gz(src: Path) -> Path | None:
+    if not src.is_file():
+        return None
+    gz_path = src.with_name(src.name + ".gz")
+    src_st = src.stat()
+    if gz_path.is_file():
+        gz_st = gz_path.stat()
+        if gz_st.st_mtime_ns >= src_st.st_mtime_ns and gz_st.st_size > 0:
+            return gz_path
+    with _GZ_BUILD_LOCK:
+        if gz_path.is_file() and gz_path.stat().st_mtime_ns >= src_st.st_mtime_ns and gz_path.stat().st_size > 0:
+            return gz_path
+        tmp_path = gz_path.with_name(gz_path.name + ".tmp")
+        with src.open("rb") as fin, gzip.open(tmp_path, "wb", compresslevel=5) as fout:
+            while True:
+                chunk = fin.read(1024 * 1024)
+                if not chunk:
+                    break
+                fout.write(chunk)
+        os.replace(tmp_path, gz_path)
+    return gz_path
+
+
 def get_godot_web_bootstrap_status() -> dict:
     web_ready = is_godot_web_built()
     godot_ok = is_godot_installed()
     tpl_ok = is_godot_web_templates_installed()
     pck_path = WEB_EXPORT_DIR / "index.pck"
-    pck_ver = ""
-    if pck_path.is_file():
-        st_p = pck_path.stat()
-        pck_ver = hashlib.sha256(f"{st_p.st_size}:{int(st_p.st_mtime_ns)}".encode("utf-8")).hexdigest()[:12]
+    wasm_path = WEB_EXPORT_DIR / "index.wasm"
+    pck_ver = _cached_file_sha256_12(pck_path) if pck_path.is_file() else ""
+    wasm_ver = _cached_file_sha256_12(wasm_path) if wasm_path.is_file() else ""
     state = str(_GODOT_BOOTSTRAP_STATE.get("state", "idle"))
     if state == "idle" and web_ready and godot_ok:
         state = "ready"
@@ -100,6 +182,7 @@ def get_godot_web_bootstrap_status() -> dict:
         "templates_installed": tpl_ok,
         "godot_web_ready": web_ready,
         "pck_version": pck_ver,
+        "wasm_version": wasm_ver,
         "updated_at_utc": str(_GODOT_BOOTSTRAP_STATE.get("updated_at_utc", "")),
     }
 
@@ -1179,6 +1262,15 @@ class PreviewHandler(BaseHTTPRequestHandler):
             return
 
         if req_path == "/api/bundles":
+            global _BUNDLES_RESP_CACHE
+            fp = _bundles_cache_fingerprint()
+            cached_data: bytes | None = None
+            with _BUNDLES_RESP_LOCK:
+                if _BUNDLES_RESP_CACHE is not None and _BUNDLES_RESP_CACHE[0] == fp:
+                    cached_data = _BUNDLES_RESP_CACHE[1]
+            if cached_data is not None:
+                self._send_bytes(200, "application/json; charset=utf-8", cached_data, compress=True)
+                return
             bundles = discover_bundles()
             roster = load_finalized_roster(bundles)
             parity = verify_engine_localhost_parity(bundles)
@@ -1226,6 +1318,8 @@ class PreviewHandler(BaseHTTPRequestHandler):
                 "review": review_content,
             }
             data = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
+            with _BUNDLES_RESP_LOCK:
+                _BUNDLES_RESP_CACHE = (fp, data)
             self._send_bytes(200, "application/json; charset=utf-8", data, compress=True)
             return
 
@@ -1268,15 +1362,48 @@ class PreviewHandler(BaseHTTPRequestHandler):
                 return
             if rel_name == "index.html":
                 raw_html = target.read_text(encoding="utf-8", errors="replace")
-                pck_ver = str(get_godot_web_bootstrap_status().get("pck_version", "") or "")
-                # Disable PWA SW caching on localhost preview & bust index.pck/index.wasm cache with current pck_version.
+                bstat = get_godot_web_bootstrap_status()
+                pck_ver = str(bstat.get("pck_version", "") or "")
+                wasm_ver = str(bstat.get("wasm_version", "") or pck_ver)
+                # Disable PWA SW caching on localhost preview & use hash-keyed CacheStorage ('dr7-godot-hash-v1')
+                # so unchanged index.pck / index.wasm load in 0 MB network on reloads while stale hashes auto-evict!
                 raw_html = raw_html.replace('"serviceWorker":"index.service.worker.js"', '"serviceWorker":""')
                 if pck_ver:
                     bust_script = (
                         "<script>(function(){"
+                        "var CACHE_NAME='dr7-godot-hash-v1',PCK_V='" + pck_ver + "',WASM_V='" + wasm_ver + "';"
                         "if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}"
-                        "if('caches' in window){caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf('DR7-Studio')!==-1||k.indexOf('godot')!==-1)caches.delete(k);});}).catch(function(){});}"
-                        "var _origFetch=window.fetch;if(_origFetch){window.fetch=function(u,o){try{var s=typeof u==='string'?u:(u&&u.url?u.url:'');if(s&&(s.indexOf('index.pck')!==-1||s.indexOf('index.wasm')!==-1)&&s.indexOf('v=')===-1){var sep=s.indexOf('?')===-1?'?':'&';var nu=s+sep+'v=" + pck_ver + "';u=(typeof u==='string')?nu:new Request(nu,u);o=Object.assign({},o||{},{cache:'no-store'});}}catch(_e){}return _origFetch.call(this,u,o);};}"
+                        "if('caches' in window){"
+                        "caches.keys().then(function(ks){ks.forEach(function(k){if(k!==CACHE_NAME&&(k.indexOf('DR7-Studio')!==-1||k.indexOf('godot')!==-1))caches.delete(k);});}).catch(function(){});"
+                        "caches.open(CACHE_NAME).then(function(c){return c.keys().then(function(reqs){reqs.forEach(function(rq){"
+                        "var u=rq.url||'';"
+                        "var keep=(u.indexOf('index.pck')!==-1&&u.indexOf('v='+PCK_V)!==-1)||(u.indexOf('index.wasm')!==-1&&u.indexOf('v='+WASM_V)!==-1);"
+                        "if(!keep)c.delete(rq);"
+                        "});});}).catch(function(){});"
+                        "}"
+                        "function setHint(t){try{var st=document.getElementById('status');if(!st)return;var el=document.getElementById('dr7-boot-hint');if(!el){el=document.createElement('div');el.id='dr7-boot-hint';el.style.cssText='position:absolute;bottom:4%;left:0;right:0;text-align:center;font:600 13px/1.4 system-ui,sans-serif;color:#b8d4ff;text-shadow:0 1px 4px #000;';st.appendChild(el);}el.textContent=t;}catch(_e){}}"
+                        "window.addEventListener('unhandledrejection',function(ev){setHint('Lỗi tải Godot Web: '+String((ev&&ev.reason&&ev.reason.message)||ev.reason||'unknown'));});"
+                        "var _origFetch=window.fetch;if(_origFetch){window.fetch=function(u,o){try{"
+                        "var s=typeof u==='string'?u:(u&&u.url?u.url:'');"
+                        "var isPck=s.indexOf('index.pck')!==-1,isWasm=s.indexOf('index.wasm')!==-1;"
+                        "if(s&&(isPck||isWasm)){"
+                        "var tag=isPck?PCK_V:WASM_V;"
+                        "var nu=s.indexOf('v=')===-1?(s+(s.indexOf('?')===-1?'?':'&')+'v='+tag):s;"
+                        "var absUrl=new URL(nu,window.location.href).href;"
+                        "var reqArg=(typeof u==='string')?nu:new Request(nu,u);"
+                        "var fetchOpts=Object.assign({},o||{},{cache:'default'});"
+                        "if('caches' in window){"
+                        "return caches.open(CACHE_NAME).then(function(cache){"
+                        "return cache.match(absUrl).then(function(hit){"
+                        "if(hit){setHint(isPck?'Đang nạp bản đồ & nhân vật từ bộ nhớ đệm...':'Đang khởi tạo WebGL từ bộ nhớ đệm...');return hit;}"
+                        "setHint('Đang tải tài nguyên Sân Tập lần đầu (lần sau sẽ mở tức thì)...');"
+                        "return _origFetch.call(window,reqArg,fetchOpts).then(function(resp){"
+                        "if(resp&&resp.ok){try{var cp=resp.clone();cp.arrayBuffer().then(function(buf){var ct=isWasm?'application/wasm':'application/octet-stream';return cache.put(absUrl,new Response(buf,{status:200,headers:{'Content-Type':ct,'Content-Length':String(buf.byteLength)}}));}).catch(function(){});}catch(_ce){}}"
+                        "return resp;});"
+                        "});}).catch(function(){return _origFetch.call(window,reqArg,fetchOpts);});"
+                        "}"
+                        "return _origFetch.call(window,reqArg,fetchOpts);"
+                        "}}catch(_e){}return _origFetch.call(this,u,o);};}"
                         "})();</script>"
                     )
                     if "<head>" in raw_html:
@@ -1285,7 +1412,26 @@ class PreviewHandler(BaseHTTPRequestHandler):
                         raw_html = bust_script + raw_html
                 self._send_bytes(200, "text/html; charset=utf-8", raw_html.encode("utf-8"), cache_control="no-store, no-cache, must-revalidate", compress=True)
                 return
-            self._send_file(ctype, target, cache_control="no-store, no-cache, must-revalidate", compress=ext in (".html", ".js", ".wasm", ".svg", ".json"))
+            query_params = parse_qs(parsed.query)
+            req_ver = (query_params.get("v") or [""])[0]
+            bstat_now = get_godot_web_bootstrap_status()
+            is_ver_immutable = (
+                (rel_name == "index.pck" and req_ver and req_ver == str(bstat_now.get("pck_version", "")))
+                or (rel_name == "index.wasm" and req_ver and req_ver == str(bstat_now.get("wasm_version", "")))
+            )
+            eff_cache = "public, max-age=31536000, immutable" if is_ver_immutable else "no-cache"
+            if rel_name == "index.wasm" and "gzip" in self.headers.get("Accept-Encoding", "").lower():
+                gz_target = _ensure_precompressed_gz(target)
+                if gz_target is not None and gz_target.is_file():
+                    self._send_file(
+                        ctype,
+                        gz_target,
+                        extra_headers={"Content-Encoding": "gzip", "Vary": "Accept-Encoding"},
+                        cache_control=eff_cache,
+                        compress=False,
+                    )
+                    return
+            self._send_file(ctype, target, cache_control=eff_cache, compress=ext in (".html", ".js", ".wasm", ".svg", ".json"))
             return
 
         if req_path == "/api/benchmarks":

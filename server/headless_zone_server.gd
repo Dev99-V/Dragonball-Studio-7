@@ -227,6 +227,33 @@ const TEINAN_SLOPE_STEPS := [
 	{"drop_x": 4265.0, "wall_x": 4310.0, "upper_y": 682.0, "lower_y": 792.0},
 ]
 
+const TEINAN_RIVERBANK_FLOOR_PROFILE := [
+	{"x": -240.0, "y": 755.0},
+	{"x": 108.0, "y": 755.0},
+	{"x": 148.0, "y": 836.0},
+	{"x": 478.0, "y": 836.0},
+	{"x": 530.0, "y": 708.0},
+	{"x": 742.0, "y": 708.0},
+	{"x": 802.0, "y": 836.0},
+	{"x": 1760.0, "y": 836.0},
+	{"x": 1815.0, "y": 706.0},
+	{"x": 1937.0, "y": 696.0},
+	{"x": 2122.0, "y": 681.0},
+	{"x": 2307.0, "y": 669.0},
+	{"x": 2369.0, "y": 666.0},
+	{"x": 2431.0, "y": 669.0},
+	{"x": 2492.0, "y": 706.0},
+	{"x": 2554.0, "y": 728.0},
+	{"x": 2616.0, "y": 745.0},
+	{"x": 2801.0, "y": 741.0},
+	{"x": 2925.0, "y": 736.0},
+	{"x": 3110.0, "y": 738.0},
+	{"x": 3172.0, "y": 745.0},
+	{"x": 3235.0, "y": 822.0},
+	{"x": 3295.0, "y": 840.0},
+	{"x": 4560.0, "y": 840.0},
+]
+
 
 func _teinan_slope_surface_y_at(world_x: float) -> float:
 	var prev_y := 515.0
@@ -242,11 +269,27 @@ func _teinan_slope_surface_y_at(world_x: float) -> float:
 	return prev_y
 
 
+func _teinan_riverbank_surface_y_at(world_x: float) -> float:
+	if world_x <= float(TEINAN_RIVERBANK_FLOOR_PROFILE[0]["x"]):
+		return float(TEINAN_RIVERBANK_FLOOR_PROFILE[0]["y"])
+	for i in range(TEINAN_RIVERBANK_FLOOR_PROFILE.size() - 1):
+		var a: Dictionary = TEINAN_RIVERBANK_FLOOR_PROFILE[i]
+		var b: Dictionary = TEINAN_RIVERBANK_FLOOR_PROFILE[i + 1]
+		var ax := float(a["x"])
+		var bx := float(b["x"])
+		if world_x <= bx:
+			var span := maxf(0.0001, bx - ax)
+			return lerpf(float(a["y"]), float(b["y"]), clampf((world_x - ax) / span, 0.0, 1.0))
+	return float(TEINAN_RIVERBANK_FLOOR_PROFILE[TEINAN_RIVERBANK_FLOOR_PROFILE.size() - 1]["y"])
+
+
 func _terrain_surface_y_for_map(map_id: String, world_x: float) -> float:
 	if map_id == "cell_arena":
 		return _cell_arena_surface_y_at(world_x)
 	if map_id == "teinan_slope":
 		return _teinan_slope_surface_y_at(world_x)
+	if map_id == "teinan_riverbank":
+		return _teinan_riverbank_surface_y_at(world_x)
 	return _terrain_surface_y_at(world_x)
 
 
@@ -265,6 +308,13 @@ func _terrain_blocks_segment_for_map(map_id: String, from_pos: Vector2, to_pos: 
 			if pt2.y > _teinan_slope_surface_y_at(pt2.x) + 0.001:
 				return true
 		return false
+	if map_id == "teinan_riverbank":
+		for i in range(13):
+			var t3 := float(i) / 12.0
+			var pt3 := from_pos.lerp(to_pos, t3)
+			if pt3.y > _teinan_riverbank_surface_y_at(pt3.x) + 0.001:
+				return true
+		return false
 	return _terrain_blocks_segment(from_pos, to_pos)
 
 
@@ -278,7 +328,7 @@ func _get_or_create_zone(map_id: String, zone_id: int) -> Dictionary:
 	if zones.has(key):
 		return zones[key]
 	var mons := {}
-	if map_id != "cell_arena" and map_id != "teinan_slope":
+	if map_id != "cell_arena" and map_id != "teinan_slope" and map_id != "teinan_riverbank":
 		for m in DEFAULT_MONSTER_SLOTS:
 			var mid := str(m["id"])
 			mons[mid] = {
@@ -498,7 +548,7 @@ func _complete_peer_auth(pid: int, claims: Dictionary, req_map: String, req_zone
 	pinfo["zone_key"] = str(z["key"])
 	if not (pid in z["peer_ids"]):
 		z["peer_ids"].append(pid)
-	var eff_spawn_x := clampf(spawn_x, 24.0, 2376.0) if map_id == "cell_arena" else (clampf(spawn_x, -216.0, 4536.0) if map_id == "teinan_slope" else spawn_x)
+	var eff_spawn_x := clampf(spawn_x, 24.0, 2376.0) if map_id == "cell_arena" else (clampf(spawn_x, -216.0, 4536.0) if (map_id == "teinan_slope" or map_id == "teinan_riverbank") else spawn_x)
 	var spawn_y := _terrain_surface_y_for_map(map_id, eff_spawn_x)
 	var init_mana := PLAYER_MAX_MANA if cid == "songoku" else 0.0
 	z["players"][uid] = {
@@ -584,8 +634,8 @@ func _handle_peer_packet(pid: int, pkt: Dictionary) -> void:
 		if not bool(pdata["alive"]):
 			return
 		var map_id_now := str(z.get("map_id", "rocky_plateau"))
-		var min_bx := 24.0 if map_id_now == "cell_arena" else (-216.0 if map_id_now == "teinan_slope" else (_stage_left_x + 24.0))
-		var max_bx := 2376.0 if map_id_now == "cell_arena" else (4536.0 if map_id_now == "teinan_slope" else (_stage_right_x - 24.0))
+		var min_bx := 24.0 if map_id_now == "cell_arena" else (-216.0 if (map_id_now == "teinan_slope" or map_id_now == "teinan_riverbank") else (_stage_left_x + 24.0))
+		var max_bx := 2376.0 if map_id_now == "cell_arena" else (4536.0 if (map_id_now == "teinan_slope" or map_id_now == "teinan_riverbank") else (_stage_right_x - 24.0))
 		var req_x := clampf(float(pkt.get("x", pdata["x"])), min_bx, max_bx)
 		var max_y := _terrain_surface_y_for_map(map_id_now, req_x)
 		var req_y := clampf(float(pkt.get("y", pdata["y"])), 40.0, max_y)
@@ -812,7 +862,7 @@ func _switch_peer_zone(pid: int, target_map: String, target_zone: int) -> void:
 	pinfo["zone_key"] = str(new_z["key"])
 	if not (pid in new_z["peer_ids"]):
 		new_z["peer_ids"].append(pid)
-	var default_sx := 1200.0 if target_map == "cell_arena" else (-140.0 if target_map == "teinan_slope" else 560.0)
+	var default_sx := 1200.0 if target_map == "cell_arena" else (-140.0 if target_map == "teinan_slope" else (-120.0 if target_map == "teinan_riverbank" else 560.0))
 	var default_sy := _terrain_surface_y_for_map(target_map, default_sx)
 	if preserved_player.is_empty():
 		var init_z_mana := PLAYER_MAX_MANA if str(pinfo["character_id"]) == "songoku" else 0.0
@@ -870,7 +920,7 @@ func _step_active_zones(dt: float) -> void:
 				p["respawn_timer_s"] = maxf(0.0, float(p["respawn_timer_s"]) - dt)
 				if float(p["respawn_timer_s"]) <= 0.0:
 					var rmap := str(z.get("map_id", "rocky_plateau"))
-					var rsx := 1200.0 if rmap == "cell_arena" else (-140.0 if rmap == "teinan_slope" else 560.0)
+					var rsx := 1200.0 if rmap == "cell_arena" else (-140.0 if rmap == "teinan_slope" else (-120.0 if rmap == "teinan_riverbank" else 560.0))
 					p["alive"] = true
 					p["hp"] = float(p["max_hp"])
 					p["x"] = rsx

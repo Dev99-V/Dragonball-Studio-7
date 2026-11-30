@@ -898,6 +898,7 @@
 
     function ensureBundleImagesLoaded(bundle) {
       if (!bundle || !bundle.animations) return;
+      if (state.activeTab === 'tab-arena' && arena.useGodotWebRuntime && arena.godotWebReady) return;
       for (const anim of Object.values(bundle.animations)) {
         for (const f of (anim.frames || [])) {
           if (f?.atlas_url && !state.images[f.atlas_url]) {
@@ -913,8 +914,57 @@
       return cId ? state.bundlesById[cId] : null;
     }
 
+    function startDeferredPreviewAssets() {
+      if (state._previewAssetsStarted) return;
+      state._previewAssetsStarted = true;
+      const prio = Array.isArray(state._deferredPriorityUrls) ? state._deferredPriorityUrls : [];
+      const bg = Array.isArray(state._deferredBgUrls) ? state._deferredBgUrls : [];
+      (async () => {
+        if (prio.length) {
+          await Promise.allSettled(prio.map(u => loadImage(u).catch(() => null)));
+          scheduleUiAssetRedraw(true);
+        }
+        for (let i = 0; i < bg.length; i += 2) {
+          await Promise.allSettled(bg.slice(i, i + 2).map(u => loadImage(u).catch(() => null)));
+        }
+        scheduleUiAssetRedraw(true);
+      })();
+    }
+
     async function initApp() {
       try {
+        const earlyQuery = typeof URLSearchParams === 'function'
+          ? new URLSearchParams(globalThis.location?.search || '') : null;
+        const earlyTab = earlyQuery?.get('tab');
+        // Fast-path ?tab=arena: kick off Godot Web iframe immediately via tiny /api/godot-web-status (<2ms)
+        // without blocking behind /api/bundles (1 MB JSON) or Human-Test PNG preloading!
+        if (earlyTab === 'arena' && typeof document !== 'undefined') {
+          fetch('/api/godot-web-status').then(r => r && r.ok ? r.json() : null).then(st => {
+            if (!st || !st.godot_web_ready) return;
+            const tabBtns = Array.from(document.querySelectorAll('.tab-btn') || []);
+            const tabViews = Array.from(document.querySelectorAll('.tab-view') || []);
+            const arenaBtn = tabBtns.find(b => b?.dataset?.tab === 'tab-arena');
+            const arenaView = document.getElementById('tab-arena');
+            if (arenaBtn && arenaView) {
+              tabBtns.forEach(b => b.classList.remove('active'));
+              tabViews.forEach(v => v.classList.remove('active'));
+              arenaBtn.classList.add('active');
+              arenaView.classList.add('active');
+              state.activeTab = 'tab-arena';
+            }
+            arena.godotWebReady = true;
+            arena.useGodotWebRuntime = true;
+            arena.godotWebVersion = String(st.pck_version || '');
+            const gf = document.getElementById('godotWebFrame');
+            if (gf && (!gf.src || !gf.src.includes('/godot-web/index.html'))) {
+              const vq = arena.godotWebVersion ? '&v=' + encodeURIComponent(arena.godotWebVersion) : '';
+              gf.style.display = 'block';
+              gf._loadedPckVersion = arena.godotWebVersion;
+              gf.src = `/godot-web/index.html?dev_sandbox=1${vq}`;
+            }
+          }).catch(() => null);
+        }
+
         const [bRes, wasmBytes] = await Promise.all([
           fetch('/api/bundles').then(r => r.json()),
           fetch('/rust_combat_sim.wasm').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null),
@@ -1003,19 +1053,27 @@
           if (matchedBtn && typeof matchedBtn.click === 'function') matchedBtn.click();
         }
 
-        // Prioritize active tab essentials (3.5s soft cap); each arriving asset triggers scheduleUiAssetRedraw() automatically
-        const priorityPromises = Array.from(priorityUrlSet).map(u => loadImage(u).catch(() => null));
-        if (priorityPromises.length) {
-          let capTimer = null;
-          await Promise.race([
-            Promise.allSettled(priorityPromises).finally(() => {
-              if (capTimer !== null && typeof clearTimeout === 'function') clearTimeout(capTimer);
-            }),
-            new Promise(res => {
-              capTimer = typeof setTimeout === 'function' ? setTimeout(res, 3500) : null;
-              if (capTimer === null) res();
-            }),
-          ]);
+        const deferForGodotArena = (state.activeTab === 'tab-arena' && arena.useGodotWebRuntime && arena.godotWebReady);
+        state._deferredPriorityUrls = Array.from(priorityUrlSet);
+        state._deferredBgUrls = Array.from(bgUrlSet);
+        state._previewAssetsStarted = false;
+
+        if (!deferForGodotArena) {
+          state._previewAssetsStarted = true;
+          // Prioritize active tab essentials (3.5s soft cap); each arriving asset triggers scheduleUiAssetRedraw() automatically
+          const priorityPromises = state._deferredPriorityUrls.map(u => loadImage(u).catch(() => null));
+          if (priorityPromises.length) {
+            let capTimer = null;
+            await Promise.race([
+              Promise.allSettled(priorityPromises).finally(() => {
+                if (capTimer !== null && typeof clearTimeout === 'function') clearTimeout(capTimer);
+              }),
+              new Promise(res => {
+                capTimer = typeof setTimeout === 'function' ? setTimeout(res, 3500) : null;
+                if (capTimer === null) res();
+              }),
+            ]);
+          }
         }
 
         if (firstChar) {
@@ -1042,14 +1100,16 @@
         if (!(arena.useGodotWebRuntime && arena.godotWebReady)) stepAndRenderArena(16.67);
         requestAnimationFrame(mainLoop);
 
-        // Preload remaining roster atlases & wings in gentle pairs of 2; avatars refresh as each resolves
-        const remaining = Array.from(bgUrlSet);
-        (async () => {
-          for (let i = 0; i < remaining.length; i += 2) {
-            await Promise.allSettled(remaining.slice(i, i + 2).map(u => loadImage(u).catch(() => null)));
-          }
-          scheduleUiAssetRedraw(true);
-        })();
+        if (!deferForGodotArena) {
+          // Preload remaining roster atlases & wings in gentle pairs of 2; avatars refresh as each resolves
+          const remaining = state._deferredBgUrls;
+          (async () => {
+            for (let i = 0; i < remaining.length; i += 2) {
+              await Promise.allSettled(remaining.slice(i, i + 2).map(u => loadImage(u).catch(() => null)));
+            }
+            scheduleUiAssetRedraw(true);
+          })();
+        }
       } catch (err) {
         showRuntimeError('initApp', err);
       }
@@ -4700,7 +4760,10 @@
           btn.classList.add('active');
           state.activeTab = btn.dataset.tab;
           document.getElementById(state.activeTab).classList.add('active');
-          if (state.activeTab === 'tab-human') renderInspector();
+          if (state.activeTab === 'tab-human') {
+            startDeferredPreviewAssets();
+            renderInspector();
+          }
           if (state.activeTab === 'tab-arena') {
             updateArenaFrameLayout();
             if (!(arena.useGodotWebRuntime && arena.godotWebReady)) {
@@ -4956,7 +5019,11 @@
       const chkPxPerf = document.getElementById('chkPixelPerfect');
       if (chkPxPerf) chkPxPerf.onchange = e => { arena.pixelPerfect = Boolean(e.target.checked); updateArenaFrameLayout(); };
       const chkGodotWeb = document.getElementById('chkGodotWebRuntime');
-      if (chkGodotWeb) chkGodotWeb.onchange = e => { arena.useGodotWebRuntime = Boolean(e.target.checked) && arena.godotWebReady; updateArenaFrameLayout(arena.useGodotWebRuntime); };
+      if (chkGodotWeb) chkGodotWeb.onchange = e => {
+        arena.useGodotWebRuntime = Boolean(e.target.checked) && arena.godotWebReady;
+        if (!arena.useGodotWebRuntime) startDeferredPreviewAssets();
+        updateArenaFrameLayout(arena.useGodotWebRuntime);
+      };
       const chkNative = document.getElementById('chkNative1to1');
       if (chkNative) chkNative.onchange = e => { arena.native1to1 = Boolean(e.target.checked); updateArenaFrameLayout(); };
       const chkPin = document.getElementById('chkPinArenaStage');

@@ -11,6 +11,8 @@ const STAGE_JSON_PATH := "res://assets/maps/rocky_plateau/arena-stage.json"
 const TERRAIN_JSON_PATH := "res://assets/maps/rocky_plateau/terrain.json"
 const TEINAN_SLOPE_STAGE_JSON_PATH := "res://assets/maps/teinan_slope/arena-stage.json"
 const TEINAN_SLOPE_TERRAIN_JSON_PATH := "res://assets/maps/teinan_slope/terrain.json"
+const TEINAN_RIVERBANK_STAGE_JSON_PATH := "res://assets/maps/teinan_riverbank/arena-stage.json"
+const TEINAN_RIVERBANK_TERRAIN_JSON_PATH := "res://assets/maps/teinan_riverbank/terrain.json"
 const CELL_ARENA_STAGE_JSON_PATH := "res://assets/maps/cell_arena/arena-stage.json"
 const CELL_ARENA_TERRAIN_JSON_PATH := "res://assets/maps/cell_arena/terrain.json"
 const EXTENDED_MAP_PATH := "res://assets/maps/rocky_plateau/rocky-plateau-extended-4steps.png"
@@ -96,6 +98,7 @@ var _map_transition_cooldown_s: float = 0.0
 var _pending_portal_notice_shown: bool = false
 var _portal_anim_time_s: float = 0.0
 var _arena_camera: Camera2D = null
+var _camera_vel_y: float = 0.0
 var _bg_left_ext: Sprite2D = null
 var _bg_right_ext: Sprite2D = null
 var _foreground_trees: Node2D = null
@@ -255,6 +258,7 @@ var hero_avatar_panel: PanelContainer = null
 var hero_avatar_rect: TextureRect = null
 var pk_toggle_button: Button = null
 var map_switch_button: Button = null
+var map_selector: OptionButton = null
 var hero_selector: OptionButton = null
 var boss_selector: OptionButton = null
 var infinite_mana_button: Button = null
@@ -267,6 +271,7 @@ var monster_range_button: Button = null
 var boss_spawn_button: Button = null
 var _hero_selector_syncing: bool = false
 var _boss_selector_syncing: bool = false
+var _map_selector_syncing: bool = false
 var _arena_theme: Theme = null
 var _roster_by_id: Dictionary = {}
 var _roster_cache_len: int = -1
@@ -1222,6 +1227,13 @@ func _apply_hud_safe_area() -> void:
 		map_switch_button.offset_right = 264.0 + ins_l
 		map_switch_button.offset_top = 150.0 + ins_t
 		map_switch_button.offset_bottom = 190.0 + ins_t
+	if map_selector != null and is_instance_valid(map_selector):
+		map_selector.anchor_left = 0.0
+		map_selector.anchor_right = 0.0
+		map_selector.offset_left = 270.0 + ins_l
+		map_selector.offset_right = 468.0 + ins_l
+		map_selector.offset_top = 150.0 + ins_t
+		map_selector.offset_bottom = 190.0 + ins_t
 
 	if map_transition_header != null and is_instance_valid(map_transition_header):
 		map_transition_header.anchor_left = 0.5
@@ -1516,6 +1528,27 @@ func _setup_field_hud_controls() -> void:
 			switch_map(next_map)
 		)
 		hud_layer.add_child(map_switch_button)
+	if map_selector == null:
+		map_selector = OptionButton.new()
+		map_selector.name = "MapSelectorDropdown"
+		map_selector.tooltip_text = "Chọn nhanh bản đồ Sân Tập"
+		var map_entries := [
+			["rocky_plateau", "◆ Núi Teinan"],
+			["teinan_slope", "◆ Sườn núi Teinan"],
+			["teinan_riverbank", "◆ Bờ sông Teinan"],
+			["cell_arena", "◆ Đấu Trường Cell"],
+		]
+		for mi in range(map_entries.size()):
+			map_selector.add_item(str(map_entries[mi][1]), mi)
+			map_selector.set_item_metadata(mi, str(map_entries[mi][0]))
+		map_selector.item_selected.connect(func(idx: int) -> void:
+			if _map_selector_syncing:
+				return
+			var picked_map := str(map_selector.get_item_metadata(idx))
+			if not picked_map.is_empty() and picked_map != current_map_id:
+				switch_map(picked_map)
+		)
+		hud_layer.add_child(map_selector)
 	_sync_map_switch_button()
 	_setup_map_transition_header(hud_layer)
 
@@ -1991,14 +2024,20 @@ func get_map_transition_state() -> Dictionary:
 
 
 func _sync_map_switch_button() -> void:
-	if map_switch_button == null or not is_instance_valid(map_switch_button):
-		return
-	if current_map_id == "cell_arena":
-		map_switch_button.text = "🏔️ Núi Teinan"
-		map_switch_button.add_theme_color_override("font_color", Color(0.55, 0.94, 1.0, 1.0))
-	else:
-		map_switch_button.text = "🏟️ Đấu Trường"
-		map_switch_button.remove_theme_color_override("font_color")
+	if map_switch_button != null and is_instance_valid(map_switch_button):
+		if current_map_id == "cell_arena":
+			map_switch_button.text = "🏔️ Núi Teinan"
+			map_switch_button.add_theme_color_override("font_color", Color(0.55, 0.94, 1.0, 1.0))
+		else:
+			map_switch_button.text = "🏟️ Đấu Trường"
+			map_switch_button.remove_theme_color_override("font_color")
+	if map_selector != null and is_instance_valid(map_selector):
+		_map_selector_syncing = true
+		for i in range(map_selector.item_count):
+			if str(map_selector.get_item_metadata(i)) == current_map_id:
+				map_selector.select(i)
+				break
+		_map_selector_syncing = false
 
 
 func _load_floor_profile_from_cfg(terrain_doc: Dictionary, stage_doc: Dictionary) -> void:
@@ -2038,11 +2077,28 @@ func _sample_floor_profile_y(world_x: float) -> float:
 	return float(_active_floor_profile[_active_floor_profile.size() - 1]["y"])
 
 
+func _floor_profile_slope_at(world_x: float) -> float:
+	if _active_floor_profile.size() < 2:
+		return 0.0
+	if world_x <= float(_active_floor_profile[0]["x"]):
+		return 0.0
+	for i in range(_active_floor_profile.size() - 1):
+		var a: Dictionary = _active_floor_profile[i]
+		var b: Dictionary = _active_floor_profile[i + 1]
+		var ax := float(a["x"])
+		var bx := float(b["x"])
+		if world_x <= bx:
+			return absf(float(b["y"]) - float(a["y"])) / maxf(1.0, bx - ax)
+	return 0.0
+
+
 func _resolve_map_paths(target_id: String) -> Array[String]:
 	if target_id == "cell_arena":
 		return [CELL_ARENA_STAGE_JSON_PATH, CELL_ARENA_TERRAIN_JSON_PATH]
 	if target_id == "teinan_slope":
 		return [TEINAN_SLOPE_STAGE_JSON_PATH, TEINAN_SLOPE_TERRAIN_JSON_PATH]
+	if target_id == "teinan_riverbank":
+		return [TEINAN_RIVERBANK_STAGE_JSON_PATH, TEINAN_RIVERBANK_TERRAIN_JSON_PATH]
 	return [STAGE_JSON_PATH, TERRAIN_JSON_PATH]
 
 
@@ -2115,6 +2171,7 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 
 	_camera_shake_timer_s = 0.0
 	_camera_shake_amp_px = 0.0
+	_camera_vel_y = 0.0
 	if _arena_camera != null and is_instance_valid(_arena_camera):
 		_arena_camera.offset = Vector2.ZERO
 
@@ -2135,7 +2192,7 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 		field_manager.set_player_infinite_mana(hero_infinite_mana_enabled)
 		field_manager.set_player_immortal(hero_immortal_enabled)
 		if had_player:
-			var custom_x := override_spawn_x if override_spawn_x > -900000.0 else (player_spawn_x if (current_map_id == "cell_arena" or current_map_id == "teinan_slope") else -999999.0)
+			var custom_x := override_spawn_x if override_spawn_x > -900000.0 else (player_spawn_x if (current_map_id == "cell_arena" or current_map_id == "teinan_slope" or current_map_id == "teinan_riverbank") else -999999.0)
 			set_field_hero_visible(true, saved_cid, custom_x)
 			if saved_goku_ssj and player_node != null and is_instance_valid(player_node) and _is_hero_songoku(player_node):
 				player_node.set("is_ssj", true)
@@ -2204,7 +2261,7 @@ func spawn_boss_drum_now() -> Dictionary:
 func set_hud_ui_hidden(hidden: bool) -> void:
 	hud_ui_hidden = hidden
 	var vis_flag := not hidden
-	for n in [hud_label, pk_toggle_button, map_switch_button, pad_settings_button, infinite_mana_button, immortal_button, toggle_hero_button, boss_selector, boss_spawn_button, summon_button, item_toggle_button, item_drop_test_button, item_pickup_button]:
+	for n in [hud_label, pk_toggle_button, map_switch_button, map_selector, pad_settings_button, infinite_mana_button, immortal_button, toggle_hero_button, boss_selector, boss_spawn_button, summon_button, item_toggle_button, item_drop_test_button, item_pickup_button]:
 		if n != null and is_instance_valid(n):
 			n.visible = vis_flag
 	if toggle_ui_button != null:
@@ -2846,12 +2903,34 @@ func _has_extended_terrain_steps() -> bool:
 
 func _ensure_terrain_geometry_cache() -> void:
 	var has_ext := _has_extended_terrain_steps()
-	var key: int = hash(current_map_id) ^ (1 if has_ext else 0) ^ (2 if _fixed_single_view_map else 0) ^ hash(_map_left_x) ^ hash(_map_right_x) ^ hash(ground_y) ^ (_extended_step_configs.size() * 97)
+	var key: int = hash(current_map_id) ^ (1 if has_ext else 0) ^ (2 if _fixed_single_view_map else 0) ^ hash(_map_left_x) ^ hash(_map_right_x) ^ hash(ground_y) ^ (_extended_step_configs.size() * 97) ^ (_active_floor_profile.size() * 193)
 	if _terrain_cache_key == key and not _cached_terrain_sections.is_empty():
 		return
 	_terrain_cache_key = key
 	_cached_terrain_sections.clear()
 	_cached_terrain_step_specs.clear()
+	if not _active_floor_profile.is_empty():
+		for i in range(_active_floor_profile.size() - 1):
+			var a: Dictionary = _active_floor_profile[i]
+			var b: Dictionary = _active_floor_profile[i + 1]
+			var ax := float(a["x"])
+			var ay := float(a["y"])
+			var bx := float(b["x"])
+			var by := float(b["y"])
+			var dy := absf(by - ay)
+			var slope := dy / maxf(1.0, bx - ax)
+			_cached_terrain_sections.append({"left_x": ax, "right_x": bx, "ground_y": minf(ay, by)})
+			# Auto-derive steep boulder/cliff wall blockers (slope > 0.65 & height >= 48px) while keeping gentle organic ramps smoothly walkable!
+			if dy >= 48.0 and slope > 0.65:
+				_cached_terrain_step_specs.append({
+					"drop_x": ax,
+					"wall_x": bx,
+					"upper_y": ay,
+					"lower_y": by,
+				})
+		if _cached_terrain_sections.is_empty():
+			_cached_terrain_sections.append({"left_x": _map_left_x, "right_x": _map_right_x, "ground_y": ground_y})
+		return
 	if not has_ext:
 		_cached_terrain_sections.append({"left_x": _map_left_x, "right_x": _map_right_x, "ground_y": ground_y})
 		return
@@ -3467,7 +3546,7 @@ func get_interactive_water_metrics() -> Dictionary:
 	}
 
 
-func _update_follow_camera() -> void:
+func _update_follow_camera(delta: float = -1.0) -> void:
 	if _arena_camera == null:
 		return
 	var vis := _get_visible_logic_size()
@@ -3495,7 +3574,8 @@ func _update_follow_camera() -> void:
 
 	var base_cam_y := (top_b + bottom_b) * 0.5 if _fixed_single_view_map else float(viewport_height) * 0.5
 	var target_y := base_cam_y
-	if (not _fixed_single_view_map) and bool(_camera_vertical_follow_cfg.get("enabled", false)):
+	var has_vert_cfg := (not _fixed_single_view_map) and bool(_camera_vertical_follow_cfg.get("enabled", false))
+	if has_vert_cfg:
 		var py_off := float(_camera_vertical_follow_cfg.get("player_y_offset_px", -135.0))
 		var cfg_min_y := maxf(min_cam_y, float(_camera_vertical_follow_cfg.get("min_cam_y", min_cam_y)))
 		var cfg_max_y := minf(max_cam_y, float(_camera_vertical_follow_cfg.get("max_cam_y", max_cam_y)))
@@ -3503,8 +3583,10 @@ func _update_follow_camera() -> void:
 			cfg_max_y = cfg_min_y
 		if player_node != null:
 			var raw_ty := player_node.position.y + py_off
-			if raw_ty < cfg_min_y - 36.0:
-				target_y = maxf(min_cam_y, raw_ty)
+			if raw_ty < cfg_min_y:
+				# Continuous extension into upper sky (min_cam_y) with ZERO step discontinuity
+				var sky_ratio := clampf(float(_camera_vertical_follow_cfg.get("sky_follow_ratio", 0.65)), 0.1, 1.0)
+				target_y = maxf(min_cam_y, cfg_min_y + (raw_ty - cfg_min_y) * sky_ratio)
 			else:
 				target_y = clampf(raw_ty, cfg_min_y, cfg_max_y)
 		else:
@@ -3516,7 +3598,31 @@ func _update_follow_camera() -> void:
 		elif player_node.position.y < 180.0:
 			follow_dy = maxf(-120.0, (player_node.position.y - 180.0) * 0.6)
 		target_y = base_cam_y + follow_dy
-	var cam_y := (top_b + bottom_b) * 0.5 if min_cam_y >= max_cam_y else clampf(target_y, min_cam_y, max_cam_y)
+	var desired_cam_y := (top_b + bottom_b) * 0.5 if min_cam_y >= max_cam_y else clampf(target_y, min_cam_y, max_cam_y)
+	var cam_y := desired_cam_y
+	if delta > 0.0 and (not _fixed_single_view_map) and min_cam_y < max_cam_y:
+		# Critically damped vertical spring (C2 smooth velocity/acceleration, zero overshoot on steps)
+		var dt := minf(delta, 0.05)
+		var omega := clampf(float(_camera_vertical_follow_cfg.get("smooth_omega", 15.0)) if has_vert_cfg else 15.0, 4.0, 30.0)
+		var prev_cam_y := clampf(_arena_camera.position.y, min_cam_y, max_cam_y)
+		var x_err := prev_cam_y - desired_cam_y
+		var temp := (_camera_vel_y + omega * x_err) * dt
+		var exp_f := exp(-omega * dt)
+		_camera_vel_y = (_camera_vel_y - omega * temp) * exp_f
+		cam_y = desired_cam_y + (x_err + temp) * exp_f
+		if cam_y <= min_cam_y:
+			cam_y = min_cam_y
+			if _camera_vel_y < 0.0:
+				_camera_vel_y = 0.0
+		elif cam_y >= max_cam_y:
+			cam_y = max_cam_y
+			if _camera_vel_y > 0.0:
+				_camera_vel_y = 0.0
+		if absf(desired_cam_y - cam_y) < 0.35 and absf(_camera_vel_y) < 6.0:
+			cam_y = desired_cam_y
+			_camera_vel_y = 0.0
+	else:
+		_camera_vel_y = 0.0
 	_arena_camera.position = Vector2(cam_x, cam_y)
 
 
@@ -3682,12 +3788,17 @@ func _resolve_terrain_horizontal_move(from_x: float, raw_target_x: float, foot_y
 		# Left-facing uphill checks remain no-op for right-descending rocky plateau steps.
 		for spec in specs:
 			var edge_x := float(spec["drop_x"])
+			var wall_x := float(spec["wall_x"])
 			var left_y := float(spec["upper_y"])
 			var right_y := float(spec["lower_y"])
 			if right_y < left_y and foot_y > right_y - clearance:
 				var stop_x := (edge_x - base_pad) if from_x <= edge_x - base_pad else (edge_x - 0.01)
 				if from_x < edge_x and target_x > stop_x:
 					target_x = minf(target_x, stop_x)
+				elif from_x >= edge_x and from_x <= wall_x and target_x > from_x:
+					var rise_t := clampf((left_y - foot_y) / maxf(1.0, left_y - right_y), 0.0, 1.0)
+					var surf_x := lerpf(edge_x, wall_x, rise_t)
+					target_x = minf(target_x, maxf(from_x, surf_x - 2.0))
 	return clampf(target_x, min_bound, max_bound)
 
 
@@ -3910,8 +4021,9 @@ func _integrate_player_vertical(delta: float, jumped: bool = false) -> Dictionar
 		_player_drop_timer_s = maxf(0.0, _player_drop_timer_s - delta)
 
 	var sup_y := _ground_y_at(px)
-	# Smoothly adhere to gentle downward ramps (e.g. Cell Arena red-line apron slope) when walking without jumping!
-	if (not _active_floor_profile.is_empty()) and (not jumped) and _prev_player_on_ground and player_vy >= 0.0 and prev_y < sup_y and (sup_y - prev_y) <= 18.0:
+	# Smoothly adhere to gentle downward ramps (slope <= 0.65, e.g. Cell Arena apron / organic riverbank shoulder) when walking without jumping;
+	# steep boulder cliff drop-offs (slope > 0.65) fall naturally by gravity on frame 1 (AGENTS.md Điều 7.8)!
+	if (not _active_floor_profile.is_empty()) and (not jumped) and _prev_player_on_ground and player_vy >= 0.0 and prev_y < sup_y and (sup_y - prev_y) <= 18.0 and _floor_profile_slope_at(px) <= 0.65:
 		player_node.position.y = sup_y
 		player_vy = 0.0
 		_prev_player_on_ground = true
@@ -3951,6 +4063,9 @@ func _integrate_player_vertical(delta: float, jumped: bool = false) -> Dictionar
 		for spec in _get_terrain_step_specs():
 			var drop_x := float(spec["drop_x"])
 			var upper_y := float(spec["upper_y"])
+			var lower_y := float(spec["lower_y"])
+			if lower_y <= upper_y:
+				continue
 			var clear_x := _step_wall_x_at_y(spec, post_y) + 6.0
 			if post_y > upper_y + 10.0 and player_node.position.x >= drop_x and player_node.position.x < clear_x:
 				player_node.position.x = minf(walkable_max_x, clear_x)
@@ -5277,7 +5392,7 @@ func _physics_process(delta: float) -> void:
 	if player_node == null:
 		if field_mode_enabled and field_manager != null and field_manager.active:
 			field_manager.step(delta)
-			_update_follow_camera()
+			_update_follow_camera(delta)
 			_step_ground_dust(delta)
 			step_interactive_water(delta)
 			_update_parallax_scroll()
@@ -5366,14 +5481,14 @@ func _physics_process(delta: float) -> void:
 			player_node.position.y = dead_sup_y
 			player_vy = 0.0
 
-	_update_follow_camera()
-	_update_map_transition_header()
-
 	if field_mode_enabled and field_manager != null and field_manager.active:
 		field_manager.step(delta)
 		_sync_field_pad_state()
 	elif utility_ai_enabled:
 		step_utility_ai(delta)
+
+	_update_follow_camera(delta)
+	_update_map_transition_header()
 
 	if alpha_session_active:
 		step_alpha_network(delta, 0)
@@ -5478,7 +5593,7 @@ func _is_point_over_hud_controls(screen_pos: Vector2) -> bool:
 		return true
 	if mobile_pad != null and is_instance_valid(mobile_pad) and bool(mobile_pad.call("is_screen_point_over_pad", screen_pos)):
 		return true
-	for ctrl in [map_transition_header, logout_button, zone_selector, hero_selector, summon_button, wish_panel, item_toggle_button, item_drop_test_button, item_pickup_button, infinite_mana_button, toggle_hero_button, pad_settings_button, toggle_ui_button, immortal_button, boss_selector, boss_spawn_button, pk_toggle_button, map_switch_button, hero_avatar_panel]:
+	for ctrl in [map_transition_header, logout_button, zone_selector, hero_selector, summon_button, wish_panel, item_toggle_button, item_drop_test_button, item_pickup_button, infinite_mana_button, toggle_hero_button, pad_settings_button, toggle_ui_button, immortal_button, boss_selector, boss_spawn_button, pk_toggle_button, map_switch_button, map_selector, hero_avatar_panel]:
 		if ctrl != null and is_instance_valid(ctrl) and (ctrl as Control).visible:
 			if (ctrl as Control).get_global_rect().has_point(screen_pos):
 				return true

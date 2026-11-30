@@ -1,0 +1,169 @@
+{
+  "schema_version": "dr7.terrain.v1",
+  "map_id": "teinan_riverbank",
+  "display_name": "Bờ sông Teinan",
+  "backdrop": {
+    "mode": "original_jpg",
+    "path": "assets/maps/teinan_riverbank/teinan-riverbank-bg.jpg",
+    "res_path": "res://assets/maps/teinan_riverbank/teinan-riverbank-bg.jpg",
+    "web_path": "/assets/maps/teinan_riverbank/teinan-riverbank-bg.jpg",
+    "sha256": "10e6f1a3b5627fbc888bf958c55c31485318bd614d0346cd92e9b82916bae6a2"
+  },
+  "tileset": {
+    "path": "assets/maps/teinan_riverbank/tiles/ground_tileset.png",
+    "res_path": "res://assets/maps/teinan_riverbank/tiles/ground_tileset.png",
+    "web_path": "/assets/maps/teinan_riverbank/tiles/ground_tileset.png",
+    "sha256": "a2c624b7d9b6f445e62f861669f28367327f0d6241f5cb427375a7f3c1bda210",
+    "tile_px": 32,
+    "columns": 30,
+    "rows": 4,
+    "image_size_px": [
+      960,
+      128
+    ],
+    "alpha_hardness_pct": 100.0
+  },
+  "ground": {
+    "surface_y": 755,
+    "surface_top_y": 739,
+    "render_scale": 2.0,
+    "solid": true,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 755.0
+      },
+      {
+        "x": 108.0,
+        "y": 755.0
+      },
+      {
+        "x": 148.0,
+        "y": 836.0
+      },
+      {
+        "x": 478.0,
+        "y": 836.0
+      },
+      {
+        "x": 530.0,
+        "y": 708.0
+      },
+      {
+        "x": 742.0,
+        "y": 708.0
+      },
+      {
+        "x": 802.0,
+        "y": 836.0
+      },
+      {
+        "x": 1760.0,
+        "y": 836.0
+      },
+      {
+        "x": 1815.0,
+        "y": 706.0
+      },
+      {
+        "x": 1937.0,
+        "y": 696.0
+      },
+      {
+        "x": 2122.0,
+        "y": 681.0
+      },
+      {
+        "x": 2307.0,
+        "y": 669.0
+      },
+      {
+        "x": 2369.0,
+        "y": 666.0
+      },
+      {
+        "x": 2431.0,
+        "y": 669.0
+      },
+      {
+        "x": 2492.0,
+        "y": 706.0
+      },
+      {
+        "x": 2554.0,
+        "y": 728.0
+      },
+      {
+        "x": 2616.0,
+        "y": 745.0
+      },
+      {
+        "x": 2801.0,
+        "y": 741.0
+      },
+      {
+        "x": 2925.0,
+        "y": 736.0
+      },
+      {
+        "x": 3110.0,
+        "y": 738.0
+      },
+      {
+        "x": 3172.0,
+        "y": 745.0
+      },
+      {
+        "x": 3235.0,
+        "y": 822.0
+      },
+      {
+        "x": 3295.0,
+        "y": 840.0
+      },
+      {
+        "x": 4560.0,
+        "y": 840.0
+      }
+    ]
+  },
+  "platforms": [],
+  "dust_fx": {
+    "path": "assets/maps/teinan_riverbank/fx/ground_dust.png",
+    "res_path": "res://assets/maps/teinan_riverbank/fx/ground_dust.png",
+    "web_path": "/assets/maps/teinan_riverbank/fx/ground_dust.png",
+    "sha256": "b79c54607db8fa50c7c249d691fd7fe2c34d33e3d508e14afda0cb2099d6870c",
+    "frame_size_1x_px": [
+      32,
+      20
+    ],
+    "frame_count": 6,
+    "tick_hz": 60,
+    "ticks_per_frame": 3,
+    "scale": 2.0,
+    "anchor_1x_px": [
+      16,
+      17
+    ]
+  },
+  "interactive_water": {
+    "enabled": false
+  },
+  "contact_shadow": {
+    "enabled": true,
+    "max_height_px": 320,
+    "min_half_w_px": 18,
+    "outer_rgba": [
+      18,
+      28,
+      16,
+      60
+    ],
+    "inner_rgba": [
+      12,
+      20,
+      10,
+      85
+    ]
+  }
+}

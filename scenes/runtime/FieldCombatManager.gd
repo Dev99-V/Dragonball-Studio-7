@@ -223,6 +223,7 @@ var player_hit_flash_s: float = 0.0
 var player_hit_shake_s: float = 0.0
 var hit_impacts: Array[Dictionary] = []
 var floating_texts: Array[Dictionary] = []
+var _deferred_web_spawn_queue: Array[Dictionary] = []
 var _explosion_nodes: Array[AnimatedSprite2D] = []
 var _fx_frames_cache: Dictionary = {}
 
@@ -292,6 +293,7 @@ func reset_hero_combat_state(clear_marks: bool = true) -> void:
 
 func clear_all() -> void:
 	active = false
+	_deferred_web_spawn_queue.clear()
 	reset_hero_combat_state(false)
 	for s in _get_combat_slots():
 		var n := s.get("node") as Node2D
@@ -474,9 +476,6 @@ func start_field(spawn_player_immediately: bool = false, spawn_monsters: bool = 
 			{"id": "g5", "cid": "dilophosaurus", "x": 5180.0, "zmin": 4790.0, "zmax": 5500.0},
 			{"id": "g6", "cid": "spinosaurus", "x": 5960.0, "zmin": 5610.0, "zmax": 6310.0},
 		]
-		for gd in ground_defs:
-			_create_and_spawn_slot(gd, false)
-
 		# One flying monster above each ground slot and lower plateau.
 		var flying_defs := [
 			{"id": "f0", "cid": "bat_chiroptera", "x": 330.0, "y": 240.0, "zmin": -190.0, "zmax": 855.0},
@@ -487,8 +486,17 @@ func start_field(spawn_player_immediately: bool = false, spawn_monsters: bool = 
 			{"id": "f5", "cid": "floating_camera", "x": 5180.0, "y": 300.0, "zmin": 4740.0, "zmax": 5560.0},
 			{"id": "f6", "cid": "bat_chiroptera", "x": 5960.0, "y": 320.0, "zmin": 5560.0, "zmax": 6360.0},
 		]
+		var defer_offscreen_web := (OS.get_name() == "Web" and DisplayServer.get_name() != "headless")
+		for gd in ground_defs:
+			if defer_offscreen_web and float(gd["x"]) > 1200.0:
+				_deferred_web_spawn_queue.append({"spec": gd, "is_flying": false})
+			else:
+				_create_and_spawn_slot(gd, false)
 		for fd in flying_defs:
-			_create_and_spawn_slot(fd, true)
+			if defer_offscreen_web and float(fd["x"]) > 1200.0:
+				_deferred_web_spawn_queue.append({"spec": fd, "is_flying": true})
+			else:
+				_create_and_spawn_slot(fd, true)
 
 		_flying_rotation_idx = 1 # Continue Bat/Ptera/Camera rotation after 7 initial flying slots.
 	refresh_pointer_valid()
@@ -656,6 +664,10 @@ func _spawn_slot_monster(slot: Dictionary, cid: String) -> void:
 func step(delta: float) -> void:
 	if not active or delta <= 0.0:
 		return
+	if not _deferred_web_spawn_queue.is_empty():
+		var next_spawn: Dictionary = _deferred_web_spawn_queue.pop_front()
+		_create_and_spawn_slot(next_spawn["spec"] as Dictionary, bool(next_spawn["is_flying"]))
+		refresh_pointer_valid()
 	_sim_time_s += delta
 	if _local_hp_grace_s > 0.0:
 		_local_hp_grace_s = maxf(0.0, _local_hp_grace_s - delta)

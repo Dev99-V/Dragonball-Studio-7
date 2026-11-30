@@ -1,6 +1,6 @@
 {
   "schema": "dr7-studio.state.v1",
-  "updated_at": "2026-11-28T09:15:01Z",
+  "updated_at": "2026-11-30T08:18:44Z",
   "project": {
     "name": "DR7-Studio — Dragon Ball 2D",
     "version": "0.20.0",
@@ -184,9 +184,9 @@
     "version_file": "VERSION"
   },
   "current_focus": {
-    "active_task_id": "TASK-RELEASE-v0.20.0-TEINAN-SLOPE-MIST-V9",
-    "status": "completed",
-    "summary": "Hoàn thiện hoạt ảnh sương mù Sườn núi Teinan v9 (điểm nối thác–sông + 2 mặt bên hông vách đá, flowmap 2 pha C∞ không khựng vòng lặp), dọn file nháp dư, đồng bộ SemVer v0.20.0, chạy full kiểm thử, build lại client và đẩy CI/CD lên main.",
+    "active_task_id": "TASK-RIVERBANK-REDLINE-GROUND-AND-WEB-SPEED-V2",
+    "status": "done",
+    "summary": "Applied Owner red-line organic floor_profile + hybrid steep-cliff blocking on teinan_riverbank and optimized Web Sân Tập boot speed without breaking asset structure (CacheStorage dr7-godot-hash-v1 0MB reload, deferred Tab-1 PNGs 10.96MB->0MB, instant iframe boot, lazy Shenron atlas, progressive Web mob spawn); verified in real Chromium + OpenGL3 + ./loop.sh test exit 0",
     "next_steps_summary": [
       "v0.20.0 (K70E Thermal Optimization + Núi Teinan <-> Sườn núi Teinan v9 với hoạt ảnh sương thác & 2 vách đá + Shenron layer fix) đã chốt chính thức và đồng bộ CI/CD 4 nền tảng."
     ],
@@ -1551,6 +1551,36 @@
       "timestamp": "2026-11-28T09:15:01Z",
       "status": "completed",
       "summary": "Hoàn thiện hoạt ảnh sương mù Sườn núi Teinan v9 (điểm nối thác–sông + 2 mặt bên hông vách đá, flowmap 2 pha C∞ không khựng vòng lặp), dọn file nháp dư, đồng bộ SemVer v0.20.0, chạy full kiểm thử, build lại client và đẩy CI/CD lên main."
+    },
+    {
+      "id": "TASK-FIX-TEINAN-CAMERA-VERTICAL-SMOOTH",
+      "timestamp": "2026-11-30T02:37:34Z",
+      "status": "completed",
+      "summary": "Sửa triệt để lỗi giật khung hình khi bay lên và rơi xuống trên Sườn núi Teinan: xóa bước nhảy gián đoạn 36px tại raw_ty < cfg_min_y - 36 trong ArenaSandbox._update_follow_camera(), bổ sung mở rộng mượt lên bầu trời (sky_follow_ratio=0.65) + giảm chấn lò xo tới hạn C2 (omega=15.0) chạy sau field_manager.step(delta), thêm test chống hồi quy 9.10g, ghi LRN-160 và đồng bộ bản export Godot Web (build/web/index.pck; APK chờ Android SDK / CI)."
+    },
+    {
+      "id": "TASK-DEMO-TEINAN-RIVERBANK-V1",
+      "timestamp": "2026-11-30T05:47:46Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Dựng demo v1 bản đồ Bờ sông Teinan (teinan_riverbank, 4800x1350) qua Codex CLI (0d API): nửa trái bảo toàn ảnh gốc + vẽ lại cây to tán xanh dương có lá rụng quanh gốc tại mũi tên vàng + đồng hoa trắng ven bờ + 4 chuyển bậc đá-cỏ theo đường xanh dương; nửa phải nối liền mạch không vết ghép, hạ 2 bậc xuống nền đất lát phiến đá + đá tảng + cây bóng mát chuyển tiếp sang mép trái map kế tiếp (8fb31026...jpg). Tổng 6 bậc rắn 2 chiều (<=92px vừa tầm nhảy chạm đơn), nối cổng 2 chiều Sườn núi Teinan <-> Bờ sông Teinan, thêm dropdown chọn nhanh map trên Sân Tập, 0 quái, pass 100% ./loop.sh test và đồng bộ 1:1 Godot Web (build/web/index.pck SHA256 9f3d6eae8380...) tại localhost:8080 chờ Owner Human Test."
+    },
+    {
+      "id": "TASK-DEMO-TEINAN-RIVERBANK-V2-ORGANIC",
+      "timestamp": "2026-11-30T06:39:37Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Cập nhật Hiến pháp AGENTS.md Điều 7.6 (23,893<=24,000B) + lưu mẫu chuẩn docs/art-standards/teinan-slope-terrain-reference.png (cấm tile khối đất vuông góc kiểu cũ, bắt buộc địa hình mềm mại tự nhiên theo Sườn núi Teinan cho mọi map về sau); dựng lại Demo v2 Bờ sông Teinan (4800x1350, SHA256 1161996b3b30...) qua Codex CLI (0d) + bước liền mạch vùng nối (0% vết cắt), giữ trọn cây to xanh dương + lá rụng + đồng hoa trắng + nền đất lát phiến đá nối sang 8fb31026...jpg, 6 bậc mềm mại 2 chiều (765->838->752->838->746->782->836, <=92px < 100px nhảy chạm đơn), ghi LRN-161, pass 100% ./loop.sh test và đồng bộ 1:1 Godot Web (index.pck SHA256 d5742d93a7c2...) tại localhost:8080 chờ Owner Human Test."
+    },
+    {
+      "id": "TASK-OPT-WEB-BOOT-LOAD-SPEED",
+      "timestamp": "2026-11-30T07:26:19Z",
+      "status": "completed",
+      "summary": "Tối ưu tốc độ tải đầu vào Sân Tập không vỡ cấu trúc asset (LRN-162): chỉ chuyển 10 file .import nền map vẽ tay sang Lossy WebP Q=0.90 (giữ nguyên 100% file nguồn & Lossless cho toàn bộ nhân vật pixel, item, FX, cây cắt alpha, tileset), thêm .gdignore cho docs/&work/, lọc file mẫu gốc & icon iOS khỏi preset không phải iOS trong export_presets.cfg, pre-gzip index.wasm.gz và tách cache hash-keyed ?v=<wasm_ver> vs ?v=<pck_ver> trong server.py & loop.sh. Tổng tải lần đầu giảm 105.17 MB -> 40.83 MB (-61.2%: index.pck 67.49 -> 31.06 MB, index.wasm 37.68 -> 9.77 MB gzip), F5 lặp 0 MB; pass 100% ./loop.sh test và đối chiếu OpenGL3."
+    },
+    {
+      "id": "TASK-RIVERBANK-REDLINE-GROUND-AND-WEB-SPEED-V2",
+      "timestamp": "2026-11-30T08:18:44Z",
+      "status": "done",
+      "summary": "Applied Owner red-line organic floor_profile + hybrid steep-cliff blocking on teinan_riverbank and optimized Web Sân Tập boot speed without breaking asset structure (CacheStorage dr7-godot-hash-v1 0MB reload, deferred Tab-1 PNGs 10.96MB->0MB, instant iframe boot, lazy Shenron atlas, progressive Web mob spawn); verified in real Chromium + OpenGL3 + ./loop.sh test exit 0"
     }
   ],
   "quick_resume_commands": [
@@ -1926,5 +1956,5 @@
     "owner_approved": true,
     "floating_camera_in_roster": true
   },
-  "last_updated_utc": "2026-11-28T09:15:01Z"
+  "last_updated_utc": "2026-11-30T08:18:44Z"
 }
