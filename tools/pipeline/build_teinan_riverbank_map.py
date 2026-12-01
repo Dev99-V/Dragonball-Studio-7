@@ -41,8 +41,8 @@ TILE_PX = 32
 GAMEPLAY_SCALE = 2.0
 BASE_GROUND_Y = 755  # iy = 965 (cleanly seated on top of Deck 0 sunlit grass cushion & fallen blue leaves)
 
-# Exact pixel-measured continuous organic ground contour matching Owner's two red-line reference screenshots:
-# - Screenshot 2026-11-30 143752.png: Knoll #1 top green grass cushion (wx=530..742, wy=708)
+# Exact pixel-measured continuous organic ground contour matching Owner's red-line reference screenshots:
+# - Screenshot 2026-12-01 114037.png: Knoll #1 full rounded grass mound top (wx=494..793, wy=726->718->715->714->710->714->720->733, max slope 0.565 <= 0.65)
 # - Screenshot 2026-11-30 143818.png: Deck 4 curved grass ridge (wx=1937..2431, wy=696->666->669)
 #   -> gentle walkable shoulder (wx=2431..2616, wy=669->745, slope=0.41)
 #   -> Deck 5 sandy-grass terrace (wx=2616..3172, wy=745->736->745)
@@ -51,10 +51,16 @@ FLOOR_PROFILE = [
     {"x": -240.0, "y": 755.0},
     {"x": 108.0, "y": 755.0},
     {"x": 148.0, "y": 836.0},
-    {"x": 478.0, "y": 836.0},
-    {"x": 530.0, "y": 708.0},
-    {"x": 742.0, "y": 708.0},
-    {"x": 802.0, "y": 836.0},
+    {"x": 450.0, "y": 836.0},
+    {"x": 494.0, "y": 726.0},
+    {"x": 524.0, "y": 718.0},
+    {"x": 555.0, "y": 715.0},
+    {"x": 625.0, "y": 714.0},
+    {"x": 690.0, "y": 710.0},
+    {"x": 740.0, "y": 714.0},
+    {"x": 770.0, "y": 720.0},
+    {"x": 793.0, "y": 733.0},
+    {"x": 835.0, "y": 836.0},
     {"x": 1760.0, "y": 836.0},
     {"x": 1815.0, "y": 706.0},
     {"x": 1937.0, "y": 696.0},
@@ -77,8 +83,8 @@ FLOOR_PROFILE = [
 # Reference step markers (synced with the steep boulder faces in FLOOR_PROFILE for tools/UI parity)
 STEPS = [
     {"drop_x": 108, "wall_x": 148, "drop_y": 81},    # Deck 0 (755) -> Deck 1 (836, +81px)
-    {"drop_x": 478, "wall_x": 530, "drop_y": -47},   # Deck 1 (836) -> Knoll #1 (708, -128px)
-    {"drop_x": 742, "wall_x": 802, "drop_y": 81},    # Knoll #1 (708) -> Deck 3 (836, +128px)
+    {"drop_x": 450, "wall_x": 494, "drop_y": -29},   # Deck 1 (836) -> Knoll #1 left rim (726, -110px)
+    {"drop_x": 793, "wall_x": 835, "drop_y": 81},    # Knoll #1 right rim (733) -> Deck 3 (836, +103px)
     {"drop_x": 1760, "wall_x": 1815, "drop_y": -49}, # Deck 3 (836) -> Deck 4 (706->666, -130px)
     {"drop_x": 2431, "wall_x": 2616, "drop_y": -10}, # Deck 4 (669) -> Deck 5 (745, +76px gentle ramp)
     {"drop_x": 3172, "wall_x": 3235, "drop_y": 85},  # Deck 5 (745) -> Deck 6 (840, +95px)
@@ -275,13 +281,11 @@ def main() -> None:
                 "facing_left": True,
             },
             "right": {
-                "target_map_id": "",
-                "target_display_name": "Khu vực tiếp theo",
-                "pending_next_map": True,
-                "pending_notice": "◆ Khu vực tiếp theo sắp mở (chờ kết nối Map 4)!",
+                "target_map_id": "city_outskirts",
+                "target_display_name": "Ngoại ô thành phố",
                 "portal_width_px": 26.0,
-                "portal_height_px": 185.0,
-                "spawn_x": 0.0,
+                "portal_height_px": 196.0,
+                "spawn_x": -120.0,
                 "facing_left": False,
             },
         },
@@ -310,8 +314,8 @@ def main() -> None:
             "render_rect_px": [0, 0, 1920, 1080],
             "fit_mode": "cover_16_9",
             "extended_map": {
-                "approved_by_owner": False,
-                "demo_status": "demo_v2_organic_soft_terrain_pending_owner_human_test",
+                "approved_by_owner": True,
+                "demo_status": "approved_official",
                 "background_path": ext_path.relative_to(ROOT).as_posix(),
                 "background_res_path": f"res://{ext_path.relative_to(ROOT).as_posix()}",
                 "background_web_path": "/" + ext_path.relative_to(ROOT).as_posix(),

@@ -4,7 +4,11 @@ const UtilityAIScript := preload("res://scenes/UtilityAIController.gd")
 const OverheadBarsDrawScript := preload("res://scenes/runtime/OverheadBarsDraw.gd")
 
 
+var _failed: bool = false
+
+
 func fail(msg: String) -> void:
+	_failed = true
 	printerr("[FAIL] " + msg)
 	quit(1)
 
@@ -1494,6 +1498,21 @@ func run_test() -> void:
 		fail("Colliding player & enemy skill projectiles must trigger a 'clash' impact + explosion FX")
 		return
 
+	await _test_boss_and_net_contracts(arena, fm)
+	if _failed:
+		return
+	await _test_songoku_phase1_and_2(arena)
+	if _failed:
+		return
+
+	var verified_roster_count: int = arena.roster_characters.size()
+	arena.queue_free()
+	await process_frame
+	print("[OK] Godot 4 ArenaSandbox 1920x1080 1:1 parity + Utility AI + Son Goku Phase 1 + %d characters PASSED!" % verified_roster_count)
+	quit(0)
+
+
+func _test_boss_and_net_contracts(arena: Node2D, fm: Object) -> void:
 	# === BOSS MAP DRUM EVENT TESTS ===
 	# 1) 5' initial timer must pause/reset while no Hero exists in map, then spawn after 300s with Hero present.
 	arena.set_field_hero_visible(false)
@@ -1727,6 +1746,8 @@ func run_test() -> void:
 		fail("WebSocketTransport must emit disconnected('handshake_failed') when closed during connecting, got %s" % str(disc_reasons))
 		return
 
+
+func _test_songoku_phase1_and_2(arena: Node2D) -> void:
 	# Phase 1 regression checks (alpha-login-cloudflare-handoff.md):
 	# (A) Drum Field Mode Mana & queued power_up overwritten by teleport / repeated input
 	arena.enable_field_mode(true, false)
@@ -2810,6 +2831,10 @@ func run_test() -> void:
 	gnd_slot_v106["alive"] = true
 	arena.set_hero_auto_battle(false)
 
+	await _test_hud_and_bug_regressions(arena, p1_fm, goku)
+
+
+func _test_hud_and_bug_regressions(arena: Node2D, p1_fm: Object, goku: Node2D) -> void:
 	# v10.6+ HUD & Sân Tập regression tests (Section 3 of docs/songoku-v10-6-upgrade-handoff.md)
 	# 1) KI bar thickness reduced 40% (9.0 -> 5.4) & Shield-break icon radius equals Peace/Combat icon radius (7.5)
 	if absf(OverheadBarsDrawScript.KI_BAR_WIDTH - 5.4) > 0.01 or absf(OverheadBarsDrawScript.STATE_ICON_RADIUS - 7.5) > 0.01:
@@ -2873,6 +2898,7 @@ func run_test() -> void:
 		return
 	arena.set_sandbox_map_id("rocky_plateau")
 	# 5) Simultaneous multi-touch: holding Joystick while pressing skill button works independently
+	var MobilePadScriptV106 := preload("res://scenes/runtime/MobileActionPad.gd")
 	var pad_mt := MobilePadScriptV106.new() as Control
 	root.add_child(pad_mt)
 	pad_mt.configure_for_character("songoku", PackedStringArray(["idle_ssj", "kame_ground_horiz", "atomic_ground", "energy_recover"]), false)
@@ -2955,8 +2981,22 @@ func run_test() -> void:
 		return
 	p1_fm.sync_from_zone_snapshot({}, {}, "uid_vinh")
 
-	var verified_roster_count: int = arena.roster_characters.size()
-	arena.queue_free()
-	await process_frame
-	print("[OK] Godot 4 ArenaSandbox 1920x1080 1:1 parity + Utility AI + Son Goku Phase 1 + %d characters PASSED!" % verified_roster_count)
-	quit(0)
+	# 9) Bug L5a regression: authoritative server death during _local_hp_grace_s > 0 must NOT be swallowed!
+	p1_fm.player_dead = false
+	p1_fm.player_hp = 500.0
+	p1_fm._last_srv_local_hp = 500.0
+	p1_fm._local_hp_grace_s = 0.8
+	p1_fm.sync_from_zone_snapshot({
+		"uid_vinh": {"id": "uid_vinh", "hp": 0.0, "mana": 0.0, "alive": false}
+	}, {}, "uid_vinh")
+	if not p1_fm.player_dead or p1_fm.player_hp > 0.01:
+		fail("Bug L5a: server authoritative death during local HP grace window must kill local player immediately (dead=%s hp=%.1f)" % [str(p1_fm.player_dead), p1_fm.player_hp])
+		return
+	p1_fm.player_dead = false
+	p1_fm.player_hp = p1_fm.player_max_hp
+
+	# 10) Bug L6a/L6c regression: uphill cliff step_wall_x_at_y & terrain_blocks_segment use exact upper_y/lower_y
+	var uphill_spec := {"drop_x": 1000.0, "wall_x": 1080.0, "upper_y": 900.0, "lower_y": 780.0}
+	if absf(arena._step_wall_x_at_y(uphill_spec, 780.0) - 1080.0) > 0.1 or absf(arena._step_wall_x_at_y(uphill_spec, 900.0) - 1000.0) > 0.1:
+		fail("Bug L6b: _step_wall_x_at_y must handle uphill steps symmetrically")
+		return

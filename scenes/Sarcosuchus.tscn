@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/TasmanianFighter2D.gd" id="1_fighter"]
 [ext_resource type="SpriteFrames" path="res://assets/sarcosuchus/godot_bundle/godot/sarcosuchus.tres" id="2_frames"]
-[ext_resource type="Script" path="res://tests/SkillAnimator2D.gd" id="3_anim"]
+[ext_resource type="Script" path="res://scenes/SkillAnimator2D.gd" id="3_anim"]
 
 [node name="Sarcosuchus" type="Node2D"]
 script = ExtResource("1_fighter")

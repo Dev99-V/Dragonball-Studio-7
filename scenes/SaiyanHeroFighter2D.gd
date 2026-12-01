@@ -20,6 +20,8 @@ extends CharacterFighter2D
 signal hero_state_changed()
 signal combat_state_entered()
 
+const CombatBalanceRegistryScript := preload("res://scenes/runtime/CombatBalanceRegistry.gd")
+
 const COMBO_CLIPS: Array[String] = [
 	"attack_light",  # 10. tấn công thường 1 (Light 10-20 per hit frame)
 	"attack_2",      # 11. đánh thường 2 (Light 10-20 per hit frame)
@@ -156,12 +158,16 @@ func is_hero_songoku() -> bool:
 	return true
 
 
+func get_hero_balance_id() -> String:
+	return "songoku"
+
+
 func get_flight_speed_px_s() -> float:
-	return FLIGHT_SPEED_PX_S
+	return CombatBalanceRegistryScript.get_movement_stat(get_hero_balance_id(), "flight_speed_px_s", FLIGHT_SPEED_PX_S)
 
 
 func get_combo_link_cooldown_s() -> float:
-	return COMBO_LINK_COOLDOWN_S
+	return CombatBalanceRegistryScript.get_movement_stat(get_hero_balance_id(), "combo_link_cooldown_s", COMBO_LINK_COOLDOWN_S)
 
 
 func is_in_combat() -> bool:
@@ -271,15 +277,21 @@ func get_current_combo_clip() -> String:
 
 
 func roll_strike_damage(is_heavy: bool, is_gold_slash: bool = false) -> Dictionary:
-	## Owner v4 damage table:
+	## Owner v4 damage table (loaded via CombatBalanceRegistry SSOT with exact defaults):
 	## - Light strike: random continuous 10..20 (10 normal, 20 crit!)
-	## - Heavy strike: 50; penultimate gold slash frame (#13 of attack_6) = 60!
+	## - Heavy strike: 50; penultimate gold slash frame (#13 of attack_6) / finisher = 60!
+	var hid := get_hero_balance_id()
 	if is_gold_slash:
-		return {"damage": 60.0, "is_crit": true}
+		var fin_skill := "normal_finisher" if hid == "tapion" else "gold_slash"
+		var gs_dmg := CombatBalanceRegistryScript.get_skill_stat(hid, fin_skill, "default_dmg", 60.0)
+		return {"damage": gs_dmg, "is_crit": true}
 	if is_heavy:
-		return {"damage": 50.0, "is_crit": false}
-	var rolled := randi_range(10, 20)
-	return {"damage": float(rolled), "is_crit": (rolled == 20)}
+		var h_dmg := CombatBalanceRegistryScript.get_skill_stat(hid, "normal_heavy", "default_dmg", 50.0)
+		return {"damage": h_dmg, "is_crit": false}
+	var lo := int(round(CombatBalanceRegistryScript.get_skill_stat(hid, "normal_light", "min_dmg", 10.0)))
+	var hi := int(round(CombatBalanceRegistryScript.get_skill_stat(hid, "normal_light", "max_dmg", 20.0)))
+	var rolled := randi_range(mini(lo, hi), maxi(lo, hi))
+	return {"damage": float(rolled), "is_crit": (rolled >= hi)}
 
 
 func pop_next_combo_attack() -> Dictionary:
@@ -586,8 +598,9 @@ func is_barrier_active() -> bool:
 func trigger_barrier() -> bool:
 	if not is_ssj or barrier_cooldown_s > 0.0:
 		return false
-	barrier_timer_s = BARRIER_DURATION_S
-	barrier_cooldown_s = BARRIER_COOLDOWN_S
+	var hid := get_hero_balance_id()
+	barrier_timer_s = CombatBalanceRegistryScript.get_skill_stat(hid, "barrier", "duration_s", BARRIER_DURATION_S)
+	barrier_cooldown_s = CombatBalanceRegistryScript.get_skill_stat(hid, "barrier", "cooldown_s", BARRIER_COOLDOWN_S)
 	enter_combat()
 	hero_state_changed.emit()
 	return true
@@ -596,8 +609,9 @@ func trigger_barrier() -> bool:
 func trigger_energy_recover(on_ground: bool = true) -> bool:
 	if not is_ssj or recover_cooldown_s > 0.0 or (not on_ground) or flight_state != "ground":
 		return false
-	recover_timer_s = RECOVER_DURATION_S
-	recover_cooldown_s = RECOVER_COOLDOWN_S
+	var hid := get_hero_balance_id()
+	recover_timer_s = CombatBalanceRegistryScript.get_skill_stat(hid, "energy_recover", "duration_s", RECOVER_DURATION_S)
+	recover_cooldown_s = CombatBalanceRegistryScript.get_skill_stat(hid, "energy_recover", "cooldown_s", RECOVER_COOLDOWN_S)
 	hover_timer_s = 0.0
 	hero_state_changed.emit()
 	return true
@@ -606,7 +620,7 @@ func trigger_energy_recover(on_ground: bool = true) -> bool:
 func trigger_flurry_kick() -> bool:
 	if not is_ssj or flurry_cooldown_s > 0.0:
 		return false
-	flurry_cooldown_s = FLURRY_KICK_COOLDOWN_S
+	flurry_cooldown_s = CombatBalanceRegistryScript.get_skill_stat(get_hero_balance_id(), "flurry_kick", "cooldown_s", FLURRY_KICK_COOLDOWN_S)
 	enter_combat()
 	if is_airborne_flight():
 		hover_timer_s = HOVER_TIMEOUT_S
@@ -617,7 +631,7 @@ func trigger_flurry_kick() -> bool:
 func trigger_atomic_blast() -> bool:
 	if not is_ssj or atomic_cooldown_s > 0.0:
 		return false
-	atomic_cooldown_s = ATOMIC_COOLDOWN_S
+	atomic_cooldown_s = CombatBalanceRegistryScript.get_skill_stat(get_hero_balance_id(), "atomic_blast", "cooldown_s", ATOMIC_COOLDOWN_S)
 	enter_combat()
 	if is_airborne_flight():
 		hover_timer_s = HOVER_TIMEOUT_S
@@ -626,9 +640,11 @@ func trigger_atomic_blast() -> bool:
 
 
 func trigger_kamehameha(current_mana: float) -> bool:
-	if not is_ssj or kame_cooldown_s > 0.0 or current_mana + 0.001 < KAME_MANA_COST:
+	var hid := get_hero_balance_id()
+	var k_cost := CombatBalanceRegistryScript.get_skill_stat(hid, "kamehameha", "mana_cost", KAME_MANA_COST)
+	if not is_ssj or kame_cooldown_s > 0.0 or current_mana + 0.001 < k_cost:
 		return false
-	kame_cooldown_s = 1.5
+	kame_cooldown_s = CombatBalanceRegistryScript.get_skill_stat(hid, "kamehameha", "cooldown_s", 1.5)
 	enter_combat()
 	if is_airborne_flight():
 		hover_timer_s = HOVER_TIMEOUT_S
@@ -641,9 +657,11 @@ func is_genki_cc_immune() -> bool:
 
 
 func trigger_genki(current_mana: float, is_airborne_now: bool) -> bool:
-	if not is_ssj or not is_airborne_now or genki_casting or genki_cooldown_s > 0.0 or current_mana + 0.001 < GENKI_MANA_COST:
+	var hid := get_hero_balance_id()
+	var g_cost := CombatBalanceRegistryScript.get_skill_stat(hid, "genki", "mana_cost", GENKI_MANA_COST)
+	if not is_ssj or not is_airborne_now or genki_casting or genki_cooldown_s > 0.0 or current_mana + 0.001 < g_cost:
 		return false
-	genki_cooldown_s = GENKI_COOLDOWN_S
+	genki_cooldown_s = CombatBalanceRegistryScript.get_skill_stat(hid, "genki", "cooldown_s", GENKI_COOLDOWN_S)
 	genki_casting = true
 	flight_state = "hovering"
 	hover_timer_s = HOVER_TIMEOUT_S

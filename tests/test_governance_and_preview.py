@@ -24,6 +24,11 @@ class GovernanceAndPreviewTests(unittest.TestCase):
         self.assertTrue(agents_md.is_file(), "Single canonical AGENTS.md must exist for AGY CLI & OpenAI Codex")
         self.assertFalse(agents_md.is_symlink(), "AGENTS.md must be a standalone file, not a dangling symlink")
         self.assertLessEqual(agents_md.stat().st_size, 24000, "Must fit AGY CLI 24KB inline rule limit")
+        pipelines_md = REPO_ROOT / "pipelines.md"
+        self.assertTrue(pipelines_md.is_file(), "Operational handbook pipelines.md must exist alongside AGENTS.md")
+        ptxt = pipelines_md.read_text(encoding="utf-8")
+        for ptag in ("[PIPE-ASSET]", "[PIPE-ITEM]", "[PIPE-MAP]", "[PIPE-TEST]", "[PIPE-CLEANUP]", "[PIPE-PRE-BETA]", "[MODULE-MAP]"):
+            self.assertIn(ptag, ptxt, f"pipelines.md missing mandatory section {ptag}")
 
         text = agents_md.read_text(encoding="utf-8")
         for keyword in (
@@ -184,6 +189,16 @@ class GovernanceAndPreviewTests(unittest.TestCase):
             self.assertGreaterEqual(len(parity["warnings"]), 1, "Empty roster should report readiness warning")
         else:
             for ch in chars:
+                cid = ch["character_id"]
+                self.assertEqual(ch.get("status"), "finalized_owner_approved", cid)
+                self.assertEqual(ch.get("atlas_stage"), "finalized_owner_approved", cid)
+                oa = ch.get("owner_animation_approval")
+                self.assertIsInstance(oa, dict, f"{cid}: owner_animation_approval must be dict")
+                for rk in ("status", "workflow_id", "approval_file", "atlas_sha256"):
+                    self.assertTrue(oa.get(rk), f"{cid}: missing owner_animation_approval.{rk}")
+                prev = oa.get("previous_approval_archive")
+                if isinstance(prev, list):
+                    self.assertEqual(len(prev), len(set(prev)), f"{cid}: duplicate previous_approval_archive")
                 self.assertNotIn("layered_3d_depth", ch["modes"], "Multi-layer mode (Hướng 2) must be removed")
                 self.assertIn("combined_1layer", ch["modes"])
                 self.assertEqual(ch["pixel_sharpness_metrics"]["enclosed_key_pockets"], 0)
@@ -372,14 +387,22 @@ class GovernanceAndPreviewTests(unittest.TestCase):
         self.assertIn("build-all)", loop_txt2)
         self.assertIn("ios-repack)", loop_txt2)
 
-        # Verify motion_quality instant_flip exception (Owner 2026-11-14/19: no mandatory turn for new chars)
+        # Verify motion_quality 5A rule (Owner 2026-11-14/19 / 2026-12-01: no mandatory turn for new chars)
         from motion_quality import assess_motion_quality, REQUIRED_CHECKS
+        self.assertNotIn("perspective_turns", REQUIRED_CHECKS, "New chars must not require perspective_turns by default (5A)")
+        no_turn_new_char_review = {
+            "status": "reviewed_pending_owner",
+            "method": "imagegen_complete_body_keyframes",
+            "atlas_sha256": "abc123",
+            "checks": {k: True for k in REQUIRED_CHECKS},
+        }
+        self.assertTrue(assess_motion_quality(no_turn_new_char_review, "abc123", {})["ok_for_human_test"])
         flip_review = {
             "status": "reviewed_pending_owner",
             "method": "imagegen_complete_body_keyframes",
             "atlas_sha256": "abc123",
-            "checks": {k: (k != "perspective_turns") for k in REQUIRED_CHECKS},
-            "not_applicable_checks": {"perspective_turns": "Instant horizontal flip per AGENTS.md 7.4"},
+            "checks": {**{k: True for k in REQUIRED_CHECKS}, "perspective_turns": False},
+            "not_applicable_checks": {"perspective_turns": "Instant horizontal flip per AGENTS.md 7.1"},
         }
         flip_rc = {"turning": {"method": "instant_flip", "clip": None}}
         self.assertTrue(assess_motion_quality(flip_review, "abc123", flip_rc)["ok_for_human_test"])
@@ -417,6 +440,92 @@ class GovernanceAndPreviewTests(unittest.TestCase):
             preview_server.IOS_IPA_PATH = orig_ipa
             httpd.shutdown()
             httpd.server_close()
+
+
+    def test_character_balance_ssot_and_zip_inclusion(self) -> None:
+        bal_path = REPO_ROOT / "assets" / "config" / "character_balance.json"
+        self.assertTrue(bal_path.is_file(), "Missing SSOT assets/config/character_balance.json")
+        bal = json.loads(bal_path.read_text(encoding="utf-8"))
+        self.assertEqual(bal.get("schema_version"), 1)
+        chars = bal.get("characters", {})
+        roster = json.loads((REPO_ROOT / "assets" / "roster.json").read_text(encoding="utf-8"))
+        for ch in roster.get("characters", []):
+            cid = ch["character_id"]
+            self.assertIn(cid, chars, f"character_balance.json missing roster character '{cid}'")
+            self.assertIn("base_stats", chars[cid])
+            self.assertIn("movement", chars[cid])
+            self.assertIn("skills", chars[cid])
+        self.assertIn("boss_drum", chars)
+        specs = bal.get("action_specs", {})
+        for req_act in (
+            "attack_light", "attack_heavy", "power_up",
+            "goku_light", "goku_heavy", "goku_gold_slash",
+            "flurry_kick", "atomic_blast", "kamehameha", "genki_cast", "genki",
+            "kentaima", "mahasenko", "antamina_cast", "antamina", "bukadai",
+        ):
+            self.assertIn(req_act, specs, f"Missing action_spec '{req_act}'")
+            self.assertIsInstance(specs[req_act].get("allowed_characters"), list)
+        self.assertTrue((REPO_ROOT / "scenes" / "runtime" / "CombatBalanceRegistry.gd").is_file())
+        with zipfile.ZipFile(io.BytesIO(preview_server.build_godot_zip_bytes())) as zf:
+            self.assertIn("assets/config/character_balance.json", set(zf.namelist()))
+
+        # Verify dynamic future-character auto-sync in load_character_balance()
+        future_roster = {
+            "characters": [
+                {
+                    "character_id": "future_vegeta_test",
+                    "display_name": "Vegeta Future",
+                    "faction": "z_fighters",
+                    "present_clips": ["idle", "walk", "attack_light", "power_up"],
+                    "render_contract": {"locomotion": {"kind": "ground", "default_scale": 1.0, "speed_px_per_second": 210}},
+                }
+            ]
+        }
+        merged = preview_server.load_character_balance(roster_doc=future_roster)
+        self.assertIn("future_vegeta_test", merged["characters"])
+        self.assertTrue(merged["characters"]["future_vegeta_test"].get("auto_synced_from_roster"))
+        self.assertEqual(merged["characters"]["future_vegeta_test"]["movement"]["walk_speed_px_s"], 210.0)
+        self.assertTrue(merged["balance_sha256"])
+
+        # Verify live HTTP /api/character-balance and /static/* endpoints
+        import http.server
+        import threading
+        import urllib.request
+        httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), preview_server.PreviewHandler)
+        port = httpd.server_address[1]
+        th = threading.Thread(target=httpd.serve_forever, daemon=True)
+        th.start()
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/character-balance", timeout=5) as resp:
+                self.assertEqual(resp.status, 200)
+                cb_doc = json.loads(resp.read().decode("utf-8"))
+            self.assertGreaterEqual(cb_doc["total_characters"], 14)
+            self.assertIn("songoku", cb_doc["characters"])
+            self.assertIn("tapion", cb_doc["characters"])
+            self.assertIn("boss_drum", cb_doc["characters"])
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/static/balance_panel.js", timeout=5) as resp2:
+                self.assertEqual(resp2.status, 200)
+                self.assertIn(b"DR7-BALANCE-SPEC", resp2.read())
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+
+        # Verify ZERO balance-tuning UI was injected into Godot scenes (Owner rule: avoid UI overflow inside Godot Web)
+        for gd_file in (REPO_ROOT / "scenes").rglob("*.gd"):
+            txt = gd_file.read_text(encoding="utf-8", errors="ignore")
+            self.assertNotIn("DR7-BALANCE-SPEC", txt, f"Balance export UI must stay on Localhost Tab 3, not {gd_file}")
+
+    def test_cloudflare_worker_do_parity_and_anticheat(self) -> None:
+        import shutil
+        node = shutil.which("node")
+        self.assertIsNotNone(node, "Node.js is required to verify worker.js parity")
+        res = subprocess.run(
+            [node, str(REPO_ROOT / "tests" / "test_worker_do_parity.mjs")],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res.returncode, 0, msg=f"worker.js DO parity failed:\n{res.stdout}\n{res.stderr}")
 
 
 if __name__ == "__main__":

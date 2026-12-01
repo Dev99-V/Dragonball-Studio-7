@@ -7,6 +7,8 @@ extends SceneTree
 ##   Mana enforcement, terrain LOS, zone switching, and monotonic snapshot ticks across reconnects.
 
 const STAGE_JSON_PATH := "res://assets/maps/rocky_plateau/arena-stage.json"
+const BALANCE_JSON_PATH := "res://assets/config/character_balance.json"
+const WorldMapRegistryScript := preload("res://scenes/runtime/WorldMapRegistry.gd")
 const SNAPSHOT_INTERVAL_S := 0.05 # 20 Hz
 const MAX_ZONES_PER_MAP := 20
 const PLAYER_MAX_HP := 1500.0
@@ -85,10 +87,18 @@ var _stage_left_x: float = -240.0
 var _stage_right_x: float = 6360.0
 var _stage_ground_y: float = 840.0
 var _stage_steps: Array[Dictionary] = []
+var _maps_geo: Dictionary = {}
+var _action_specs: Dictionary = {}
+var _monster_hp_by_cid: Dictionary = {}
+var _player_max_hp: float = PLAYER_MAX_HP
+var _player_max_mana: float = PLAYER_MAX_MANA
+var _player_respawn_s: float = PLAYER_RESPAWN_S
+var _monster_respawn_s: float = MONSTER_RESPAWN_S
 
 
 func _init() -> void:
 	_parse_args()
+	_load_balance_config()
 	_load_stage_geometry()
 	var err := tcp_server.listen(bind_port, bind_host)
 	if err != OK:
@@ -127,7 +137,53 @@ func _parse_args() -> void:
 		i += 1
 
 
+func _load_balance_config() -> void:
+	_action_specs = ACTION_SPECS.duplicate(true)
+	_monster_hp_by_cid.clear()
+	_player_max_hp = PLAYER_MAX_HP
+	_player_max_mana = PLAYER_MAX_MANA
+	_player_respawn_s = PLAYER_RESPAWN_S
+	_monster_respawn_s = MONSTER_RESPAWN_S
+	if not FileAccess.file_exists(BALANCE_JSON_PATH):
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(BALANCE_JSON_PATH))
+	if not (parsed is Dictionary):
+		return
+	var g: Variant = parsed.get("global", {})
+	if g is Dictionary:
+		_player_respawn_s = float(g.get("player_respawn_s", PLAYER_RESPAWN_S))
+		_monster_respawn_s = float(g.get("monster_respawn_s", MONSTER_RESPAWN_S))
+	var specs: Variant = parsed.get("action_specs", {})
+	if specs is Dictionary and not specs.is_empty():
+		_action_specs = specs.duplicate(true)
+	var chars: Variant = parsed.get("characters", {})
+	if chars is Dictionary:
+		var goku_c: Variant = chars.get("songoku", {})
+		if goku_c is Dictionary:
+			var gb: Variant = goku_c.get("base_stats", {})
+			if gb is Dictionary:
+				_player_max_hp = float(gb.get("max_hp", PLAYER_MAX_HP))
+				_player_max_mana = float(gb.get("max_mana", PLAYER_MAX_MANA))
+		for cid_k in chars.keys():
+			var c_val: Variant = chars[cid_k]
+			if c_val is Dictionary:
+				var cb: Variant = c_val.get("base_stats", {})
+				if cb is Dictionary and cb.has("max_hp"):
+					_monster_hp_by_cid[str(cid_k)] = float(cb["max_hp"])
+
+
 func _load_stage_geometry() -> void:
+	_maps_geo = WorldMapRegistryScript.load_all_server_map_geometries()
+	var def_geo := _get_map_geo("rocky_plateau")
+	if not def_geo.is_empty():
+		_stage_left_x = float(def_geo.get("left_x", -240.0))
+		_stage_right_x = float(def_geo.get("right_x", 6360.0))
+		_stage_ground_y = float(def_geo.get("ground_y", 840.0))
+		_stage_steps.clear()
+		for sp in def_geo.get("specs", []):
+			if sp is Dictionary:
+				_stage_steps.append(sp)
+		return
 	if not FileAccess.file_exists(STAGE_JSON_PATH):
 		return
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(STAGE_JSON_PATH))
@@ -153,169 +209,35 @@ func _load_stage_geometry() -> void:
 			prev_y = lower_y
 
 
+func _get_map_geo(map_id: String) -> Dictionary:
+	var key := map_id.strip_edges()
+	if _maps_geo.has(key):
+		return _maps_geo[key]
+	if _maps_geo.has("rocky_plateau"):
+		return _maps_geo["rocky_plateau"]
+	return {}
+
+
 func _terrain_surface_y_at(world_x: float) -> float:
-	var prev_y := _stage_ground_y
-	for spec in _stage_steps:
-		var drop_x := float(spec["drop_x"])
-		var wall_x := float(spec["wall_x"])
-		var lower_y := float(spec["lower_y"])
-		if world_x <= drop_x:
-			return prev_y
-		if world_x < wall_x and wall_x > drop_x:
-			return lerpf(prev_y, lower_y, (world_x - drop_x) / (wall_x - drop_x))
-		prev_y = lower_y
-	return prev_y
+	return _terrain_surface_y_for_map("rocky_plateau", world_x)
 
 
 func _terrain_blocks_segment(from_pos: Vector2, to_pos: Vector2) -> bool:
-	if from_pos.y > _terrain_surface_y_at(from_pos.x) + 0.001:
-		return true
-	if to_pos.y >= _terrain_surface_y_at(to_pos.x):
-		return true
-	var dx := to_pos.x - from_pos.x
-	if absf(dx) <= 0.0001:
-		return maxf(from_pos.y, to_pos.y) >= _terrain_surface_y_at(from_pos.x)
-	var min_sx := minf(from_pos.x, to_pos.x)
-	var max_sx := maxf(from_pos.x, to_pos.x)
-	for spec in _stage_steps:
-		var drop_x := float(spec["drop_x"])
-		var wall_x := float(spec["wall_x"])
-		if drop_x > min_sx and drop_x < max_sx:
-			if lerpf(from_pos.y, to_pos.y, (drop_x - from_pos.x) / dx) >= float(spec["upper_y"]):
-				return true
-		if wall_x > min_sx and wall_x < max_sx:
-			if lerpf(from_pos.y, to_pos.y, (wall_x - from_pos.x) / dx) >= float(spec["lower_y"]):
-				return true
-	return false
-
-
-const CELL_ARENA_FLOOR_PROFILE := [
-	{"x": 0.0, "y": 981.1},
-	{"x": 245.7, "y": 981.1},
-	{"x": 399.7, "y": 935.2},
-	{"x": 2000.3, "y": 935.2},
-	{"x": 2156.1, "y": 977.4},
-	{"x": 2400.0, "y": 977.4},
-]
-
-
-func _cell_arena_surface_y_at(world_x: float) -> float:
-	if world_x <= float(CELL_ARENA_FLOOR_PROFILE[0]["x"]):
-		return float(CELL_ARENA_FLOOR_PROFILE[0]["y"])
-	for i in range(CELL_ARENA_FLOOR_PROFILE.size() - 1):
-		var a: Dictionary = CELL_ARENA_FLOOR_PROFILE[i]
-		var b: Dictionary = CELL_ARENA_FLOOR_PROFILE[i + 1]
-		var ax := float(a["x"])
-		var bx := float(b["x"])
-		if world_x <= bx:
-			var span := maxf(0.0001, bx - ax)
-			return lerpf(float(a["y"]), float(b["y"]), clampf((world_x - ax) / span, 0.0, 1.0))
-	return float(CELL_ARENA_FLOOR_PROFILE[CELL_ARENA_FLOOR_PROFILE.size() - 1]["y"])
-
-
-const TEINAN_SLOPE_STEPS := [
-	{"drop_x": 110.0, "wall_x": 155.0, "upper_y": 515.0, "lower_y": 575.0},
-	{"drop_x": 190.0, "wall_x": 235.0, "upper_y": 575.0, "lower_y": 655.0},
-	{"drop_x": 265.0, "wall_x": 320.0, "upper_y": 655.0, "lower_y": 768.0},
-	{"drop_x": 1425.0, "wall_x": 1480.0, "upper_y": 768.0, "lower_y": 672.0},
-	{"drop_x": 1785.0, "wall_x": 1835.0, "upper_y": 672.0, "lower_y": 612.0},
-	{"drop_x": 2180.0, "wall_x": 2235.0, "upper_y": 612.0, "lower_y": 895.0},
-	{"drop_x": 2945.0, "wall_x": 2995.0, "upper_y": 895.0, "lower_y": 785.0},
-	{"drop_x": 3310.0, "wall_x": 3355.0, "upper_y": 785.0, "lower_y": 678.0},
-	{"drop_x": 3485.0, "wall_x": 3535.0, "upper_y": 678.0, "lower_y": 570.0},
-	{"drop_x": 4075.0, "wall_x": 4120.0, "upper_y": 570.0, "lower_y": 682.0},
-	{"drop_x": 4265.0, "wall_x": 4310.0, "upper_y": 682.0, "lower_y": 792.0},
-]
-
-const TEINAN_RIVERBANK_FLOOR_PROFILE := [
-	{"x": -240.0, "y": 755.0},
-	{"x": 108.0, "y": 755.0},
-	{"x": 148.0, "y": 836.0},
-	{"x": 478.0, "y": 836.0},
-	{"x": 530.0, "y": 708.0},
-	{"x": 742.0, "y": 708.0},
-	{"x": 802.0, "y": 836.0},
-	{"x": 1760.0, "y": 836.0},
-	{"x": 1815.0, "y": 706.0},
-	{"x": 1937.0, "y": 696.0},
-	{"x": 2122.0, "y": 681.0},
-	{"x": 2307.0, "y": 669.0},
-	{"x": 2369.0, "y": 666.0},
-	{"x": 2431.0, "y": 669.0},
-	{"x": 2492.0, "y": 706.0},
-	{"x": 2554.0, "y": 728.0},
-	{"x": 2616.0, "y": 745.0},
-	{"x": 2801.0, "y": 741.0},
-	{"x": 2925.0, "y": 736.0},
-	{"x": 3110.0, "y": 738.0},
-	{"x": 3172.0, "y": 745.0},
-	{"x": 3235.0, "y": 822.0},
-	{"x": 3295.0, "y": 840.0},
-	{"x": 4560.0, "y": 840.0},
-]
-
-
-func _teinan_slope_surface_y_at(world_x: float) -> float:
-	var prev_y := 515.0
-	for st in TEINAN_SLOPE_STEPS:
-		var dx := float(st["drop_x"])
-		var wx := float(st["wall_x"])
-		var ny := float(st["lower_y"])
-		if world_x <= dx:
-			return prev_y
-		if world_x < wx and wx > dx:
-			return lerpf(prev_y, ny, (world_x - dx) / (wx - dx))
-		prev_y = ny
-	return prev_y
-
-
-func _teinan_riverbank_surface_y_at(world_x: float) -> float:
-	if world_x <= float(TEINAN_RIVERBANK_FLOOR_PROFILE[0]["x"]):
-		return float(TEINAN_RIVERBANK_FLOOR_PROFILE[0]["y"])
-	for i in range(TEINAN_RIVERBANK_FLOOR_PROFILE.size() - 1):
-		var a: Dictionary = TEINAN_RIVERBANK_FLOOR_PROFILE[i]
-		var b: Dictionary = TEINAN_RIVERBANK_FLOOR_PROFILE[i + 1]
-		var ax := float(a["x"])
-		var bx := float(b["x"])
-		if world_x <= bx:
-			var span := maxf(0.0001, bx - ax)
-			return lerpf(float(a["y"]), float(b["y"]), clampf((world_x - ax) / span, 0.0, 1.0))
-	return float(TEINAN_RIVERBANK_FLOOR_PROFILE[TEINAN_RIVERBANK_FLOOR_PROFILE.size() - 1]["y"])
+	return _terrain_blocks_segment_for_map("rocky_plateau", from_pos, to_pos)
 
 
 func _terrain_surface_y_for_map(map_id: String, world_x: float) -> float:
-	if map_id == "cell_arena":
-		return _cell_arena_surface_y_at(world_x)
-	if map_id == "teinan_slope":
-		return _teinan_slope_surface_y_at(world_x)
-	if map_id == "teinan_riverbank":
-		return _teinan_riverbank_surface_y_at(world_x)
-	return _terrain_surface_y_at(world_x)
+	var geo := _get_map_geo(map_id)
+	if not geo.is_empty():
+		return WorldMapRegistryScript.surface_y_for_geometry(geo, world_x)
+	return _stage_ground_y
 
 
 func _terrain_blocks_segment_for_map(map_id: String, from_pos: Vector2, to_pos: Vector2) -> bool:
-	if map_id == "cell_arena":
-		for i in range(9):
-			var t := float(i) / 8.0
-			var pt := from_pos.lerp(to_pos, t)
-			if pt.y > _cell_arena_surface_y_at(pt.x) + 0.001:
-				return true
-		return false
-	if map_id == "teinan_slope":
-		for i in range(13):
-			var t2 := float(i) / 12.0
-			var pt2 := from_pos.lerp(to_pos, t2)
-			if pt2.y > _teinan_slope_surface_y_at(pt2.x) + 0.001:
-				return true
-		return false
-	if map_id == "teinan_riverbank":
-		for i in range(13):
-			var t3 := float(i) / 12.0
-			var pt3 := from_pos.lerp(to_pos, t3)
-			if pt3.y > _teinan_riverbank_surface_y_at(pt3.x) + 0.001:
-				return true
-		return false
-	return _terrain_blocks_segment(from_pos, to_pos)
+	var geo := _get_map_geo(map_id)
+	if not geo.is_empty():
+		return WorldMapRegistryScript.blocks_segment_for_geometry(geo, from_pos, to_pos)
+	return false
 
 
 func _zone_key(map_id: String, zone_id: int) -> String:
@@ -328,19 +250,23 @@ func _get_or_create_zone(map_id: String, zone_id: int) -> Dictionary:
 	if zones.has(key):
 		return zones[key]
 	var mons := {}
-	if map_id != "cell_arena" and map_id != "teinan_slope" and map_id != "teinan_riverbank":
+	var geo := _get_map_geo(map_id)
+	var monsters_on := bool(geo.get("monsters_enabled", map_id == "rocky_plateau"))
+	if monsters_on:
 		for m in DEFAULT_MONSTER_SLOTS:
 			var mid := str(m["id"])
+			var mcid := str(m["character_id"])
+			var mhp := float(_monster_hp_by_cid.get(mcid, float(m["hp"])))
 			mons[mid] = {
 				"id": mid,
 				"kind": "monster",
-				"character_id": str(m["character_id"]),
+				"character_id": mcid,
 				"x": float(m["x"]),
 				"y": float(m["y"]),
 				"zmin": float(m.get("zmin", float(m["x"]) - 300.0)),
 				"zmax": float(m.get("zmax", float(m["x"]) + 300.0)),
-				"hp": float(m["hp"]),
-				"max_hp": float(m["hp"]),
+				"hp": mhp,
+				"max_hp": mhp,
 				"alive": true,
 				"respawn_timer_s": 0.0,
 			}
@@ -548,7 +474,10 @@ func _complete_peer_auth(pid: int, claims: Dictionary, req_map: String, req_zone
 	pinfo["zone_key"] = str(z["key"])
 	if not (pid in z["peer_ids"]):
 		z["peer_ids"].append(pid)
-	var eff_spawn_x := clampf(spawn_x, 24.0, 2376.0) if map_id == "cell_arena" else (clampf(spawn_x, -216.0, 4536.0) if (map_id == "teinan_slope" or map_id == "teinan_riverbank") else spawn_x)
+	var z_geo := _get_map_geo(map_id)
+	var min_bx_auth := float(z_geo.get("min_x", _stage_left_x + 24.0))
+	var max_bx_auth := float(z_geo.get("max_x", _stage_right_x - 24.0))
+	var eff_spawn_x := clampf(spawn_x, min_bx_auth, max_bx_auth)
 	var spawn_y := _terrain_surface_y_for_map(map_id, eff_spawn_x)
 	var init_mana := PLAYER_MAX_MANA if cid == "songoku" else 0.0
 	z["players"][uid] = {
@@ -634,16 +563,19 @@ func _handle_peer_packet(pid: int, pkt: Dictionary) -> void:
 		if not bool(pdata["alive"]):
 			return
 		var map_id_now := str(z.get("map_id", "rocky_plateau"))
-		var min_bx := 24.0 if map_id_now == "cell_arena" else (-216.0 if (map_id_now == "teinan_slope" or map_id_now == "teinan_riverbank") else (_stage_left_x + 24.0))
-		var max_bx := 2376.0 if map_id_now == "cell_arena" else (4536.0 if (map_id_now == "teinan_slope" or map_id_now == "teinan_riverbank") else (_stage_right_x - 24.0))
+		var geo_now := _get_map_geo(map_id_now)
+		var min_bx := float(geo_now.get("min_x", _stage_left_x + 24.0))
+		var max_bx := float(geo_now.get("max_x", _stage_right_x - 24.0))
 		var req_x := clampf(float(pkt.get("x", pdata["x"])), min_bx, max_bx)
 		var max_y := _terrain_surface_y_for_map(map_id_now, req_x)
 		var req_y := clampf(float(pkt.get("y", pdata["y"])), 40.0, max_y)
-		# Authoritative speed/step clamp (prevents blatant teleport-hacking while allowing legit Drum teleport)
+		# Authoritative speed/step clamp (prevents blatant teleport-hacking while allowing legit Drum/Tapion Bukadai teleport)
 		var cur_pos := Vector2(float(pdata["x"]), float(pdata["y"]))
 		var next_pos := Vector2(req_x, req_y)
-		if cur_pos.distance_to(next_pos) > 420.0:
-			next_pos = cur_pos + (next_pos - cur_pos).normalized() * 420.0
+		var now_ms_i := Time.get_ticks_msec()
+		var max_step_px := 1240.0 if (str(pdata.get("character_id", "")) == "tapion" and now_ms_i <= int(pdata.get("bukadai_teleport_until_ms", 0))) else 420.0
+		if cur_pos.distance_to(next_pos) > max_step_px:
+			next_pos = cur_pos + (next_pos - cur_pos).normalized() * max_step_px
 		pdata["x"] = snappedf(next_pos.x, 0.1)
 		pdata["y"] = snappedf(next_pos.y, 0.1)
 		pdata["facing_left"] = bool(pkt.get("facing_left", pdata["facing_left"]))
@@ -669,7 +601,10 @@ func _handle_peer_packet(pid: int, pkt: Dictionary) -> void:
 		return
 
 	if op == "player_pve_state":
-		var dmg := clampf(float(pkt.get("damage", 0.0)), 0.0, 250.0)
+		var raw_dmg := float(pkt.get("damage", 0.0))
+		if is_nan(raw_dmg) or is_inf(raw_dmg):
+			raw_dmg = 0.0
+		var dmg := clampf(raw_dmg, 0.0, 250.0)
 		var alive_req := bool(pkt.get("alive", true))
 		if dmg > 0.0 and bool(pdata["alive"]):
 			pdata["hp"] = maxf(0.0, float(pdata["hp"]) - dmg)
@@ -677,14 +612,8 @@ func _handle_peer_packet(pid: int, pkt: Dictionary) -> void:
 				pdata["hp"] = 0.0
 				pdata["alive"] = false
 				pdata["act"] = "ko"
-				pdata["respawn_timer_s"] = PLAYER_RESPAWN_S
-		elif alive_req and not bool(pdata["alive"]) and float(pkt.get("hp", 0.0)) >= float(pdata["max_hp"]) - 1.0:
-			pdata["alive"] = true
-			pdata["hp"] = float(pdata["max_hp"])
-			pdata["mana"] = 0.0
-			pdata["act"] = "idle"
-			pdata["respawn_timer_s"] = 0.0
-		_emit_zone_snapshot(z)
+				pdata["respawn_timer_s"] = _player_respawn_s
+			_emit_zone_snapshot(z)
 		return
 
 	if op == "combat_action":
@@ -699,33 +628,74 @@ func _handle_combat_action(z: Dictionary, attacker_id: String, pkt: Dictionary) 
 	if not bool(attacker.get("alive", false)):
 		return
 	var action := str(pkt.get("action", "attack_light"))
+	var attacker_cid := str(attacker.get("character_id", "songoku"))
 	var now_ms := Time.get_ticks_msec()
+	var cd_map: Dictionary = attacker.get("action_cd_ms", {})
 	if action == "kamehameha_cast":
-		if float(attacker.get("mana", 0.0)) + 0.001 < 80.0:
+		if attacker_cid != "songoku":
 			return
-		attacker["mana"] = maxf(0.0, float(attacker["mana"]) - 80.0)
+		var k_last := int(cd_map.get("kamehameha_cast", 0))
+		if k_last > 0 and (now_ms - k_last) < 1200:
+			return
+		var k_spec: Dictionary = _action_specs.get("kamehameha", {})
+		var k_cost := float(k_spec.get("mana_cost", 80.0))
+		if float(attacker.get("mana", 0.0)) + 0.001 < k_cost:
+			return
+		attacker["mana"] = maxf(0.0, float(attacker["mana"]) - k_cost)
 		attacker["kame_cast_paid_ms"] = now_ms
+		attacker["kame_hit_targets"] = {}
+		cd_map["kamehameha_cast"] = now_ms
+		attacker["action_cd_ms"] = cd_map
 		_emit_zone_snapshot(z)
 		return
 	if action == "antamina_cast":
-		if float(attacker.get("mana", 0.0)) + 0.001 < 100.0:
+		if attacker_cid != "tapion":
 			return
-		attacker["mana"] = maxf(0.0, float(attacker["mana"]) - 100.0)
+		var a_spec: Dictionary = _action_specs.get("antamina_cast", {})
+		var a_cd_ms := int(round(float(a_spec.get("cooldown_s", 1.8)) * 1000.0))
+		var a_last := int(cd_map.get("antamina_cast", 0))
+		if a_last > 0 and a_cd_ms > 0 and (now_ms - a_last) < a_cd_ms:
+			return
+		var a_cost := float(a_spec.get("mana_cost", 100.0))
+		if float(attacker.get("mana", 0.0)) + 0.001 < a_cost:
+			return
+		attacker["mana"] = maxf(0.0, float(attacker["mana"]) - a_cost)
 		attacker["antamina_cast_paid_ms"] = now_ms
 		attacker["antamina_shots_left"] = 7
+		cd_map["antamina_cast"] = now_ms
+		attacker["action_cd_ms"] = cd_map
 		_emit_zone_snapshot(z)
 		return
 	if action == "genki_cast":
-		if float(attacker.get("mana", 0.0)) + 0.001 < 100.0:
+		if attacker_cid != "songoku":
 			return
-		attacker["mana"] = maxf(0.0, float(attacker["mana"]) - 100.0)
+		var g_spec: Dictionary = _action_specs.get("genki_cast", {})
+		var g_cd_ms := int(round(float(g_spec.get("cooldown_s", 12.0)) * 1000.0))
+		var g_last := int(cd_map.get("genki_cast", 0))
+		if g_last > 0 and g_cd_ms > 0 and (now_ms - g_last) < g_cd_ms:
+			return
+		var g_cost := float(g_spec.get("mana_cost", 100.0))
+		if float(attacker.get("mana", 0.0)) + 0.001 < g_cost:
+			return
+		attacker["mana"] = maxf(0.0, float(attacker["mana"]) - g_cost)
 		attacker["genki_cast_paid_ms"] = now_ms
 		attacker["genki_hit_targets"] = {}
+		cd_map["genki_cast"] = now_ms
+		attacker["action_cd_ms"] = cd_map
 		_emit_zone_snapshot(z)
 		return
-	if not ACTION_SPECS.has(action):
+	if not _action_specs.has(action):
 		return
-	var spec: Dictionary = ACTION_SPECS[action]
+	var spec: Dictionary = _action_specs[action]
+	var allowed_chars: Variant = spec.get("allowed_characters", [])
+	if allowed_chars is Array and not (allowed_chars as Array).is_empty():
+		if not (attacker_cid in (allowed_chars as Array)):
+			return
+	var cd_ms := int(round(float(spec.get("cooldown_s", 0.0)) * 1000.0))
+	if cd_ms > 0:
+		var last_act_ms := int(cd_map.get(action, 0))
+		if last_act_ms > 0 and (now_ms - last_act_ms) < cd_ms:
+			return
 	var target_kind := str(pkt.get("target_kind", "player"))
 	var target_id := str(pkt.get("target_id", "")).strip_edges()
 	if target_id.is_empty():
@@ -750,7 +720,7 @@ func _handle_combat_action(z: Dictionary, attacker_id: String, pkt: Dictionary) 
 	if not bool(target.get("alive", false)):
 		return
 
-	# Authoritative Mana enforcement (supports paid cast windows for Kamehameha, Antamina, and Genki)
+	# Authoritative Mana enforcement (supports paid cast windows for Kamehameha, Antamina, and Genki with per-target dedup)
 	var mana_cost := float(spec.get("mana_cost", 0.0))
 	if mana_cost > 0.0:
 		var cast_win := int(spec.get("cast_window_ms", 0))
@@ -763,6 +733,10 @@ func _handle_combat_action(z: Dictionary, attacker_id: String, pkt: Dictionary) 
 			var hit_map: Dictionary = attacker.get("genki_hit_targets", {})
 			if hit_map.has("%s:%s" % [target_kind, target_id]):
 				return
+		if already_paid and action == "kamehameha":
+			var khit_map: Dictionary = attacker.get("kame_hit_targets", {})
+			if khit_map.has("%s:%s" % [target_kind, target_id]):
+				return
 		if not already_paid:
 			if float(attacker.get("mana", 0.0)) + 0.001 < mana_cost:
 				return
@@ -773,27 +747,28 @@ func _handle_combat_action(z: Dictionary, attacker_id: String, pkt: Dictionary) 
 					attacker["antamina_shots_left"] = 7
 				elif action == "genki":
 					attacker["genki_hit_targets"] = {}
+				elif action == "kamehameha":
+					attacker["kame_hit_targets"] = {}
 		if action == "antamina":
 			attacker["antamina_shots_left"] = maxi(0, int(attacker.get("antamina_shots_left", 1)) - 1)
 		elif action == "genki":
 			var gm: Dictionary = attacker.get("genki_hit_targets", {})
 			gm["%s:%s" % [target_kind, target_id]] = true
 			attacker["genki_hit_targets"] = gm
+		elif action == "kamehameha":
+			var km: Dictionary = attacker.get("kame_hit_targets", {})
+			km["%s:%s" % [target_kind, target_id]] = true
+			attacker["kame_hit_targets"] = km
 
-	# Authoritative distance & continuous terrain LOS check
+	# Authoritative distance & continuous terrain LOS check (NEVER trust spoofed client pkt.x!)
 	var is_ranged := bool(spec.get("ranged", false))
 	var unlimited_range := bool(spec.get("unlimited_range", false))
 	var a_pos := Vector2(float(attacker["x"]), float(attacker["y"]) - 36.0)
 	var t_pos := Vector2(float(target["x"]), float(target["y"]) - 36.0)
 	if target_kind == "monster":
 		if not unlimited_range:
-			var pad := 1400.0 if is_ranged else 520.0
-			var raw_px: Variant = pkt.get("x", null)
+			var pad := 1400.0 if (is_ranged or action == "bukadai") else 520.0
 			var px := float(attacker["x"])
-			if raw_px is int or raw_px is float:
-				var fpx := float(raw_px)
-				if not is_nan(fpx) and not is_inf(fpx):
-					px = fpx
 			if px < float(target.get("zmin", target["x"])) - pad or px > float(target.get("zmax", target["x"])) + pad:
 				return
 	else:
@@ -803,6 +778,12 @@ func _handle_combat_action(z: Dictionary, attacker_id: String, pkt: Dictionary) 
 			return
 		if bool(spec.get("check_los", false)) and _terrain_blocks_segment_for_map(str(z.get("map_id", "rocky_plateau")), a_pos, t_pos):
 			return
+
+	if cd_ms > 0:
+		cd_map[action] = now_ms
+		attacker["action_cd_ms"] = cd_map
+	if action == "bukadai":
+		attacker["bukadai_teleport_until_ms"] = now_ms + 1500
 
 	var min_dmg := float(spec["min_dmg"])
 	var max_dmg := float(spec["max_dmg"])
@@ -818,10 +799,10 @@ func _handle_combat_action(z: Dictionary, attacker_id: String, pkt: Dictionary) 
 	target["hp"] = maxf(0.0, float(target["hp"]) - dmg)
 	var mana_delta := float(spec.get("mana_delta", 0.0))
 	if mana_delta > 0.0:
-		attacker["mana"] = minf(PLAYER_MAX_MANA, float(attacker["mana"]) + mana_delta)
+		attacker["mana"] = minf(_player_max_mana, float(attacker["mana"]) + mana_delta)
 	if float(target["hp"]) <= 0.0:
 		target["alive"] = false
-		target["respawn_timer_s"] = PLAYER_RESPAWN_S if target_kind == "player" else MONSTER_RESPAWN_S
+		target["respawn_timer_s"] = _player_respawn_s if target_kind == "player" else _monster_respawn_s
 		if target_kind == "player":
 			target["act"] = "ko"
 
@@ -862,7 +843,8 @@ func _switch_peer_zone(pid: int, target_map: String, target_zone: int) -> void:
 	pinfo["zone_key"] = str(new_z["key"])
 	if not (pid in new_z["peer_ids"]):
 		new_z["peer_ids"].append(pid)
-	var default_sx := 1200.0 if target_map == "cell_arena" else (-140.0 if target_map == "teinan_slope" else (-120.0 if target_map == "teinan_riverbank" else 560.0))
+	var target_geo := _get_map_geo(target_map)
+	var default_sx := float(target_geo.get("spawn_x", 560.0))
 	var default_sy := _terrain_surface_y_for_map(target_map, default_sx)
 	if preserved_player.is_empty():
 		var init_z_mana := PLAYER_MAX_MANA if str(pinfo["character_id"]) == "songoku" else 0.0
@@ -920,7 +902,8 @@ func _step_active_zones(dt: float) -> void:
 				p["respawn_timer_s"] = maxf(0.0, float(p["respawn_timer_s"]) - dt)
 				if float(p["respawn_timer_s"]) <= 0.0:
 					var rmap := str(z.get("map_id", "rocky_plateau"))
-					var rsx := 1200.0 if rmap == "cell_arena" else (-140.0 if rmap == "teinan_slope" else (-120.0 if rmap == "teinan_riverbank" else 560.0))
+					var rgeo := _get_map_geo(rmap)
+					var rsx := float(rgeo.get("spawn_x", 560.0))
 					p["alive"] = true
 					p["hp"] = float(p["max_hp"])
 					p["x"] = rsx
@@ -937,11 +920,30 @@ func _step_active_zones(dt: float) -> void:
 		_emit_zone_snapshot(z)
 
 
+func _serialize_public_player(p: Dictionary) -> Dictionary:
+	return {
+		"id": p.get("id", ""),
+		"kind": "player",
+		"display_name": p.get("display_name", "Player"),
+		"character_id": p.get("character_id", "songoku"),
+		"x": p.get("x", 0.0),
+		"y": p.get("y", 0.0),
+		"facing_left": bool(p.get("facing_left", false)),
+		"act": p.get("act", "idle"),
+		"hp": p.get("hp", _player_max_hp),
+		"max_hp": p.get("max_hp", _player_max_hp),
+		"mana": p.get("mana", 0.0),
+		"max_mana": p.get("max_mana", _player_max_mana),
+		"alive": bool(p.get("alive", true)),
+		"pk_tan_sat": bool(p.get("pk_tan_sat", false)),
+	}
+
+
 func _emit_zone_snapshot(z: Dictionary) -> void:
 	z["tick"] = int(z["tick"]) + 1
 	var entities: Array[Dictionary] = []
 	for p_val in z["players"].values():
-		entities.append((p_val as Dictionary).duplicate(true))
+		entities.append(_serialize_public_player(p_val as Dictionary))
 	for m_val in z["monsters"].values():
 		entities.append((m_val as Dictionary).duplicate(true))
 	_broadcast_zone(z, {

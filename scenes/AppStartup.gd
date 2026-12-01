@@ -95,6 +95,7 @@ func _setup_ui() -> void:
 	loading_overlay.step_duration_s = float(auth_client.loading_step_duration_s)
 	loading_overlay.retry_requested.connect(_on_loading_retry)
 	loading_overlay.cancel_requested.connect(_on_loading_cancel)
+	loading_overlay.timeout_reached.connect(_on_loading_timeout)
 	ui_layer.add_child(loading_overlay)
 
 	splash_root = Control.new()
@@ -223,6 +224,7 @@ func _on_auth_failed(_code: String, message: String) -> void:
 	if state != StartupState.AUTHENTICATING:
 		return
 	_last_failed_stage = "auth"
+	_last_password = ""
 	state = StartupState.LOGIN
 	loading_overlay.call("finish_success")
 	login_screen.call("set_error", message)
@@ -286,6 +288,15 @@ func _on_ws_auth_rejected(reason: String) -> void:
 func _on_ws_disconnected(reason: String) -> void:
 	if state == StartupState.CONNECTING_WSS or state == StartupState.AWAITING_SNAPSHOT:
 		loading_overlay.call("show_error", "Mất kết nối máy chủ khu vực (%s). Vui lòng thử lại." % (reason if not reason.is_empty() else "disconnected"))
+
+
+func _on_loading_timeout() -> void:
+	if auth_client != null:
+		auth_client.call("cancel_in_flight")
+	if transport != null:
+		transport.close_connection("timeout")
+	if zone_sync != null:
+		zone_sync.reset_session()
 
 
 func _on_loading_retry() -> void:

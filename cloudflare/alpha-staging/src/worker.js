@@ -8,13 +8,51 @@
  */
 
 const DEFAULT_HERO_CID = "songoku";
-const ALLOWED_HERO_CIDS = new Set(["songoku", "drum", "tapion"]);
+// Live staging heroes: legacy Supabase user_metadata "drum" auto-upgrades to "songoku" (matches ArenaSandbox.gd).
+const ALLOWED_HERO_CIDS = new Set(["songoku", "tapion"]);
 
 function normalizeHeroCharacterId(raw) {
   const s = String(raw || "").trim();
   if (!s || s === "drum" || s === "songoku_hero_demo") return DEFAULT_HERO_CID;
   if (s === "tapion_demo") return "tapion";
   return ALLOWED_HERO_CIDS.has(s) ? s : DEFAULT_HERO_CID;
+}
+
+function finiteNum(val, fallback) {
+  if (val === null || val === undefined || val === "") return fallback;
+  const n = Number(val);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+const WORLD_MAP_REGISTRY = {
+  rocky_plateau: { minX: -216, maxX: 6336, defX: 560, defY: 840, maxY: 1060, monstersEnabled: true },
+  teinan_slope: { minX: -216, maxX: 4536, defX: -140, defY: 515, maxY: 1060, monstersEnabled: false },
+  teinan_riverbank: { minX: -216, maxX: 4536, defX: -120, defY: 755, maxY: 1060, monstersEnabled: false },
+  city_outskirts: { minX: -216, maxX: 4536, defX: -120, defY: 878, maxY: 1060, monstersEnabled: false },
+  cell_arena: { minX: 24, maxX: 2376, defX: 1200, defY: 935.2, maxY: 982, monstersEnabled: false },
+};
+
+function getMapBoundsAndSpawn(mapId) {
+  return WORLD_MAP_REGISTRY[mapId] || WORLD_MAP_REGISTRY.rocky_plateau;
+}
+
+function serializePublicPlayer(p) {
+  return {
+    id: p.id,
+    kind: "player",
+    display_name: p.display_name,
+    character_id: p.character_id,
+    x: p.x,
+    y: p.y,
+    facing_left: Boolean(p.facing_left),
+    act: p.act,
+    hp: p.hp,
+    max_hp: p.max_hp,
+    mana: p.mana,
+    max_mana: p.max_mana,
+    alive: Boolean(p.alive),
+    pk_tan_sat: Boolean(p.pk_tan_sat),
+  };
 }
 
 const ALPHA_USERS = {
@@ -81,23 +119,24 @@ const DAMAGE_TABLE = {
   bukadai: 85,
 };
 
+// Kept 1:1 with assets/config/character_balance.json (enforced by automated parity unit test!)
 const ACTION_SPECS = {
-  attack_light: { min_dmg: 200, max_dmg: 200, default_dmg: 200, mana_delta: 20, mana_cost: 0, ranged: false, pvp_range: 280 },
-  attack_heavy: { min_dmg: 320, max_dmg: 320, default_dmg: 320, mana_delta: 20, mana_cost: 0, ranged: false, pvp_range: 280 },
-  power_up: { min_dmg: 400, max_dmg: 400, default_dmg: 400, mana_delta: 0, mana_cost: 100, ranged: true, pvp_range: 1400 },
-  goku_light: { min_dmg: 10, max_dmg: 20, default_dmg: 15, mana_delta: 20, mana_cost: 0, ranged: false, pvp_range: 280 },
-  goku_heavy: { min_dmg: 50, max_dmg: 50, default_dmg: 50, mana_delta: 20, mana_cost: 0, ranged: false, pvp_range: 280 },
-  goku_gold_slash: { min_dmg: 60, max_dmg: 60, default_dmg: 60, mana_delta: 20, mana_cost: 0, ranged: false, pvp_range: 280 },
-  flurry_kick: { min_dmg: 30, max_dmg: 30, default_dmg: 30, mana_delta: 8, mana_cost: 0, ranged: false, pvp_range: 300 },
-  atomic_blast: { min_dmg: 55, max_dmg: 55, default_dmg: 55, mana_delta: 0, mana_cost: 0, ranged: true, pvp_range: 1400 },
-  kamehameha: { min_dmg: 360, max_dmg: 360, default_dmg: 360, mana_delta: 0, mana_cost: 80, cast_window_ms: 5000, cast_key: "kame_cast_paid_ms", ranged: true, pvp_range: 1400 },
-  genki_cast: { min_dmg: 0, max_dmg: 0, default_dmg: 0, mana_delta: 0, mana_cost: 100, ranged: true, pvp_range: 1050 },
-  genki: { min_dmg: 400, max_dmg: 500, default_dmg: 400, mana_delta: 0, mana_cost: 100, cast_window_ms: 9500, cast_key: "genki_cast_paid_ms", ranged: true, pvp_range: 1050 },
-  kentaima: { min_dmg: 60, max_dmg: 60, default_dmg: 60, mana_delta: 10, mana_cost: 0, ranged: true, pvp_range: 1240 },
-  mahasenko: { min_dmg: 65, max_dmg: 65, default_dmg: 65, mana_delta: 10, mana_cost: 0, ranged: true, pvp_range: 1240 },
-  antamina_cast: { min_dmg: 0, max_dmg: 0, default_dmg: 0, mana_delta: 0, mana_cost: 100, ranged: true, pvp_range: 99999, unlimited_range: true },
-  antamina: { min_dmg: 80, max_dmg: 104, default_dmg: 80, mana_delta: 0, mana_cost: 100, cast_window_ms: 8500, cast_key: "antamina_cast_paid_ms", max_hits_per_cast: 7, ranged: true, pvp_range: 99999, unlimited_range: true },
-  bukadai: { min_dmg: 85, max_dmg: 85, default_dmg: 85, mana_delta: 15, mana_cost: 0, ranged: false, pvp_range: 1240 },
+  attack_light: { allowed_characters: ["drum", "songoku", "tapion"], min_dmg: 200, max_dmg: 200, default_dmg: 200, mana_delta: 20, mana_cost: 0, cooldown_s: 0.15, ranged: false, pvp_range: 280, check_los: false },
+  attack_heavy: { allowed_characters: ["drum", "songoku", "tapion"], min_dmg: 320, max_dmg: 320, default_dmg: 320, mana_delta: 20, mana_cost: 0, cooldown_s: 0.25, ranged: false, pvp_range: 280, check_los: false },
+  power_up: { allowed_characters: ["drum"], min_dmg: 400, max_dmg: 400, default_dmg: 400, mana_delta: 0, mana_cost: 100, cooldown_s: 1.0, ranged: true, pvp_range: 1400, check_los: true },
+  goku_light: { allowed_characters: ["songoku", "tapion"], min_dmg: 10, max_dmg: 20, default_dmg: 15, mana_delta: 20, mana_cost: 0, cooldown_s: 0.0, ranged: false, pvp_range: 280, check_los: false },
+  goku_heavy: { allowed_characters: ["songoku", "tapion"], min_dmg: 50, max_dmg: 50, default_dmg: 50, mana_delta: 20, mana_cost: 0, cooldown_s: 0.0, ranged: false, pvp_range: 280, check_los: false },
+  goku_gold_slash: { allowed_characters: ["songoku", "tapion"], min_dmg: 60, max_dmg: 60, default_dmg: 60, mana_delta: 20, mana_cost: 0, cooldown_s: 0.0, ranged: false, pvp_range: 280, check_los: false },
+  flurry_kick: { allowed_characters: ["songoku"], min_dmg: 30, max_dmg: 30, default_dmg: 30, mana_delta: 8, mana_cost: 0, cooldown_s: 0.05, ranged: false, pvp_range: 300, check_los: false },
+  atomic_blast: { allowed_characters: ["songoku"], min_dmg: 55, max_dmg: 55, default_dmg: 55, mana_delta: 0, mana_cost: 0, cooldown_s: 0.05, ranged: true, pvp_range: 1400, check_los: false },
+  kamehameha: { allowed_characters: ["songoku"], min_dmg: 360, max_dmg: 360, default_dmg: 360, mana_delta: 0, mana_cost: 80, cooldown_s: 0.0, cast_window_ms: 5000, cast_key: "kame_cast_paid_ms", ranged: true, pvp_range: 1400, check_los: true },
+  genki_cast: { allowed_characters: ["songoku"], min_dmg: 0, max_dmg: 0, default_dmg: 0, mana_delta: 0, mana_cost: 100, cooldown_s: 12.0, ranged: true, pvp_range: 1050, check_los: false },
+  genki: { allowed_characters: ["songoku"], min_dmg: 400, max_dmg: 500, default_dmg: 400, mana_delta: 0, mana_cost: 100, cooldown_s: 0.0, cast_window_ms: 9500, cast_key: "genki_cast_paid_ms", ranged: true, pvp_range: 1050, check_los: false },
+  kentaima: { allowed_characters: ["tapion"], min_dmg: 60, max_dmg: 60, default_dmg: 60, mana_delta: 10, mana_cost: 0, cooldown_s: 1.2, ranged: true, pvp_range: 1240, check_los: true },
+  mahasenko: { allowed_characters: ["tapion"], min_dmg: 65, max_dmg: 65, default_dmg: 65, mana_delta: 10, mana_cost: 0, cooldown_s: 0.05, ranged: true, pvp_range: 1240, check_los: true },
+  antamina_cast: { allowed_characters: ["tapion"], min_dmg: 0, max_dmg: 0, default_dmg: 0, mana_delta: 0, mana_cost: 100, cooldown_s: 1.8, ranged: true, pvp_range: 99999, unlimited_range: true, check_los: false },
+  antamina: { allowed_characters: ["tapion"], min_dmg: 80, max_dmg: 104, default_dmg: 80, mana_delta: 0, mana_cost: 100, cooldown_s: 0.0, cast_window_ms: 8500, cast_key: "antamina_cast_paid_ms", max_hits_per_cast: 7, ranged: true, pvp_range: 99999, unlimited_range: true, check_los: false },
+  bukadai: { allowed_characters: ["tapion"], min_dmg: 85, max_dmg: 85, default_dmg: 85, mana_delta: 15, mana_cost: 0, cooldown_s: 1.5, ranged: false, pvp_range: 1240, check_los: false },
 };
 
 const RATE_LIMIT_MAP = new Map();
@@ -431,7 +470,8 @@ export class ZoneRoomDO {
     const key = this._zoneKey(m, zid);
     if (this.zones.has(key)) return this.zones.get(key);
     const monsters = new Map();
-    if (m !== "cell_arena" && m !== "teinan_slope" && m !== "teinan_riverbank") {
+    const mapCfg = getMapBoundsAndSpawn(m);
+    if (mapCfg.monstersEnabled) {
       for (const d of DEFAULT_MONSTERS) {
         monsters.set(d.id, {
           id: d.id,
@@ -448,7 +488,7 @@ export class ZoneRoomDO {
         });
       }
     }
-    const zObj = { key, map_id: m, zone_id: zid, tick: 0, force_pvp_mode: false, players: new Map(), monsters, sockets: new Set() };
+    const zObj = { key, map_id: m, zone_id: zid, tick: 0, last_snapshot_ms: 0, force_pvp_mode: false, players: new Map(), monsters, sockets: new Set() };
     this.zones.set(key, zObj);
     return zObj;
   }
@@ -480,10 +520,11 @@ export class ZoneRoomDO {
         if (!p.respawn_at || p.respawn_at <= 0) {
           p.respawn_at = now + 3000;
         } else if (now >= p.respawn_at) {
+          const mb = getMapBoundsAndSpawn(z.map_id);
           p.alive = true;
           p.hp = p.max_hp;
-          p.x = z.map_id === "cell_arena" ? 1200 : (z.map_id === "teinan_slope" ? -140 : (z.map_id === "teinan_riverbank" ? -120 : 560));
-          p.y = z.map_id === "cell_arena" ? 935.2 : (z.map_id === "teinan_slope" ? 515 : (z.map_id === "teinan_riverbank" ? 765 : 840));
+          p.x = mb.defX;
+          p.y = mb.defY;
           p.act = "idle";
           p.respawn_at = 0;
           changed = true;
@@ -542,8 +583,9 @@ export class ZoneRoomDO {
   _emitSnapshot(z) {
     this._processRespawns(z);
     z.tick += 1;
+    z.last_snapshot_ms = Date.now();
     const entities = [];
-    for (const p of z.players.values()) entities.push({ ...p });
+    for (const p of z.players.values()) entities.push(serializePublicPlayer(p));
     for (const m of z.monsters.values()) entities.push({ ...m });
     this._broadcastZone(z, {
       op: "zone_snapshot",
@@ -638,11 +680,9 @@ export class ZoneRoomDO {
       info.zone_id = zoneId;
       info.zone_key = z.key;
       z.sockets.add(ws);
-      const isCellAuth = mapId === "cell_arena";
-      const sx = isCellAuth
-        ? Math.max(24, Math.min(2376, Number(claims.spawn_x || 1200)))
-        : Math.max(-200, Math.min(6320, Number(claims.spawn_x || 560)));
-      const sy = isCellAuth ? 935.2 : 840;
+      const mbAuth = getMapBoundsAndSpawn(mapId);
+      const sx = Math.max(mbAuth.minX, Math.min(mbAuth.maxX, finiteNum(claims.spawn_x, mbAuth.defX)));
+      const sy = mbAuth.defY;
       const initMana = claims.character_id === "songoku" ? 100 : 0;
       z.players.set(claims.user_id, {
         id: claims.user_id,
@@ -661,6 +701,9 @@ export class ZoneRoomDO {
         pk_tan_sat: false,
         respawn_at: 0,
         kame_cast_paid_ms: 0,
+        kame_hit_targets: new Set(),
+        action_cd_ms: {},
+        bukadai_teleport_until_ms: 0,
       });
       this._send(ws, {
         op: "auth_ok",
@@ -700,8 +743,9 @@ export class ZoneRoomDO {
       info.zone_id = targetZone;
       info.zone_key = newZ.key;
       newZ.sockets.add(ws);
-      const defX = targetMap === "cell_arena" ? 1200 : (targetMap === "teinan_slope" ? -140 : (targetMap === "teinan_riverbank" ? -120 : 560));
-      const defY = targetMap === "cell_arena" ? 935.2 : (targetMap === "teinan_slope" ? 515 : (targetMap === "teinan_riverbank" ? 765 : 840));
+      const mbJoin = getMapBoundsAndSpawn(targetMap);
+      const defX = mbJoin.defX;
+      const defY = mbJoin.defY;
       if (preserved && oldMap !== targetMap) {
         preserved.x = defX;
         preserved.y = defY;
@@ -726,6 +770,9 @@ export class ZoneRoomDO {
           pk_tan_sat: false,
           respawn_at: 0,
           kame_cast_paid_ms: 0,
+          kame_hit_targets: new Set(),
+          action_cd_ms: {},
+          bukadai_teleport_until_ms: 0,
         }
       );
       this._send(ws, { op: "zone_joined", map_id: targetMap, zone_id: targetZone });
@@ -751,12 +798,19 @@ export class ZoneRoomDO {
         }
         return;
       }
-      const isCellArena = z.map_id === "cell_arena";
-      const isTeinan4800 = z.map_id === "teinan_slope" || z.map_id === "teinan_riverbank";
-      const minX = isCellArena ? 24 : -216;
-      const maxX = isCellArena ? 2376 : (isTeinan4800 ? 4536 : 6336);
-      const rx = Math.max(minX, Math.min(maxX, Number(pkt.x ?? p.x)));
-      const ry = Math.max(40, Math.min(isCellArena ? 982 : 1060, Number(pkt.y ?? p.y)));
+      const mb = getMapBoundsAndSpawn(z.map_id);
+      const rawX = finiteNum(pkt.x, p.x);
+      const rawY = finiteNum(pkt.y, p.y);
+      let rx = Math.max(mb.minX, Math.min(mb.maxX, rawX));
+      let ry = Math.max(40, Math.min(mb.maxY, rawY));
+      const nowMsI = Date.now();
+      const maxStep = (p.character_id === "tapion" && nowMsI <= (p.bukadai_teleport_until_ms || 0)) ? 1240 : 420;
+      const distStep = Math.hypot(rx - p.x, ry - p.y);
+      if (distStep > maxStep && distStep > 0) {
+        const ratio = maxStep / distStep;
+        rx = p.x + (rx - p.x) * ratio;
+        ry = p.y + (ry - p.y) * ratio;
+      }
       p.x = Math.round(rx * 10) / 10;
       p.y = Math.round(ry * 10) / 10;
       p.facing_left = Boolean(pkt.facing_left ?? p.facing_left);
@@ -768,16 +822,20 @@ export class ZoneRoomDO {
         p.character_id = nextCid;
         info.character_id = nextCid;
       }
+      const prevAct = p.act;
       const act = String(pkt.act || "idle");
       if (/^[a-z0-9_]{1,36}$/.test(act)) {
         p.act = act;
       }
-      this._emitSnapshot(z);
+      // Throttle intent broadcasts to 20Hz (50ms) unless animation action changed to prevent O(N^2) fan-out spam.
+      if (p.act !== prevAct || nowMsI - (z.last_snapshot_ms || 0) >= 50) {
+        this._emitSnapshot(z);
+      }
       return;
     }
 
     if (op === "player_pve_state") {
-      const dmg = Math.max(0, Math.min(250, Number(pkt.damage ?? 0)));
+      const dmg = Math.max(0, Math.min(250, finiteNum(pkt.damage, 0)));
       const aliveReq = Boolean(pkt.alive ?? true);
       if (dmg > 0 && p.alive) {
         p.hp = Math.max(0, p.hp - dmg);
@@ -788,14 +846,8 @@ export class ZoneRoomDO {
           p.respawn_at = Date.now() + 3000;
           await this._scheduleNextRespawnAlarm();
         }
-      } else if (aliveReq && !p.alive && Number(pkt.hp ?? 0) >= p.max_hp - 1) {
-        p.alive = true;
-        p.hp = p.max_hp;
-        p.mana = 0;
-        p.act = "idle";
-        p.respawn_at = 0;
+        this._emitSnapshot(z);
       }
-      this._emitSnapshot(z);
       return;
     }
 
@@ -803,31 +855,58 @@ export class ZoneRoomDO {
       if (!p.alive) return;
       const action = String(pkt.action || "attack_light");
       const nowMs = Date.now();
+      if (!p.action_cd_ms || typeof p.action_cd_ms !== "object") p.action_cd_ms = {};
       if (action === "kamehameha_cast") {
-        if (p.mana + 0.001 < 80) return;
-        p.mana = Math.max(0, p.mana - 80);
+        if (p.character_id !== "songoku") return;
+        const kLast = Number(p.action_cd_ms.kamehameha_cast || 0);
+        if (kLast > 0 && nowMs - kLast < 1200) return;
+        const kCost = Number(ACTION_SPECS.kamehameha.mana_cost || 80);
+        if (p.mana + 0.001 < kCost) return;
+        p.mana = Math.max(0, p.mana - kCost);
         p.kame_cast_paid_ms = nowMs;
+        p.kame_hit_targets = new Set();
+        p.action_cd_ms.kamehameha_cast = nowMs;
         this._emitSnapshot(z);
         return;
       }
       if (action === "antamina_cast") {
-        if (p.mana + 0.001 < 100) return;
-        p.mana = Math.max(0, p.mana - 100);
+        if (p.character_id !== "tapion") return;
+        const aCdMs = Math.round(Number(ACTION_SPECS.antamina_cast.cooldown_s || 1.8) * 1000);
+        const aLast = Number(p.action_cd_ms.antamina_cast || 0);
+        if (aLast > 0 && aCdMs > 0 && nowMs - aLast < aCdMs) return;
+        const aCost = Number(ACTION_SPECS.antamina_cast.mana_cost || 100);
+        if (p.mana + 0.001 < aCost) return;
+        p.mana = Math.max(0, p.mana - aCost);
         p.antamina_cast_paid_ms = nowMs;
         p.antamina_shots_left = 7;
+        p.action_cd_ms.antamina_cast = nowMs;
         this._emitSnapshot(z);
         return;
       }
       if (action === "genki_cast") {
-        if (p.mana + 0.001 < 100) return;
-        p.mana = Math.max(0, p.mana - 100);
+        if (p.character_id !== "songoku") return;
+        const gCdMs = Math.round(Number(ACTION_SPECS.genki_cast.cooldown_s || 12.0) * 1000);
+        const gLast = Number(p.action_cd_ms.genki_cast || 0);
+        if (gLast > 0 && gCdMs > 0 && nowMs - gLast < gCdMs) return;
+        const gCost = Number(ACTION_SPECS.genki_cast.mana_cost || 100);
+        if (p.mana + 0.001 < gCost) return;
+        p.mana = Math.max(0, p.mana - gCost);
         p.genki_cast_paid_ms = nowMs;
         p.genki_hit_targets = new Set();
+        p.action_cd_ms.genki_cast = nowMs;
         this._emitSnapshot(z);
         return;
       }
       const spec = ACTION_SPECS[action];
       if (!spec) return;
+      if (Array.isArray(spec.allowed_characters) && spec.allowed_characters.length > 0) {
+        if (!spec.allowed_characters.includes(p.character_id)) return;
+      }
+      const cdMs = Math.round(Number(spec.cooldown_s || 0) * 1000);
+      if (cdMs > 0) {
+        const lastActMs = Number(p.action_cd_ms[action] || 0);
+        if (lastActMs > 0 && nowMs - lastActMs < cdMs) return;
+      }
       const targetKind = String(pkt.target_kind || "player");
       if (targetKind !== "player" && targetKind !== "monster") return;
       const targetId = String(pkt.target_id || "").trim();
@@ -849,6 +928,9 @@ export class ZoneRoomDO {
         if (alreadyPaid && action === "genki" && p.genki_hit_targets instanceof Set && p.genki_hit_targets.has(`${targetKind}:${targetId}`)) {
           return;
         }
+        if (alreadyPaid && action === "kamehameha" && p.kame_hit_targets instanceof Set && p.kame_hit_targets.has(`${targetKind}:${targetId}`)) {
+          return;
+        }
         if (!alreadyPaid) {
           if (p.mana + 0.001 < spec.mana_cost) return;
           p.mana = Math.max(0, p.mana - spec.mana_cost);
@@ -856,6 +938,7 @@ export class ZoneRoomDO {
             p[castKey] = nowMs;
             if (action === "antamina") p.antamina_shots_left = 7;
             if (action === "genki") p.genki_hit_targets = new Set();
+            if (action === "kamehameha") p.kame_hit_targets = new Set();
           }
         }
         if (action === "antamina") {
@@ -863,12 +946,15 @@ export class ZoneRoomDO {
         } else if (action === "genki") {
           if (!(p.genki_hit_targets instanceof Set)) p.genki_hit_targets = new Set();
           p.genki_hit_targets.add(`${targetKind}:${targetId}`);
+        } else if (action === "kamehameha") {
+          if (!(p.kame_hit_targets instanceof Set)) p.kame_hit_targets = new Set();
+          p.kame_hit_targets.add(`${targetKind}:${targetId}`);
         }
       }
       if (targetKind === "monster") {
         if (!spec.unlimited_range) {
-          const pad = spec.ranged ? 1400 : 520;
-          const px = typeof pkt.x === "number" && Number.isFinite(pkt.x) ? pkt.x : Number(p.x ?? 0);
+          const pad = (spec.ranged || action === "bukadai") ? 1400 : 520;
+          const px = finiteNum(p.x, 0);
           if (px < (target.zmin ?? target.x) - pad || px > (target.zmax ?? target.x) + pad) return;
         }
       } else {
@@ -878,11 +964,11 @@ export class ZoneRoomDO {
           if (dist > maxRange) return;
         }
       }
+      if (cdMs > 0) p.action_cd_ms[action] = nowMs;
+      if (action === "bukadai") p.bukadai_teleport_until_ms = nowMs + 1500;
       let dmg = spec.max_dmg;
       if (spec.max_dmg > spec.min_dmg) {
-        const rawDmg = pkt.damage;
-        const parsedDmg = typeof rawDmg === "number" ? rawDmg : Number.NaN;
-        const safeDmg = Number.isFinite(parsedDmg) ? parsedDmg : spec.default_dmg;
+        const safeDmg = finiteNum(pkt.damage, spec.default_dmg);
         dmg = Math.max(spec.min_dmg, Math.min(spec.max_dmg, safeDmg));
       }
       target.hp = Math.max(0, target.hp - dmg);

@@ -1,0 +1,102 @@
+{
+  "schema_version": "dr7.world_registry.v1",
+  "default_map_id": "rocky_plateau",
+  "pvp_quick_map_id": "cell_arena",
+  "maps": [
+    {
+      "map_id": "rocky_plateau",
+      "display_name": "Núi Teinan",
+      "dropdown_label": "◆ Núi Teinan",
+      "region_id": "teinan",
+      "zone_order": 1,
+      "stage_json_path": "res://assets/maps/rocky_plateau/arena-stage.json",
+      "terrain_json_path": "res://assets/maps/rocky_plateau/terrain.json",
+      "monsters_enabled": true,
+      "fixed_single_view": false,
+      "use_stage_spawn_on_switch": false,
+      "walkable_bounds_x": [
+        -216.0,
+        6336.0
+      ],
+      "default_spawn_x": 560.0,
+      "default_ground_y": 840.0,
+      "max_ground_y": 1060.0
+    },
+    {
+      "map_id": "teinan_slope",
+      "display_name": "Sườn núi Teinan",
+      "dropdown_label": "◆ Sườn núi Teinan",
+      "region_id": "teinan",
+      "zone_order": 2,
+      "stage_json_path": "res://assets/maps/teinan_slope/arena-stage.json",
+      "terrain_json_path": "res://assets/maps/teinan_slope/terrain.json",
+      "monsters_enabled": false,
+      "fixed_single_view": false,
+      "use_stage_spawn_on_switch": true,
+      "walkable_bounds_x": [
+        -216.0,
+        4536.0
+      ],
+      "default_spawn_x": -140.0,
+      "default_ground_y": 515.0,
+      "max_ground_y": 1060.0
+    },
+    {
+      "map_id": "teinan_riverbank",
+      "display_name": "Bờ sông Teinan",
+      "dropdown_label": "◆ Bờ sông Teinan",
+      "region_id": "teinan",
+      "zone_order": 3,
+      "stage_json_path": "res://assets/maps/teinan_riverbank/arena-stage.json",
+      "terrain_json_path": "res://assets/maps/teinan_riverbank/terrain.json",
+      "monsters_enabled": false,
+      "fixed_single_view": false,
+      "use_stage_spawn_on_switch": true,
+      "walkable_bounds_x": [
+        -216.0,
+        4536.0
+      ],
+      "default_spawn_x": -120.0,
+      "default_ground_y": 755.0,
+      "max_ground_y": 1060.0
+    },
+    {
+      "map_id": "city_outskirts",
+      "display_name": "Ngoại ô thành phố",
+      "dropdown_label": "◆ Ngoại ô thành phố",
+      "region_id": "teinan",
+      "zone_order": 4,
+      "stage_json_path": "res://assets/maps/city_outskirts/arena-stage.json",
+      "terrain_json_path": "res://assets/maps/city_outskirts/terrain.json",
+      "monsters_enabled": false,
+      "fixed_single_view": false,
+      "use_stage_spawn_on_switch": true,
+      "walkable_bounds_x": [
+        -216.0,
+        4536.0
+      ],
+      "default_spawn_x": -120.0,
+      "default_ground_y": 878.0,
+      "max_ground_y": 1060.0
+    },
+    {
+      "map_id": "cell_arena",
+      "display_name": "Đấu Trường Cell",
+      "dropdown_label": "◆ Đấu Trường Cell",
+      "region_id": "pvp_arena",
+      "zone_order": 99,
+      "stage_json_path": "res://assets/maps/cell_arena/arena-stage.json",
+      "terrain_json_path": "res://assets/maps/cell_arena/terrain.json",
+      "monsters_enabled": false,
+      "fixed_single_view": true,
+      "use_stage_spawn_on_switch": true,
+      "walkable_bounds_x": [
+        24.0,
+        2376.0
+      ],
+      "default_spawn_x": 1200.0,
+      "default_ground_y": 935.2,
+      "max_ground_y": 982.0
+    }
+  ]
+}

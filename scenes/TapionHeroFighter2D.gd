@@ -185,12 +185,16 @@ func is_hero_tapion() -> bool:
 	return true
 
 
+func get_hero_balance_id() -> String:
+	return "tapion"
+
+
 func get_flight_speed_px_s() -> float:
-	return TAPION_FLIGHT_SPEED_PX_S
+	return CombatBalanceRegistryScript.get_movement_stat("tapion", "flight_speed_px_s", TAPION_FLIGHT_SPEED_PX_S)
 
 
 func get_combo_link_cooldown_s() -> float:
-	return TAPION_COMBO_LINK_COOLDOWN_S
+	return CombatBalanceRegistryScript.get_movement_stat("tapion", "combo_link_cooldown_s", TAPION_COMBO_LINK_COOLDOWN_S)
 
 
 func can_attack() -> bool:
@@ -252,7 +256,7 @@ func trigger_transform_toggle() -> String:
 func trigger_kentaima() -> bool:
 	if kentaima_cooldown_s > 0.0:
 		return false
-	kentaima_cooldown_s = KENTAIMA_CD_S
+	kentaima_cooldown_s = CombatBalanceRegistryScript.get_skill_stat("tapion", "kentaima", "cooldown_s", KENTAIMA_CD_S)
 	_skill_fx_fired_for_cast = false
 	enter_combat()
 	if is_airborne_flight():
@@ -264,7 +268,7 @@ func trigger_kentaima() -> bool:
 func trigger_mahasenko() -> bool:
 	if mahasenko_cooldown_s > 0.0:
 		return false
-	mahasenko_cooldown_s = MAHASENKO_CD_S
+	mahasenko_cooldown_s = CombatBalanceRegistryScript.get_skill_stat("tapion", "mahasenko", "cooldown_s", MAHASENKO_CD_S)
 	_skill_fx_fired_for_cast = false
 	_pending_mahasenko_bolts.clear()
 	enter_combat()
@@ -275,9 +279,10 @@ func trigger_mahasenko() -> bool:
 
 
 func trigger_antamina(current_mana: float = 100.0) -> bool:
-	if antamina_cooldown_s > 0.0 or current_mana + 0.001 < ANTAMINA_MANA_COST:
+	var a_cost := CombatBalanceRegistryScript.get_skill_stat("tapion", "antamina", "mana_cost", ANTAMINA_MANA_COST)
+	if antamina_cooldown_s > 0.0 or current_mana + 0.001 < a_cost:
 		return false
-	antamina_cooldown_s = ANTAMINA_CD_S
+	antamina_cooldown_s = CombatBalanceRegistryScript.get_skill_stat("tapion", "antamina", "cooldown_s", ANTAMINA_CD_S)
 	_skill_fx_fired_for_cast = false
 	_clear_antamina_state()
 	_antamina_phase = "charging"
@@ -294,7 +299,7 @@ func trigger_antamina(current_mana: float = 100.0) -> bool:
 func trigger_bukadai() -> bool:
 	if bukadai_cooldown_s > 0.0:
 		return false
-	bukadai_cooldown_s = BUKADAI_CD_S
+	bukadai_cooldown_s = CombatBalanceRegistryScript.get_skill_stat("tapion", "bukadai", "cooldown_s", BUKADAI_CD_S)
 	_skill_fx_fired_for_cast = false
 	_bukadai_dashed_for_cast = false
 	enter_combat()
@@ -863,7 +868,7 @@ func _launch_single_mahasenko_bolt(bolt_spec: Dictionary, sc: float) -> void:
 		tgt_m,
 		aim_dir,
 		MAHASENKO_SPEED_PX_S,
-		65.0,
+		CombatBalanceRegistryScript.get_skill_stat("tapion", "mahasenko", "default_dmg", 65.0),
 		"mahasenko",
 		arc_sign,
 		56.0,
@@ -977,13 +982,13 @@ func _update_antamina_charge_and_fire(delta: float, anim: String, sc: float) -> 
 
 		# 2.0s Charge COMPLETE! Hide detached charge orb & check if target has 5 stacks of "Ấn ngục" (Suy yếu)!
 		_antamina_charging = false
-		_antamina_shots_total = ANTAMINA_BASE_SHOTS
-		_antamina_shot_dmg = ANTAMINA_BASE_DMG
+		_antamina_shots_total = CombatBalanceRegistryScript.get_skill_int("tapion", "antamina", "base_shots", ANTAMINA_BASE_SHOTS)
+		_antamina_shot_dmg = CombatBalanceRegistryScript.get_skill_stat("tapion", "antamina", "base_dmg", ANTAMINA_BASE_DMG)
 		_antamina_used_weakened = false
 		_antamina_weakened_slot = {}
 		if _is_slot_alive(tgt) and int(tgt.get("an_nguc_stacks", 0)) >= 5:
-			_antamina_shots_total = ANTAMINA_WEAKENED_SHOTS
-			_antamina_shot_dmg = ANTAMINA_WEAKENED_DMG
+			_antamina_shots_total = CombatBalanceRegistryScript.get_skill_int("tapion", "antamina", "weakened_shots", ANTAMINA_WEAKENED_SHOTS)
+			_antamina_shot_dmg = CombatBalanceRegistryScript.get_skill_stat("tapion", "antamina", "weakened_dmg", ANTAMINA_WEAKENED_DMG)
 			_antamina_used_weakened = true
 			_antamina_weakened_slot = tgt
 		_antamina_phase = "firing"
@@ -1098,7 +1103,11 @@ func _step_attack_10_fx_and_ministun(anim: String, facing_sign: float, sc: float
 			_atk10_stunned_slot = {}
 
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	step_tapion_runtime(delta)
+
+
+func step_tapion_runtime(delta: float) -> void:
 	if kentaima_cooldown_s > 0.0:
 		kentaima_cooldown_s = maxf(0.0, kentaima_cooldown_s - delta)
 	if mahasenko_cooldown_s > 0.0:
@@ -1147,7 +1156,7 @@ func _process(delta: float) -> void:
 				tgt_k,
 				Vector2(facing_sign, 0.0),
 				KENTAIMA_SPEED_PX_S,
-				60.0,
+				CombatBalanceRegistryScript.get_skill_stat("tapion", "kentaima", "default_dmg", 60.0),
 				"kentaima"
 			)
 
@@ -1186,10 +1195,12 @@ func _process(delta: float) -> void:
 			var fm_active := fm != null and bool(fm.get("active"))
 			var hit_core := _get_slot_core_world(tgt_b2) if _is_slot_alive(tgt_b2) else (global_position + Vector2(54.0 * facing_sign * sc, -68.0 * sc))
 			if fm_active and _is_slot_alive(tgt_b2):
-				var is_remote_b: bool = bool(fm.call(&"_emit_slot_combat_action", "bukadai", tgt_b2, global_position, 85.0, 0.45))
+				var buka_dmg := CombatBalanceRegistryScript.get_skill_stat("tapion", "bukadai", "default_dmg", 85.0)
+				var buka_stun := CombatBalanceRegistryScript.get_skill_stat("tapion", "bukadai", "stun_s", BUKADAI_STUN_S)
+				var is_remote_b: bool = bool(fm.call(&"_emit_slot_combat_action", "bukadai", tgt_b2, global_position, buka_dmg, 0.45))
 				if not (bool(fm.get("network_authoritative")) and is_remote_b):
-					fm.call(&"apply_damage_to_slot", tgt_b2, 85.0, 35.0, hit_core, "skill", false, Vector2(-1.0 if scale.x < 0.0 else 1.0, 0.0))
-				fm.call(&"apply_hard_stun_to_slot", tgt_b2, BUKADAI_STUN_S)
+					fm.call(&"apply_damage_to_slot", tgt_b2, buka_dmg, 35.0, hit_core, "skill", false, Vector2(-1.0 if scale.x < 0.0 else 1.0, 0.0))
+				fm.call(&"apply_hard_stun_to_slot", tgt_b2, buka_stun)
 				# If target is afflicted by Kentai (5s), Bukadai procs +1 stack of "Ấn ngục" (5 stacks = Suy yếu)!
 				if _is_slot_alive(tgt_b2) and fm.has_method(&"try_proc_an_nguc_on_slot"):
 					fm.call(&"try_proc_an_nguc_on_slot", tgt_b2)

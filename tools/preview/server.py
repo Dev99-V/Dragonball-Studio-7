@@ -33,6 +33,7 @@ CATALOG_JSON = ITEMS_DIR / "catalog.json"
 PREVIEW_DIR = Path(__file__).resolve().parent
 BENCHMARK_JSON = REPO_ROOT / "engines" / "benchmark_report.json"
 ROSTER_JSON = ASSETS_DIR / "roster.json"
+CHARACTER_BALANCE_JSON = ASSETS_DIR / "config" / "character_balance.json"
 WEB_EXPORT_DIR = REPO_ROOT / "build" / "web"
 ANDROID_APK_PATH = REPO_ROOT / "build" / "android" / "dr7-studio-debug.apk"
 IOS_IPA_PATH = REPO_ROOT / "build" / "ios" / "dr7-studio-unsigned.ipa"
@@ -93,6 +94,16 @@ def _path_sig(p: Path) -> tuple[str, int, int]:
         return (str(p), -1, -1)
 
 
+def load_world_registry() -> dict:
+    reg_path = ASSETS_DIR / "maps" / "world_registry.json"
+    if not reg_path.is_file():
+        return {"schema_version": "dr7.world_registry.v1", "default_map_id": "rocky_plateau", "maps": []}
+    try:
+        return json.loads(reg_path.read_text(encoding="utf-8"))
+    except Exception:
+        return {"schema_version": "dr7.world_registry.v1", "default_map_id": "rocky_plateau", "maps": []}
+
+
 def _bundles_cache_fingerprint() -> tuple:
     pck_p = WEB_EXPORT_DIR / "index.pck"
     wasm_p = WEB_EXPORT_DIR / "index.wasm"
@@ -100,14 +111,21 @@ def _bundles_cache_fingerprint() -> tuple:
     if CATALOG_JSON.is_file():
         items_sig.extend(_path_sig(p) for p in sorted((ASSETS_DIR / "items").glob("*/*/engine-export.json")))
     rocky_dir = ASSETS_DIR / "maps" / "rocky_plateau"
+    reg_path = ASSETS_DIR / "maps" / "world_registry.json"
+    map_sigs = [_path_sig(reg_path)]
+    for m_entry in load_world_registry().get("maps", []):
+        if isinstance(m_entry, dict):
+            for k in ("stage_json_path", "terrain_json_path"):
+                rel = str(m_entry.get(k, "")).replace("res://", "")
+                if rel:
+                    map_sigs.append(_path_sig(REPO_ROOT / rel))
     return (
         _path_sig(ROSTER_JSON),
         _path_sig(REVIEW_ROOT / "review-roster.json"),
         _path_sig(rocky_dir / "arena-stage.json"),
         _path_sig(rocky_dir / "terrain.json"),
         _path_sig(rocky_dir / "device-profiles.json"),
-        _path_sig(ASSETS_DIR / "maps" / "teinan_slope" / "arena-stage.json"),
-        _path_sig(ASSETS_DIR / "maps" / "teinan_riverbank" / "arena-stage.json"),
+        tuple(map_sigs),
         _path_sig(ASSETS_DIR / "rituals" / "shenron_summon" / "sequence.json"),
         _path_sig(ANDROID_APK_PATH),
         _path_sig(IOS_IPA_PATH),
@@ -1012,6 +1030,7 @@ def verify_arena_stage_parity() -> list[str]:
         "scenes/ArenaSandbox.gd",
         "scenes/SkillAnimator2D.gd",
         "scenes/runtime/DisplayPolicy.gd",
+        "scenes/runtime/WorldMapRegistry.gd",
         "scenes/runtime/MobileActionPad.gd",
         "scenes/runtime/I18nManager.gd",
         "scenes/net/NetworkTransport.gd",
@@ -1020,6 +1039,27 @@ def verify_arena_stage_parity() -> list[str]:
     ):
         if not (REPO_ROOT / sc_rel).is_file():
             errs.append(f"Missing Godot arena scene/runtime file: {sc_rel}")
+
+    world_reg_path = ASSETS_DIR / "maps" / "world_registry.json"
+    if not world_reg_path.is_file():
+        errs.append("Missing assets/maps/world_registry.json")
+    else:
+        wreg = load_world_registry()
+        maps_list = wreg.get("maps", [])
+        if not isinstance(maps_list, list) or not maps_list:
+            errs.append("assets/maps/world_registry.json must define at least 1 map")
+        else:
+            seen_ids: set[str] = set()
+            for m_entry in maps_list:
+                mid = str(m_entry.get("map_id", "")).strip()
+                if not mid or mid in seen_ids:
+                    errs.append(f"Duplicate or empty map_id in world_registry.json: {mid!r}")
+                    continue
+                seen_ids.add(mid)
+                for pkey in ("stage_json_path", "terrain_json_path"):
+                    rel = str(m_entry.get(pkey, "")).replace("res://", "")
+                    if not rel or not (REPO_ROOT / rel).is_file():
+                        errs.append(f"world_registry.json map '{mid}' missing {pkey}: {rel}")
     return errs
 
 
@@ -1043,6 +1083,102 @@ def load_map_terrain() -> dict:
         return {}
 
 
+def load_character_balance(roster_doc: dict | None = None) -> dict:
+    """Load assets/config/character_balance.json and dynamically merge 100% of current & future roster characters."""
+    bal: dict = {"schema_version": 1, "global": {}, "action_specs": {}, "characters": {}}
+    bal_sha = ""
+    if CHARACTER_BALANCE_JSON.is_file():
+        bal_sha = sha256_file(CHARACTER_BALANCE_JSON)
+        try:
+            loaded = json.loads(CHARACTER_BALANCE_JSON.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                bal = loaded
+        except Exception:
+            pass
+
+    roster = roster_doc if isinstance(roster_doc, dict) else load_finalized_roster()
+    chars_map = dict(bal.get("characters") or {})
+    ordered_ids: list[str] = []
+
+    # Priority order: heroes first, then bosses, then monsters/NPCs, plus any future roster entries automatically
+    role_priority = {"hero": 0, "hero_legacy": 1, "boss": 2, "monster": 3, "npc_summon": 4}
+
+    roster_by_id: dict[str, dict] = {}
+    for ch in roster.get("characters", []):
+        cid = str(ch.get("character_id", "")).strip()
+        if not cid:
+            continue
+        roster_by_id[cid] = ch
+        if cid not in chars_map:
+            # Auto-synthesize defaults for any future character added to assets/roster.json!
+            rc = ch.get("render_contract") or {}
+            loc = rc.get("locomotion") or {}
+            kind = str(loc.get("kind") or "ground")
+            is_flying = kind == "flight"
+            role = "npc_summon" if kind == "stationary" else ("hero" if ch.get("faction") in ("z_fighters", "hero") else "monster")
+            present = ch.get("present_clips") or []
+            auto_skills: dict = {}
+            if role != "npc_summon":
+                if "attack_light" in present or "attack_nomal" in present:
+                    auto_skills["attack_light"] = {"label": "Đánh thường (Nhẹ)", "default_dmg": 50.0, "cooldown_s": 0.4}
+                if "attack_heavy" in present:
+                    auto_skills["attack_heavy"] = {"label": "Đánh nặng", "default_dmg": 70.0, "cooldown_s": 1.0}
+                if "power_up" in present:
+                    auto_skills["power_up"] = {"label": "Tuyệt chiêu (Power Up)", "default_dmg": 100.0, "cooldown_s": 2.0}
+            chars_map[cid] = {
+                "character_id": cid,
+                "display_name": str(ch.get("display_name") or cid),
+                "role": role,
+                "auto_synced_from_roster": True,
+                "base_stats": {
+                    "max_hp": 0.0 if role == "npc_summon" else (1500.0 if role == "hero" else 1200.0),
+                    "max_mana": 100.0 if role == "hero" else 0.0,
+                    "max_stamina": 100.0,
+                },
+                "movement": {
+                    "kind": kind,
+                    "flying": is_flying,
+                    "default_scale": float(loc.get("default_scale") or 1.0),
+                    "walk_speed_px_s": float(loc.get("speed_px_per_second") or 120.0),
+                    "screen_speed_px_s": float(loc.get("screen_speed_px_per_second") or 120.0),
+                },
+                "skills": auto_skills,
+            }
+        else:
+            # Attach live roster metadata (display_name, clips count, faction) without mutating balance values
+            entry = dict(chars_map[cid])
+            if not entry.get("display_name") and ch.get("display_name"):
+                entry["display_name"] = str(ch["display_name"])
+            entry["present_clips_count"] = len(ch.get("present_clips") or [])
+            entry["faction"] = str(ch.get("faction") or "")
+            chars_map[cid] = entry
+
+    for cid, entry in chars_map.items():
+        if cid not in roster_by_id and entry.get("roster_character_id") in roster_by_id:
+            rc_ch = roster_by_id[entry["roster_character_id"]]
+            entry = dict(entry)
+            entry["present_clips_count"] = len(rc_ch.get("present_clips") or [])
+            entry["faction"] = str(rc_ch.get("faction") or "")
+            chars_map[cid] = entry
+
+    ordered_ids = sorted(
+        chars_map.keys(),
+        key=lambda cid: (role_priority.get(str(chars_map[cid].get("role", "monster")), 9), cid),
+    )
+    return {
+        "schema_version": int(bal.get("schema_version") or 1),
+        "updated_at": str(bal.get("updated_at") or ""),
+        "source_path": "assets/config/character_balance.json",
+        "balance_sha256": bal_sha,
+        "character_order": ordered_ids,
+        "total_characters": len(ordered_ids),
+        "roster_character_count": len(roster_by_id),
+        "global": bal.get("global") or {},
+        "action_specs": bal.get("action_specs") or {},
+        "characters": chars_map,
+    }
+
+
 def build_godot_zip_bytes() -> bytes:
     """Build a lightweight, ready-to-open Godot 4 project ZIP on the fly."""
     buf = io.BytesIO()
@@ -1057,6 +1193,7 @@ def build_godot_zip_bytes() -> bytes:
         ASSETS_DIR / "rituals",
         ASSETS_DIR / "fx",
         ASSETS_DIR / "i18n",
+        ASSETS_DIR / "config",
         ASSETS_DIR / "app_icon",
         ASSETS_DIR / "body_silhouettes.json",
         ROSTER_JSON,
@@ -1248,6 +1385,24 @@ class PreviewHandler(BaseHTTPRequestHandler):
             self._send_bytes(200, "text/html; charset=utf-8", html_file.read_bytes(), compress=True)
             return
 
+        if req_path.startswith("/static/"):
+            static_root = (PREVIEW_DIR / "static").resolve()
+            rel_name = req_path[len("/static/"):].lstrip("/")
+            target = (static_root / rel_name).resolve()
+            if not target.is_relative_to(static_root) or not target.is_file():
+                self._send_bytes(404, "text/plain; charset=utf-8", b"Static asset not found")
+                return
+            ext = target.suffix.lower()
+            ctype = {
+                ".css": "text/css; charset=utf-8",
+                ".js": "application/javascript; charset=utf-8",
+                ".json": "application/json; charset=utf-8",
+                ".svg": "image/svg+xml",
+                ".png": "image/png",
+            }.get(ext, "application/octet-stream")
+            self._send_file(ctype, target, cache_control="no-cache", compress=ext in (".css", ".js", ".json", ".svg"))
+            return
+
         if req_path == "/rust_combat_sim.wasm":
             wasm_file = PREVIEW_DIR / "rust_combat_sim.wasm"
             if wasm_file.is_file():
@@ -1258,6 +1413,11 @@ class PreviewHandler(BaseHTTPRequestHandler):
 
         if req_path == "/api/godot-web-status":
             data = json.dumps(get_godot_web_bootstrap_status(), ensure_ascii=False, indent=2).encode("utf-8")
+            self._send_bytes(200, "application/json; charset=utf-8", data, cache_control="no-cache", compress=True)
+            return
+
+        if req_path == "/api/character-balance":
+            data = json.dumps(load_character_balance(), ensure_ascii=False, indent=2).encode("utf-8")
             self._send_bytes(200, "application/json; charset=utf-8", data, cache_control="no-cache", compress=True)
             return
 
@@ -1388,8 +1548,10 @@ class PreviewHandler(BaseHTTPRequestHandler):
                         "var isPck=s.indexOf('index.pck')!==-1,isWasm=s.indexOf('index.wasm')!==-1;"
                         "if(s&&(isPck||isWasm)){"
                         "var tag=isPck?PCK_V:WASM_V;"
-                        "var nu=s.indexOf('v=')===-1?(s+(s.indexOf('?')===-1?'?':'&')+'v='+tag):s;"
-                        "var absUrl=new URL(nu,window.location.href).href;"
+                        "var urlObj=new URL(s,window.location.href);"
+                        "if(!urlObj.searchParams.has('v')){urlObj.searchParams.set('v',tag);}"
+                        "var absUrl=urlObj.href;"
+                        "var nu=absUrl;"
                         "var reqArg=(typeof u==='string')?nu:new Request(nu,u);"
                         "var fetchOpts=Object.assign({},o||{},{cache:'default'});"
                         "if('caches' in window){"

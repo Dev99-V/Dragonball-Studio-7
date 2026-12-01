@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3]
 [ext_resource type="Script" path="res://scenes/ChilopodaFighter2D.gd" id="1"]
 [ext_resource type="SpriteFrames" path="res://assets/chilopoda/godot_bundle/godot/chilopoda.tres" id="2"]
-[ext_resource type="Script" path="res://tests/SkillAnimator2D.gd" id="3"]
+[ext_resource type="Script" path="res://scenes/SkillAnimator2D.gd" id="3"]
 [node name="Chilopoda" type="Node2D"]
 script = ExtResource("1")
 character_id = "chilopoda"

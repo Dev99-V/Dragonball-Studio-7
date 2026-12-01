@@ -49,12 +49,12 @@ lr_cnt = count_entries(lerning_file, "<!-- LERNING_ENTRIES_START -->", "<!-- LER
 
 msg = (
     f"[DR7-Studio v{ver} Bootstrap] "
-    f"BẮT BUỘC tuân thủ 'AGENTS.md' & 'state.json' (Task hiện tại: {active_task} | Open issues: {open_cnt}). "
+    f"BẮT BUỘC tuân thủ 'AGENTS.md' (Hiến pháp), 'pipelines.md' (Quy trình tác nghiệp) & 'state.json' (Task hiện tại: {active_task} | Open issues: {open_cnt}). "
     f"Trạng thái: {focus_summary} "
     f"| Quy tắc phân biệt & đọc file: "
-    f"(1) 'skills.md' ({sk_cnt} quy trình end-to-end từ Atlas -> Hoạt ảnh đã được Owner duyệt) KHÁC với '.agents/skills/*' (công cụ xử lý sprite cấp thấp); "
-    f"(2) Đọc 'lerning.md' ({lr_cnt} bài học lỗi đã fix) trước khi xử lý sprite/code; "
-    f"(3) Mọi hoạt ảnh phải pass test Engine rồi đồng bộ 1:1 SHA-256 ra localhost:8080 cho Human Test; "
+    f"(1) Mở đúng mục trong 'pipelines.md' ([PIPE-ASSET]/[PIPE-ITEM]/[PIPE-MAP]/[PIPE-TEST]/[PIPE-CLEANUP]/[MODULE-MAP]) trước khi làm; "
+    f"(2) 'skills.md' ({sk_cnt} quy trình đã được Owner duyệt) KHÁC với '.agents/skills/*' (công cụ cấp thấp); "
+    f"(3) Đọc 'lerning.md' ({lr_cnt} bài học lỗi đã fix) trước khi xử lý sprite/code; "
     f"(4) Cập nhật 'state.json' sau mỗi task và chạy './loop.sh test'."
 )
 print(json.dumps({"injectSteps": [{"systemMessage": {"systemMessage": msg}}]}, ensure_ascii=False))
@@ -92,7 +92,7 @@ print(f"  -> {cf['summary']}")
 print(f"• Open Issues    : {len(st.get('open_issues', []))} vấn đề đang mở trong state.json")
 print("----------------------------------------------------------------------")
 print(" QUY TẮC BẮT BUỘC KHI NÀO ĐỌC / GHI CÁC FILE BỘ NHỚ:")
-print("  1. [BẮT BUỘC MỌI PHIÊN] AGENTS.md (duy nhất, không giữ agent.md dư thừa) & state.json")
+print("  1. [BẮT BUỘC MỌI PHIÊN] AGENTS.md (Hiến pháp gọn <=24KB), pipelines.md (Quy trình chi tiết) & state.json")
 print(f"  2. [QUY TRÌNH ATLAS -> HOẠT ẢNH] skills.md (Hiện có: {sk_cnt} quy trình Owner đã duyệt):")
 print("     -> KHÔNG nhầm với '.agents/skills/*' (skill công cụ tách nền/đóng gói sprite cấp thấp).")
 print("     -> Chỉ GHI vào skills.md sau khi Owner nghiệm thu Human Test thành công.")
@@ -114,9 +114,18 @@ errors = []
 if (root / "agent.md").exists() or (root / "agent.md").is_symlink():
     errors.append("Phát hiện file dư thừa 'agent.md' — chỉ giữ duy nhất 'AGENTS.md' cho cả AGY CLI và OpenAI Codex.")
 
+# 1b. Enforce 8A cleanup invariants: no godot-sprite3d/, aseprite/, or legacy tests/SkillAnimator2D.gd proxy
+if (root / "tests" / "SkillAnimator2D.gd").exists():
+    errors.append("Phát hiện proxy cũ tests/SkillAnimator2D.gd — mọi prefab phải trỏ thẳng res://scenes/SkillAnimator2D.gd.")
+for bad_sub in ("godot-sprite3d", "aseprite"):
+    found_bad = sorted(p for p in (root / "assets").glob(f"*/godot_bundle/{bad_sub}") if p.exists())
+    if found_bad:
+        errors.append(f"Phát hiện thư mục dư thừa '{bad_sub}' trong bundle (vi phạm Điều 3.3 / 8A): {[str(p.relative_to(root)) for p in found_bad]}")
+
 required_files = [
     "VERSION",
     "AGENTS.md",
+    "pipelines.md",
     "state.json",
     "skills.md",
     "lerning.md",
@@ -130,6 +139,12 @@ required_files = [
 for rel in required_files:
     if not (root / rel).exists():
         errors.append(f"Thiếu file bắt buộc: {rel}")
+
+if (root / "pipelines.md").is_file():
+    ptxt = (root / "pipelines.md").read_text(encoding="utf-8")
+    for ptag in ("[PIPE-ASSET]", "[PIPE-ITEM]", "[PIPE-MAP]", "[PIPE-TEST]", "[PIPE-CLEANUP]", "[PIPE-PRE-BETA]", "[MODULE-MAP]"):
+        if ptag not in ptxt:
+            errors.append(f"pipelines.md thiếu mục bắt buộc: {ptag}")
 
 dot_agent = root / ".agent"
 if not dot_agent.exists() or dot_agent.resolve() != (root / ".agents").resolve():
@@ -203,7 +218,30 @@ for fname, s_tag, e_tag in [
                     dups = sorted({x for x in all_ids if x in seen or seen.add(x)})
                     errors.append(f"lerning.md bị trùng mã bài học: {dups}")
 
-# 5. Validate Engine ⇄ Localhost Zero-Drift Parity & Animation Completeness Gate
+# 5. Validate assets/roster.json schema consistency (no type drift, no duplicate archive paths)
+if (root / "assets" / "roster.json").is_file():
+    try:
+        rj = json.loads((root / "assets" / "roster.json").read_text(encoding="utf-8"))
+        for ch in rj.get("characters", []):
+            cid = str(ch.get("character_id", "<unknown>"))
+            if ch.get("status") != "finalized_owner_approved":
+                errors.append(f"assets/roster.json [{cid}]: status phải là 'finalized_owner_approved', đang là {ch.get('status')!r}")
+            if ch.get("atlas_stage") != "finalized_owner_approved":
+                errors.append(f"assets/roster.json [{cid}]: atlas_stage phải là 'finalized_owner_approved', đang là {ch.get('atlas_stage')!r}")
+            oa = ch.get("owner_animation_approval")
+            if not isinstance(oa, dict):
+                errors.append(f"assets/roster.json [{cid}]: owner_animation_approval phải là dict, đang là {type(oa).__name__}")
+            else:
+                for rk in ("status", "workflow_id", "approval_file", "atlas_sha256"):
+                    if not oa.get(rk):
+                        errors.append(f"assets/roster.json [{cid}]: owner_animation_approval thiếu trường '{rk}'")
+                prev = oa.get("previous_approval_archive")
+                if isinstance(prev, list) and len(prev) != len(set(prev)):
+                    errors.append(f"assets/roster.json [{cid}]: previous_approval_archive bị trùng phần tử: {prev}")
+    except Exception as exc:
+        errors.append(f"assets/roster.json lỗi cú pháp JSON: {exc}")
+
+# 6. Validate Engine ⇄ Localhost Zero-Drift Parity & Animation Completeness Gate
 sys.path.insert(0, str(root / "tools" / "preview"))
 import server as preview_server
 parity = preview_server.verify_engine_localhost_parity()
@@ -422,6 +460,10 @@ PY
     echo "[loop.sh] Đang chạy Python Unit Tests..."
     python3 -m unittest discover -s "$ROOT_DIR/tests" -p "test_*.py" -v
     if [ -x "$ROOT_DIR/tools/godot/godot" ] && [ -f "$ROOT_DIR/project.godot" ]; then
+      if [ ! -d "$ROOT_DIR/.godot/imported" ] || [ -z "$(ls -A "$ROOT_DIR/.godot/imported" 2>/dev/null)" ]; then
+        echo "[loop.sh] Phát hiện chưa có cache .godot/imported — tự động chạy Godot --editor --import..."
+        "$ROOT_DIR/tools/godot/godot" --headless --path "$ROOT_DIR" --editor --import >/dev/null
+      fi
       echo "[loop.sh] Đang chạy Godot 4.7.2 Headless Engine Verification..."
       "$ROOT_DIR/tools/godot/godot" --headless --path "$ROOT_DIR" --script res://tests/test_character_bundles.gd
       "$ROOT_DIR/tools/godot/godot" --headless --path "$ROOT_DIR" --script res://tests/test_tasmanian_charge.gd

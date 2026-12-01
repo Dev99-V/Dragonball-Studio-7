@@ -12,6 +12,8 @@ signal pk_mode_changed(enabled: bool)
 
 const UtilityAIControllerScript := preload("res://scenes/UtilityAIController.gd")
 const OverheadBarsDrawScript := preload("res://scenes/runtime/OverheadBarsDraw.gd")
+const CombatBalanceRegistryScript := preload("res://scenes/runtime/CombatBalanceRegistry.gd")
+const ZoneSnapshotSyncScript := preload("res://scenes/runtime/ZoneSnapshotSync.gd")
 const PowerupExplosionFrames := preload("res://assets/fx/powerup_explosion/powerup_explosion.tres")
 
 const RESPAWN_MONSTER_DELAY_S := 12.0
@@ -246,8 +248,9 @@ func _get_combat_slots() -> Array[Dictionary]:
 
 static func _get_slot_stats(slot: Dictionary) -> Dictionary:
 	if bool(slot.get("is_boss", false)):
-		return BOSS_DRUM_STATS
-	return MONSTER_STATS.get(str(slot.get("character_id", "")), {})
+		return CombatBalanceRegistryScript.get_monster_stats("boss_drum", BOSS_DRUM_STATS)
+	var cid := str(slot.get("character_id", ""))
+	return CombatBalanceRegistryScript.get_monster_stats(cid, MONSTER_STATS.get(cid, {}))
 
 
 func reset_hero_combat_state(clear_marks: bool = true) -> void:
@@ -425,12 +428,17 @@ func start_field(spawn_player_immediately: bool = false, spawn_monsters: bool = 
 	active = true
 	monsters_enabled = spawn_monsters
 	player_spawned = spawn_player_immediately
-	player_hp = PLAYER_MAX_HP
-	player_max_hp = PLAYER_MAX_HP
+	var hero_cid := "songoku"
+	if arena != null and arena.get("selected_character_id") != null:
+		var sel := str(arena.get("selected_character_id"))
+		if not sel.is_empty():
+			hero_cid = sel
+	player_max_hp = CombatBalanceRegistryScript.get_base_stat(hero_cid, "max_hp", PLAYER_MAX_HP)
+	player_hp = player_max_hp
 	player_mana = 0.0
-	player_max_mana = PLAYER_MAX_MANA
-	player_armor = PLAYER_MAX_ARMOR
-	player_max_armor = PLAYER_MAX_ARMOR
+	player_max_mana = CombatBalanceRegistryScript.get_base_stat(hero_cid, "max_mana", PLAYER_MAX_MANA)
+	player_max_armor = CombatBalanceRegistryScript.get_base_stat(hero_cid, "max_armor", PLAYER_MAX_ARMOR)
+	player_armor = player_max_armor
 	player_armor_broken_timer_s = 0.0
 	player_shield_break_icon_timer_s = 0.0
 	player_hard_stun_timer_s = 0.0
@@ -3332,161 +3340,7 @@ func _draw_monster_range_overlays(canvas: CanvasItem) -> void:
 
 
 func sync_from_zone_snapshot(players_by_id: Dictionary, monsters_by_id: Dictionary, local_uid: String) -> void:
-	if arena == null or not active:
-		return
-	var seen_remote := {}
-	for uid_key in players_by_id.keys():
-		var pdata: Dictionary = players_by_id[uid_key]
-		var uid := str(pdata.get("id", uid_key))
-		if uid.is_empty():
-			continue
-		if uid == local_uid:
-			if pdata.has("hp"):
-				var srv_hp := clampf(float(pdata["hp"]), 0.0, player_max_hp)
-				var hp_changed := _last_srv_local_hp < 0.0 or absf(srv_hp - _last_srv_local_hp) > 0.01
-				_last_srv_local_hp = srv_hp
-				if _local_hp_grace_s <= 0.0 and hp_changed:
-					player_hp = srv_hp
-			if pdata.has("mana"):
-				var srv_mana := clampf(float(pdata["mana"]), 0.0, player_max_mana)
-				var mana_changed := _last_srv_local_mana < 0.0 or absf(srv_mana - _last_srv_local_mana) > 0.01
-				_last_srv_local_mana = srv_mana
-				if _local_mana_grace_s <= 0.0 and mana_changed:
-					player_mana = srv_mana
-			if pdata.has("display_name") and not str(pdata["display_name"]).is_empty():
-				local_display_name = str(pdata["display_name"])
-			if pdata.has("alive") and _local_hp_grace_s <= 0.0:
-				var alive_srv := bool(pdata["alive"])
-				if not alive_srv and not player_dead and player_hp <= 0.0:
-					player_dead = true
-					player_respawn_timer_s = RESPAWN_PLAYER_DELAY_S
-					cancel_genki_on_player_death()
-					clear_all_tapion_marks()
-					if arena.player_node != null:
-						if arena.player_node.has_method(&"cancel_antamina_interrupt"):
-							arena.player_node.call(&"cancel_antamina_interrupt")
-						if _is_hero_songoku_node(arena.player_node):
-							arena.player_node.set("flight_state", "falling")
-							arena.player_node.set("hover_timer_s", 0.0)
-							arena.player_node.call(&"step_combat_move_frame", 0.0, 0)
-						var kspr2 := arena.player_node.get_node_or_null("Sprite") as AnimatedSprite2D
-						if kspr2 != null:
-							kspr2.position.y = 0.0
-						arena.call("_play_fighter_clip", arena.player_node, "ko")
-				elif alive_srv and player_dead and _last_srv_local_hp >= player_max_hp - 0.1:
-					player_dead = false
-					player_respawn_timer_s = 0.0
-					player_armor = player_max_armor
-					player_armor_broken_timer_s = 0.0
-					player_shield_break_icon_timer_s = 0.0
-					player_hard_stun_timer_s = 0.0
-					player_hit_flash_s = 0.0
-					player_hit_shake_s = 0.0
-					if arena.player_node != null:
-						arena.player_node.position = Vector2(float(pdata.get("x", arena.player_node.position.x)), float(pdata.get("y", arena.player_node.position.y)))
-						var pspr_r := arena.player_node.get_node_or_null("Sprite") as AnimatedSprite2D
-						if pspr_r != null:
-							pspr_r.modulate = Color.WHITE
-							pspr_r.position = Vector2.ZERO
-						if _is_hero_songoku_node(arena.player_node):
-							arena.player_node.set("flight_state", "ground")
-							arena.player_node.set("hover_timer_s", 0.0)
-							arena.player_node.set("ki", float(arena.player_node.get("max_ki")))
-							arena.player_node.set("ki_exhausted", false)
-							arena.player_node.call(&"step_combat_move_frame", 0.0, 0)
-						arena.call("_play_fighter_clip", arena.player_node, "idle")
-			player_state_changed.emit()
-			continue
-
-		seen_remote[uid] = true
-		var rslot: Dictionary = remote_player_slots.get(uid, {})
-		var cid := str(pdata.get("character_id", "")).strip_edges()
-		# Online Vinh/Thái fix: upgrade legacy "drum"/empty remote character_id to Son Goku on live runtime (or when local hero is Son Goku), while preserving headless legacy 2-Drum E2E!
-		var has_goku_entry: bool = not (arena.call("_find_character_entry_ro", "songoku") as Dictionary).is_empty()
-		if has_goku_entry and (cid.is_empty() or cid == "drum" or cid == "songoku_hero_demo") and (DisplayServer.get_name() != "headless" or str(arena.active_character_id) == "songoku"):
-			cid = "songoku"
-		if cid.is_empty():
-			cid = "drum"
-		if (not rslot.is_empty()) and str(rslot.get("character_id", "")) != cid:
-			var old_rnode := rslot.get("node") as Node2D
-			if old_rnode != null and is_instance_valid(old_rnode):
-				old_rnode.queue_free()
-			remote_player_slots.erase(uid)
-			rslot = {}
-		if rslot.is_empty() or not is_instance_valid(rslot.get("node")):
-			rslot = _spawn_remote_player_slot(uid, cid, pdata)
-			if rslot.is_empty():
-				continue
-			remote_player_slots[uid] = rslot
-		rslot["display_name"] = str(pdata.get("display_name", uid))
-		rslot["hp"] = float(pdata.get("hp", PLAYER_MAX_HP))
-		rslot["max_hp"] = float(pdata.get("max_hp", PLAYER_MAX_HP))
-		rslot["mana"] = float(pdata.get("mana", 0.0))
-		rslot["max_mana"] = float(pdata.get("max_mana", PLAYER_MAX_MANA))
-		rslot["alive"] = bool(pdata.get("alive", true))
-		var prev_rpk := bool(rslot.get("pk_tan_sat", false))
-		var next_rpk := bool(pdata.get("pk_tan_sat", false))
-		rslot["pk_tan_sat"] = next_rpk
-		if prev_rpk != next_rpk:
-			refresh_pointer_valid()
-			arena.queue_redraw()
-		rslot["target_pos"] = Vector2(float(pdata.get("x", 560.0)), float(pdata.get("y", arena.ground_y)))
-		rslot["facing_left"] = bool(pdata.get("facing_left", false))
-		var act := str(pdata.get("act", "idle"))
-		if not act.is_empty():
-			rslot["remote_act"] = act
-		var rnode := rslot.get("node") as Node2D
-		if rnode != null and is_instance_valid(rnode):
-			rnode.visible = true
-			var sc := float(rslot.get("scale_val", 2.0))
-			rnode.scale = Vector2(-sc if bool(rslot["facing_left"]) else sc, sc)
-			var rspr := rnode.get_node_or_null("Sprite") as AnimatedSprite2D
-			if rspr != null and rspr.sprite_frames != null:
-				var desired := act if rspr.sprite_frames.has_animation(StringName(act)) else "idle"
-				if not bool(rslot["alive"]) and rspr.sprite_frames.has_animation(&"ko"):
-					desired = "ko"
-				if String(rspr.animation) != desired or not rspr.is_playing():
-					arena.call("_play_fighter_clip", rnode, desired)
-
-	for existing_uid in remote_player_slots.keys():
-		if not seen_remote.has(existing_uid):
-			var old_slot: Dictionary = remote_player_slots[existing_uid]
-			var old_node := old_slot.get("node") as Node2D
-			if old_node != null and is_instance_valid(old_node):
-				old_node.queue_free()
-			remote_player_slots.erase(existing_uid)
-
-	for mid_key in monsters_by_id.keys():
-		var mdata: Dictionary = monsters_by_id[mid_key]
-		var mid := str(mdata.get("id", mid_key))
-		var slot := _find_slot_by_id(mid)
-		if slot.is_empty():
-			continue
-		var prev_srv_alive: bool = bool(slot.get("_last_srv_alive", true))
-		var prev_srv_hp: float = float(slot.get("_last_srv_hp", -1.0))
-		var srv_alive: bool = bool(mdata.get("alive", true))
-		var srv_hp: float = clampf(float(mdata.get("hp", slot.get("hp", 1000.0))), 0.0, float(slot.get("max_hp", 1500.0)))
-		var explicit_respawn: bool = srv_alive and not prev_srv_alive
-		if float(_slot_local_hit_grace.get(mid, 0.0)) > 0.0 and not explicit_respawn:
-			# Preserve server death state during grace without swallowing an upcoming false->true respawn transition!
-			if not srv_alive:
-				slot["_last_srv_alive"] = false
-				slot["_last_srv_hp"] = srv_hp
-			continue
-		slot["_last_srv_alive"] = srv_alive
-		slot["_last_srv_hp"] = srv_hp
-		var hp_changed := prev_srv_hp < 0.0 or absf(srv_hp - prev_srv_hp) > 0.01
-		if hp_changed and bool(slot.get("alive", false)):
-			slot["hp"] = srv_hp
-		if not srv_alive and bool(slot.get("alive", false)):
-			slot["hp"] = 0.0
-			_kill_slot_monster(slot)
-		elif srv_alive and not bool(slot.get("alive", false)):
-			var dead_age_s := _sim_time_s - float(slot.get("_local_dead_time_s", _sim_time_s))
-			# Resurrect immediately on explicit server false->true transition, OR self-heal after full 12s
-			# if local kill desynced from server (prevents monsters staying permanently dead on downloaded clients!).
-			if explicit_respawn or dead_age_s >= RESPAWN_MONSTER_DELAY_S:
-				_reset_slot_for_server_respawn(slot, srv_hp, str(mdata.get("character_id", "")))
+	ZoneSnapshotSyncScript.sync_from_zone_snapshot(self, players_by_id, monsters_by_id, local_uid)
 
 
 func _is_authoritative_network_connected() -> bool:
@@ -3558,162 +3412,15 @@ func _reset_slot_for_server_respawn(slot: Dictionary, srv_hp: float, srv_cid: St
 
 
 func _spawn_remote_player_slot(uid: String, cid: String, pdata: Dictionary) -> Dictionary:
-	var entry: Dictionary = arena.call("_find_character_entry_ro", cid)
-	if entry.is_empty():
-		entry = arena.call("_find_character_entry_ro", "drum")
-		cid = "drum"
-	if entry.is_empty():
-		return {}
-	var prefab_path := str(arena.call("_resolve_prefab_path", entry))
-	if prefab_path.is_empty() or not ResourceLoader.exists(prefab_path):
-		return {}
-	var packed := ResourceLoader.load(prefab_path) as PackedScene
-	if packed == null:
-		return {}
-	var inst := packed.instantiate() as Node2D
-	if inst == null:
-		return {}
-	var parent_layer: Node = arena.fighters_layer if arena.fighters_layer != null else arena
-	parent_layer.add_child(inst)
-	inst.name = "RemotePlayer_%s" % uid.replace(":", "_")
-	var sc := float(arena.call("_get_entry_default_scale", entry))
-	var px := float(pdata.get("x", 640.0))
-	var py := float(pdata.get("y", arena.call("_ground_y_at", px)))
-	var f_left := bool(pdata.get("facing_left", false))
-	if inst.get("external_orb_managed") != null:
-		inst.set("external_orb_managed", true)
-	arena.call("_configure_fighter_instance", inst, px, py, f_left, sc)
-	inst.z_index = int(arena.call("get_fighter_layer_z", cid, false)) + 2
-	return {
-		"id": "player:" + uid,
-		"user_id": uid,
-		"is_remote_player": true,
-		"is_boss": false,
-		"is_flying": false,
-		"character_id": cid,
-		"display_name": str(pdata.get("display_name", uid)),
-		"node": inst,
-		"scale_val": sc,
-		"hp": float(pdata.get("hp", PLAYER_MAX_HP)),
-		"max_hp": float(pdata.get("max_hp", PLAYER_MAX_HP)),
-		"mana": float(pdata.get("mana", 0.0)),
-		"max_mana": float(pdata.get("max_mana", PLAYER_MAX_MANA)),
-		"stamina": 100.0,
-		"max_stamina": 100.0,
-		"stun_timer_s": 0.0,
-		"alive": bool(pdata.get("alive", true)),
-		"pk_tan_sat": bool(pdata.get("pk_tan_sat", false)),
-		"facing_left": f_left,
-		"target_pos": Vector2(px, py),
-		"hit_flash_s": 0.0,
-		"hit_shake_s": 0.0,
-		"kentai_timer_s": 0.0,
-		"an_nguc_stacks": 0,
-		"remote_act": str(pdata.get("act", "idle")),
-	}
+	return ZoneSnapshotSyncScript.spawn_remote_player_slot(self, uid, cid, pdata)
 
 
 func step_remote_players(delta: float) -> void:
-	if delta <= 0.0:
-		return
-	var alpha := clampf(delta * 16.0, 0.0, 1.0)
-	for rp_val in remote_player_slots.values():
-		if not (rp_val is Dictionary):
-			continue
-		var rslot: Dictionary = rp_val
-		var rnode := rslot.get("node") as Node2D
-		if rnode == null or not is_instance_valid(rnode):
-			continue
-		var tgt_pos: Vector2 = rslot.get("target_pos", rnode.position)
-		if rnode.position.distance_to(tgt_pos) > 360.0:
-			rnode.position = tgt_pos
-		else:
-			rnode.position = rnode.position.lerp(tgt_pos, alpha)
+	ZoneSnapshotSyncScript.step_remote_players(remote_player_slots, delta)
 
 
 func apply_network_combat_event(ev: Dictionary, local_uid: String) -> void:
-	if arena == null or not active:
-		return
-	var action := str(ev.get("action", "attack_light"))
-	var attacker_id := str(ev.get("attacker_id", ""))
-	var target_id := str(ev.get("target_id", ""))
-	var target_kind := str(ev.get("target_kind", "player"))
-	var dmg := float(ev.get("damage", 0.0))
-	var hit_kind := "melee"
-	if action == "power_up":
-		hit_kind = "skill"
-	elif action in ["attack_heavy", "goku_heavy", "goku_gold_slash", "atomic_blast", "kamehameha", "genki"]:
-		hit_kind = "heavy"
-
-	if attacker_id == local_uid and ev.has("attacker_mana"):
-		_last_srv_local_mana = clampf(float(ev["attacker_mana"]), 0.0, player_max_mana)
-		if _local_mana_grace_s <= 0.0:
-			player_mana = _last_srv_local_mana
-			player_state_changed.emit()
-
-	if target_kind == "player" and target_id == local_uid and player_spawned and arena.player_node != null:
-		var fx_pos := _get_player_core_pos()
-		player_hit_flash_s = 0.19
-		player_hit_shake_s = 0.09 * HIT_SHAKE_SCALE_MUL
-		_spawn_hit_impact_fx(fx_pos, hit_kind, "-%d" % int(round(dmg)), Color(1.0, 0.30, 0.28, 1.0), Vector2.RIGHT)
-		if action == "power_up":
-			_spawn_powerup_explosion(fx_pos, DEFAULT_EXPLOSION_SCALE)
-		elif action in ["atomic_blast", "kamehameha"]:
-			_spawn_skill_explosion_33(fx_pos, 1.2 if action == "kamehameha" else 1.05)
-		elif action == "genki":
-			_spawn_genki_explosion_fx(fx_pos, 1.0)
-		elif action == "flurry_kick":
-			apply_hard_stun_to_player(1.6)
-		elif action == "bukadai":
-			apply_hard_stun_to_player(2.0)
-		if ev.has("target_hp"):
-			player_hp = clampf(float(ev["target_hp"]), 0.0, player_max_hp)
-			_last_srv_local_hp = player_hp
-			if player_hp <= 0.0 and not player_dead:
-				player_dead = true
-				player_respawn_timer_s = RESPAWN_PLAYER_DELAY_S
-				cancel_genki_on_player_death()
-				clear_all_tapion_marks()
-				if arena.player_node != null:
-					if arena.player_node.has_method(&"cancel_antamina_interrupt"):
-						arena.player_node.call(&"cancel_antamina_interrupt")
-					if _is_hero_songoku_node(arena.player_node):
-						arena.player_node.set("flight_state", "falling")
-						arena.player_node.set("hover_timer_s", 0.0)
-						arena.player_node.call(&"step_combat_move_frame", 0.0, 0)
-					var kspr3 := arena.player_node.get_node_or_null("Sprite") as AnimatedSprite2D
-					if kspr3 != null:
-						kspr3.position.y = 0.0
-					arena.call("_play_fighter_clip", arena.player_node, "ko")
-		player_state_changed.emit()
-		return
-
-	var tgt_slot: Dictionary = remote_player_slots.get(target_id, {}) if target_kind == "player" else _find_slot_by_id(target_id)
-	if not tgt_slot.is_empty() and is_instance_valid(tgt_slot.get("node")):
-		if target_kind == "monster" and attacker_id == local_uid:
-			# Local client already applied monster damage, hit flash, and floating text on impact.
-			if ev.has("target_hp"):
-				tgt_slot["_last_srv_hp"] = maxf(0.0, float(ev["target_hp"]))
-			if ev.has("target_alive"):
-				tgt_slot["_last_srv_alive"] = bool(ev["target_alive"])
-			return
-		var fx_pos2 := _get_slot_core_pos(tgt_slot)
-		tgt_slot["hit_flash_s"] = 0.16
-		tgt_slot["hit_shake_s"] = 0.12 * HIT_SHAKE_SCALE_MUL
-		if ev.has("target_hp"):
-			tgt_slot["hp"] = maxf(0.0, float(ev["target_hp"]))
-			tgt_slot["_last_srv_hp"] = float(tgt_slot["hp"])
-		var dmg_col := Color(0.40, 0.94, 1.0, 1.0) if hit_kind == "skill" else Color(1.0, 0.92, 0.28, 1.0)
-		_spawn_hit_impact_fx(fx_pos2, hit_kind, "-%d" % int(round(dmg)) if dmg > 0.0 else "", dmg_col, Vector2.RIGHT)
-		if action == "power_up" and attacker_id != local_uid:
-			_spawn_powerup_explosion(fx_pos2, DEFAULT_EXPLOSION_SCALE)
-		elif action in ["atomic_blast", "kamehameha"] and attacker_id != local_uid:
-			_spawn_skill_explosion_33(fx_pos2, 1.2 if action == "kamehameha" else 1.05)
-		elif action == "genki" and attacker_id != local_uid:
-			_spawn_genki_explosion_fx(fx_pos2, 1.0)
-		if float(tgt_slot.get("hp", 1.0)) <= 0.0 and not bool(tgt_slot.get("is_remote_player", false)) and bool(tgt_slot.get("alive", false)):
-			tgt_slot["_last_srv_alive"] = false
-			_kill_slot_monster(tgt_slot)
+	ZoneSnapshotSyncScript.apply_network_combat_event(self, ev, local_uid)
 
 
 # ==============================================================================
@@ -4161,7 +3868,7 @@ func _spawn_atomic_bolt(goku: Node2D, c_sc: float, mode: String, hand_frame: int
 		"mode": mode,
 		"hand_frame": hand_frame,
 		"bolt_idx": bolt_idx,
-		"damage": 55.0,
+		"damage": CombatBalanceRegistryScript.get_skill_stat("songoku", "atomic_blast", "default_dmg", 55.0),
 		"target": tgt,
 		"ignore_terrain": false,
 	})
@@ -4216,7 +3923,7 @@ func _fire_hero_kame_beam(goku: Node2D, c_sc: float) -> void:
 		"scale_mul": 1.20,
 		"target": tgt,
 		"hit_ids": [],
-		"damage": 360.0,
+		"damage": CombatBalanceRegistryScript.get_skill_stat("songoku", "kamehameha", "default_dmg", 360.0),
 		"ignore_terrain": false,
 	})
 
@@ -4282,10 +3989,13 @@ func _step_hero_phase2_skills(delta: float) -> void:
 					var dx: float = (s_core.x - p_core.x) * face_x
 					var dy: float = absf(s_core.y - p_core.y)
 					if dx >= -FLURRY_KICK_RANGE_BACK_PX and dx <= FLURRY_KICK_RANGE_FWD_PX and dy <= FLURRY_KICK_RANGE_V_PX:
-						_emit_slot_combat_action("flurry_kick", s, goku.position, 30.0, 0.45)
-						apply_damage_to_slot(s, 30.0, 14.0, s_core, "melee", false, Vector2(face_x, 0.0))
-						apply_hard_stun_to_slot(s, 1.6)
-						player_mana = minf(player_max_mana, player_mana + 8.0)
+						var fk_dmg := CombatBalanceRegistryScript.get_skill_stat("songoku", "flurry_kick", "default_dmg", 30.0)
+						var fk_stun := CombatBalanceRegistryScript.get_skill_stat("songoku", "flurry_kick", "stun_s", 1.6)
+						var fk_mp := CombatBalanceRegistryScript.get_skill_stat("songoku", "flurry_kick", "mana_gain", 8.0)
+						_emit_slot_combat_action("flurry_kick", s, goku.position, fk_dmg, 0.45)
+						apply_damage_to_slot(s, fk_dmg, 14.0, s_core, "melee", false, Vector2(face_x, 0.0))
+						apply_hard_stun_to_slot(s, fk_stun)
+						player_mana = minf(player_max_mana, player_mana + fk_mp)
 						player_state_changed.emit()
 
 	# 3. Atomic Blast: 3 bolts on left hand (#6 / #2) -> then 3 bolts on right hand (#7 / #3), with Sheet 23 muzzle sparks!
@@ -4881,7 +4591,10 @@ func _launch_genki_orb(goku: Node2D, c_sc: float) -> void:
 	if arena != null and arena.has_method(&"get_nearest_support_y_below"):
 		land_y = float(arena.call(&"get_nearest_support_y_below", land_x, goku.position.y))
 	var land_pos := Vector2(land_x, land_y)
-	var final_dmg: float = GENKI_BASE_DAMAGE + float(mini(GENKI_MAX_CONTRIB_PLAYERS, maxi(0, _genki_contrib_count))) * GENKI_PER_PLAYER_BONUS
+	var genki_base := CombatBalanceRegistryScript.get_skill_stat("songoku", "genki", "base_dmg", GENKI_BASE_DAMAGE)
+	var genki_bonus := CombatBalanceRegistryScript.get_skill_stat("songoku", "genki", "per_player_bonus_dmg", GENKI_PER_PLAYER_BONUS)
+	var genki_max_p := CombatBalanceRegistryScript.get_skill_int("songoku", "genki", "max_bonus_players", GENKI_MAX_CONTRIB_PLAYERS)
+	var final_dmg: float = genki_base + float(mini(genki_max_p, maxi(0, _genki_contrib_count))) * genki_bonus
 	var dist_total: float = maxf(64.0, start_pos.distance_to(land_pos))
 	_genki_projectiles.append({
 		"start_pos": start_pos,
@@ -4928,11 +4641,12 @@ func _detonate_genki_orb(proj: Dictionary) -> void:
 		"duration_s": 0.95,
 	})
 	# Deal 700px AoE damage to ALL attackable enemies in radius (respecting PK Tàn Sát for remote players!)
+	var genki_rad := CombatBalanceRegistryScript.get_skill_stat("songoku", "genki", "aoe_radius_px", GENKI_AOE_RADIUS_PX)
 	for s in _get_combat_slots():
 		if not can_attack_slot(s):
 			continue
 		var s_core: Vector2 = _get_slot_core_pos(s)
-		if s_core.distance_to(impact_pos) <= GENKI_AOE_RADIUS_PX:
+		if s_core.distance_to(impact_pos) <= genki_rad:
 			var dir_v: Vector2 = (s_core - impact_pos).normalized() if s_core.distance_to(impact_pos) > 1.0 else Vector2.RIGHT
 			_emit_slot_combat_action("genki", s, impact_pos, dmg, 0.55)
 			apply_damage_to_slot(s, dmg, 80.0, s_core, "heavy", false, dir_v)

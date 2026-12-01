@@ -5,6 +5,7 @@ extends Control
 
 signal retry_requested()
 signal cancel_requested()
+signal timeout_reached()
 
 const DRAGON_BALLS_TRES := "res://assets/items/dragon_balls/godot/dragon_balls.tres"
 
@@ -218,6 +219,7 @@ func step_loading(delta: float) -> void:
 		active_ball_index = (active_ball_index + 1) % 7
 		changed = true
 	if _elapsed_s >= _timeout_s:
+		timeout_reached.emit()
 		show_error("Hết thời gian chờ máy chủ. Vui lòng thử lại.")
 		return
 	if changed and _balls_host != null:

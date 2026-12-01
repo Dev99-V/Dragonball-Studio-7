@@ -1,0 +1,214 @@
+{
+  "schema_version": "dr7.arena_stage.v1",
+  "stage_id": "city_outskirts",
+  "display_name": "Ngoại ô thành phố",
+  "monsters_enabled": false,
+  "has_transition_header": true,
+  "transitions": {
+    "left": {
+      "target_map_id": "teinan_riverbank",
+      "target_display_name": "Bờ sông Teinan",
+      "portal_width_px": 26.0,
+      "portal_height_px": 208.0,
+      "header_elev_px": 315.0,
+      "spawn_x": 4440.0,
+      "facing_left": true
+    },
+    "right": {
+      "target_map_id": "",
+      "target_display_name": "Nhà Son Goku (Map 7)",
+      "pending_next_map": true,
+      "pending_notice": "◆ Khu vực Nhà Son Goku (Map 7) sắp mở!",
+      "portal_width_px": 26.0,
+      "portal_height_px": 196.0,
+      "header_elev_px": 315.0,
+      "spawn_x": -120.0,
+      "facing_left": false
+    },
+    "entrances": [
+      {
+        "id": "city_path_map5",
+        "world_x": 1516.0,
+        "header_world_x": 1600.0,
+        "header_elev_px": 435.0,
+        "portal_width_px": 120.0,
+        "portal_height_px": 150.0,
+        "target_map_id": "",
+        "target_display_name": "Thành phố (Map 5)",
+        "pending_next_map": true,
+        "pending_notice": "◆ Lối vào Map 5 (Thành phố) sắp mở!",
+        "spawn_x": 0.0,
+        "facing_left": false
+      },
+      {
+        "id": "mountain_path_map6",
+        "world_x": 3480.0,
+        "header_world_x": 3680.0,
+        "header_elev_px": 435.0,
+        "portal_width_px": 130.0,
+        "portal_height_px": 150.0,
+        "target_map_id": "",
+        "target_display_name": "Đường Vào Núi (Map 6)",
+        "pending_next_map": true,
+        "pending_notice": "◆ Lối vào Map 6 (Đường vào núi) sắp mở!",
+        "spawn_x": 0.0,
+        "facing_left": false
+      }
+    ]
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "aspect_ratio": "16:9",
+    "orientation": "landscape",
+    "stretch_mode": "canvas_items",
+    "stretch_aspect": "expand",
+    "stretch_scale_mode": "fractional",
+    "pixel_perfect_toggle_supported": true,
+    "pixel_perfect_min_height_px": 1080,
+    "renderer": "gl_compatibility",
+    "device_profiles_path": "assets/maps/rocky_plateau/device-profiles.json",
+    "handheld_orientation_code": 0,
+    "ppu_reference": 64,
+    "tile_px": 32
+  },
+  "map": {
+    "background_path": "assets/maps/city_outskirts/city-outskirts-bg.jpg",
+    "background_res_path": "res://assets/maps/city_outskirts/city-outskirts-bg.jpg",
+    "background_web_path": "/assets/maps/city_outskirts/city-outskirts-bg.jpg",
+    "source_size_px": [
+      1199,
+      675
+    ],
+    "sha256": "eb94e18ae3dce4f30df52653efd6c597d7be9bdcc953280c1796bf7e3d45a1ec",
+    "render_rect_px": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fit_mode": "cover_16_9",
+    "extended_map": {
+      "approved_by_owner": true,
+      "demo_status": "approved_official",
+      "background_path": "assets/maps/city_outskirts/city-outskirts-extended.png",
+      "background_res_path": "res://assets/maps/city_outskirts/city-outskirts-extended.png",
+      "background_web_path": "/assets/maps/city_outskirts/city-outskirts-extended.png",
+      "sha256": "e6e841d32af23530269295fc30f454bfd1d501996440d94a0d714142b6ae0f52",
+      "image_size_px": [
+        4800,
+        1350
+      ],
+      "world_bounds": {
+        "left_x": -240,
+        "right_x": 4560,
+        "top_y": -210,
+        "bottom_y": 1140
+      },
+      "camera_vertical_follow": {
+        "enabled": true,
+        "player_y_offset_px": -338.0,
+        "min_cam_y": 480.0,
+        "max_cam_y": 580.0,
+        "sky_follow_ratio": 0.65,
+        "smooth_omega": 15.0
+      },
+      "steps": [],
+      "interactive_water": {
+        "enabled": false
+      },
+      "foreground_trees": {
+        "path": "",
+        "res_path": "",
+        "web_path": "",
+        "z_index": -15,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "placements": [],
+        "auxiliary_props": {
+          "path": "",
+          "res_path": "",
+          "web_path": "",
+          "z_index": -19,
+          "placements": []
+        }
+      }
+    }
+  },
+  "gameplay": {
+    "ground_y": 878.0,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 878.0
+      },
+      {
+        "x": 4560.0,
+        "y": 878.0
+      }
+    ],
+    "walkable_bounds_x": [
+      -216,
+      4536
+    ],
+    "player_spawn_x": -120,
+    "player_spawn_facing_left_x": 920,
+    "dummy_spawn_x": 640,
+    "character_scale_default": 2,
+    "character_scale_options": [
+      1,
+      2,
+      3
+    ],
+    "character_scale_min": 0.5,
+    "character_scale_max": 3.0,
+    "character_scale_step": 0.05,
+    "character_scale_presets": [
+      1,
+      1.25,
+      1.5,
+      1.75,
+      2,
+      2.5,
+      3
+    ],
+    "texture_filter": "nearest",
+    "screen_shake_enabled": false,
+    "ground_shadow_ellipse_enabled": false,
+    "burrow_dust_scale_default": 2.65,
+    "burrow_dust_scale_options": [
+      1,
+      1.5,
+      2.25,
+      2.65
+    ],
+    "flight": {
+      "min_y": -140,
+      "max_y": 878,
+      "default_y": 420,
+      "screen_middle_y": 460,
+      "middle_offset_px": -260,
+      "vertical_speed_px_per_s": 240
+    },
+    "jump_velocity_px_per_s": -780,
+    "gravity_px_per_s2": 2000,
+    "utility_ai": {
+      "enabled_by_default": false,
+      "distance_metric": "body_edge_2d",
+      "close_edge_px": 50,
+      "mid_max_edge_px": 200,
+      "heavy_max_edge_px": 200,
+      "attack_cooldown_s": 1.0,
+      "light_hits_before_heavy": 2,
+      "zone_width_max_px": 500,
+      "zone_width_default_px": 480,
+      "monster_count_per_map": [
+        0,
+        0
+      ],
+      "monster_spacing_max_px": 500
+    }
+  }
+}

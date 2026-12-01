@@ -9,12 +9,6 @@ signal logout_requested()
 
 const STAGE_JSON_PATH := "res://assets/maps/rocky_plateau/arena-stage.json"
 const TERRAIN_JSON_PATH := "res://assets/maps/rocky_plateau/terrain.json"
-const TEINAN_SLOPE_STAGE_JSON_PATH := "res://assets/maps/teinan_slope/arena-stage.json"
-const TEINAN_SLOPE_TERRAIN_JSON_PATH := "res://assets/maps/teinan_slope/terrain.json"
-const TEINAN_RIVERBANK_STAGE_JSON_PATH := "res://assets/maps/teinan_riverbank/arena-stage.json"
-const TEINAN_RIVERBANK_TERRAIN_JSON_PATH := "res://assets/maps/teinan_riverbank/terrain.json"
-const CELL_ARENA_STAGE_JSON_PATH := "res://assets/maps/cell_arena/arena-stage.json"
-const CELL_ARENA_TERRAIN_JSON_PATH := "res://assets/maps/cell_arena/terrain.json"
 const EXTENDED_MAP_PATH := "res://assets/maps/rocky_plateau/rocky-plateau-extended-4steps.png"
 const FOREGROUND_PLANTED_TREES_PATH := "res://assets/maps/rocky_plateau/rocky-plateau-foreground-trees.png"
 const FOREGROUND_TREES_PATH := "res://assets/maps/rocky_plateau/rocky-plateau-foreground-trees.png"
@@ -51,6 +45,11 @@ const PixelRulerModalScript := preload("res://scenes/runtime/PixelRulerModal.gd"
 const ArenaThemeScript := preload("res://scenes/runtime/ArenaTheme.gd")
 const MobileActionPadScript := preload("res://scenes/runtime/MobileActionPad.gd")
 const FieldCombatManagerScript := preload("res://scenes/runtime/FieldCombatManager.gd")
+const TerrainGeometryScript := preload("res://scenes/runtime/TerrainGeometry.gd")
+const WorldMapRegistryScript := preload("res://scenes/runtime/WorldMapRegistry.gd")
+const CameraFollowControllerScript := preload("res://scenes/runtime/CameraFollowController.gd")
+const MapPortalControllerScript := preload("res://scenes/runtime/MapPortalController.gd")
+const AlphaNetworkBridgeScript := preload("res://scenes/runtime/AlphaNetworkBridge.gd")
 const WebSocketTransportScript := preload("res://scenes/net/WebSocketTransport.gd")
 const ZoneClientSyncScript := preload("res://scenes/net/ZoneClientSync.gd")
 const DragonBallLoadingOverlayScript := preload("res://scenes/ui/DragonBallLoadingOverlay.gd")
@@ -119,6 +118,9 @@ var alpha_session_active: bool = false
 var alpha_session_profile: Dictionary = {}
 var _net_intent_accum_s: float = 0.0
 var _net_reconnect_accum_s: float = 0.0
+var _net_reconnect_backoff_s: float = 3.0
+var _net_reconnect_attempts: int = 0
+var _net_auth_rejected: bool = false
 var _last_sent_action: String = ""
 var logout_button: Button = null
 var zone_selector: OptionButton = null
@@ -1532,15 +1534,15 @@ func _setup_field_hud_controls() -> void:
 		map_selector = OptionButton.new()
 		map_selector.name = "MapSelectorDropdown"
 		map_selector.tooltip_text = "Chọn nhanh bản đồ Sân Tập"
-		var map_entries := [
-			["rocky_plateau", "◆ Núi Teinan"],
-			["teinan_slope", "◆ Sườn núi Teinan"],
-			["teinan_riverbank", "◆ Bờ sông Teinan"],
-			["cell_arena", "◆ Đấu Trường Cell"],
-		]
-		for mi in range(map_entries.size()):
-			map_selector.add_item(str(map_entries[mi][1]), mi)
-			map_selector.set_item_metadata(mi, str(map_entries[mi][0]))
+		var reg_maps: Array[Dictionary] = WorldMapRegistryScript.get_maps()
+		if reg_maps.is_empty():
+			reg_maps = [{"map_id": "rocky_plateau", "dropdown_label": "◆ Núi Teinan"}]
+		for mi in range(reg_maps.size()):
+			var m_entry: Dictionary = reg_maps[mi]
+			var m_id := str(m_entry.get("map_id", ""))
+			var m_lbl := str(m_entry.get("dropdown_label", "◆ %s" % str(m_entry.get("display_name", m_id))))
+			map_selector.add_item(m_lbl, mi)
+			map_selector.set_item_metadata(mi, m_id)
 		map_selector.item_selected.connect(func(idx: int) -> void:
 			if _map_selector_syncing:
 				return
@@ -1780,62 +1782,7 @@ func _setup_world_portal_layer() -> void:
 
 
 func _draw_single_world_frosted_portal(canvas: CanvasItem, side: String, spec: Dictionary, is_touching: bool) -> void:
-	var is_right := (side == "right")
-	var pw := clampf(float(spec.get("portal_width_px", 26.0)), 18.0, 96.0)
-	var ph := clampf(float(spec.get("portal_height_px", 196.0)), 96.0, 260.0)
-	var x0 := (_map_right_x - pw) if is_right else _map_left_x
-	var anchor_x := x0 + pw * 0.5
-	var sample_x := clampf((_map_right_x - 32.0) if is_right else (_map_left_x + 32.0), walkable_min_x, walkable_max_x)
-	var gy := _ground_y_at(sample_x)
-	var y0 := gy - ph
-	var pulse := 0.5 + 0.5 * sin(_portal_anim_time_s * 3.8)
-	var glass_alpha := 0.40 if is_touching else (0.25 + 0.06 * pulse)
-	var border_alpha := 0.98 if is_touching else (0.80 + 0.12 * pulse)
-
-	# Outer soft cyan aura + slim frosted glass strip flush against map boundary (matching 1.png / 3.png red box!)
-	canvas.draw_rect(Rect2(x0 - 3.0, y0 - 3.0, pw + 6.0, ph + 5.0), Color(0.24, 0.86, 1.0, 0.13 + 0.06 * pulse), true)
-	canvas.draw_rect(Rect2(x0, y0, pw, ph), Color(0.76, 0.93, 1.0, glass_alpha), true)
-	var inset := minf(3.0, pw * 0.14)
-	canvas.draw_rect(Rect2(x0 + inset, y0 + 4.0, maxf(4.0, pw - inset * 2.0), ph - 8.0), Color(0.10, 0.22, 0.36, 0.26), true)
-	# Frosted glass sheen bands
-	var sheen_shift := fposmod(_portal_anim_time_s * 26.0, 48.0)
-	canvas.draw_rect(Rect2(x0 + inset, y0 + 14.0 + sheen_shift * 0.6, maxf(4.0, pw - inset * 2.0), 12.0), Color(0.95, 0.99, 1.0, 0.24), true)
-	canvas.draw_rect(Rect2(x0 + inset + 2.0, y0 + 82.0 + sheen_shift * 0.4, maxf(4.0, pw - (inset + 2.0) * 2.0), 8.0), Color(0.92, 0.99, 1.0, 0.18), true)
-	# Crisp frosted silver-cyan border + ground threshold bar resting right on redline floor gy
-	canvas.draw_rect(Rect2(x0, y0, pw, ph), Color(0.88, 0.98, 1.0, border_alpha), false, 2.0)
-	canvas.draw_rect(Rect2(x0 - 2.0, gy - 4.0, pw + 4.0, 5.0), Color(0.52, 0.98, 0.78, 0.88), true)
-
-	# Compact directional green-cyan arrow scaled cleanly inside slim 26px frosted portal
-	var dir_s := 1.0 if is_right else -1.0
-	var hw := maxf(6.5, pw * 0.34)
-	var bob_x := dir_s * (1.8 * sin(_portal_anim_time_s * 5.2))
-	var cx := anchor_x + bob_x
-	var cy := y0 + ph * 0.50
-	var arrow_pts := PackedVector2Array([
-		Vector2(cx - dir_s * hw, cy - 5.0),
-		Vector2(cx + dir_s * (hw * 0.12), cy - 5.0),
-		Vector2(cx + dir_s * (hw * 0.12), cy - 12.0),
-		Vector2(cx + dir_s * hw, cy),
-		Vector2(cx + dir_s * (hw * 0.12), cy + 12.0),
-		Vector2(cx + dir_s * (hw * 0.12), cy + 5.0),
-		Vector2(cx - dir_s * hw, cy + 5.0),
-	])
-	canvas.draw_colored_polygon(arrow_pts, Color(0.24, 0.96, 0.56, 0.95))
-	var arrow_closed := arrow_pts.duplicate()
-	arrow_closed.append(arrow_pts[0])
-	canvas.draw_polyline(arrow_closed, Color(0.92, 1.0, 0.96, 0.98), 1.5)
-
-	# Destination label badge anchored cleanly inside map edge above frosted portal
-	var font := ThemeDB.fallback_font
-	if font != null:
-		var title := str(spec.get("target_display_name", spec.get("target_map_id", "Map tiếp theo")))
-		var badge_txt := ("%s ➔" % title) if is_right else ("⬅ %s" % title)
-		var tw := clampf(float(badge_txt.length()) * 8.6 + 20.0, 118.0, 224.0)
-		var bx := clampf(anchor_x - tw * 0.5, _map_left_x + 4.0, _map_right_x - tw - 4.0)
-		var by := y0 - 30.0
-		canvas.draw_rect(Rect2(bx, by, tw, 24.0), Color(0.06, 0.13, 0.24, 0.82), true)
-		canvas.draw_rect(Rect2(bx, by, tw, 24.0), Color(0.82, 0.96, 1.0, 0.85), false, 1.5)
-		canvas.draw_string(font, Vector2(bx, by + 17.0), badge_txt, HORIZONTAL_ALIGNMENT_CENTER, tw, 14, Color(0.95, 0.99, 1.0, 1.0))
+	MapPortalControllerScript.draw_single_world_frosted_portal(self, canvas, side, spec, is_touching)
 
 
 func _on_world_portal_layer_draw() -> void:
@@ -1851,6 +1798,14 @@ func _on_world_portal_layer_draw() -> void:
 	var r_val: Variant = tdict.get("right", null)
 	if r_val is Dictionary and not (r_val as Dictionary).is_empty():
 		_draw_single_world_frosted_portal(_world_portal_layer, "right", r_val as Dictionary, _active_transition_side == "right")
+	var ent_val: Variant = tdict.get("entrances", [])
+	if ent_val is Array:
+		for ei in range((ent_val as Array).size()):
+			var espec_v: Variant = (ent_val as Array)[ei]
+			if espec_v is Dictionary and not (espec_v as Dictionary).is_empty():
+				var espec := espec_v as Dictionary
+				var eside := "entrance:%s" % str(espec.get("id", str(ei)))
+				MapPortalControllerScript.draw_entrance_portal(self, _world_portal_layer, espec, _active_transition_side == eside)
 
 
 func _ensure_map_loading_overlay() -> Control:
@@ -1871,101 +1826,50 @@ func _ensure_map_loading_overlay() -> Control:
 
 
 func _get_portal_world_rect(side: String, spec: Dictionary) -> Rect2:
-	var is_right := (side == "right")
-	var pw := clampf(float(spec.get("portal_width_px", 26.0)), 18.0, 96.0)
-	var ph := clampf(float(spec.get("portal_height_px", 196.0)), 96.0, 260.0)
-	var x0 := (_map_right_x - pw) if is_right else _map_left_x
-	var sample_x := clampf((_map_right_x - 32.0) if is_right else (_map_left_x + 32.0), walkable_min_x, walkable_max_x)
-	var gy := _ground_y_at(sample_x)
-	return Rect2(x0, gy - ph, pw, ph)
+	return MapPortalControllerScript.get_portal_world_rect(self, side, spec)
+
+
+func get_portal_header_world_rect(side: String, spec: Dictionary) -> Rect2:
+	return MapPortalControllerScript.get_header_world_rect(self, side, spec)
+
+
+func is_portal_header_visible(side: String, spec: Dictionary) -> bool:
+	return MapPortalControllerScript.is_portal_header_visible(self, side, spec)
+
+
+func get_visible_portal_header_sides() -> Array[String]:
+	return MapPortalControllerScript.get_visible_portal_header_sides(self)
+
+
+func try_click_portal_header_at_world_pos(world_pos: Vector2) -> bool:
+	if _map_transition_in_progress or _map_transition_cooldown_s > 0.0:
+		return false
+	if field_mode_enabled and field_manager != null and (not bool(field_manager.get("player_spawned")) or bool(field_manager.get("player_dead"))):
+		return false
+	var hit: Dictionary = MapPortalControllerScript.hit_test_portal_header(self, world_pos)
+	if hit.is_empty():
+		return false
+	_active_transition_side = str(hit.get("side", ""))
+	_active_transition_spec = (hit.get("spec", {}) as Dictionary).duplicate(true)
+	if bool(_active_transition_spec.get("pending_next_map", false)) or str(_active_transition_spec.get("target_map_id", "")).strip_edges().is_empty():
+		if wish_notice_label != null and is_instance_valid(wish_notice_label):
+			wish_notice_label.text = str(_active_transition_spec.get("pending_notice", "◆ Khu vực tiếp theo sắp mở!"))
+			wish_notice_label.visible = true
+			_wish_notice_timer_s = 2.4
+		return true
+	return trigger_active_map_transition()
 
 
 func _is_player_physically_touching_portal(side: String, spec: Dictionary) -> bool:
-	if player_node == null or not is_instance_valid(player_node):
-		return false
-	var prect := _get_portal_world_rect(side, spec)
-	var player_rect := get_fighter_body_rect(player_node, active_character_id, char_scale)
-	if player_rect.size.x <= 1.0 or player_rect.size.y <= 1.0:
-		var px := player_node.position.x
-		var py := player_node.position.y
-		var half_w := maxf(24.0, walkable_min_x - _map_left_x)
-		player_rect = Rect2(px - half_w, py - 96.0, half_w * 2.0, 96.0)
-	return player_rect.intersects(prect)
+	return MapPortalControllerScript.is_player_physically_touching_portal(self, side, spec)
 
 
 func _update_map_transition_header() -> void:
-	if map_transition_header != null and is_instance_valid(map_transition_header):
-		# Top-center HUD click banner retired in favor of physical world-space frosted-glass portals at map ends!
-		map_transition_header.visible = false
-	_setup_world_portal_layer()
-	if _fixed_single_view_map or not bool(stage_config.get("has_transition_header", false)) or player_node == null or not is_instance_valid(player_node):
-		_active_transition_side = ""
-		_active_transition_spec.clear()
-		return
-	if field_mode_enabled and field_manager != null and (not field_manager.player_spawned or field_manager.player_dead):
-		_active_transition_side = ""
-		_active_transition_spec.clear()
-		return
-	var trans_cfg: Variant = stage_config.get("transitions", {})
-	if not (trans_cfg is Dictionary):
-		_active_transition_side = ""
-		_active_transition_spec.clear()
-		return
-	var tdict := trans_cfg as Dictionary
-	var matched_side := ""
-	var matched_spec: Dictionary = {}
-
-	var right_val: Variant = tdict.get("right", null)
-	if right_val is Dictionary and not (right_val as Dictionary).is_empty():
-		var rspec := right_val as Dictionary
-		if _is_player_physically_touching_portal("right", rspec):
-			matched_side = "right"
-			matched_spec = rspec
-
-	if matched_side.is_empty():
-		var left_val: Variant = tdict.get("left", null)
-		if left_val is Dictionary and not (left_val as Dictionary).is_empty():
-			var lspec := left_val as Dictionary
-			if _is_player_physically_touching_portal("left", lspec):
-				matched_side = "left"
-				matched_spec = lspec
-
-	if matched_side.is_empty():
-		_active_transition_side = ""
-		_active_transition_spec.clear()
-		_pending_portal_notice_shown = false
-		return
-
-	if _active_transition_side != matched_side or _active_transition_spec != matched_spec:
-		_active_transition_side = matched_side
-		_active_transition_spec = matched_spec.duplicate(true)
-		if _world_portal_layer != null and is_instance_valid(_world_portal_layer):
-			_world_portal_layer.queue_redraw()
+	MapPortalControllerScript.update_map_transition_header(self)
 
 
-func _step_portal_character_touch(move_dir_x: int) -> void:
-	if _map_transition_in_progress or _map_transition_cooldown_s > 0.0 or _active_transition_side.is_empty() or _active_transition_spec.is_empty():
-		return
-	if player_node == null or not is_instance_valid(player_node):
-		return
-	if not _is_player_physically_touching_portal(_active_transition_side, _active_transition_spec):
-		return
-	var touching := false
-	if _active_transition_side == "right" and move_dir_x > 0:
-		touching = true
-	elif _active_transition_side == "left" and move_dir_x < 0:
-		touching = true
-	if not touching:
-		return
-	if bool(_active_transition_spec.get("pending_next_map", false)) or str(_active_transition_spec.get("target_map_id", "")).strip_edges().is_empty():
-		if not _pending_portal_notice_shown:
-			_pending_portal_notice_shown = true
-			if wish_notice_label != null and is_instance_valid(wish_notice_label):
-				wish_notice_label.text = str(_active_transition_spec.get("pending_notice", "◆ Khu vực tiếp theo sắp mở!"))
-				wish_notice_label.visible = true
-				_wish_notice_timer_s = 2.4
-		return
-	trigger_active_map_transition()
+func _step_portal_character_touch(move_dir_x: int, move_up: bool = false) -> void:
+	MapPortalControllerScript.step_portal_character_touch(self, move_dir_x, move_up)
 
 
 func trigger_active_map_transition() -> bool:
@@ -2009,12 +1913,14 @@ func _execute_async_map_transition(target_map: String, target_spawn_x: float, fa
 
 func get_map_transition_state() -> Dictionary:
 	var has_portal := _world_portal_layer != null and is_instance_valid(_world_portal_layer) and _world_portal_layer.visible
+	var vis_sides := MapPortalControllerScript.get_visible_portal_header_sides(self)
 	return {
 		"current_map_id": current_map_id,
 		"current_display_name": str(stage_config.get("display_name", current_map_id)),
 		"portal_layer_visible": has_portal,
 		"portal_width_px": float(_active_transition_spec.get("portal_width_px", 26.0)),
-		"header_visible": not _active_transition_side.is_empty(),
+		"header_visible": (not vis_sides.is_empty()) or (not _active_transition_side.is_empty()),
+		"visible_header_sides": vis_sides,
 		"portal_touching": not _active_transition_side.is_empty(),
 		"pending_next_map": bool(_active_transition_spec.get("pending_next_map", false)),
 		"side": _active_transition_side,
@@ -2060,46 +1966,15 @@ func _load_floor_profile_from_cfg(terrain_doc: Dictionary, stage_doc: Dictionary
 
 
 func _sample_floor_profile_y(world_x: float) -> float:
-	if _active_floor_profile.is_empty():
-		return ground_y
-	if world_x <= float(_active_floor_profile[0]["x"]):
-		return float(_active_floor_profile[0]["y"])
-	for i in range(_active_floor_profile.size() - 1):
-		var a: Dictionary = _active_floor_profile[i]
-		var b: Dictionary = _active_floor_profile[i + 1]
-		var ax := float(a["x"])
-		var bx := float(b["x"])
-		if world_x <= bx:
-			if bx <= ax + 0.0001:
-				return float(b["y"])
-			var t := clampf((world_x - ax) / (bx - ax), 0.0, 1.0)
-			return lerpf(float(a["y"]), float(b["y"]), t)
-	return float(_active_floor_profile[_active_floor_profile.size() - 1]["y"])
+	return TerrainGeometryScript.sample_floor_profile_y(_active_floor_profile, world_x, ground_y)
 
 
 func _floor_profile_slope_at(world_x: float) -> float:
-	if _active_floor_profile.size() < 2:
-		return 0.0
-	if world_x <= float(_active_floor_profile[0]["x"]):
-		return 0.0
-	for i in range(_active_floor_profile.size() - 1):
-		var a: Dictionary = _active_floor_profile[i]
-		var b: Dictionary = _active_floor_profile[i + 1]
-		var ax := float(a["x"])
-		var bx := float(b["x"])
-		if world_x <= bx:
-			return absf(float(b["y"]) - float(a["y"])) / maxf(1.0, bx - ax)
-	return 0.0
+	return TerrainGeometryScript.floor_profile_slope_at(_active_floor_profile, world_x)
 
 
 func _resolve_map_paths(target_id: String) -> Array[String]:
-	if target_id == "cell_arena":
-		return [CELL_ARENA_STAGE_JSON_PATH, CELL_ARENA_TERRAIN_JSON_PATH]
-	if target_id == "teinan_slope":
-		return [TEINAN_SLOPE_STAGE_JSON_PATH, TEINAN_SLOPE_TERRAIN_JSON_PATH]
-	if target_id == "teinan_riverbank":
-		return [TEINAN_RIVERBANK_STAGE_JSON_PATH, TEINAN_RIVERBANK_TERRAIN_JSON_PATH]
-	return [STAGE_JSON_PATH, TERRAIN_JSON_PATH]
+	return WorldMapRegistryScript.resolve_map_paths(target_id)
 
 
 func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_facing_left: bool = false, has_facing_override: bool = false) -> bool:
@@ -2192,7 +2067,9 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 		field_manager.set_player_infinite_mana(hero_infinite_mana_enabled)
 		field_manager.set_player_immortal(hero_immortal_enabled)
 		if had_player:
-			var custom_x := override_spawn_x if override_spawn_x > -900000.0 else (player_spawn_x if (current_map_id == "cell_arena" or current_map_id == "teinan_slope" or current_map_id == "teinan_riverbank") else -999999.0)
+			var reg_entry: Dictionary = WorldMapRegistryScript.get_map_entry(current_map_id)
+			var use_stage_spawn := bool(reg_entry.get("use_stage_spawn_on_switch", current_map_id != "rocky_plateau"))
+			var custom_x := override_spawn_x if override_spawn_x > -900000.0 else (player_spawn_x if use_stage_spawn else -999999.0)
 			set_field_hero_visible(true, saved_cid, custom_x)
 			if saved_goku_ssj and player_node != null and is_instance_valid(player_node) and _is_hero_songoku(player_node):
 				player_node.set("is_ssj", true)
@@ -2404,8 +2281,13 @@ func set_field_hero_visible(visible_flag: bool, hero_char_id: String = "", custo
 func configure_alpha_session(session: Dictionary, transport: NetworkTransport, sync: ZoneClientSync) -> bool:
 	alpha_session_profile = session.duplicate(true)
 	alpha_session_active = true
+	_net_auth_rejected = false
+	_net_reconnect_backoff_s = 3.0
+	_net_reconnect_attempts = 0
 	if transport != null:
 		net_transport = transport
+		if net_transport.has_signal("auth_rejected") and not net_transport.auth_rejected.is_connected(_on_alpha_auth_rejected):
+			net_transport.auth_rejected.connect(_on_alpha_auth_rejected)
 	if sync != null:
 		zone_sync = sync
 		if net_transport != null:
@@ -2416,6 +2298,8 @@ func configure_alpha_session(session: Dictionary, transport: NetworkTransport, s
 			zone_sync.combat_event_received.connect(_on_zone_combat_event)
 		if not zone_sync.zone_switched.is_connected(_on_zone_switched):
 			zone_sync.zone_switched.connect(_on_zone_switched)
+		if zone_sync.has_signal("session_rejected") and not zone_sync.session_rejected.is_connected(_on_alpha_auth_rejected):
+			zone_sync.session_rejected.connect(_on_alpha_auth_rejected)
 
 	var req_cid := str(session.get("character_id", DEFAULT_HERO_ID)).strip_edges()
 	# Upgrade legacy "drum" hero to Son Goku on live runtime (keep headless legacy alpha sync tests intact).
@@ -2525,35 +2409,15 @@ func _on_local_player_pve_damage_emitted(damage: float, new_hp: float, alive: bo
 	zone_sync.send_player_pve_state(damage, new_hp, alive)
 
 
-func step_alpha_network(delta: float, move_dir: int = 0) -> void:
-	if not alpha_session_active or net_transport == null or zone_sync == null:
-		return
-	net_transport.poll_events()
-	if field_manager != null and field_manager.active:
-		field_manager.step_remote_players(delta)
-	# Auto-reconnect dropped WSS sessions on downloaded clients so monster respawns & sync never stall permanently!
-	if not bool(net_transport.is_connected_state):
-		var is_connecting_now := bool(net_transport.get("_connecting")) if net_transport.get("_connecting") != null else false
-		if not is_connecting_now and not alpha_session_profile.is_empty():
-			_net_reconnect_accum_s += delta
-			if _net_reconnect_accum_s >= 3.0:
-				_net_reconnect_accum_s = 0.0
-				var ws_url := str(alpha_session_profile.get("ws_url", ""))
-				var jwt := str(alpha_session_profile.get("access_token", ""))
-				if not ws_url.is_empty() and not jwt.is_empty():
-					zone_sync.reset_session()
-					net_transport.connect_to_zone(ws_url, zone_sync.current_map_id, zone_sync.current_zone_id, jwt)
-		return
+func _on_alpha_auth_rejected(_reason: String) -> void:
+	_net_auth_rejected = true
 	_net_reconnect_accum_s = 0.0
-	if player_node == null or not zone_sync.is_ready_to_play() or zone_sync.current_map_id != current_map_id:
-		return
-	var pspr := player_node.get_node_or_null("Sprite") as AnimatedSprite2D
-	var cur_act := String(pspr.animation) if pspr != null else "idle"
-	_net_intent_accum_s += delta
-	if _net_intent_accum_s >= 0.05 or cur_act != _last_sent_action:
-		_net_intent_accum_s = 0.0
-		_last_sent_action = cur_act
-		zone_sync.send_player_intent(player_node.position, move_dir, cur_act, player_node.scale.x < 0.0, {"character_id": active_character_id, "pk_tan_sat": pk_tan_sat_enabled})
+	if net_transport != null:
+		net_transport.close_connection("auth_rejected")
+
+
+func step_alpha_network(delta: float, move_dir: int = 0) -> void:
+	AlphaNetworkBridgeScript.step_network(self, delta, move_dir)
 
 
 func set_ruler_modal_visible(visible_flag: bool) -> void:
@@ -2903,52 +2767,17 @@ func _has_extended_terrain_steps() -> bool:
 
 func _ensure_terrain_geometry_cache() -> void:
 	var has_ext := _has_extended_terrain_steps()
-	var key: int = hash(current_map_id) ^ (1 if has_ext else 0) ^ (2 if _fixed_single_view_map else 0) ^ hash(_map_left_x) ^ hash(_map_right_x) ^ hash(ground_y) ^ (_extended_step_configs.size() * 97) ^ (_active_floor_profile.size() * 193)
+	var key := TerrainGeometryScript.compute_cache_key(
+		current_map_id, has_ext, _fixed_single_view_map, _map_left_x, _map_right_x, ground_y, _extended_step_configs, _active_floor_profile
+	)
 	if _terrain_cache_key == key and not _cached_terrain_sections.is_empty():
 		return
 	_terrain_cache_key = key
-	_cached_terrain_sections.clear()
-	_cached_terrain_step_specs.clear()
-	if not _active_floor_profile.is_empty():
-		for i in range(_active_floor_profile.size() - 1):
-			var a: Dictionary = _active_floor_profile[i]
-			var b: Dictionary = _active_floor_profile[i + 1]
-			var ax := float(a["x"])
-			var ay := float(a["y"])
-			var bx := float(b["x"])
-			var by := float(b["y"])
-			var dy := absf(by - ay)
-			var slope := dy / maxf(1.0, bx - ax)
-			_cached_terrain_sections.append({"left_x": ax, "right_x": bx, "ground_y": minf(ay, by)})
-			# Auto-derive steep boulder/cliff wall blockers (slope > 0.65 & height >= 48px) while keeping gentle organic ramps smoothly walkable!
-			if dy >= 48.0 and slope > 0.65:
-				_cached_terrain_step_specs.append({
-					"drop_x": ax,
-					"wall_x": bx,
-					"upper_y": ay,
-					"lower_y": by,
-				})
-		if _cached_terrain_sections.is_empty():
-			_cached_terrain_sections.append({"left_x": _map_left_x, "right_x": _map_right_x, "ground_y": ground_y})
-		return
-	if not has_ext:
-		_cached_terrain_sections.append({"left_x": _map_left_x, "right_x": _map_right_x, "ground_y": ground_y})
-		return
-	var prev_x := _map_left_x
-	var prev_y := ground_y
-	for st in _extended_step_configs:
-		var dx := float(st["drop_x"])
-		var lower_y := ground_y + float(st["drop_y"])
-		_cached_terrain_sections.append({"left_x": prev_x, "right_x": dx, "ground_y": prev_y})
-		_cached_terrain_step_specs.append({
-			"drop_x": dx,
-			"wall_x": float(st["wall_x"]),
-			"upper_y": prev_y,
-			"lower_y": lower_y,
-		})
-		prev_x = dx
-		prev_y = lower_y
-	_cached_terrain_sections.append({"left_x": prev_x, "right_x": _map_right_x, "ground_y": prev_y})
+	var built := TerrainGeometryScript.build_sections_and_specs(
+		has_ext, _map_left_x, _map_right_x, ground_y, _extended_step_configs, _active_floor_profile
+	)
+	_cached_terrain_sections = built["sections"]
+	_cached_terrain_step_specs = built["specs"]
 
 
 func _get_terrain_sections() -> Array:
@@ -3547,93 +3376,11 @@ func get_interactive_water_metrics() -> Dictionary:
 
 
 func _update_follow_camera(delta: float = -1.0) -> void:
-	if _arena_camera == null:
-		return
-	var vis := _get_visible_logic_size()
-	var has_ext := _has_extended_terrain_steps()
-	var use_world := has_ext or _fixed_single_view_map
-	var left_b := _map_left_x if use_world else 0.0
-	var right_b := _map_right_x if use_world else float(viewport_width)
-	var top_b := _map_top_y if use_world else 0.0
-	var bottom_b := _map_bottom_y if use_world else float(viewport_height)
-	var map_w := maxf(1.0, right_b - left_b)
-	var map_h := maxf(1.0, bottom_b - top_b)
-
-	var cam_zoom := maxf(1.0, maxf(vis.x / map_w, vis.y / map_h)) if use_world else 1.0
-	_arena_camera.zoom = Vector2(cam_zoom, cam_zoom)
-
-	var eff_half_w := (vis.x / cam_zoom) * 0.5
-	var eff_half_h := (vis.y / cam_zoom) * 0.5
-	var min_cam_x := left_b + eff_half_w
-	var max_cam_x := right_b - eff_half_w
-	var min_cam_y := top_b + eff_half_h
-	var max_cam_y := bottom_b - eff_half_h
-
-	var target_x := player_node.position.x if player_node != null else ((left_b + right_b) * 0.5 if _fixed_single_view_map else ((left_b + eff_half_w) if field_mode_enabled else float(viewport_width) * 0.5))
-	var cam_x := (left_b + right_b) * 0.5 if min_cam_x >= max_cam_x else clampf(target_x, min_cam_x, max_cam_x)
-
-	var base_cam_y := (top_b + bottom_b) * 0.5 if _fixed_single_view_map else float(viewport_height) * 0.5
-	var target_y := base_cam_y
-	var has_vert_cfg := (not _fixed_single_view_map) and bool(_camera_vertical_follow_cfg.get("enabled", false))
-	if has_vert_cfg:
-		var py_off := float(_camera_vertical_follow_cfg.get("player_y_offset_px", -135.0))
-		var cfg_min_y := maxf(min_cam_y, float(_camera_vertical_follow_cfg.get("min_cam_y", min_cam_y)))
-		var cfg_max_y := minf(max_cam_y, float(_camera_vertical_follow_cfg.get("max_cam_y", max_cam_y)))
-		if cfg_max_y < cfg_min_y:
-			cfg_max_y = cfg_min_y
-		if player_node != null:
-			var raw_ty := player_node.position.y + py_off
-			if raw_ty < cfg_min_y:
-				# Continuous extension into upper sky (min_cam_y) with ZERO step discontinuity
-				var sky_ratio := clampf(float(_camera_vertical_follow_cfg.get("sky_follow_ratio", 0.65)), 0.1, 1.0)
-				target_y = maxf(min_cam_y, cfg_min_y + (raw_ty - cfg_min_y) * sky_ratio)
-			else:
-				target_y = clampf(raw_ty, cfg_min_y, cfg_max_y)
-		else:
-			target_y = clampf(ground_y + py_off, cfg_min_y, cfg_max_y)
-	elif (not _fixed_single_view_map) and player_node != null:
-		var follow_dy := 0.0
-		if player_node.position.y > ground_y:
-			follow_dy = minf(60.0, (player_node.position.y - ground_y) * 0.45)
-		elif player_node.position.y < 180.0:
-			follow_dy = maxf(-120.0, (player_node.position.y - 180.0) * 0.6)
-		target_y = base_cam_y + follow_dy
-	var desired_cam_y := (top_b + bottom_b) * 0.5 if min_cam_y >= max_cam_y else clampf(target_y, min_cam_y, max_cam_y)
-	var cam_y := desired_cam_y
-	if delta > 0.0 and (not _fixed_single_view_map) and min_cam_y < max_cam_y:
-		# Critically damped vertical spring (C2 smooth velocity/acceleration, zero overshoot on steps)
-		var dt := minf(delta, 0.05)
-		var omega := clampf(float(_camera_vertical_follow_cfg.get("smooth_omega", 15.0)) if has_vert_cfg else 15.0, 4.0, 30.0)
-		var prev_cam_y := clampf(_arena_camera.position.y, min_cam_y, max_cam_y)
-		var x_err := prev_cam_y - desired_cam_y
-		var temp := (_camera_vel_y + omega * x_err) * dt
-		var exp_f := exp(-omega * dt)
-		_camera_vel_y = (_camera_vel_y - omega * temp) * exp_f
-		cam_y = desired_cam_y + (x_err + temp) * exp_f
-		if cam_y <= min_cam_y:
-			cam_y = min_cam_y
-			if _camera_vel_y < 0.0:
-				_camera_vel_y = 0.0
-		elif cam_y >= max_cam_y:
-			cam_y = max_cam_y
-			if _camera_vel_y > 0.0:
-				_camera_vel_y = 0.0
-		if absf(desired_cam_y - cam_y) < 0.35 and absf(_camera_vel_y) < 6.0:
-			cam_y = desired_cam_y
-			_camera_vel_y = 0.0
-	else:
-		_camera_vel_y = 0.0
-	_arena_camera.position = Vector2(cam_x, cam_y)
+	CameraFollowControllerScript.update_follow_camera(self, delta)
 
 
 func get_visible_world_x_bounds(margin_px: float = 240.0) -> Vector2:
-	if _arena_camera == null or DisplayServer.get_name() == "headless":
-		return Vector2(-999999.0, 999999.0)
-	var vis := _get_visible_logic_size()
-	var zx := maxf(0.1, _arena_camera.zoom.x)
-	var half_w := (vis.x / zx) * 0.5 + margin_px
-	var cx := _arena_camera.position.x + _arena_camera.offset.x
-	return Vector2(cx - half_w, cx + half_w)
+	return CameraFollowControllerScript.get_visible_world_x_bounds(self, margin_px)
 
 
 func _get_terrain_step_specs() -> Array[Dictionary]:
@@ -3642,118 +3389,25 @@ func _get_terrain_step_specs() -> Array[Dictionary]:
 
 
 static func _step_wall_x_at_y(spec: Dictionary, y: float) -> float:
-	var drop_x := float(spec["drop_x"])
-	var wall_x := float(spec["wall_x"])
-	var upper_y := float(spec["upper_y"])
-	var lower_y := float(spec["lower_y"])
-	if y <= upper_y:
-		return drop_x
-	if y >= lower_y:
-		return wall_x
-	var t := (y - upper_y) / maxf(1.0, lower_y - upper_y)
-	return lerpf(drop_x, wall_x, t)
+	return TerrainGeometryScript.step_wall_x_at_y(spec, y)
 
 
 func _ground_y_at(world_x: float) -> float:
-	if not _active_floor_profile.is_empty():
-		return _sample_floor_profile_y(world_x)
-	if not _has_extended_terrain_steps():
-		return ground_y
-	var y := ground_y
-	for st in _extended_step_configs:
-		if world_x < float(st["drop_x"]):
-			return y
-		y = ground_y + float(st["drop_y"])
-	return y
+	return TerrainGeometryScript.ground_y_at(world_x, _active_floor_profile, _has_extended_terrain_steps(), _extended_step_configs, ground_y)
 
 
 func _terrain_surface_y_at(world_x: float) -> float:
-	if not _active_floor_profile.is_empty():
-		return _sample_floor_profile_y(world_x)
-	if not _has_extended_terrain_steps():
-		return ground_y
-	var prev_y := ground_y
-	for st in _extended_step_configs:
-		var drop_x := float(st["drop_x"])
-		var wall_x := float(st["wall_x"])
-		var lower_y := ground_y + float(st["drop_y"])
-		if world_x <= drop_x:
-			return prev_y
-		if world_x < wall_x and wall_x > drop_x:
-			var frac := (world_x - drop_x) / (wall_x - drop_x)
-			return lerpf(prev_y, lower_y, frac)
-		prev_y = lower_y
-	return prev_y
+	return TerrainGeometryScript.terrain_surface_y_at(world_x, _active_floor_profile, _has_extended_terrain_steps(), _extended_step_configs, ground_y)
 
 
 func terrain_blocks_segment(from_pos: Vector2, to_pos: Vector2) -> bool:
-	# Exact continuous intersection against the piecewise-linear terrain profile (floors + sloped cliff walls / Cell Arena red-line floor).
-	# Allow a projectile originating on the exact surface y == surface_y to launch upward into open air,
-	# while still blocking any segment starting strictly inside solid ground or touching/crossing terrain.
-	if from_pos.y > _terrain_surface_y_at(from_pos.x) + 0.001:
-		return true
-	if to_pos.y >= _terrain_surface_y_at(to_pos.x):
-		return true
-	if not _active_floor_profile.is_empty():
-		var dx_p := to_pos.x - from_pos.x
-		if absf(dx_p) <= 0.0001:
-			return maxf(from_pos.y, to_pos.y) >= _sample_floor_profile_y(from_pos.x)
-		var min_px := minf(from_pos.x, to_pos.x)
-		var max_px := maxf(from_pos.x, to_pos.x)
-		for knot in _active_floor_profile:
-			var kx := float(knot["x"])
-			if kx > min_px and kx < max_px:
-				var tk := (kx - from_pos.x) / dx_p
-				var yk := lerpf(from_pos.y, to_pos.y, tk)
-				if yk >= float(knot["y"]):
-					return true
-		return false
-	var specs := _get_terrain_step_specs()
-	if specs.is_empty():
-		return false
-	var dx := to_pos.x - from_pos.x
-	if absf(dx) <= 0.0001:
-		return maxf(from_pos.y, to_pos.y) >= _terrain_surface_y_at(from_pos.x)
-	var min_sx := minf(from_pos.x, to_pos.x)
-	var max_sx := maxf(from_pos.x, to_pos.x)
-	for spec in specs:
-		var drop_x := float(spec["drop_x"])
-		var wall_x := float(spec["wall_x"])
-		var upper_y := float(spec["upper_y"])
-		var lower_y := float(spec["lower_y"])
-		if drop_x > min_sx and drop_x < max_sx:
-			var t_drop := (drop_x - from_pos.x) / dx
-			var y_drop := lerpf(from_pos.y, to_pos.y, t_drop)
-			if y_drop >= minf(upper_y, lower_y):
-				return true
-		if wall_x > min_sx and wall_x < max_sx:
-			var t_wall := (wall_x - from_pos.x) / dx
-			var y_wall := lerpf(from_pos.y, to_pos.y, t_wall)
-			if y_wall >= maxf(upper_y, lower_y):
-				return true
-	return false
+	return TerrainGeometryScript.terrain_blocks_segment(
+		from_pos, to_pos, _active_floor_profile, _get_terrain_step_specs(), _has_extended_terrain_steps(), _extended_step_configs, ground_y
+	)
 
 
 func _can_cross_terrain_step(from_x: float, to_x: float, foot_y: float, flying: bool = false) -> bool:
-	var min_x := minf(from_x, to_x)
-	var max_x := maxf(from_x, to_x)
-	var clearance := 0.0 if flying else 2.0
-	for spec in _get_terrain_step_specs():
-		var drop_x := float(spec["drop_x"])
-		var upper_y := float(spec["upper_y"])
-		var lower_y := float(spec["lower_y"])
-		if lower_y > upper_y:
-			var wall_x := _step_wall_x_at_y(spec, foot_y)
-			var guard_x := wall_x + 52.0 if not flying else wall_x
-			if to_x < from_x and min_x <= guard_x and max_x >= drop_x:
-				if foot_y > upper_y - clearance:
-					return false
-		elif lower_y < upper_y:
-			var guard_lx := drop_x - 52.0 if not flying else drop_x
-			if to_x > from_x and min_x <= drop_x and max_x >= guard_lx:
-				if foot_y > lower_y - clearance:
-					return false
-	return true
+	return TerrainGeometryScript.can_cross_terrain_step(_get_terrain_step_specs(), from_x, to_x, foot_y, flying)
 
 
 func _get_fighter_half_width_px(char_id: String, sc: float) -> float:
@@ -3763,43 +3417,9 @@ func _get_fighter_half_width_px(char_id: String, sc: float) -> float:
 
 
 func _resolve_terrain_horizontal_move(from_x: float, raw_target_x: float, foot_y: float, flying: bool, min_bound: float, max_bound: float, body_half_w: float = 0.0) -> float:
-	var target_x := clampf(raw_target_x, min_bound, max_bound)
-	if is_equal_approx(from_x, target_x):
-		return target_x
-	var clearance := 0.0 if flying else 2.0
-	var base_pad := 0.0 if flying else clampf(body_half_w * 0.65, 14.0, 48.0)
-	var specs := _get_terrain_step_specs()
-	if target_x < from_x:
-		for i in range(specs.size() - 1, -1, -1):
-			var spec: Dictionary = specs[i]
-			var drop_x := float(spec["drop_x"])
-			var upper_y := float(spec["upper_y"])
-			var lower_y := float(spec["lower_y"])
-			if lower_y > upper_y and foot_y > upper_y - clearance:
-				var wall_x_at_foot := _step_wall_x_at_y(spec, foot_y)
-				var height_ratio := clampf((foot_y - upper_y) / maxf(1.0, lower_y - upper_y), 0.25, 1.0)
-				var eff_pad := base_pad * height_ratio
-				var wall_stop_x := wall_x_at_foot + eff_pad
-				if from_x >= wall_stop_x and target_x < wall_stop_x:
-					target_x = maxf(target_x, wall_stop_x)
-				elif from_x >= drop_x and target_x < from_x and from_x < wall_stop_x:
-					target_x = from_x
-	else:
-		# Left-facing uphill checks remain no-op for right-descending rocky plateau steps.
-		for spec in specs:
-			var edge_x := float(spec["drop_x"])
-			var wall_x := float(spec["wall_x"])
-			var left_y := float(spec["upper_y"])
-			var right_y := float(spec["lower_y"])
-			if right_y < left_y and foot_y > right_y - clearance:
-				var stop_x := (edge_x - base_pad) if from_x <= edge_x - base_pad else (edge_x - 0.01)
-				if from_x < edge_x and target_x > stop_x:
-					target_x = minf(target_x, stop_x)
-				elif from_x >= edge_x and from_x <= wall_x and target_x > from_x:
-					var rise_t := clampf((left_y - foot_y) / maxf(1.0, left_y - right_y), 0.0, 1.0)
-					var surf_x := lerpf(edge_x, wall_x, rise_t)
-					target_x = minf(target_x, maxf(from_x, surf_x - 2.0))
-	return clampf(target_x, min_bound, max_bound)
+	return TerrainGeometryScript.resolve_terrain_horizontal_move(
+		_get_terrain_step_specs(), from_x, raw_target_x, foot_y, flying, min_bound, max_bound, body_half_w
+	)
 
 
 func _move_node_horizontal(node: Node2D, distance: float, flying: bool, min_bound: float, max_bound: float, body_half_w: float = 0.0) -> float:
@@ -4057,18 +3677,12 @@ func _integrate_player_vertical(delta: float, jumped: bool = false) -> Dictionar
 		player_vy += gravity_px_per_s2 * delta
 		_prev_player_on_ground = false
 
-	# Keep descending fighters clear of painted cliff faces instead of landing inside [drop_x..wall_x].
+	# Keep descending fighters clear of painted cliff faces instead of landing inside [drop_x..wall_x] (both downhill & uphill).
 	var post_y := player_node.position.y
 	if not jumped and player_vy >= 0.0:
-		for spec in _get_terrain_step_specs():
-			var drop_x := float(spec["drop_x"])
-			var upper_y := float(spec["upper_y"])
-			var lower_y := float(spec["lower_y"])
-			if lower_y <= upper_y:
-				continue
-			var clear_x := _step_wall_x_at_y(spec, post_y) + 6.0
-			if post_y > upper_y + 10.0 and player_node.position.x >= drop_x and player_node.position.x < clear_x:
-				player_node.position.x = minf(walkable_max_x, clear_x)
+		player_node.position.x = TerrainGeometryScript.clear_descending_cliff_x(
+			_get_terrain_step_specs(), player_node.position.x, post_y, walkable_min_x, walkable_max_x
+		)
 
 	return {
 		"y": player_node.position.y,
@@ -5254,6 +4868,9 @@ func step_player_movement(delta: float, move_dir: int, fly_dir_y: int = 0, jump_
 				player_node.set("flight_state", "ground")
 				player_node.set("hover_timer_s", 0.0)
 				is_flying = false
+				player_node.position.x = TerrainGeometryScript.clear_descending_cliff_x(
+					_get_terrain_step_specs(), player_node.position.x, player_node.position.y, walkable_min_x, walkable_max_x
+				)
 		player_vy = 0.0
 	elif is_stationary:
 		player_vy = 0.0
@@ -5265,7 +4882,7 @@ func step_player_movement(delta: float, move_dir: int, fly_dir_y: int = 0, jump_
 	var sup_now := get_nearest_support_y_below(player_node.position.x, player_node.position.y)
 	_update_map_transition_header()
 	var prev_map_before_touch := current_map_id
-	_step_portal_character_touch(dir)
+	_step_portal_character_touch(dir, (eff_fly_dir_y < 0) or (analog_vec.y < -0.55))
 	if current_map_id != prev_map_before_touch or player_node == null or not is_instance_valid(player_node):
 		return
 	if not is_flying and not is_stationary and player_node.position.y >= sup_now - 2.0 and dir != 0 and not turning_now:
@@ -5385,7 +5002,7 @@ func _physics_process(delta: float) -> void:
 	var enter_down := Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER)
 	var enter_just := enter_down and not _enter_key_was_down
 	_enter_key_was_down = enter_down
-	if enter_just and map_transition_header != null and map_transition_header.visible:
+	if enter_just and (not _active_transition_side.is_empty() or (map_transition_header != null and map_transition_header.visible)):
 		if trigger_active_map_transition():
 			return
 
@@ -5601,7 +5218,7 @@ func _is_point_over_hud_controls(screen_pos: Vector2) -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if field_mode_enabled and field_manager != null and field_manager.active and not ruler_pick_mode:
+	if not ruler_pick_mode:
 		var tap_pos := Vector2.ZERO
 		var is_tap := false
 		if event is InputEventScreenTouch:
@@ -5621,10 +5238,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			if _is_point_over_hud_controls(tap_pos):
 				return
 			var wp := screen_to_world_pos(tap_pos)
-			var picked: Dictionary = field_manager.select_target_at_world_pos(wp)
-			if bool(picked.get("selected", false)):
-				_sync_field_pad_state()
+			if try_click_portal_header_at_world_pos(wp):
 				get_viewport().set_input_as_handled()
+				return
+			if field_mode_enabled and field_manager != null and field_manager.active:
+				var picked: Dictionary = field_manager.select_target_at_world_pos(wp)
+				if bool(picked.get("selected", false)):
+					_sync_field_pad_state()
+					get_viewport().set_input_as_handled()
 			return
 	if not (event is InputEventKey):
 		return

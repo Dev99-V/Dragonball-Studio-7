@@ -62,6 +62,7 @@ func _on_transport_disconnected(_reason: String) -> void:
 	zone_confirmed = false
 	pending_map_id = ""
 	pending_zone_id = -1
+	last_snapshot_tick = -1
 
 
 func request_zone_switch(map_id: String, zone_id: int) -> Error:
@@ -165,7 +166,8 @@ func _on_packet(payload: Dictionary) -> void:
 			entities_by_id.clear()
 			players_by_id.clear()
 			monsters_by_id.clear()
-			last_snapshot_tick = -1
+		# Always reset last_snapshot_tick on a fresh auth_ok so a restarted server/DO (tick 0) never freezes snapshots.
+		last_snapshot_tick = -1
 		session_confirmed.emit(payload)
 		return
 	if op == "auth_error":

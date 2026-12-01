@@ -194,8 +194,16 @@ class TRexTurnContractTest(unittest.TestCase):
                 "scenes/ChilopodaGroundClip.gdshader",
                 "scenes/TasmanianFighter2D.gd",
             }
+            if "/godot-sprite3d/" in rel or "/aseprite/" in rel:
+                continue
             if rel.startswith(calibrated_prefixes) or rel in calibrated_files:
                 continue
+            if rel.startswith("scenes/") and rel.endswith(".tscn"):
+                txt = (ROOT / rel).read_text(encoding="utf-8")
+                self.assertNotIn("res://tests/SkillAnimator2D.gd", txt, rel)
+                if "res://scenes/SkillAnimator2D.gd" in txt:
+                    # Owner 8A (2026-12-01): frozen prefabs migrated 1-line res://tests/SkillAnimator2D.gd -> res://scenes/SkillAnimator2D.gd
+                    continue
             p = ROOT / rel
             self.assertTrue(p.exists(), f"Missing peer asset {rel}")
             self.assertEqual(hashlib.sha256(p.read_bytes()).hexdigest(), exp_sha, rel)

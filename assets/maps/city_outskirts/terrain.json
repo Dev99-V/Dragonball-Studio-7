@@ -1,0 +1,81 @@
+{
+  "schema_version": "dr7.terrain.v1",
+  "map_id": "city_outskirts",
+  "display_name": "Ngoại ô thành phố",
+  "backdrop": {
+    "mode": "original_jpg",
+    "path": "assets/maps/city_outskirts/city-outskirts-bg.jpg",
+    "res_path": "res://assets/maps/city_outskirts/city-outskirts-bg.jpg",
+    "web_path": "/assets/maps/city_outskirts/city-outskirts-bg.jpg",
+    "sha256": "eb94e18ae3dce4f30df52653efd6c597d7be9bdcc953280c1796bf7e3d45a1ec"
+  },
+  "tileset": {
+    "path": "assets/maps/city_outskirts/tiles/ground_tileset.png",
+    "res_path": "res://assets/maps/city_outskirts/tiles/ground_tileset.png",
+    "web_path": "/assets/maps/city_outskirts/tiles/ground_tileset.png",
+    "sha256": "bad0ec90b1c2a552664fea5b90a1ae435ce6bc006066929a74a8085ce539c1b8",
+    "tile_px": 32,
+    "columns": 30,
+    "rows": 4,
+    "image_size_px": [
+      960,
+      128
+    ],
+    "alpha_hardness_pct": 100.0
+  },
+  "ground": {
+    "surface_y": 878.0,
+    "surface_top_y": 862.0,
+    "render_scale": 2.0,
+    "solid": true,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 878.0
+      },
+      {
+        "x": 4560.0,
+        "y": 878.0
+      }
+    ]
+  },
+  "platforms": [],
+  "dust_fx": {
+    "path": "assets/maps/city_outskirts/fx/ground_dust.png",
+    "res_path": "res://assets/maps/city_outskirts/fx/ground_dust.png",
+    "web_path": "/assets/maps/city_outskirts/fx/ground_dust.png",
+    "sha256": "9d1f4fa834ae8c8a39a43addb29e51deb1d9b6eb66028267b5b95b5b49db5a34",
+    "frame_size_1x_px": [
+      32,
+      20
+    ],
+    "frame_count": 6,
+    "tick_hz": 60,
+    "ticks_per_frame": 3,
+    "scale": 2.0,
+    "anchor_1x_px": [
+      16,
+      17
+    ]
+  },
+  "interactive_water": {
+    "enabled": false
+  },
+  "contact_shadow": {
+    "enabled": true,
+    "max_height_px": 320,
+    "min_half_w_px": 18,
+    "outer_rgba": [
+      18,
+      28,
+      16,
+      60
+    ],
+    "inner_rgba": [
+      12,
+      20,
+      10,
+      85
+    ]
+  }
+}

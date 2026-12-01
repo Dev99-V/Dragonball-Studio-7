@@ -14,11 +14,11 @@
   "tres_path": "assets/drum/godot_bundle/godot/drum.tres",
   "tres_sha256": "c8060c07de81fe4ec01ed2fa1aacb7eddaa10bf7c890405d13b3cd3496bff43b",
   "prefab_path": "scenes/Drum.tscn",
-  "prefab_sha256": "c0c1ba90a0f700c162d9841af059c8a057a6669fb0bf327ea49a0976d3768cb0",
+  "prefab_sha256": "59e873c9129e2a89b7e6946efd9728bbff1e4d4a01f13153fd7c05d84373b77e",
   "clips_manifest_path": "assets/drum/clips/animation-clips.json",
   "clips_manifest_sha256": "02522e6feb43961ef23301ee4b9d3227030ad1d7ae7911db2380f66f247f7b22",
   "engine_export_path": "assets/drum/godot_bundle/engine-export.json",
-  "engine_export_sha256": "16ee76601842e37fbf53d3a4acb8a87c415725ae1e290304dac688b2e81a885d",
+  "engine_export_sha256": "20f6532c45e416e2621b51f5ed788b14a8f48ddeb5d2ae5d8996f60008fdf806",
   "canonical_idle00": {
     "path": "assets/drum/source/raw_frames/idle_00.png",
     "sha256": "8bb5c3316ef207cc29c71d3edc7d7ccea75d5aceb1d57a27037f567a355ea9da"

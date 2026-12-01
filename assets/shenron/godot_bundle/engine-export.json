@@ -203,16 +203,6 @@
   },
   "files": [
     {
-      "path": "aseprite/shenron.png",
-      "sha256": "e94502bbed02ed036f66aa8a5a3dcbf42f111898b3c83deb90b0a4c0669688b2",
-      "bytes": 477428
-    },
-    {
-      "path": "aseprite/shenron.json",
-      "sha256": "e5f80a59e5f049e7d88fb4593df455eb1604586a8ec35848500ca955782ed2b3",
-      "bytes": 4054
-    },
-    {
       "path": "godot/shenron-atlas-00.png",
       "sha256": "e94502bbed02ed036f66aa8a5a3dcbf42f111898b3c83deb90b0a4c0669688b2",
       "bytes": 477428
@@ -226,66 +216,6 @@
       "path": "godot/shenron.tscn",
       "sha256": "0f522ac3a0b8ae8893a2bcb2d1396e2f6d9ddd86daea009ae4907385ab29a7a0",
       "bytes": 297
-    },
-    {
-      "path": "godot-sprite3d/frames/frame-000.png",
-      "sha256": "08ace1e7362bfa65902e36ace917330e931ef66ab44ba5b611b1f31443f483ca",
-      "bytes": 69801
-    },
-    {
-      "path": "godot-sprite3d/frames/frame-001.png",
-      "sha256": "a552f314f0d848770891e33df02595834ccce11f0ac782cd72922d5698e75309",
-      "bytes": 60615
-    },
-    {
-      "path": "godot-sprite3d/frames/frame-002.png",
-      "sha256": "4659a4bf3111ca4e3973b559af0578d47581a1d6339020ae96f4aab06ce40546",
-      "bytes": 57176
-    },
-    {
-      "path": "godot-sprite3d/frames/frame-003.png",
-      "sha256": "8356ea6626bd3b821a9dfe3395cbf7379f15dd6b4f0109579cc915bb2e11d9ee",
-      "bytes": 59692
-    },
-    {
-      "path": "godot-sprite3d/frames/frame-004.png",
-      "sha256": "287fea4e8a27ab19455452a5030b0b23bc275ac1cdee0506dc8090b570cf0467",
-      "bytes": 60370
-    },
-    {
-      "path": "godot-sprite3d/frames/frame-005.png",
-      "sha256": "1e8e7f940efc5baf9d4846001a812b6f815150d4ad24054790829d5173aaa688",
-      "bytes": 59053
-    },
-    {
-      "path": "godot-sprite3d/frames/frame-006.png",
-      "sha256": "065240a6137c1a2faf2bda4a73477ab2cc31d5e430250a5f831586dbe8230d7d",
-      "bytes": 55988
-    },
-    {
-      "path": "godot-sprite3d/frames/frame-007.png",
-      "sha256": "37515519a7fffdd269b89abd9b836f56014bb921dfb3e33c1d4ed34bd83fb746",
-      "bytes": 60384
-    },
-    {
-      "path": "godot-sprite3d/action-idle.json",
-      "sha256": "ea827a84934745a9fdadaa66d071e650e6b0478623054d89374c83d40de13424",
-      "bytes": 1510
-    },
-    {
-      "path": "godot-sprite3d/shenron.tres",
-      "sha256": "f9307466f416ec0059247201ff19c2501f94891114e1c529e6b8ebef20c1cce5",
-      "bytes": 1201
-    },
-    {
-      "path": "godot-sprite3d/shenron.tscn",
-      "sha256": "e3ebdb188069cb8733761533676e090a4148a83bf80b14fcea76a69c9c462864",
-      "bytes": 308
-    },
-    {
-      "path": "godot-sprite3d/bundle.json",
-      "sha256": "294ef857d58ca306807da0a5827557db462fc34d545cbf5721ea9ee1a7d8ca51",
-      "bytes": 331
     }
   ],
   "qa": {

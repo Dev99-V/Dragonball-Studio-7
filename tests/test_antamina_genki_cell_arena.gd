@@ -43,7 +43,7 @@ func _step_sim(arena: Node2D, fm: Object, steps: int, dt: float = 1.0 / 60.0) ->
 		arena.step_player_movement(dt, 0, 0, false, false, false, Vector2.ZERO)
 		fm.call(&"step", dt)
 		if arena.player_node != null and arena.player_node.has_method(&"is_hero_tapion") and bool(arena.player_node.call(&"is_hero_tapion")):
-			arena.player_node._process(dt)
+			arena.player_node.step_tapion_runtime(dt)
 
 
 func _initialize() -> void:
@@ -115,7 +115,7 @@ func _initialize() -> void:
 	for _i in range(60):
 		arena.step_player_movement(1.0 / 60.0, 0)
 		fm.call(&"step", 1.0 / 60.0)
-		tapion._process(1.0 / 60.0)
+		tapion.step_tapion_runtime(1.0 / 60.0)
 		if tapion.scale.x >= 0.0:
 			rotated_during_cast = true
 
@@ -132,7 +132,7 @@ func _initialize() -> void:
 		tgt_node.position = Vector2(1350.0, gy_1350) # Keep enemy on right behind Tapion
 		arena.step_player_movement(1.0 / 60.0, 0)
 		fm.call(&"step", 1.0 / 60.0)
-		tapion._process(1.0 / 60.0)
+		tapion.step_tapion_runtime(1.0 / 60.0)
 		if bool(tapion.call(&"is_antamina_active")) and tapion.scale.x >= 0.0:
 			rotated_during_cast = true
 		var projs: Array = tapion.get("_active_projectiles")
@@ -466,7 +466,7 @@ func _initialize() -> void:
 		rspr.play(&"kentaima_cast")
 		rspr.frame = 2
 	for _ri in range(10):
-		remote_tap._process(1.0 / 60.0)
+		remote_tap.step_tapion_runtime(1.0 / 60.0)
 	_check(absf(float(s0_qa["hp"]) - hp_before_remote) < 0.01 and not bool(arena.get("player_facing_left")), "QA-8.2: Remote Tapion never damages local slots or hijacks local player_facing_left")
 	remote_tap.queue_free()
 
@@ -671,24 +671,51 @@ func _initialize() -> void:
 	var p_rb: Node2D = arena.player_node
 	_check(str(arena.get("current_map_id")) == "teinan_riverbank" and absf(rb_w - 4800.0) < 0.5 and absf(rb_h - 1350.0) < 0.5 and absf(p_rb.position.x - (-120.0)) < 2.0 and absf(p_rb.position.y - 755.0) < 2.0 and bool(p_rb.get("is_ssj")) and (fm.get("slots") as Array).size() == 0, "9.9a: Physically touching right portal of Sườn núi Teinan auto-transitioned to Bờ sông Teinan (4800x1350, 0 monsters, spawn (-120,755), preserved SSJ1)")
 
-	# (f1) Verify Owner red-line organic ground contour on Bờ sông Teinan (755, 836, knoll=708, ridge=666, shoulder=706, terrace=736, flagstones=840)!
+	# (f1) Verify Owner red-line organic ground contour on Bờ sông Teinan (755, 836, knoll=714 at x=630 / 710 at x=690, ridge=666, shoulder=706, terrace=736, flagstones=840)!
 	var rb_y0: float = float(arena.call(&"_ground_y_at", 0.0))
 	var rb_y1: float = float(arena.call(&"_ground_y_at", 300.0))
 	var rb_y2: float = float(arena.call(&"_ground_y_at", 630.0))
+	var rb_y2_crest: float = float(arena.call(&"_ground_y_at", 690.0))
 	var rb_y3: float = float(arena.call(&"_ground_y_at", 1300.0))
 	var rb_y4: float = float(arena.call(&"_ground_y_at", 2369.0))
 	var rb_y4s: float = float(arena.call(&"_ground_y_at", 2492.0))
 	var rb_y5: float = float(arena.call(&"_ground_y_at", 2925.0))
 	var rb_y6: float = float(arena.call(&"_ground_y_at", 4000.0))
-	_check(absf(rb_y0 - 755.0) < 0.5 and absf(rb_y1 - 836.0) < 0.5 and absf(rb_y2 - 708.0) < 0.5 and absf(rb_y3 - 836.0) < 0.5 and absf(rb_y4 - 666.0) < 0.5 and absf(rb_y4s - 706.0) < 1.0 and absf(rb_y5 - 736.0) < 0.5 and absf(rb_y6 - 840.0) < 0.5, "9.11a: Bờ sông Teinan Owner red-line organic floor_profile matches measured elevations (%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f)" % [rb_y0, rb_y1, rb_y2, rb_y3, rb_y4, rb_y4s, rb_y5, rb_y6])
+	_check(absf(rb_y0 - 755.0) < 0.5 and absf(rb_y1 - 836.0) < 0.5 and absf(rb_y2 - 713.7) < 0.8 and absf(rb_y2_crest - 710.0) < 0.5 and absf(rb_y3 - 836.0) < 0.5 and absf(rb_y4 - 666.0) < 0.5 and absf(rb_y4s - 706.0) < 1.0 and absf(rb_y5 - 736.0) < 0.5 and absf(rb_y6 - 840.0) < 0.5, "9.11a: Bờ sông Teinan Owner red-line organic floor_profile matches measured elevations (%.0f,%.0f,%.1f/%.0f,%.0f,%.0f,%.0f,%.0f,%.0f)" % [rb_y0, rb_y1, rb_y2, rb_y2_crest, rb_y3, rb_y4, rb_y4s, rb_y5, rb_y6])
 
-	# Steep boulder cliff (Deck 1->Knoll #1 at x=478, 836->708) blocks uphill walk without jump/fly; Deck 0 bank (836->755, 81px) clears in 1 tap jump;
-	# gentle organic shoulder (Deck 4->5, x=2431..2616, 669->745) walks smoothly both ways; steep knoll edge (x=742) falls on frame 1; projectiles hit hill!
-	p_rb.position = Vector2(400.0, 836.0)
+	# Steep boulder cliff (Deck 1->Knoll #1 at x=450, 836->726) blocks uphill walk without jump/fly; Deck 0 bank (836->755, 81px) clears in 1 tap jump;
+	# Knoll #1 rounded top [494..793] walks smoothly BOTH ways from (526,717) & crest lip without snag; gentle shoulder [2431..2616] walks smoothly;
+	# steep knoll right rim (x=793) falls on frame 1; projectiles hit hill!
+	p_rb.position = Vector2(370.0, 836.0)
 	arena.set("player_vy", 0.0)
 	for _rbw in range(25):
 		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
-	var blocked_up2: bool = p_rb.position.x < 478.0 and absf(p_rb.position.y - 836.0) < 1.5
+	var blocked_up2: bool = p_rb.position.x < 450.0 and absf(p_rb.position.y - 836.0) < 1.5
+	# Regression for Screenshot 2026-12-01 114037.png: standing at (526, 717) AND landing on crest lip (491, 733) must walk smoothly right & left across entire Knoll #1!
+	p_rb.position = Vector2(526.0, float(arena.call(&"_ground_y_at", 526.0)))
+	arena.set("player_vy", 0.0)
+	arena.set("_prev_player_on_ground", true)
+	var knoll_max_err: float = 0.0
+	for _kwr in range(55):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+		if p_rb.position.x <= 793.0:
+			knoll_max_err = maxf(knoll_max_err, absf(p_rb.position.y - float(arena.call(&"_ground_y_at", p_rb.position.x))))
+	var knoll_walk_right_ok: bool = p_rb.position.x > 700.0 and knoll_max_err < 2.5
+	p_rb.position = Vector2(770.0, float(arena.call(&"_ground_y_at", 770.0)))
+	arena.set("player_vy", 0.0)
+	arena.set("_prev_player_on_ground", true)
+	for _kwl in range(80):
+		arena.call(&"step_player_movement", 1.0 / 60.0, -1)
+		if p_rb.position.x >= 494.0:
+			knoll_max_err = maxf(knoll_max_err, absf(p_rb.position.y - float(arena.call(&"_ground_y_at", p_rb.position.x))))
+	var knoll_walk_left_ok: bool = p_rb.position.x < 520.0 and knoll_max_err < 2.5
+	# Crest lip test: landing at x=491 (just 7.5px below crest y=726 inside [450..494]) walking right must mantle onto Knoll #1 smoothly without deadlocking!
+	p_rb.position = Vector2(491.0, float(arena.call(&"_ground_y_at", 491.0)))
+	arena.set("player_vy", 0.0)
+	arena.set("_prev_player_on_ground", true)
+	for _klip in range(25):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	var crest_lip_ok: bool = p_rb.position.x > 540.0
 	# Single-tap jump up Deck 1 -> Deck 0 bank (x=148->108, delta=81px < 100px Goku jump apex!)
 	p_rb.position = Vector2(195.0, 836.0)
 	arena.set("player_vy", 0.0)
@@ -710,21 +737,23 @@ func _initialize() -> void:
 		arena.call(&"step_player_movement", 1.0 / 60.0, -1)
 		max_slope_up_err = maxf(max_slope_up_err, absf(p_rb.position.y - float(arena.call(&"_ground_y_at", p_rb.position.x))))
 	var walked_slope_up: bool = p_rb.position.x < 2431.0 and max_slope_up_err < 2.5
-	# First frame stepping past Knoll #1 right boulder crest (x=742, y=708) must start falling by gravity!
-	p_rb.position = Vector2(741.0, 708.0)
+	# First frame stepping past Knoll #1 right boulder crest (x=793, y=733) must start falling by gravity!
+	p_rb.position = Vector2(792.0, 733.0)
 	arena.set("player_vy", 0.0)
 	arena.set("_prev_player_on_ground", true)
 	arena.call(&"step_player_movement", 1.0 / 60.0, 1)
-	var fell_first_frame: bool = p_rb.position.x > 742.0 and float(arena.get("player_vy")) > 0.0 and p_rb.position.y > 708.0
+	var fell_first_frame: bool = p_rb.position.x > 793.0 and float(arena.get("player_vy")) > 0.0 and p_rb.position.y > 733.0
 	var proj_blocked_wall2: bool = bool(arena.call(&"terrain_blocks_segment", Vector2(400.0, 760.0), Vector2(600.0, 760.0)))
 	var proj_clear_above2: bool = not bool(arena.call(&"terrain_blocks_segment", Vector2(400.0, 680.0), Vector2(600.0, 680.0)))
-	_check(blocked_up2 and climbed_up0 and walked_slope_down and walked_slope_up and fell_first_frame and proj_blocked_wall2 and proj_clear_above2, "9.11b: Bờ sông Teinan hybrid organic slope + steep boulder collision (blocked_up=%s, jump_climb=%s, slope_dn=%s, slope_up=%s, first_frame_fall=%s, proj_block=%s, proj_clear=%s)" % [str(blocked_up2), str(climbed_up0), str(walked_slope_down), str(walked_slope_up), str(fell_first_frame), str(proj_blocked_wall2), str(proj_clear_above2)])
+	_check(blocked_up2 and knoll_walk_right_ok and knoll_walk_left_ok and crest_lip_ok and climbed_up0 and walked_slope_down and walked_slope_up and fell_first_frame and proj_blocked_wall2 and proj_clear_above2, "9.11b: Bờ sông Teinan hybrid organic slope + Knoll #1 red-line smooth walk + steep boulder collision (blocked_up=%s, knoll_r=%s, knoll_l=%s, lip=%s, jump_climb=%s, slope_dn=%s, slope_up=%s, first_frame_fall=%s, proj_block=%s, proj_clear=%s)" % [str(blocked_up2), str(knoll_walk_right_ok), str(knoll_walk_left_ok), str(crest_lip_ok), str(climbed_up0), str(walked_slope_down), str(walked_slope_up), str(fell_first_frame), str(proj_blocked_wall2), str(proj_clear_above2)])
 
-	# (f2) Quick MapSelectorDropdown exists, synced to 'teinan_riverbank' and covered by mobile HUD touch hit-test!
+	# (f2) Quick MapSelectorDropdown exists, synced to 'teinan_riverbank', loaded dynamically from world_registry.json (>=5 maps) and covered by mobile HUD touch hit-test!
 	var map_sel: OptionButton = arena.get("map_selector") as OptionButton
 	var sel_meta: String = str(map_sel.get_item_metadata(map_sel.selected)) if (map_sel != null and map_sel.selected >= 0) else ""
 	var sel_blocks_touch: bool = map_sel != null and bool(arena.call(&"_is_point_over_hud_controls", map_sel.get_global_rect().get_center()))
-	_check(map_sel != null and map_sel.item_count >= 4 and sel_meta == "teinan_riverbank" and sel_blocks_touch, "9.11c: MapSelectorDropdown synced to teinan_riverbank (%s) & blocks touch passthrough (%s)" % [sel_meta, str(sel_blocks_touch)])
+	var rb_stage_cfg: Dictionary = arena.get("stage_config")
+	var rb_approved: bool = bool(rb_stage_cfg.get("map", {}).get("extended_map", {}).get("approved_by_owner", false))
+	_check(map_sel != null and map_sel.item_count >= 5 and sel_meta == "teinan_riverbank" and sel_blocks_touch and rb_approved, "9.11c: MapSelectorDropdown synced to approved teinan_riverbank (%s, maps=%d, approved=%s) & blocks touch passthrough (%s)" % [sel_meta, map_sel.item_count if map_sel != null else 0, str(rb_approved), str(sel_blocks_touch)])
 
 	# (f3) Bờ sông Teinan vertical camera smooth continuity (zero step jump when flying up/falling down)
 	arena.call(&"apply_device_profile", "redmi_k70e")
@@ -740,13 +769,123 @@ func _initialize() -> void:
 		prev_rb_cy = cam_rb.position.y
 	_check(max_rb_slope <= 1.05, "9.11d: Bờ sông Teinan vertical camera continuous (max_slope=%.2f)" % max_rb_slope)
 
-	# (f4) Right end of Bờ sông Teinan (wy=840): physically touching slim 26px portal displays pending Map 4 notice!
+	# (f4) Right end of Bờ sông Teinan (wy=840): physically touching slim 26px right portal auto-transitions to Ngoại ô thành phố (Map 4)!
 	var max_wx_rb: float = float(arena.get("walkable_max_x"))
 	p_rb.position = Vector2(max_wx_rb, float(arena.call(&"_ground_y_at", max_wx_rb)))
 	arena.set("_map_transition_cooldown_s", 0.0)
 	arena.call(&"step_player_movement", 0.05, 1)
-	var t_rb_pend: Dictionary = arena.call(&"get_map_transition_state")
-	_check(str(arena.get("current_map_id")) == "teinan_riverbank" and absf(p_rb.position.y - 840.0) < 2.0 and absf(float(t_rb_pend.get("portal_width_px", 0.0)) - 26.0) < 0.5 and bool(t_rb_pend.get("pending_next_map", false)) and float(arena.get("_wish_notice_timer_s")) > 0.0, "9.11e: Physically touching right portal of Bờ sông Teinan at wy=840 displays pending Map 4 notice")
+	await process_frame
+	var co_w: float = float(arena.get("_map_right_x")) - float(arena.get("_map_left_x"))
+	var co_h: float = float(arena.get("_map_bottom_y")) - float(arena.get("_map_top_y"))
+	var p_co: Node2D = arena.player_node
+	_check(str(arena.get("current_map_id")) == "city_outskirts" and absf(co_w - 4800.0) < 0.5 and absf(co_h - 1350.0) < 0.5 and absf(p_co.position.x - (-120.0)) < 2.0 and absf(p_co.position.y - 878.0) < 2.0 and bool(p_co.get("is_ssj")) and (fm.get("slots") as Array).size() == 0, "9.11e: Physically touching right portal of Bờ sông Teinan auto-transitioned to Ngoại ô thành phố (4800x1350, 0 monsters, spawn (-120,878), preserved SSJ1)")
+
+	# (f4a) Ngoại ô thành phố flat ground y=878 across entire 4800px world & MapSelectorDropdown synced!
+	var co_flat_ok: bool = true
+	for cx_chk in [-200.0, 0.0, 1200.0, 1516.0, 2400.0, 3600.0, 4500.0]:
+		if absf(float(arena.call(&"_ground_y_at", cx_chk)) - 878.0) > 0.2:
+			co_flat_ok = false
+	var co_stage_cfg: Dictionary = arena.get("stage_config") as Dictionary
+	var co_approved: bool = bool(co_stage_cfg.get("map", {}).get("extended_map", {}).get("approved_by_owner", false))
+	var sel_meta_co: String = str(map_sel.get_item_metadata(map_sel.selected)) if (map_sel != null and map_sel.selected >= 0) else ""
+	_check(co_flat_ok and co_approved and sel_meta_co == "city_outskirts", "9.12a: Ngoại ô thành phố approved flat blue-line ground y=878.0 across full 4800px & dropdown synced (%s, approved=%s)" % [sel_meta_co, str(co_approved)])
+
+	# (f4b) Red-arrow footpath entrance at wx=1516: horizontal walk MUST NOT trigger notice/hijack; pressing UP detects Map 5 entrance & displays notice!
+	p_co.position = Vector2(1505.0, 878.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.set("_wish_notice_timer_s", 0.0)
+	arena.set("_pending_portal_notice_shown", false)
+	arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	var ent_horiz_safe: bool = str(arena.get("current_map_id")) == "city_outskirts" and float(arena.get("_wish_notice_timer_s")) <= 0.0
+	arena.call(&"step_player_movement", 1.0 / 60.0, 0, -1)
+	var t_co_ent: Dictionary = arena.call(&"get_map_transition_state")
+	_check(ent_horiz_safe and str(t_co_ent.get("side", "")) == "entrance:city_path_map5" and bool(t_co_ent.get("pending_next_map", false)) and float(arena.get("_wish_notice_timer_s")) > 0.0, "9.12b: Red-arrow Map 5 entrance at wx=1516 ignores horizontal run and triggers pending notice on UP (%s)" % str(t_co_ent.get("side", "")))
+
+	# (f4c) Proximity reveal (<= 20px) & strict click-only-when-visible gate across all 4 portals on Ngoại ô thành phố!
+	var co_trans: Dictionary = (arena.get("stage_config") as Dictionary).get("transitions", {})
+	var co_ents: Array = co_trans.get("entrances", [])
+	var m5_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "entrance:city_path_map5", co_ents[0]) if co_ents.size() >= 1 else Rect2()
+	var m6_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "entrance:mountain_path_map6", co_ents[1]) if co_ents.size() >= 2 else Rect2()
+	var m7_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "right", co_trans.get("right", {}))
+	var m4_left_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "left", co_trans.get("left", {}))
+	var hdr_elev_ok: bool = (m5_hdr.end.y <= 878.0 - 400.0) and (m6_hdr.end.y <= 878.0 - 400.0) and (m7_hdr.end.y <= 878.0 - 290.0) and (m4_left_hdr.end.y <= 878.0 - 290.0) and (m5_hdr.size.x >= 285.0) and (m6_hdr.size.x >= 285.0)
+
+	# Standing far away in center (x=2400): ALL 4 headers MUST be hidden AND clicking any of their rects MUST be blocked!
+	p_co.position = Vector2(2400.0, 878.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.set("_wish_notice_timer_s", 0.0)
+	arena.call(&"_update_map_transition_header")
+	var far_vis: Array = arena.call(&"get_visible_portal_header_sides")
+	var far_click_blocked: bool = (not bool(arena.call(&"try_click_portal_header_at_world_pos", m4_left_hdr.get_center()))) and (not bool(arena.call(&"try_click_portal_header_at_world_pos", m5_hdr.get_center()))) and (not bool(arena.call(&"try_click_portal_header_at_world_pos", m6_hdr.get_center()))) and (not bool(arena.call(&"try_click_portal_header_at_world_pos", m7_hdr.get_center()))) and str(arena.get("current_map_id")) == "city_outskirts" and float(arena.get("_wish_notice_timer_s")) <= 0.0
+
+	# Move near Map 5 (x=1516): ONLY Map 5 header appears & responds to click; Map 6/7 remain hidden & unclickable!
+	p_co.position = Vector2(1516.0, 878.0)
+	arena.call(&"_update_map_transition_header")
+	var m5_vis: Array = arena.call(&"get_visible_portal_header_sides")
+	arena.set("_wish_notice_timer_s", 0.0)
+	var m5_click_ok: bool = (m5_vis.size() == 1 and str(m5_vis[0]) == "entrance:city_path_map5") and bool(arena.call(&"try_click_portal_header_at_world_pos", m5_hdr.get_center())) and float(arena.get("_wish_notice_timer_s")) > 0.0 and (not bool(arena.call(&"try_click_portal_header_at_world_pos", m6_hdr.get_center())))
+
+	# Move near Map 6 mountain trail (x=3470): horizontal walk MUST NOT trigger; ONLY Map 6 header visible; UP & click both trigger Map 6 notice!
+	p_co.position = Vector2(3470.0, 878.0)
+	arena.set("_wish_notice_timer_s", 0.0)
+	arena.set("_pending_portal_notice_shown", false)
+	arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	var m6_horiz_safe: bool = str(arena.get("current_map_id")) == "city_outskirts" and float(arena.get("_wish_notice_timer_s")) <= 0.0
+	arena.call(&"step_player_movement", 1.0 / 60.0, 0, -1)
+	var t_co_m6: Dictionary = arena.call(&"get_map_transition_state")
+	var m6_vis: Array = arena.call(&"get_visible_portal_header_sides")
+	arena.set("_wish_notice_timer_s", 0.0)
+	var m6_click_ok: bool = (m6_vis.size() == 1 and str(m6_vis[0]) == "entrance:mountain_path_map6") and bool(arena.call(&"try_click_portal_header_at_world_pos", m6_hdr.get_center())) and float(arena.get("_wish_notice_timer_s")) > 0.0
+
+	# Approach right Map 7 edge within <= 20px (x=4505): ONLY Map 7 header appears & click succeeds!
+	p_co.position = Vector2(4505.0, 878.0)
+	arena.call(&"_update_map_transition_header")
+	var m7_vis: Array = arena.call(&"get_visible_portal_header_sides")
+	arena.set("_wish_notice_timer_s", 0.0)
+	var m7_click_ok: bool = (m7_vis.size() == 1 and str(m7_vis[0]) == "right") and bool(arena.call(&"try_click_portal_header_at_world_pos", m7_hdr.get_center())) and float(arena.get("_wish_notice_timer_s")) > 0.0
+	_check(far_vis.is_empty() and far_click_blocked and m6_horiz_safe and str(t_co_m6.get("side", "")) == "entrance:mountain_path_map6" and bool(t_co_m6.get("pending_next_map", false)) and hdr_elev_ok and m5_click_ok and m6_click_ok and m7_click_ok, "9.12e: Proximity <=20px hides far headers & blocks hidden clicks; Map 5/6/7 reveal individually & respond to click/UP (far_blocked=%s, elev=%s, m5=%s, m6=%s, m7=%s)" % [str(far_click_blocked), str(hdr_elev_ok), str(m5_click_ok), str(m6_click_ok), str(m7_click_ok)])
+
+	# (f4d) Horizontal edge click transitions ONLY when within <= 20px of edge: city_outskirts <-> teinan_riverbank!
+	p_co.position = Vector2(-182.0, 878.0)
+	arena.call(&"_update_map_transition_header")
+	arena.set("_map_transition_cooldown_s", 0.0)
+	var left_vis_ok: bool = arena.call(&"is_portal_header_visible", "left", co_trans.get("left", {}))
+	var click_left_ok: bool = left_vis_ok and bool(arena.call(&"try_click_portal_header_at_world_pos", m4_left_hdr.get_center()))
+	await process_frame
+	var went_rb_by_click: bool = click_left_ok and str(arena.get("current_map_id")) == "teinan_riverbank"
+	p_rb = arena.player_node
+	var rb_trans_r: Dictionary = ((arena.get("stage_config") as Dictionary).get("transitions", {}) as Dictionary).get("right", {})
+	var rb_right_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "right", rb_trans_r)
+	# Far away on teinan_riverbank (x=2400): right header hidden & click MUST be blocked!
+	p_rb.position = Vector2(2400.0, float(arena.call(&"_ground_y_at", 2400.0)))
+	arena.set("_map_transition_cooldown_s", 0.0)
+	var rb_far_blocked: bool = (not bool(arena.call(&"is_portal_header_visible", "right", rb_trans_r))) and (not bool(arena.call(&"try_click_portal_header_at_world_pos", rb_right_hdr.get_center())))
+	# Approach within <= 20px of teinan_riverbank right edge (x=4505): right header visible & click returns to city_outskirts!
+	p_rb.position = Vector2(4505.0, float(arena.call(&"_ground_y_at", 4505.0)))
+	arena.call(&"_update_map_transition_header")
+	var click_right_back_ok: bool = bool(arena.call(&"is_portal_header_visible", "right", rb_trans_r)) and bool(arena.call(&"try_click_portal_header_at_world_pos", rb_right_hdr.get_center()))
+	await process_frame
+	p_co = arena.player_node
+	_check(went_rb_by_click and rb_far_blocked and click_right_back_ok and str(arena.get("current_map_id")) == "city_outskirts", "9.12f: Horizontal frosted-glass edge headers block hidden clicks (>20px) and transition city_outskirts <-> teinan_riverbank when clicked within <=20px")
+
+	# (f4e) Right end of Ngoại ô thành phố (wy=878): slim 26px portal displays pending Nhà Son Goku (Map 7) notice!
+	var max_wx_co: float = float(arena.get("walkable_max_x"))
+	p_co.position = Vector2(max_wx_co, 878.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.set("_wish_notice_timer_s", 0.0)
+	arena.set("_pending_portal_notice_shown", false)
+	arena.call(&"step_player_movement", 0.05, 1)
+	var t_co_r: Dictionary = arena.call(&"get_map_transition_state")
+	_check(str(arena.get("current_map_id")) == "city_outskirts" and str(t_co_r.get("side", "")) == "right" and absf(float(t_co_r.get("portal_width_px", 0.0)) - 26.0) < 0.5 and bool(t_co_r.get("pending_next_map", false)) and float(arena.get("_wish_notice_timer_s")) > 0.0, "9.12c: Physically touching right portal of Ngoại ô thành phố displays pending Nhà Son Goku (Map 7) notice")
+
+	# (f4d) Left end of Ngoại ô thành phố: touching slim 26px left portal returns to Bờ sông Teinan facing left preserving SSJ1!
+	var min_wx_co: float = float(arena.get("walkable_min_x"))
+	p_co.position = Vector2(min_wx_co, 878.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"step_player_movement", 0.05, -1)
+	await process_frame
+	p_rb = arena.player_node
+	_check(str(arena.get("current_map_id")) == "teinan_riverbank" and p_rb.position.x > 4200.0 and bool(arena.get("player_facing_left")) and bool(p_rb.get("is_ssj")), "9.12d: Physically touching left portal of Ngoại ô thành phố returned to Bờ sông Teinan facing left preserving SSJ1")
 
 	# (f5) Left end of Bờ sông Teinan: touching slim 26px left portal returns to Sườn núi Teinan facing left preserving SSJ1!
 	var min_wx_rb: float = float(arena.get("walkable_min_x"))

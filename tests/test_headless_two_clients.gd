@@ -204,37 +204,74 @@ func run_test() -> void:
 	if absf(float(sync_goku.players_by_id["uid-goku"].get("mana", 0.0)) - 100.0) > 0.5:
 		fail("Son Goku must start with 100 Mana on server, got %s" % str(sync_goku.players_by_id["uid-goku"].get("mana")))
 		return
-	# 11 goku_light hits (15 dmg each = 165 total, matching Clips 1..5 armor break) on Pteranodon f1 (1000 HP) & Sarcosuchus g4 (1500 HP):
+	# 7a. Bug L2b anti-cheat: Goku at x=1160 MUST NOT hit distant g4 (zmin=3750) by spoofing pkt.x=4125!
+	sync_goku.send_combat_action("goku_light", "g4", "monster", Vector2(4125.0, 945.0), false, 15.0)
+	# Bug L3b anti-cheat: Goku MUST NOT cast Tapion's skill `kentaima`!
+	sync_goku.send_combat_action("kentaima", "f1", "monster", Vector2(1160.0, 240.0), false, 60.0)
+	_pump([ws_goku], 10, 20)
+	if absf(float(sync_goku.monsters_by_id["g4"].get("hp", 0.0)) - 1500.0) > 0.5:
+		fail("Bug L2b: server must reject spoofed pkt.x melee attack from x=1160 against distant g4, got hp=%s" % str(sync_goku.monsters_by_id["g4"].get("hp")))
+		return
+	if absf(float(sync_goku.monsters_by_id["f1"].get("hp", 0.0)) - 1000.0) > 0.5:
+		fail("Bug L3b: server must reject Tapion-only skill 'kentaima' cast by songoku, got f1 hp=%s" % str(sync_goku.monsters_by_id["f1"].get("hp")))
+		return
+
+	# 11 goku_light hits (15 dmg each = 165 total, matching Clips 1..5 armor break) on Pteranodon f1 (1000 HP):
 	for _h in range(11):
 		sync_goku.send_combat_action("goku_light", "f1", "monster", Vector2(1160.0, 240.0), false, 15.0)
-		sync_goku.send_combat_action("goku_light", "g4", "monster", Vector2(4125.0, 945.0), false, 15.0)
-	_pump([ws_goku], 16, 20)
+	_pump([ws_goku], 14, 20)
 	var f1_m: Dictionary = sync_goku.monsters_by_id.get("f1", {})
-	var g4_m: Dictionary = sync_goku.monsters_by_id.get("g4", {})
 	if not bool(f1_m.get("alive", false)) or absf(float(f1_m.get("hp", 0.0)) - 835.0) > 0.5:
 		fail("Pteranodon f1 must stay alive at 835 HP after 11 Goku light hits (was dying prematurely!), got alive=%s hp=%s" % [str(f1_m.get("alive")), str(f1_m.get("hp"))])
 		return
-	if not bool(g4_m.get("alive", false)) or absf(float(g4_m.get("hp", 0.0)) - 1335.0) > 0.5:
-		fail("Sarcosuchus g4 must stay alive at 1335 HP after 11 Goku light hits (was dying prematurely!), got alive=%s hp=%s" % [str(g4_m.get("alive")), str(g4_m.get("hp"))])
-		return
-	# Anti-cheat clamp + heavy / gold slash / flurry / atomic / piercing kamehameha
+	# Anti-cheat clamp + heavy / gold slash / flurry / atomic while near f1 (x=1160):
 	sync_goku.send_combat_action("goku_light", "f1", "monster", Vector2(1160.0, 240.0), false, 9999.0) # clamped to 20 -> 815
 	sync_goku.send_combat_action("goku_heavy", "f1", "monster", Vector2(1160.0, 240.0), false, 50.0) # -> 765
 	sync_goku.send_combat_action("goku_gold_slash", "f1", "monster", Vector2(1160.0, 240.0), false, 60.0) # -> 705
 	sync_goku.send_combat_action("flurry_kick", "f1", "monster", Vector2(1160.0, 240.0), false, 30.0) # -> 675
-	sync_goku.send_combat_action("atomic_blast", "f1", "monster", Vector2(200.0, 840.0), false, 55.0) # ranged -> 620
-	sync_goku.send_combat_action("kamehameha_cast", "", "self", Vector2(3100.0, 945.0), false, 0.0) # mana 100 -> 20
-	sync_goku.send_combat_action("kamehameha", "g4", "monster", Vector2(3100.0, 945.0), false, 360.0) # 1335 -> 975
-	sync_goku.send_combat_action("kamehameha", "f4", "monster", Vector2(3100.0, 945.0), false, 360.0) # piercing 1000 -> 640
-	_pump([ws_goku], 18, 20)
+	sync_goku.send_combat_action("atomic_blast", "f1", "monster", Vector2(1160.0, 840.0), false, 55.0) # ranged -> 620
+	_pump([ws_goku], 14, 20)
 	if absf(float(sync_goku.monsters_by_id["f1"].get("hp", 0.0)) - 620.0) > 0.5:
 		fail("f1 HP after clamped light(20)+heavy(50)+gold(60)+flurry(30)+atomic(55) must be 620, got %s" % str(sync_goku.monsters_by_id["f1"].get("hp")))
 		return
+
+	# Move Goku legitimately toward g4/f4 (steps <= 400px each up to x=3560) before meleeing g4 & piercing Kamehameha!
+	for step_x in [1560.0, 1960.0, 2360.0, 2760.0, 3160.0, 3560.0]:
+		sync_goku.send_player_intent(Vector2(step_x, 840.0), 1, "combat_move", false)
+		_pump([ws_goku], 2, 15)
+	for _h2 in range(11):
+		sync_goku.send_combat_action("goku_light", "g4", "monster", Vector2(3560.0, 945.0), false, 15.0)
+	_pump([ws_goku], 14, 20)
+	var g4_m: Dictionary = sync_goku.monsters_by_id.get("g4", {})
+	if not bool(g4_m.get("alive", false)) or absf(float(g4_m.get("hp", 0.0)) - 1335.0) > 0.5:
+		fail("Sarcosuchus g4 must stay alive at 1335 HP after 11 Goku light hits, got alive=%s hp=%s" % [str(g4_m.get("alive")), str(g4_m.get("hp"))])
+		return
+	sync_goku.send_combat_action("kamehameha_cast", "", "self", Vector2(3560.0, 945.0), false, 0.0) # mana 100 -> 20
+	sync_goku.send_combat_action("kamehameha", "g4", "monster", Vector2(3560.0, 945.0), false, 360.0) # 1335 -> 975
+	sync_goku.send_combat_action("kamehameha", "g4", "monster", Vector2(3560.0, 945.0), false, 360.0) # Bug L3c duplicate on g4 -> MUST BE REJECTED!
+	sync_goku.send_combat_action("kamehameha", "f4", "monster", Vector2(3560.0, 945.0), false, 360.0) # piercing distinct target 1000 -> 640
+	_pump([ws_goku], 18, 20)
 	if absf(float(sync_goku.monsters_by_id["g4"].get("hp", 0.0)) - 975.0) > 0.5 or absf(float(sync_goku.monsters_by_id["f4"].get("hp", 0.0)) - 640.0) > 0.5:
-		fail("Piercing Kamehameha must hit both g4 (975) and f4 (640), got g4=%s f4=%s" % [str(sync_goku.monsters_by_id["g4"].get("hp")), str(sync_goku.monsters_by_id["f4"].get("hp"))])
+		fail("Piercing Kamehameha must hit g4 once (975, blocking duplicate!) and f4 once (640), got g4=%s f4=%s" % [str(sync_goku.monsters_by_id["g4"].get("hp")), str(sync_goku.monsters_by_id["f4"].get("hp"))])
 		return
 	if absf(float(sync_goku.players_by_id["uid-goku"].get("mana", 0.0)) - 20.0) > 0.5:
 		fail("Kamehameha cast must deduct 80 Mana once (100 -> 20), got %s" % str(sync_goku.players_by_id["uid-goku"].get("mana")))
+		return
+
+	# Bug L2a anti-cheat: dead player MUST NOT self-revive via spoofed player_pve_state!
+	for _k in range(7):
+		sync_goku.send_player_pve_state(250.0, 0.0, false)
+	_pump([ws_goku], 10, 20)
+	if bool(sync_goku.players_by_id["uid-goku"].get("alive", true)):
+		fail("Goku should be dead after lethal PvE damage")
+		return
+	sync_goku.send_player_pve_state(0.0, 1500.0, true)
+	_pump([ws_goku], 6, 20)
+	if bool(sync_goku.players_by_id["uid-goku"].get("alive", true)):
+		fail("Bug L2a: dead player MUST NOT self-revive via player_pve_state bypass!")
+		return
+	if sync_goku.players_by_id["uid-goku"].has("kame_cast_paid_ms") or sync_goku.players_by_id["uid-goku"].has("action_cd_ms"):
+		fail("zone_snapshot must not leak internal server fields (kame_cast_paid_ms / action_cd_ms)")
 		return
 	ws_goku.close_connection("test_done")
 

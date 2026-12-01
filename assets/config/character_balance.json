@@ -1,0 +1,783 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-01",
+  "description": "Single Source of Truth (SSOT) cho toan bo chi so nhan vat, quai vat, boss va action_specs (Client Godot 4 + Headless Server + Cloudflare Staging + Localhost Tab 3).",
+  "global": {
+    "player_respawn_s": 3.0,
+    "monster_respawn_s": 12.0,
+    "boss_drum_initial_delay_s": 300.0,
+    "boss_drum_respawn_delay_s": 1800.0,
+    "mini_stun_duration_s": 3.0,
+    "stamina_per_hit": 20.0,
+    "player_armor_dmg_per_hit": 20.0,
+    "player_armor_break_stun_s": 3.0,
+    "monster_provoked_duration_s": 5.0,
+    "item_pickup_range_px": 140.0,
+    "hero_melee_strike_edge_px": 20.0,
+    "drum_skill_speed_px_s": 1170.0,
+    "monster_skill_speed_px_s": 780.0
+  },
+  "action_specs": {
+    "attack_light": {
+      "allowed_characters": ["drum", "songoku", "tapion"],
+      "min_dmg": 200.0,
+      "max_dmg": 200.0,
+      "default_dmg": 200.0,
+      "mana_delta": 20.0,
+      "mana_cost": 0.0,
+      "cooldown_s": 0.15,
+      "ranged": false,
+      "pvp_range": 280.0,
+      "check_los": false
+    },
+    "attack_heavy": {
+      "allowed_characters": ["drum", "songoku", "tapion"],
+      "min_dmg": 320.0,
+      "max_dmg": 320.0,
+      "default_dmg": 320.0,
+      "mana_delta": 20.0,
+      "mana_cost": 0.0,
+      "cooldown_s": 0.25,
+      "ranged": false,
+      "pvp_range": 280.0,
+      "check_los": false
+    },
+    "power_up": {
+      "allowed_characters": ["drum"],
+      "min_dmg": 400.0,
+      "max_dmg": 400.0,
+      "default_dmg": 400.0,
+      "mana_delta": 0.0,
+      "mana_cost": 100.0,
+      "cooldown_s": 1.0,
+      "ranged": true,
+      "pvp_range": 1400.0,
+      "check_los": true
+    },
+    "goku_light": {
+      "allowed_characters": ["songoku", "tapion"],
+      "min_dmg": 10.0,
+      "max_dmg": 20.0,
+      "default_dmg": 15.0,
+      "mana_delta": 20.0,
+      "mana_cost": 0.0,
+      "cooldown_s": 0.0,
+      "ranged": false,
+      "pvp_range": 280.0,
+      "check_los": false
+    },
+    "goku_heavy": {
+      "allowed_characters": ["songoku", "tapion"],
+      "min_dmg": 50.0,
+      "max_dmg": 50.0,
+      "default_dmg": 50.0,
+      "mana_delta": 20.0,
+      "mana_cost": 0.0,
+      "cooldown_s": 0.0,
+      "ranged": false,
+      "pvp_range": 280.0,
+      "check_los": false
+    },
+    "goku_gold_slash": {
+      "allowed_characters": ["songoku", "tapion"],
+      "min_dmg": 60.0,
+      "max_dmg": 60.0,
+      "default_dmg": 60.0,
+      "mana_delta": 20.0,
+      "mana_cost": 0.0,
+      "cooldown_s": 0.0,
+      "ranged": false,
+      "pvp_range": 280.0,
+      "check_los": false
+    },
+    "flurry_kick": {
+      "allowed_characters": ["songoku"],
+      "min_dmg": 30.0,
+      "max_dmg": 30.0,
+      "default_dmg": 30.0,
+      "mana_delta": 8.0,
+      "mana_cost": 0.0,
+      "cooldown_s": 0.05,
+      "ranged": false,
+      "pvp_range": 300.0,
+      "check_los": false
+    },
+    "atomic_blast": {
+      "allowed_characters": ["songoku"],
+      "min_dmg": 55.0,
+      "max_dmg": 55.0,
+      "default_dmg": 55.0,
+      "mana_delta": 0.0,
+      "mana_cost": 0.0,
+      "cooldown_s": 0.05,
+      "ranged": true,
+      "pvp_range": 1400.0,
+      "check_los": false
+    },
+    "kamehameha": {
+      "allowed_characters": ["songoku"],
+      "min_dmg": 360.0,
+      "max_dmg": 360.0,
+      "default_dmg": 360.0,
+      "mana_delta": 0.0,
+      "mana_cost": 80.0,
+      "cooldown_s": 0.0,
+      "cast_window_ms": 5000,
+      "cast_key": "kame_cast_paid_ms",
+      "ranged": true,
+      "pvp_range": 1400.0,
+      "check_los": true
+    },
+    "genki_cast": {
+      "allowed_characters": ["songoku"],
+      "min_dmg": 0.0,
+      "max_dmg": 0.0,
+      "default_dmg": 0.0,
+      "mana_delta": 0.0,
+      "mana_cost": 100.0,
+      "cooldown_s": 12.0,
+      "ranged": true,
+      "pvp_range": 1050.0,
+      "check_los": false
+    },
+    "genki": {
+      "allowed_characters": ["songoku"],
+      "min_dmg": 400.0,
+      "max_dmg": 500.0,
+      "default_dmg": 400.0,
+      "mana_delta": 0.0,
+      "mana_cost": 100.0,
+      "cooldown_s": 0.0,
+      "cast_window_ms": 9500,
+      "cast_key": "genki_cast_paid_ms",
+      "ranged": true,
+      "pvp_range": 1050.0,
+      "check_los": false
+    },
+    "kentaima": {
+      "allowed_characters": ["tapion"],
+      "min_dmg": 60.0,
+      "max_dmg": 60.0,
+      "default_dmg": 60.0,
+      "mana_delta": 10.0,
+      "mana_cost": 0.0,
+      "cooldown_s": 1.2,
+      "ranged": true,
+      "pvp_range": 1240.0,
+      "check_los": true
+    },
+    "mahasenko": {
+      "allowed_characters": ["tapion"],
+      "min_dmg": 65.0,
+      "max_dmg": 65.0,
+      "default_dmg": 65.0,
+      "mana_delta": 10.0,
+      "mana_cost": 0.0,
+      "cooldown_s": 0.05,
+      "ranged": true,
+      "pvp_range": 1240.0,
+      "check_los": true
+    },
+    "antamina_cast": {
+      "allowed_characters": ["tapion"],
+      "min_dmg": 0.0,
+      "max_dmg": 0.0,
+      "default_dmg": 0.0,
+      "mana_delta": 0.0,
+      "mana_cost": 100.0,
+      "cooldown_s": 1.8,
+      "ranged": true,
+      "pvp_range": 99999.0,
+      "unlimited_range": true,
+      "check_los": false
+    },
+    "antamina": {
+      "allowed_characters": ["tapion"],
+      "min_dmg": 80.0,
+      "max_dmg": 104.0,
+      "default_dmg": 80.0,
+      "mana_delta": 0.0,
+      "mana_cost": 100.0,
+      "cooldown_s": 0.0,
+      "cast_window_ms": 8500,
+      "cast_key": "antamina_cast_paid_ms",
+      "max_hits_per_cast": 7,
+      "ranged": true,
+      "pvp_range": 99999.0,
+      "unlimited_range": true,
+      "check_los": false
+    },
+    "bukadai": {
+      "allowed_characters": ["tapion"],
+      "min_dmg": 85.0,
+      "max_dmg": 85.0,
+      "default_dmg": 85.0,
+      "mana_delta": 15.0,
+      "mana_cost": 0.0,
+      "cooldown_s": 1.5,
+      "ranged": false,
+      "pvp_range": 1240.0,
+      "check_los": false
+    }
+  },
+  "characters": {
+    "songoku": {
+      "character_id": "songoku",
+      "display_name": "Son Goku",
+      "role": "hero",
+      "base_stats": {
+        "max_hp": 1500.0,
+        "max_mana": 100.0,
+        "initial_mana": 100.0,
+        "max_armor": 100.0,
+        "max_stamina": 100.0,
+        "stamina_regen_per_s": 5.0,
+        "max_ki": 50.0,
+        "ki_fly_drain_per_s": 5.0,
+        "ki_regen_per_s": 5.0,
+        "ki_min_takeoff": 5.0
+      },
+      "movement": {
+        "kind": "ground",
+        "flying": false,
+        "default_scale": 1.0,
+        "walk_speed_px_s": 200.0,
+        "screen_speed_px_s": 200.0,
+        "combat_fwd_speed_px_s": 500.0,
+        "combat_back_speed_px_s": 400.0,
+        "combat_brake_speed_px_s": 120.0,
+        "flight_speed_px_s": 400.0,
+        "jump_height_px": 100.0,
+        "jump_gravity_px_s2": 2000.0,
+        "combo_link_cooldown_s": 0.02,
+        "teleport_static_cost": 75.0,
+        "teleport_dash_cost": 25.0,
+        "teleport_dash_dist_px": 100.0
+      },
+      "skills": {
+        "normal_light": {
+          "label": "Đánh thường (Nhẹ 1–5)",
+          "min_dmg": 10.0,
+          "max_dmg": 20.0,
+          "default_dmg": 15.0,
+          "mana_gain": 20.0,
+          "mana_cost": 0.0,
+          "cooldown_s": 0.02,
+          "range_px": 280.0
+        },
+        "normal_heavy": {
+          "label": "Đánh thường (Nặng 6–7)",
+          "min_dmg": 50.0,
+          "max_dmg": 50.0,
+          "default_dmg": 50.0,
+          "mana_gain": 20.0,
+          "mana_cost": 0.0,
+          "cooldown_s": 0.02,
+          "range_px": 280.0
+        },
+        "gold_slash": {
+          "label": "Chém Vàng (Đòn 6 #13)",
+          "min_dmg": 60.0,
+          "max_dmg": 60.0,
+          "default_dmg": 60.0,
+          "mana_gain": 20.0,
+          "mana_cost": 0.0,
+          "cooldown_s": 0.02,
+          "range_px": 280.0
+        },
+        "barrier": {
+          "label": "Khiên Năng Lượng",
+          "duration_s": 10.0,
+          "cooldown_s": 16.0,
+          "mana_cost": 0.0
+        },
+        "energy_recover": {
+          "label": "Tái Tạo Năng Lượng",
+          "duration_s": 3.0,
+          "cooldown_s": 10.0,
+          "mana_cost": 0.0
+        },
+        "flurry_kick": {
+          "label": "Liên Hoàn Cước",
+          "min_dmg": 30.0,
+          "max_dmg": 30.0,
+          "default_dmg": 30.0,
+          "mana_gain": 8.0,
+          "mana_cost": 0.0,
+          "cooldown_s": 6.0,
+          "stun_s": 1.6,
+          "lunge_speed_px_s": 260.0,
+          "range_fwd_px": 215.0,
+          "range_v_px": 160.0,
+          "range_px": 300.0
+        },
+        "atomic_blast": {
+          "label": "Atomic Blast (6 Tia)",
+          "min_dmg": 55.0,
+          "max_dmg": 55.0,
+          "default_dmg": 55.0,
+          "mana_gain": 0.0,
+          "mana_cost": 0.0,
+          "cooldown_s": 12.0,
+          "bolt_count": 6,
+          "projectile_speed_px_s": 2500.0,
+          "range_px": 1400.0
+        },
+        "kamehameha": {
+          "label": "Kamehameha",
+          "min_dmg": 360.0,
+          "max_dmg": 360.0,
+          "default_dmg": 360.0,
+          "mana_gain": 0.0,
+          "mana_cost": 80.0,
+          "cooldown_s": 1.5,
+          "charge_duration_s": 2.0,
+          "projectile_speed_px_s": 3000.0,
+          "range_px": 1400.0
+        },
+        "genki": {
+          "label": "Quả Cầu Kênh Khi (Genki)",
+          "base_dmg": 400.0,
+          "min_dmg": 400.0,
+          "max_dmg": 500.0,
+          "per_player_bonus_dmg": 5.0,
+          "max_bonus_players": 20,
+          "mana_gain": 0.0,
+          "mana_cost": 100.0,
+          "cooldown_s": 15.0,
+          "charge_duration_s": 5.0,
+          "aoe_radius_px": 700.0,
+          "projectile_speed_px_s": 1064.0,
+          "range_px": 1050.0
+        }
+      }
+    },
+    "tapion": {
+      "character_id": "tapion",
+      "display_name": "Tapion",
+      "role": "hero",
+      "base_stats": {
+        "max_hp": 1500.0,
+        "max_mana": 100.0,
+        "initial_mana": 0.0,
+        "max_armor": 100.0,
+        "max_stamina": 100.0,
+        "stamina_regen_per_s": 5.0,
+        "max_ki": 50.0,
+        "ki_fly_drain_per_s": 5.0,
+        "ki_regen_per_s": 5.0,
+        "ki_min_takeoff": 5.0
+      },
+      "movement": {
+        "kind": "ground",
+        "flying": false,
+        "default_scale": 1.0,
+        "walk_speed_px_s": 200.0,
+        "screen_speed_px_s": 200.0,
+        "combat_fwd_speed_px_s": 500.0,
+        "combat_back_speed_px_s": 400.0,
+        "combat_brake_speed_px_s": 120.0,
+        "flight_speed_px_s": 520.0,
+        "jump_height_px": 100.0,
+        "jump_gravity_px_s2": 2000.0,
+        "combo_link_cooldown_s": 0.04,
+        "teleport_static_cost": 75.0,
+        "teleport_dash_cost": 25.0,
+        "teleport_dash_dist_px": 100.0
+      },
+      "skills": {
+        "normal_light": {
+          "label": "Kiếm thường (Đòn 1–6)",
+          "min_dmg": 10.0,
+          "max_dmg": 20.0,
+          "default_dmg": 15.0,
+          "mana_gain": 20.0,
+          "mana_cost": 0.0,
+          "cooldown_s": 0.04,
+          "range_px": 280.0
+        },
+        "normal_heavy": {
+          "label": "Kiếm khí nặng (Đòn 7–9)",
+          "min_dmg": 50.0,
+          "max_dmg": 50.0,
+          "default_dmg": 50.0,
+          "mana_gain": 20.0,
+          "mana_cost": 0.0,
+          "cooldown_s": 0.04,
+          "range_px": 280.0
+        },
+        "normal_finisher": {
+          "label": "Bổ kiếm kết liễu (Đòn 10)",
+          "min_dmg": 60.0,
+          "max_dmg": 60.0,
+          "default_dmg": 60.0,
+          "mana_gain": 20.0,
+          "mana_cost": 0.0,
+          "cooldown_s": 0.04,
+          "range_px": 280.0
+        },
+        "barrier": {
+          "label": "Khiên Năng Lượng",
+          "duration_s": 10.0,
+          "cooldown_s": 16.0,
+          "mana_cost": 0.0
+        },
+        "energy_recover": {
+          "label": "Ocarina Hồi Năng Lượng",
+          "duration_s": 3.0,
+          "cooldown_s": 10.0,
+          "mana_cost": 0.0
+        },
+        "kentaima": {
+          "label": "Kentaima (Sóng Kiếm Đốt)",
+          "min_dmg": 60.0,
+          "max_dmg": 60.0,
+          "default_dmg": 60.0,
+          "mana_gain": 10.0,
+          "mana_cost": 0.0,
+          "cooldown_s": 1.5,
+          "debuff_duration_s": 5.0,
+          "projectile_speed_px_s": 2500.0,
+          "range_px": 1175.0
+        },
+        "mahasenko": {
+          "label": "Mahasenko (4 Tia Vàng)",
+          "min_dmg": 65.0,
+          "max_dmg": 65.0,
+          "default_dmg": 65.0,
+          "mana_gain": 10.0,
+          "mana_cost": 0.0,
+          "cooldown_s": 1.5,
+          "bolt_count": 4,
+          "projectile_speed_px_s": 2500.0,
+          "range_px": 1175.0
+        },
+        "antamina": {
+          "label": "Antamina (5/7 Tia Vô Hạn Tầm)",
+          "base_dmg": 80.0,
+          "weakened_dmg": 104.0,
+          "min_dmg": 80.0,
+          "max_dmg": 104.0,
+          "mana_gain": 0.0,
+          "mana_cost": 100.0,
+          "cooldown_s": 2.0,
+          "charge_duration_s": 3.0,
+          "base_shots": 5,
+          "weakened_shots": 7,
+          "shot_interval_s": 0.14,
+          "projectile_speed_px_s": 4000.0,
+          "unlimited_range": true,
+          "range_px": 99999.0
+        },
+        "bukadai": {
+          "label": "Bukadai (Biến Ảnh Choáng)",
+          "min_dmg": 85.0,
+          "max_dmg": 85.0,
+          "default_dmg": 85.0,
+          "mana_gain": 15.0,
+          "mana_cost": 0.0,
+          "cooldown_s": 1.8,
+          "stun_s": 2.0,
+          "range_px": 1175.0
+        }
+      }
+    },
+    "drum": {
+      "character_id": "drum",
+      "display_name": "Drum (Ma Nhân GBA)",
+      "role": "hero_legacy",
+      "base_stats": {
+        "max_hp": 1500.0,
+        "max_mana": 100.0,
+        "initial_mana": 0.0,
+        "max_armor": 100.0,
+        "max_stamina": 100.0,
+        "stamina_regen_per_s": 5.0
+      },
+      "movement": {
+        "kind": "ambush_teleport",
+        "flying": false,
+        "default_scale": 2.5,
+        "walk_speed_px_s": 56.0,
+        "screen_speed_px_s": 140.0
+      },
+      "skills": {
+        "attack_light": {
+          "label": "Đánh thường (Nhẹ)",
+          "min_dmg": 200.0,
+          "max_dmg": 200.0,
+          "default_dmg": 200.0,
+          "mana_gain": 20.0,
+          "mana_cost": 0.0,
+          "cooldown_s": 0.2,
+          "range_px": 280.0
+        },
+        "attack_heavy": {
+          "label": "Đánh thường (Nặng)",
+          "min_dmg": 320.0,
+          "max_dmg": 320.0,
+          "default_dmg": 320.0,
+          "mana_gain": 20.0,
+          "mana_cost": 0.0,
+          "cooldown_s": 0.3,
+          "range_px": 280.0
+        },
+        "power_up": {
+          "label": "Cầu Điện (Power Up)",
+          "min_dmg": 400.0,
+          "max_dmg": 400.0,
+          "default_dmg": 400.0,
+          "mana_gain": 0.0,
+          "mana_cost": 100.0,
+          "cooldown_s": 1.0,
+          "projectile_speed_px_s": 1170.0,
+          "range_px": 1400.0
+        }
+      }
+    },
+    "boss_drum": {
+      "character_id": "boss_drum",
+      "roster_character_id": "drum",
+      "display_name": "Boss Drum (Thế Giới)",
+      "role": "boss",
+      "base_stats": {
+        "max_hp": 5000.0,
+        "max_mana": 100.0,
+        "max_stamina": 200.0
+      },
+      "movement": {
+        "kind": "ambush_teleport",
+        "flying": false,
+        "default_scale": 2.5,
+        "walk_speed_px_s": 56.0,
+        "screen_speed_px_s": 140.0
+      },
+      "skills": {
+        "attack_light": {
+          "label": "Đòn đánh nhẹ",
+          "default_dmg": 120.0,
+          "cooldown_s": 0.8
+        },
+        "attack_heavy": {
+          "label": "Đòn đánh nặng",
+          "default_dmg": 120.0,
+          "cooldown_s": 1.2
+        },
+        "power_up": {
+          "label": "Cầu Điện Boss",
+          "default_dmg": 220.0,
+          "cooldown_s": 3.0,
+          "projectile_speed_px_s": 1170.0
+        }
+      }
+    },
+    "chilopoda": {
+      "character_id": "chilopoda",
+      "display_name": "Chilopoda",
+      "role": "monster",
+      "base_stats": {
+        "max_hp": 1300.0,
+        "max_stamina": 100.0
+      },
+      "movement": {
+        "kind": "ground",
+        "flying": false,
+        "default_scale": 1.35,
+        "walk_speed_px_s": 103.703704,
+        "screen_speed_px_s": 140.0
+      },
+      "skills": {
+        "attack_light": { "label": "Cắn nhẹ", "default_dmg": 50.0 },
+        "attack_heavy": { "label": "Đòn nặng", "default_dmg": 70.0 },
+        "power_up": { "label": "Phun lửa", "default_dmg": 100.0, "projectile_speed_px_s": 780.0 }
+      }
+    },
+    "spinosaurus": {
+      "character_id": "spinosaurus",
+      "display_name": "Spinosaurus",
+      "role": "monster",
+      "base_stats": {
+        "max_hp": 1500.0,
+        "max_stamina": 100.0
+      },
+      "movement": {
+        "kind": "ground",
+        "flying": false,
+        "default_scale": 2.0,
+        "walk_speed_px_s": 85.0,
+        "screen_speed_px_s": 170.0
+      },
+      "skills": {
+        "attack_light": { "label": "Cắn nhẹ", "default_dmg": 50.0 },
+        "attack_heavy": { "label": "Quật đuôi nặng", "default_dmg": 70.0 },
+        "power_up": { "label": "Gầm năng lượng", "default_dmg": 100.0, "projectile_speed_px_s": 780.0 }
+      }
+    },
+    "tasmanian_king_crab": {
+      "character_id": "tasmanian_king_crab",
+      "display_name": "Tasmanian King Crab",
+      "role": "monster",
+      "base_stats": {
+        "max_hp": 1300.0,
+        "max_stamina": 100.0
+      },
+      "movement": {
+        "kind": "ground",
+        "flying": false,
+        "default_scale": 1.25,
+        "walk_speed_px_s": 92.0,
+        "screen_speed_px_s": 115.0
+      },
+      "skills": {
+        "attack_light": { "label": "Kẹp càng", "default_dmg": 50.0 },
+        "attack_heavy": { "label": "Đập càng nặng", "default_dmg": 70.0 },
+        "power_up": { "label": "Sóng bong bóng", "default_dmg": 100.0, "projectile_speed_px_s": 780.0 }
+      }
+    },
+    "t_rex": {
+      "character_id": "t_rex",
+      "display_name": "T-rex",
+      "role": "monster",
+      "base_stats": {
+        "max_hp": 1800.0,
+        "max_stamina": 100.0
+      },
+      "movement": {
+        "kind": "ground",
+        "flying": false,
+        "default_scale": 1.75,
+        "walk_speed_px_s": 68.571429,
+        "screen_speed_px_s": 120.0
+      },
+      "skills": {
+        "attack_light": { "label": "Cắn xé", "default_dmg": 50.0 },
+        "attack_heavy": { "label": "Đuôi quét nặng", "default_dmg": 70.0 },
+        "power_up": { "label": "Cầu lửa T-rex", "default_dmg": 100.0, "projectile_speed_px_s": 780.0 }
+      }
+    },
+    "sarcosuchus": {
+      "character_id": "sarcosuchus",
+      "display_name": "Sarcosuchus",
+      "role": "monster",
+      "base_stats": {
+        "max_hp": 1500.0,
+        "max_stamina": 100.0
+      },
+      "movement": {
+        "kind": "ground",
+        "flying": false,
+        "default_scale": 2.0,
+        "walk_speed_px_s": 67.5,
+        "screen_speed_px_s": 135.0
+      },
+      "skills": {
+        "attack_light": { "label": "Cắn hàm", "default_dmg": 50.0 },
+        "attack_heavy": { "label": "Đòn nặng", "default_dmg": 70.0 },
+        "power_up": { "label": "Cầu năng lượng", "default_dmg": 100.0, "projectile_speed_px_s": 780.0 }
+      }
+    },
+    "dilophosaurus": {
+      "character_id": "dilophosaurus",
+      "display_name": "Dilophosaurus",
+      "role": "monster",
+      "base_stats": {
+        "max_hp": 1300.0,
+        "max_stamina": 100.0
+      },
+      "movement": {
+        "kind": "ground",
+        "flying": false,
+        "default_scale": 1.75,
+        "walk_speed_px_s": 88.571429,
+        "screen_speed_px_s": 155.0
+      },
+      "skills": {
+        "attack_light": { "label": "Cào nhẹ", "default_dmg": 50.0 },
+        "attack_heavy": { "label": "Đòn nặng", "default_dmg": 70.0 },
+        "power_up": { "label": "Phun độc", "default_dmg": 100.0, "projectile_speed_px_s": 780.0 }
+      }
+    },
+    "bat_chiroptera": {
+      "character_id": "bat_chiroptera",
+      "display_name": "Bat - Chiroptera",
+      "role": "monster",
+      "base_stats": {
+        "max_hp": 900.0,
+        "max_stamina": 100.0
+      },
+      "movement": {
+        "kind": "flight",
+        "flying": true,
+        "default_scale": 1.1,
+        "walk_speed_px_s": 104.545455,
+        "screen_speed_px_s": 115.0,
+        "flight_default_y": 250.0
+      },
+      "skills": {
+        "attack_light": { "label": "Lao cánh", "default_dmg": 70.0 },
+        "attack_heavy": { "label": "Đòn nặng", "default_dmg": 70.0 },
+        "power_up": { "label": "Sóng siêu âm", "default_dmg": 100.0, "projectile_speed_px_s": 780.0 }
+      }
+    },
+    "pteranodon": {
+      "character_id": "pteranodon",
+      "display_name": "Pteranodon",
+      "role": "monster",
+      "base_stats": {
+        "max_hp": 1000.0,
+        "max_stamina": 100.0
+      },
+      "movement": {
+        "kind": "flight",
+        "flying": true,
+        "default_scale": 1.5,
+        "walk_speed_px_s": 93.333333,
+        "screen_speed_px_s": 140.0,
+        "flight_default_y": 250.0
+      },
+      "skills": {
+        "attack_light": { "label": "Mổ bổ nhào", "default_dmg": 70.0 },
+        "attack_heavy": { "label": "Đòn nặng", "default_dmg": 70.0 },
+        "power_up": { "label": "Lông năng lượng", "default_dmg": 100.0, "projectile_speed_px_s": 780.0 }
+      }
+    },
+    "floating_camera": {
+      "character_id": "floating_camera",
+      "display_name": "Floating Camera",
+      "role": "monster",
+      "base_stats": {
+        "max_hp": 800.0,
+        "max_stamina": 100.0
+      },
+      "movement": {
+        "kind": "flight",
+        "flying": true,
+        "default_scale": 1.0,
+        "walk_speed_px_s": 150.0,
+        "screen_speed_px_s": 150.0,
+        "flight_default_y": 300.0
+      },
+      "skills": {
+        "attack_light": { "label": "Bắn tia đạn", "default_dmg": 80.0, "projectile_speed_px_s": 780.0 },
+        "attack_heavy": { "label": "Đòn nặng", "default_dmg": 80.0 },
+        "power_up": { "label": "Tia laser", "default_dmg": 80.0, "projectile_speed_px_s": 780.0 }
+      }
+    },
+    "shenron": {
+      "character_id": "shenron",
+      "display_name": "Shenron",
+      "role": "npc_summon",
+      "base_stats": {
+        "max_hp": 0.0
+      },
+      "movement": {
+        "kind": "stationary",
+        "flying": false,
+        "default_scale": 2.76,
+        "walk_speed_px_s": 0.0,
+        "screen_speed_px_s": 0.0
+      },
+      "skills": {}
+    }
+  }
+}

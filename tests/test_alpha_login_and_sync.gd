@@ -333,6 +333,33 @@ func run_test() -> void:
 		fail("ZoneClientSync must reject out-of-order / stale tick snapshots")
 		return
 
+	# Bug L5b regression: disconnect + reconnect to restarted DO/server (tick 0) must NOT freeze snapshots!
+	wst.disconnected.emit("network_drop")
+	if zcs.last_snapshot_tick != -1:
+		fail("ZoneClientSync must reset last_snapshot_tick=-1 on disconnect")
+		return
+	wst.is_connected_state = true
+	wst.packet_received.emit({"op": "auth_ok", "map_id": "rocky_plateau", "zone_id": 3, "user_id": "u1", "display_name": "Vinh"})
+	wst.packet_received.emit({"op": "zone_snapshot", "tick": 0, "map_id": "rocky_plateau", "zone_id": 3, "entities": [{"id": "u1", "kind": "player"}]})
+	if zcs.last_snapshot_tick != 0 or not zcs.is_ready_to_play():
+		fail("ZoneClientSync must accept tick=0 after reconnect to a restarted server/DO")
+		return
+
+	# Bug L7c regression: loading overlay timeout must emit timeout_reached & auth failure clears _last_password
+	var timeout_fired := {"ok": false}
+	startup.loading_overlay.timeout_reached.connect(func() -> void: timeout_fired["ok"] = true)
+	startup.loading_overlay.call("start_loading", "Test timeout", 0.5)
+	startup.loading_overlay.call("step_loading", 0.55)
+	if not bool(timeout_fired["ok"]):
+		fail("DragonBallLoadingOverlay must emit timeout_reached on timeout so AppStartup cancels in-flight HTTP/WS")
+		return
+	startup.state = startup.StartupState.AUTHENTICATING
+	startup._last_password = "secret_should_clear"
+	startup._on_auth_failed("401", "Invalid credentials")
+	if not String(startup._last_password).is_empty():
+		fail("AppStartup._on_auth_failed must clear _last_password from memory")
+		return
+
 	startup.queue_free()
 	await process_frame
 	print("[OK] Alpha Login, Splash, 7-Star Dragon Ball Loading, Strict Session Gate & ZoneClientSync PASSED!")

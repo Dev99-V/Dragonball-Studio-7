@@ -1,9 +1,9 @@
 {
   "schema": "dr7-studio.state.v1",
-  "updated_at": "2026-11-30T08:18:44Z",
+  "updated_at": "2026-12-01T08:13:48Z",
   "project": {
     "name": "DR7-Studio — Dragon Ball 2D",
-    "version": "0.20.0",
+    "version": "0.21.0",
     "version_history": [
       {
         "version": "0.1.0",
@@ -139,6 +139,11 @@
         "version": "0.20.0",
         "date": "2026-11-28T09:15:01Z",
         "summary": "Chốt chính thức v0.20.0: Tối ưu tải CPU/GPU & nhiệt độ Redmi K70E (-72.1% Draw Calls/s, -77.5% Primitives/s, max_fps=60, LRN-149), chuỗi bản đồ Núi Teinan <-> Sườn núi Teinan v9 (4800x1350, 11 bậc rắn 2 chiều, cổng kính mờ 26px chạm thân, giữ SSJ1 qua map, sông sỏi 740px + 13f nước bắn + waterfall_river.tres ngọc bích kèm hoạt ảnh sương mù 2 pha C∞ tại điểm nối thác-sông & 2 mặt bên hông vách đá, tán thông z=-15 nguyên vẹn, LRN-150..159), sửa lớp Shenron trên thanh HP/Mana & UI, khóa quy tắc sinh ảnh Codex CLI và cập nhật CI/CD 4 nền tảng."
+      },
+      {
+        "version": "0.21.0",
+        "date": "2026-12-01T08:13:48Z",
+        "summary": "Chốt chính thức v0.21.0: (1) Tái cấu trúc Hiến pháp AGENTS.md (<=13KB) <-> pipelines.md, dọn sạch di sản 8A (1,426 file godot-sprite3d/aseprite, proxy SkillAnimator2D, 39 script 1 lần, file tạm/nháp), tách 5 module runtime dưới scenes/runtime/, chuẩn hóa SSOT assets/config/character_balance.json + Tab 3 Chỉ Số Nhân Vật trên localhost:8080, và hệ thống bản đồ Data-Driven assets/maps/world_registry.json đồng bộ Client <-> Headless Server <-> Cloudflare ZoneRoomDO; (2) Chốt chính thức Map 3 Bờ sông Teinan (địa hình hữu cơ bám line đỏ, vá dead-zone đỉnh gò TerrainGeometry CREST_LIP_STEP_PX=14, tối ưu tải Web -61.2% + CacheStorage dr7-godot-hash-v1); (3) Chốt chính thức Map 4 Ngoại ô thành phố (4800x1350 phẳng y=878, lối đi Map 6 tái tạo theo đúng tile mặt đất ground_tileset.png: đất cát vàng #ddcc81 + phiến đá bước xám kem #c2c0ac + cỏ xanh tự nhiên), chuẩn Header chuyển map kính mờ nổi trên cao chỉ hiện khi <=20px + khóa bấm khi ẩn + mũi tên polygon vector (AGENTS.md Điều 7.3, LRN-160..168); đồng bộ đóng gói 4 nền tảng Web/APK/IPA/Windows & CI/CD main."
       }
     ],
     "genre": "2D Dragon Ball Real-Time Mass Action / RPG",
@@ -184,11 +189,11 @@
     "version_file": "VERSION"
   },
   "current_focus": {
-    "active_task_id": "TASK-RIVERBANK-REDLINE-GROUND-AND-WEB-SPEED-V2",
-    "status": "done",
-    "summary": "Applied Owner red-line organic floor_profile + hybrid steep-cliff blocking on teinan_riverbank and optimized Web Sân Tập boot speed without breaking asset structure (CacheStorage dr7-godot-hash-v1 0MB reload, deferred Tab-1 PNGs 10.96MB->0MB, instant iframe boot, lazy Shenron atlas, progressive Web mob spawn); verified in real Chromium + OpenGL3 + ./loop.sh test exit 0",
+    "active_task_id": "release-v0.21.0-city-outskirts-and-architecture-sync",
+    "status": "completed",
+    "summary": "Chốt chính thức v0.21.0: (1) Tái cấu trúc Hiến pháp AGENTS.md (<=13KB) <-> pipelines.md, dọn sạch di sản 8A (1,426 file godot-sprite3d/aseprite, proxy SkillAnimator2D, 39 script 1 lần, file tạm/nháp), tách 5 module runtime dưới scenes/runtime/, chuẩn hóa SSOT assets/config/character_balance.json + Tab 3 Chỉ Số Nhân Vật trên localhost:8080, và hệ thống bản đồ Data-Driven assets/maps/world_registry.json đồng bộ Client <-> Headless Server <-> Cloudflare ZoneRoomDO; (2) Chốt chính thức Map 3 Bờ sông Teinan (địa hình hữu cơ bám line đỏ, vá dead-zone đỉnh gò TerrainGeometry CREST_LIP_STEP_PX=14, tối ưu tải Web -61.2% + CacheStorage dr7-godot-hash-v1); (3) Chốt chính thức Map 4 Ngoại ô thành phố (4800x1350 phẳng y=878, lối đi Map 6 tái tạo theo đúng tile mặt đất ground_tileset.png: đất cát vàng #ddcc81 + phiến đá bước xám kem #c2c0ac + cỏ xanh tự nhiên), chuẩn Header chuyển map kính mờ nổi trên cao chỉ hiện khi <=20px + khóa bấm khi ẩn + mũi tên polygon vector (AGENTS.md Điều 7.3, LRN-160..168); đồng bộ đóng gói 4 nền tảng Web/APK/IPA/Windows & CI/CD main.",
     "next_steps_summary": [
-      "v0.20.0 (K70E Thermal Optimization + Núi Teinan <-> Sườn núi Teinan v9 với hoạt ảnh sương thác & 2 vách đá + Shenron layer fix) đã chốt chính thức và đồng bộ CI/CD 4 nền tảng."
+      "v0.21.0 (Ngoại ô thành phố v4 ground-tile Map 6 + Bờ sông Teinan + Proximity <=20px Frosted Header + world_registry/SSOT + dọn di sản 8A) đã chốt chính thức, kiểm định đủ 4 client Web/APK/IPA/Windows và đồng bộ CI/CD lên main."
     ],
     "review_artifacts": [],
     "preview_url": "http://localhost:8080/?tab=arena"
@@ -1581,6 +1586,42 @@
       "timestamp": "2026-11-30T08:18:44Z",
       "status": "done",
       "summary": "Applied Owner red-line organic floor_profile + hybrid steep-cliff blocking on teinan_riverbank and optimized Web Sân Tập boot speed without breaking asset structure (CacheStorage dr7-godot-hash-v1 0MB reload, deferred Tab-1 PNGs 10.96MB->0MB, instant iframe boot, lazy Shenron atlas, progressive Web mob spawn); verified in real Chromium + OpenGL3 + ./loop.sh test exit 0"
+    },
+    {
+      "id": "TASK-TECH-DEBT-FIXES-8A-LOCALHOST-3TAB",
+      "timestamp": "2026-12-01T04:30:01Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoàn tất đủ 10/10 bước kế hoạch tái cấu trúc, vá lỗi logic L1-L7, dọn di sản 8A & nâng cấp Localhost 3 Tab: tách AGENTS.md (12,029B <= 24KB) <-> pipelines.md (18,222B); chuẩn hóa schema roster.json 13/13; chốt 5A bỏ bắt buộc turn nhân vật mới; dọn 1,426 file godot-sprite3d/aseprite (16.74MB) + 39 script 1 lần + 6 doc cũ + 39 file releases cũ + xóa proxy tests/SkillAnimator2D.gd; tạo SSOT assets/config/character_balance.json + CombatBalanceRegistry.gd đồng bộ Client <-> headless_zone_server.gd <-> Cloudflare ZoneRoomDO (test_worker_do_parity.mjs); vá lỗi logic L1-L7 (server anti-cheat, NaN/bounds/20Hz DO, grace-window death, reconnect tick reset, backoff, terrain slope/cache, Tapion 60Hz, loading timeout, URL param); tách 5 module scenes/runtime/*; xóa 100% Sân Tập Canvas2D, tách preview HTML (5,183 -> 376 dòng) sang static modules + Tab 3 Chỉ Số Nhân Vật xuất JSON [DR7-BALANCE-SPEC] (0 UI trong Godot Web); re-export Godot Web (build/web/index.pck 30.98MB, index.wasm.gz 9.77MB) & chạy live localhost:8080 chờ Owner Human Test."
+    },
+    {
+      "id": "TASK-WORLD-REGISTRY-RIVERBANK-APPROVAL-MAP4-CITY-OUTSKIRTS",
+      "timestamp": "2026-12-01T05:26:26Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoàn tất 5 hạng mục Owner giao: (1) Xây dựng kiến trúc bản đồ Data-Driven assets/maps/world_registry.json + scenes/runtime/WorldMapRegistry.gd đồng bộ ArenaSandbox.gd, server/headless_zone_server.gd (xóa 100% profile/step hardcode), tools/preview/server.py và Cloudflare worker.js (test_worker_do_parity.mjs 1:1); (2) Vá tận gốc lỗi dead-zone 10px đỉnh gò trong TerrainGeometry.gd + cập nhật FLOOR_PROFILE gò cỏ Knoll #1 trên Bờ sông Teinan theo đúng line đỏ Owner Screenshot 2026-12-01 114037.png (đi 2 chiều qua (526,717) mượt 0.00px sai số) và chốt chính thức map Bờ sông Teinan (approved_by_owner=true); (3) Dựng Demo Map 4 Ngoại ô thành phố (city_outskirts, 4800x1350, 2x K70E) qua Codex CLI (0d API) + DP min-cut seam-heal nối liền mạch 0% vết cắt từ nửa trái gốc ref_left_clean.jpg, mặt đất tương tác phẳng wy=878.0 theo đường xanh dương, đá tảng khoanh vàng & cây dừa khoanh đen chuyển tiếp mượt sang map Nhà Son Goku, nén Lossy WebP Q=0.9 (1.5MB .ctex); (4) Bổ sung cổng nhánh nội map transitions.entrances tại miệng đường mòn mũi tên đỏ wx=1516 (lối vào Map 5) và nối trực tiếp Bờ sông Teinan <-> Ngoại ô thành phố; (5) Dọn sạch ảnh gốc trùng ở root & /work, pass 100% ./loop.sh test (84 Python/E2E + 15 Godot 4 + 2 OpenGL3 Shaders + 3 Rust) + kiểm ảnh OpenGL3 2712x1220, xuất Godot Web đồng bộ live trên localhost:8080 chờ Owner Human Test Map 4."
+    },
+    {
+      "id": "frosted-header-and-map6-trail",
+      "timestamp": "2026-12-01T06:06:19Z",
+      "status": "done",
+      "summary": "Chuẩn hóa vĩnh viễn header chuyển map kính mờ nổi trên cao vào AGENTS.md (Điều 7.3) & pipelines.md ([PIPE-MAP] §5), tái tạo lối mòn đá vàng dẫn vào núi cho Map 6 và chốt cổng phải Map 7 trên Map 4 Ngoại ô thành phố: (1) Bỏ sạch cột kính sát đất & hộp mũi tên cũ, thay bằng thẻ header bo tròn kính mờ bán trong suốt thấy rõ cảnh nền (cổng biên elev=315px, cổng nhánh elev=435px), hỗ trợ chạm/bấm trực tiếp (chuột & touch) và giữ nguyên cơ chế đi hết mép cho cổng ngang / chỉ chạm hoặc nhấn Lên cho cổng nhánh giữa map; (2) Sinh nối lối mòn Map 6 tại mũi tên đỏ (wx=3480, header_world_x=3680) qua Codex CLI (0d API) + DP min-cut 0% vết ghép, gắn đủ 4 cổng Map 4 (Bờ sông Teinan, Thành phố Map 5, Đường Vào Núi Map 6, Nhà Son Goku Map 7); (3) Kiểm chứng 4 ảnh OpenGL3 K70E 2712x1220, bổ sung test 9.12e/9.12f, pass 100% ./loop.sh test (84 Python/E2E + Godot 4 + 2 Shaders + 3 Rust), export Godot Web live (pck_version=ecfbcc97b089, 33M) và ghi LRN-166."
+    },
+    {
+      "id": "map6-tile-match-and-20px-proximity-header",
+      "timestamp": "2026-12-01T06:28:08Z",
+      "status": "done",
+      "summary": "Đồng bộ 1:1 màu/tile lối mòn Map 6 theo lối vào Thành phố (Map 5) và áp dụng thuật toán hiện bảng chuyển map theo khoảng cách <=20px + khóa bấm khi ẩn: (1) Đo sắc độ lối vào Map 5 (#ddce8c, sat_med=0.372, gờ đá kem #efe9ce) và tái tạo bề mặt lối mòn Map 6 qua Codex CLI (0d API) + DP min-cut đạt #e0d08f, sat_med=0.375 (lệch <3/255, đồng bộ 100% phiến đá phẳng & viền gờ kem); (2) Cập nhật MapPortalController.gd với PORTAL_PROXIMITY_REVEAL_PX=20.0 (mặc định ẩn khi >20px, chỉ hiện khi lại gần <=20px, hit_test_portal_header khóa bấm khi đang ẩn, cổng ngang tự chuyển khi chạm điểm cuối map, vẽ mũi tên polygon vector sắc nét triệt tiêu lỗi ô vuông thiếu font trên Web); (3) Cập nhật AGENTS.md (Điều 7.3) & pipelines.md ([PIPE-MAP] §5), kiểm ảnh 4 vị trí OpenGL3 K70E 2712x1220, bổ sung test 9.12e/9.12f, pass 100% ./loop.sh test (84 Python/E2E + Godot 4 + 2 Shaders + 3 Rust), export Godot Web live (pck_version=28f0b159caca, 33M) và ghi LRN-167."
+    },
+    {
+      "id": "map6-ground-tile-resurface-v4",
+      "timestamp": "2026-12-01T07:38:50Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Xác định tile mặt đất hiện tại của Ngoại ô thành phố (ground_tileset.png: đất cát vàng #ddcc81 61.2%, phiến đá bước phẳng xám kem #c9c8ae 27.6%, cỏ xanh #a0b63d 9.7%, không gờ bó vỉa) và tái tạo bề mặt lối đi vào Map 6 theo đúng tile mặt đất qua Codex CLI (0d API, right_mountain_trail_v4_groundtile_codex.png, đá bước #c2c0ac lệch <4/255) + DP min-cut vào city-outskirts-extended.png (demo_v4_pending_owner_human_test, sha256=e6e841d32af2..., .ctex=1.5MB). Kiểm chứng 3 góc nhìn OpenGL3 K70E 2712x1220 (x=3480/2400/1516), pass 100% ./loop.sh test (84 Python/E2E + Godot 4 + 2 Shaders + 3 Rust), export Godot Web live (pck_version=23a94c3f4266, 33M) và ghi LRN-168."
+    },
+    {
+      "id": "release-v0.21.0-city-outskirts-and-architecture-sync",
+      "timestamp": "2026-12-01T08:13:48Z",
+      "status": "completed",
+      "summary": "Chốt chính thức v0.21.0: (1) Tái cấu trúc Hiến pháp AGENTS.md (<=13KB) <-> pipelines.md, dọn sạch di sản 8A (1,426 file godot-sprite3d/aseprite, proxy SkillAnimator2D, 39 script 1 lần, file tạm/nháp), tách 5 module runtime dưới scenes/runtime/, chuẩn hóa SSOT assets/config/character_balance.json + Tab 3 Chỉ Số Nhân Vật trên localhost:8080, và hệ thống bản đồ Data-Driven assets/maps/world_registry.json đồng bộ Client <-> Headless Server <-> Cloudflare ZoneRoomDO; (2) Chốt chính thức Map 3 Bờ sông Teinan (địa hình hữu cơ bám line đỏ, vá dead-zone đỉnh gò TerrainGeometry CREST_LIP_STEP_PX=14, tối ưu tải Web -61.2% + CacheStorage dr7-godot-hash-v1); (3) Chốt chính thức Map 4 Ngoại ô thành phố (4800x1350 phẳng y=878, lối đi Map 6 tái tạo theo đúng tile mặt đất ground_tileset.png: đất cát vàng #ddcc81 + phiến đá bước xám kem #c2c0ac + cỏ xanh tự nhiên), chuẩn Header chuyển map kính mờ nổi trên cao chỉ hiện khi <=20px + khóa bấm khi ẩn + mũi tên polygon vector (AGENTS.md Điều 7.3, LRN-160..168); đồng bộ đóng gói 4 nền tảng Web/APK/IPA/Windows & CI/CD main."
     }
   ],
   "quick_resume_commands": [
@@ -1956,5 +1997,5 @@
     "owner_approved": true,
     "floating_camera_in_roster": true
   },
-  "last_updated_utc": "2026-11-30T08:18:44Z"
+  "last_updated_utc": "2026-12-01T08:13:48Z"
 }

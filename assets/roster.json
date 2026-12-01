@@ -46,7 +46,6 @@
         "atlas_sha256": "0561212a81a8203b33a96981e61c2a38502613026820becbadbed447b0dadeba",
         "previous_workflow_id": "PIPE-008",
         "previous_approval_archive": [
-          "docs/releases/chilopoda-v0.11.1-approval.json",
           "docs/releases/chilopoda-v0.11.1-approval.json"
         ],
         "previous_atlas_sha256": "6fae71276ce9e24eff3ae5d5bcd22b7d4573e5e3190730095c438bbe4d83d42d"
@@ -655,7 +654,6 @@
         "atlas_sha256": "4e4ee4b829bf36f13053d47acaad7845d5834496a1644ae4a9c2cac6714d5084",
         "previous_workflow_id": "PIPE-009",
         "previous_approval_archive": [
-          "docs/releases/bat_chiroptera-v0.11.2-approval.json",
           "docs/releases/bat_chiroptera-v0.11.2-approval.json"
         ],
         "previous_atlas_sha256": "4e4ee4b829bf36f13053d47acaad7845d5834496a1644ae4a9c2cac6714d5084"
@@ -842,7 +840,6 @@
         "atlas_sha256": "51afab60cf7c2c26defba7c76181482be8cd399a54704efebd4592f86943cc9e",
         "previous_workflow_id": "PIPE-003",
         "previous_approval_archive": [
-          "docs/releases/spinosaurus-v0.6.0-approval.json",
           "docs/releases/spinosaurus-v0.6.0-approval.json"
         ],
         "previous_atlas_sha256": "89d9696e447d346693b516472cdc4dceeca826dff5b2bd463332d911f883c4a4"
@@ -1276,7 +1273,8 @@
         "status": "owner_approved",
         "approved_at": "2026-11-12T08:33:59.202436+00:00",
         "approval_file": "assets/pteranodon/owner_approval.json",
-        "atlas_sha256": "8b2dfa1fde2de807c899ce8594ef9cb0965e4aa52f7e0f4b114ca70a4b3166d2"
+        "atlas_sha256": "8b2dfa1fde2de807c899ce8594ef9cb0965e4aa52f7e0f4b114ca70a4b3166d2",
+        "workflow_id": "PIPE-002"
       },
       "motion_quality": {
         "status": "owner_approved",
@@ -1516,7 +1514,6 @@
         "atlas_sha256": "c62f2776ffb15133fae9128436c899e222d3e4ed717c2abc46cd64db579da30d",
         "previous_workflow_id": "PIPE-004",
         "previous_approval_archive": [
-          "docs/releases/tasmanian_king_crab-v0.7.0-approval.json",
           "docs/releases/tasmanian_king_crab-v0.7.0-approval.json"
         ],
         "previous_atlas_sha256": "bf079cf2fc96d59fc1cebb86012b39b1548a19c62c5a239e4a9528212efc51e1"
@@ -1772,7 +1769,6 @@
         "atlas_sha256": "81595756c2d1d7d4ca7ddf530bb972eca8964427311db69a38905502fed2a959",
         "previous_workflow_id": "PIPE-005",
         "previous_approval_archive": [
-          "docs/releases/sarcosuchus-v0.8.1-approval.json",
           "docs/releases/sarcosuchus-v0.8.1-approval.json"
         ],
         "previous_atlas_sha256": "4a8751e850128988284160e74cb24cf790034bee749678f105303b100a0f1951"
@@ -1851,7 +1847,6 @@
         "atlas_sha256": "b56bdb47d903f14ea8072831dda6eb039f7d883a5cdadbbecf9548c9458e097b",
         "previous_workflow_id": "PIPE-006",
         "previous_approval_archive": [
-          "docs/releases/dilophosaurus-v0.9.1-approval.json",
           "docs/releases/dilophosaurus-v0.9.1-approval.json"
         ],
         "previous_atlas_sha256": "3dc6d0370e02128509680e6b57f9b67c42390571c39a4df160b29807f60fe157"
@@ -2101,9 +2096,22 @@
         "front_only",
         "pixel_art"
       ],
-      "status": "finalized_combined_1layer",
-      "atlas_stage": "owner_approved",
-      "owner_animation_approval": "owner_approved",
+      "status": "finalized_owner_approved",
+      "atlas_stage": "finalized_owner_approved",
+      "owner_animation_approval": {
+        "status": "owner_approved",
+        "workflow_id": "PIPE-018",
+        "revision": "idle-v5-hover + summon-v3-pixel-dissolve",
+        "release_version": "0.13.1",
+        "approved_at": "2026-11-15T13:11:10+00:00",
+        "owner_message": "ok tiếp tục chốt kết quả này giúp anh theo quy trình rồi push lên main",
+        "approval_file": "assets/shenron/owner_approval.json",
+        "atlas_sha256": "e94502bbed02ed036f66aa8a5a3dcbf42f111898b3c83deb90b0a4c0669688b2",
+        "previous_workflow_id": "PIPE-017",
+        "previous_approval_archive": [
+          "docs/releases/shenron-v0.13.0-approval.json"
+        ]
+      },
       "facing_contract": {
         "camera_view": "front_only",
         "directions": [
@@ -2282,7 +2290,7 @@
         "nearest_pixel_art",
         "combined_1layer"
       ],
-      "status": "finalized_combined_1layer",
+      "status": "finalized_owner_approved",
       "map_sync_metrics": {
         "canvas_size_px": [
           128,
@@ -2453,6 +2461,16 @@
         "review_evidence": "assets/drum/clips/review/filmstrip-01.png",
         "notes": "Walk v6 rebuilt from canonical idle_00 via Codex (local CLI) locking 1:1 GBA size parity (55-57x50-51px, area 1692-1801px matching idle_00 56x50 / 1733px), natural alternating light foot lift (~2-3px) + short forward step (0..3 left, 4..7 right), speed calibrated to 140 px/s (56.0 * 2.5x), finalized scale 2.5x Nearest (140x125px / 11.6% 1080p), exact GBA palette, {0,255} alpha, 0 pockets, and 3-bg filmstrip verification.",
         "naturalness_verdict": "owner_approved"
+      },
+      "owner_animation_approval": {
+        "status": "owner_approved",
+        "workflow_id": "PIPE-019",
+        "revision": "walk-v6-scale-2.5x / v0.13.1",
+        "release_version": "0.13.1",
+        "approved_at": "2026-11-15T16:51:40+00:00",
+        "owner_message": "ok drum đã chuẩn rồi | Owner 2026-11-15: tăng kích thước drum lên 2.5 là chuẩn kích thước chốt cho drum",
+        "approval_file": "assets/drum/owner_approval.json",
+        "atlas_sha256": "02b57b829ca4c5dd963249e82bfbf3ee8c900127ec9295dfd036685ece5bebea"
       }
     },
     {
@@ -2622,6 +2640,16 @@
         "review_evidence": "assets/floating_camera/clips/review/filmstrip-00.png",
         "notes": "Floating Camera 70x74 via 1-pass direct Nearest from 20x24 source (13 colors, {0,255} alpha, 0 pockets/spill), idle=walk seamless hover phase continuity, flight_default_y=300 at 150 px/s, +X muzzle projectile_fx top_level, 3-bg filmstrips & localhost/Godot Web/Android APK Human Test approved.",
         "naturalness_verdict": "owner_approved"
+      },
+      "owner_animation_approval": {
+        "status": "owner_approved",
+        "workflow_id": "PIPE-021",
+        "revision": "size70x74-idle-phase-v1 / v0.16.0",
+        "release_version": "0.16.0",
+        "approved_at": "2026-11-16T15:27:40.485077+00:00",
+        "owner_message": "ok chốt theo qui tình rồi push code lên main giúp anh",
+        "approval_file": "assets/floating_camera/owner_approval.json",
+        "atlas_sha256": "c40954fa72f5bee0f5dd5f6a6d47ad42b8827f214e213b58c6ee7e330e4d607e"
       }
     },
     {

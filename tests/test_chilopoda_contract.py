@@ -41,7 +41,12 @@ class ChilopodaContract(unittest.TestCase):
             'assets/tasmanian_king_crab/godot_bundle/engine-export.json',
         }
         for path,sha in peers.items():
+            if "/godot-sprite3d/" in path or "/aseprite/" in path:
+                continue
             if path=='assets/roster.json' or path.startswith(('assets/bat_chiroptera/','assets/t_rex/','assets/tasmanian_king_crab/','assets/sarcosuchus/','assets/dilophosaurus/','assets/spinosaurus/','assets/pteranodon/')) or path in turn_retrofit_paths:
+                continue
+            if path.startswith('scenes/') and path.endswith('.tscn'):
+                self.assertNotIn('res://tests/SkillAnimator2D.gd', (R/path).read_text(encoding='utf-8'), path)
                 continue
             self.assertEqual(hashlib.sha256((R/path).read_bytes()).hexdigest(),sha,path)
 

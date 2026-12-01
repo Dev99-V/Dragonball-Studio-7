@@ -13,8 +13,10 @@ Compatible with both **Antigravity CLI (`agy`)** and **OpenAI Codex (`codex`)** 
 
 ## Mandatory Files & Distinction of Roles
 
-1. **`AGENTS.md` (Single Root Constitution — Always Mandatory)**:
-   - Zero hallucination/guessing, Pre-Task Clarity Gate, Uploaded Atlas Gate, locked two-phase architecture per `ADR-0001` (**Phase 1: 100% Godot 4 GDScript Client + Godot Headless WebSocket Server + Supabase Gmail-verified Auth/DB + Cloudflare Free WAF/Proxy @ 0d**; **Phase 2: Rust Core Server on VPS**, and **`Combined 1-Layer` only** — `layered_3d_depth` prohibited), mandatory 2D component ownership & pocket-first chroma-key technical specs, Engine test loop, and 100% Engine ⇄ Localhost parity.
+1. **`AGENTS.md` (Single Root Constitution — Always Mandatory)** & **`pipelines.md` (Operational Procedures)**:
+   - `AGENTS.md` holds immutable rules, gates, pre-deletion pipeline-impact audit, and lookup table.
+   - `pipelines.md` holds detailed step-by-step technical specifications (`[PIPE-ASSET]`, `[PIPE-ITEM]`, `[PIPE-MAP]`, `[PIPE-TEST]`, `[PIPE-CLEANUP]`, `[PIPE-PRE-BETA]`, `[MODULE-MAP]`) — MUST read the relevant section before executing that workflow.
+   - Locked two-phase architecture per `ADR-0001` (**Client: 100% Godot 4 GDScript GL Compatibility, `Combined 1-Layer` only — `layered_3d_depth` prohibited**; **Build/Test `0đ` Backend: Cloudflare Staging `ZoneRoomDO` + `server/headless_zone_server.gd` sharing `assets/config/character_balance.json`**; **Phase 2 Post-Beta Scale: Rust Core Server on VPS**).
 2. **`state.json` (Always Mandatory — Read on Entry, Update After Every Task)**:
    - Run `./loop.sh status` on session start/reconnect; update after every task.
 3. **`skills.md` vs `.agents/skills/*` (Never Confuse!)**:
