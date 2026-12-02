@@ -150,7 +150,7 @@
           "atlas_path": "assets/maps/teinan_slope/fx/waterfall_river_atlas.png",
           "atlas_res_path": "res://assets/maps/teinan_slope/fx/waterfall_river_atlas.png",
           "atlas_web_path": "/assets/maps/teinan_slope/fx/waterfall_river_atlas.png",
-          "sha256": "e579d49d01a6e7f4e9a0287c340f962f2aa782a2d67f95b3f2e39fa7b543a195",
+          "sha256": "1852da31bb3b0c62bfb97437272832322f09bba8a60c667bbfa8ca6a9812db08",
           "atlas_size_px": [
             2944,
             4096
@@ -177,7 +177,7 @@
           "path": "assets/maps/teinan_slope/fx/water_ankle_rim.png",
           "res_path": "res://assets/maps/teinan_slope/fx/water_ankle_rim.png",
           "web_path": "/assets/maps/teinan_slope/fx/water_ankle_rim.png",
-          "sha256": "680389a4426e6f94f28f3326f94d51b7aabf98069aa53b687d6444dc4cf0aeef",
+          "sha256": "be53da4dfd0075ea3ab7940c57eafc3a7c272314d3e3774f1ccd74cf7f3c266d",
           "frame_size_px": [
             740,
             24

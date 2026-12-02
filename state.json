@@ -1,9 +1,9 @@
 {
   "schema": "dr7-studio.state.v1",
-  "updated_at": "2026-12-01T08:13:48Z",
+  "updated_at": "2026-12-02T06:24:16Z",
   "project": {
     "name": "DR7-Studio — Dragon Ball 2D",
-    "version": "0.21.0",
+    "version": "0.22.0",
     "version_history": [
       {
         "version": "0.1.0",
@@ -144,6 +144,11 @@
         "version": "0.21.0",
         "date": "2026-12-01T08:13:48Z",
         "summary": "Chốt chính thức v0.21.0: (1) Tái cấu trúc Hiến pháp AGENTS.md (<=13KB) <-> pipelines.md, dọn sạch di sản 8A (1,426 file godot-sprite3d/aseprite, proxy SkillAnimator2D, 39 script 1 lần, file tạm/nháp), tách 5 module runtime dưới scenes/runtime/, chuẩn hóa SSOT assets/config/character_balance.json + Tab 3 Chỉ Số Nhân Vật trên localhost:8080, và hệ thống bản đồ Data-Driven assets/maps/world_registry.json đồng bộ Client <-> Headless Server <-> Cloudflare ZoneRoomDO; (2) Chốt chính thức Map 3 Bờ sông Teinan (địa hình hữu cơ bám line đỏ, vá dead-zone đỉnh gò TerrainGeometry CREST_LIP_STEP_PX=14, tối ưu tải Web -61.2% + CacheStorage dr7-godot-hash-v1); (3) Chốt chính thức Map 4 Ngoại ô thành phố (4800x1350 phẳng y=878, lối đi Map 6 tái tạo theo đúng tile mặt đất ground_tileset.png: đất cát vàng #ddcc81 + phiến đá bước xám kem #c2c0ac + cỏ xanh tự nhiên), chuẩn Header chuyển map kính mờ nổi trên cao chỉ hiện khi <=20px + khóa bấm khi ẩn + mũi tên polygon vector (AGENTS.md Điều 7.3, LRN-160..168); đồng bộ đóng gói 4 nền tảng Web/APK/IPA/Windows & CI/CD main."
+      },
+      {
+        "version": "0.22.0",
+        "date": "2026-12-02T06:24:16Z",
+        "summary": "Chốt chính thức v0.22.0: (1) Map 5 Thành phố Capsule (capsule_city, approved_official, 7200x1350 Khu Hòa Bình 0 quái/PK): mặt cắt rời đủ 6 bậc cầu thang gạch đỏ cong (946->937->928->918->909->899->889 + 6 STEPS, bổ sung bậc cuối 1414..1442 & bậc trên cùng 2006..2030, đi lên/xuống 0.00px sai số, chặn LOS & bóng tiếp xúc đủ từng bậc, LRN-170), cho phép Son Goku bật/tắt biến hình SSJ1 trong Khu Hòa Bình (khóa 100% kỹ năng/đòn đánh/boss/PK), 7 làn xe bay AmbientTrafficLayer (1 Draw Call atlas Nearest), header chuyển map dưới vỉa hè <=20px và đồng bộ 1:1 world_registry.json <-> Headless Server <-> Cloudflare ZoneRoomDO; (2) Triệt lỗi nhảy/bay chạm cổng nhánh giữa map tự chuyển cảnh (MapPortalController.gd + AGENTS.md Điều 7.3 + pipelines.md [PIPE-MAP] §5, LRN-169); (3) Phẫu thuật triệt 100% lem hiệu ứng nước lên tảng đá khô bờ trái Map 2 Sườn núi Teinan (bãi bỏ 44 đảo nước cô lập, khóa 1 thành phần sông liên thông + cắt water_ankle_rim theo đúng mép nước thật, bảo toàn 100% SHA-256 ảnh nền/tán thông/thác/sương mù v9/11 bậc, atlas gọn 9.73->8.78MB, LRN-171); (4) Dọn sạch toàn bộ ảnh nháp/feedback root & work/capsule_city_demo/, nâng SemVer v0.22.0 đồng bộ 4 nền tảng Web/APK/IPA/Windows & CI/CD main."
       }
     ],
     "genre": "2D Dragon Ball Real-Time Mass Action / RPG",
@@ -189,11 +194,11 @@
     "version_file": "VERSION"
   },
   "current_focus": {
-    "active_task_id": "release-v0.21.0-city-outskirts-and-architecture-sync",
+    "active_task_id": "release-v0.22.0-capsule-city-and-teinan-water-fix",
     "status": "completed",
-    "summary": "Chốt chính thức v0.21.0: (1) Tái cấu trúc Hiến pháp AGENTS.md (<=13KB) <-> pipelines.md, dọn sạch di sản 8A (1,426 file godot-sprite3d/aseprite, proxy SkillAnimator2D, 39 script 1 lần, file tạm/nháp), tách 5 module runtime dưới scenes/runtime/, chuẩn hóa SSOT assets/config/character_balance.json + Tab 3 Chỉ Số Nhân Vật trên localhost:8080, và hệ thống bản đồ Data-Driven assets/maps/world_registry.json đồng bộ Client <-> Headless Server <-> Cloudflare ZoneRoomDO; (2) Chốt chính thức Map 3 Bờ sông Teinan (địa hình hữu cơ bám line đỏ, vá dead-zone đỉnh gò TerrainGeometry CREST_LIP_STEP_PX=14, tối ưu tải Web -61.2% + CacheStorage dr7-godot-hash-v1); (3) Chốt chính thức Map 4 Ngoại ô thành phố (4800x1350 phẳng y=878, lối đi Map 6 tái tạo theo đúng tile mặt đất ground_tileset.png: đất cát vàng #ddcc81 + phiến đá bước xám kem #c2c0ac + cỏ xanh tự nhiên), chuẩn Header chuyển map kính mờ nổi trên cao chỉ hiện khi <=20px + khóa bấm khi ẩn + mũi tên polygon vector (AGENTS.md Điều 7.3, LRN-160..168); đồng bộ đóng gói 4 nền tảng Web/APK/IPA/Windows & CI/CD main.",
+    "summary": "Chốt chính thức v0.22.0: (1) Map 5 Thành phố Capsule (capsule_city, approved_official, 7200x1350 Khu Hòa Bình 0 quái/PK): mặt cắt rời đủ 6 bậc cầu thang gạch đỏ cong (946->937->928->918->909->899->889 + 6 STEPS, bổ sung bậc cuối 1414..1442 & bậc trên cùng 2006..2030, đi lên/xuống 0.00px sai số, chặn LOS & bóng tiếp xúc đủ từng bậc, LRN-170), cho phép Son Goku bật/tắt biến hình SSJ1 trong Khu Hòa Bình (khóa 100% kỹ năng/đòn đánh/boss/PK), 7 làn xe bay AmbientTrafficLayer (1 Draw Call atlas Nearest), header chuyển map dưới vỉa hè <=20px và đồng bộ 1:1 world_registry.json <-> Headless Server <-> Cloudflare ZoneRoomDO; (2) Triệt lỗi nhảy/bay chạm cổng nhánh giữa map tự chuyển cảnh (MapPortalController.gd + AGENTS.md Điều 7.3 + pipelines.md [PIPE-MAP] §5, LRN-169); (3) Phẫu thuật triệt 100% lem hiệu ứng nước lên tảng đá khô bờ trái Map 2 Sườn núi Teinan (bãi bỏ 44 đảo nước cô lập, khóa 1 thành phần sông liên thông + cắt water_ankle_rim theo đúng mép nước thật, bảo toàn 100% SHA-256 ảnh nền/tán thông/thác/sương mù v9/11 bậc, atlas gọn 9.73->8.78MB, LRN-171); (4) Dọn sạch toàn bộ ảnh nháp/feedback root & work/capsule_city_demo/, nâng SemVer v0.22.0 đồng bộ 4 nền tảng Web/APK/IPA/Windows & CI/CD main.",
     "next_steps_summary": [
-      "v0.21.0 (Ngoại ô thành phố v4 ground-tile Map 6 + Bờ sông Teinan + Proximity <=20px Frosted Header + world_registry/SSOT + dọn di sản 8A) đã chốt chính thức, kiểm định đủ 4 client Web/APK/IPA/Windows và đồng bộ CI/CD lên main."
+      "v0.22.0 (Map 5 Thành phố Capsule 6 bậc thang + Khu Hòa Bình SSJ1 + xe bay 1-DC + khóa cổng nhánh click-only LRN-169 + sửa lem nước đá khô Sườn núi Teinan LRN-171) đã chốt chính thức, dọn sạch file tạm và sẵn sàng cho Map tiếp theo."
     ],
     "review_artifacts": [],
     "preview_url": "http://localhost:8080/?tab=arena"
@@ -1622,6 +1627,18 @@
       "timestamp": "2026-12-01T08:13:48Z",
       "status": "completed",
       "summary": "Chốt chính thức v0.21.0: (1) Tái cấu trúc Hiến pháp AGENTS.md (<=13KB) <-> pipelines.md, dọn sạch di sản 8A (1,426 file godot-sprite3d/aseprite, proxy SkillAnimator2D, 39 script 1 lần, file tạm/nháp), tách 5 module runtime dưới scenes/runtime/, chuẩn hóa SSOT assets/config/character_balance.json + Tab 3 Chỉ Số Nhân Vật trên localhost:8080, và hệ thống bản đồ Data-Driven assets/maps/world_registry.json đồng bộ Client <-> Headless Server <-> Cloudflare ZoneRoomDO; (2) Chốt chính thức Map 3 Bờ sông Teinan (địa hình hữu cơ bám line đỏ, vá dead-zone đỉnh gò TerrainGeometry CREST_LIP_STEP_PX=14, tối ưu tải Web -61.2% + CacheStorage dr7-godot-hash-v1); (3) Chốt chính thức Map 4 Ngoại ô thành phố (4800x1350 phẳng y=878, lối đi Map 6 tái tạo theo đúng tile mặt đất ground_tileset.png: đất cát vàng #ddcc81 + phiến đá bước xám kem #c2c0ac + cỏ xanh tự nhiên), chuẩn Header chuyển map kính mờ nổi trên cao chỉ hiện khi <=20px + khóa bấm khi ẩn + mũi tên polygon vector (AGENTS.md Điều 7.3, LRN-160..168); đồng bộ đóng gói 4 nền tảng Web/APK/IPA/Windows & CI/CD main."
+    },
+    {
+      "id": "demo-capsule-city-map5-peaceful-hub",
+      "timestamp": "2026-12-02T06:24:16Z",
+      "status": "completed",
+      "summary": "Hoàn tất 2 bản sửa chờ Owner Human Test trước khi chốt version: (1) Map 5 Thành phố Capsule demo v5 (7200x1350): đủ 6 bậc cầu thang gạch đỏ cong (946->937->928->918->909->899->889 + 6 STEPS, bổ sung bậc cuối 1414..1442 & bậc trên cùng 2006..2030, đi lên/xuống 0.00px sai số, chặn tia LOS & bóng tiếp xúc đủ từng bậc, giữ Goku SSJ1 trong Khu Hòa Bình, LRN-170); (2) Map 2 Sườn núi Teinan (image copy 3.png): triệt sạch 100% lem hiệu ứng nước lên tảng đá khô bờ trái (bãi bỏ 44 đảo nước cô lập trên bóng đá, khóa 1 thành phần sông liên thông + cắt water_ankle_rim theo đúng mép nước thật, giữ nguyên 100% SHA-256 ảnh nền/tán thông/thác/sương mù v9/11 bậc, atlas nhẹ hơn 9.73->8.78MB, LRN-171). Pass 100% ./loop.sh test + test_worker_do_parity.mjs + kiểm định OpenGL3 trước/sau và xuất live Godot Web lên localhost:8080/?tab=arena."
+    },
+    {
+      "id": "release-v0.22.0-capsule-city-and-teinan-water-fix",
+      "timestamp": "2026-12-02T06:24:16Z",
+      "status": "completed",
+      "summary": "Chốt chính thức v0.22.0: (1) Map 5 Thành phố Capsule (capsule_city, approved_official, 7200x1350 Khu Hòa Bình 0 quái/PK): mặt cắt rời đủ 6 bậc cầu thang gạch đỏ cong (946->937->928->918->909->899->889 + 6 STEPS, bổ sung bậc cuối 1414..1442 & bậc trên cùng 2006..2030, đi lên/xuống 0.00px sai số, chặn LOS & bóng tiếp xúc đủ từng bậc, LRN-170), cho phép Son Goku bật/tắt biến hình SSJ1 trong Khu Hòa Bình (khóa 100% kỹ năng/đòn đánh/boss/PK), 7 làn xe bay AmbientTrafficLayer (1 Draw Call atlas Nearest), header chuyển map dưới vỉa hè <=20px và đồng bộ 1:1 world_registry.json <-> Headless Server <-> Cloudflare ZoneRoomDO; (2) Triệt lỗi nhảy/bay chạm cổng nhánh giữa map tự chuyển cảnh (MapPortalController.gd + AGENTS.md Điều 7.3 + pipelines.md [PIPE-MAP] §5, LRN-169); (3) Phẫu thuật triệt 100% lem hiệu ứng nước lên tảng đá khô bờ trái Map 2 Sườn núi Teinan (bãi bỏ 44 đảo nước cô lập, khóa 1 thành phần sông liên thông + cắt water_ankle_rim theo đúng mép nước thật, bảo toàn 100% SHA-256 ảnh nền/tán thông/thác/sương mù v9/11 bậc, atlas gọn 9.73->8.78MB, LRN-171); (4) Dọn sạch toàn bộ ảnh nháp/feedback root & work/capsule_city_demo/, nâng SemVer v0.22.0 đồng bộ 4 nền tảng Web/APK/IPA/Windows & CI/CD main."
     }
   ],
   "quick_resume_commands": [
@@ -1993,9 +2010,9 @@
     "drum_clips": 11,
     "default_scale": 1.0,
     "arena_url": "http://localhost:8080",
-    "release_version": "0.20.0",
+    "release_version": "0.22.0",
     "owner_approved": true,
     "floating_camera_in_roster": true
   },
-  "last_updated_utc": "2026-12-01T08:13:48Z"
+  "last_updated_utc": "2026-12-02T06:24:16Z"
 }

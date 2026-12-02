@@ -25,11 +25,12 @@ function finiteNum(val, fallback) {
 }
 
 const WORLD_MAP_REGISTRY = {
-  rocky_plateau: { minX: -216, maxX: 6336, defX: 560, defY: 840, maxY: 1060, monstersEnabled: true },
-  teinan_slope: { minX: -216, maxX: 4536, defX: -140, defY: 515, maxY: 1060, monstersEnabled: false },
-  teinan_riverbank: { minX: -216, maxX: 4536, defX: -120, defY: 755, maxY: 1060, monstersEnabled: false },
-  city_outskirts: { minX: -216, maxX: 4536, defX: -120, defY: 878, maxY: 1060, monstersEnabled: false },
-  cell_arena: { minX: 24, maxX: 2376, defX: 1200, defY: 935.2, maxY: 982, monstersEnabled: false },
+  rocky_plateau: { minX: -216, maxX: 6336, defX: 560, defY: 840, maxY: 1060, monstersEnabled: true, peacefulZone: false },
+  teinan_slope: { minX: -216, maxX: 4536, defX: -140, defY: 515, maxY: 1060, monstersEnabled: false, peacefulZone: false },
+  teinan_riverbank: { minX: -216, maxX: 4536, defX: -120, defY: 755, maxY: 1060, monstersEnabled: false, peacefulZone: false },
+  city_outskirts: { minX: -216, maxX: 4536, defX: -120, defY: 878, maxY: 1060, monstersEnabled: false, peacefulZone: false },
+  capsule_city: { minX: -216, maxX: 6936, defX: 3312, defY: 889, maxY: 1060, monstersEnabled: false, peacefulZone: true },
+  cell_arena: { minX: 24, maxX: 2376, defX: 1200, defY: 935.2, maxY: 982, monstersEnabled: false, peacefulZone: false },
 };
 
 function getMapBoundsAndSpawn(mapId) {
@@ -751,6 +752,9 @@ export class ZoneRoomDO {
         preserved.y = defY;
         preserved.act = "idle";
       }
+      if (preserved && mbJoin.peacefulZone) {
+        preserved.pk_tan_sat = false;
+      }
       newZ.players.set(
         info.user_id,
         preserved || {
@@ -786,7 +790,8 @@ export class ZoneRoomDO {
     if (!p) return;
 
     if (op === "set_pk_mode") {
-      p.pk_tan_sat = Boolean(pkt.pk_tan_sat);
+      const mbPk = getMapBoundsAndSpawn(z.map_id);
+      p.pk_tan_sat = mbPk.peacefulZone ? false : Boolean(pkt.pk_tan_sat);
       this._emitSnapshot(z);
       return;
     }
@@ -815,7 +820,7 @@ export class ZoneRoomDO {
       p.y = Math.round(ry * 10) / 10;
       p.facing_left = Boolean(pkt.facing_left ?? p.facing_left);
       if (typeof pkt.pk_tan_sat === "boolean") {
-        p.pk_tan_sat = pkt.pk_tan_sat;
+        p.pk_tan_sat = mb.peacefulZone ? false : pkt.pk_tan_sat;
       }
       if (pkt.character_id) {
         const nextCid = normalizeHeroCharacterId(pkt.character_id);
@@ -853,6 +858,7 @@ export class ZoneRoomDO {
 
     if (op === "combat_action") {
       if (!p.alive) return;
+      if (getMapBoundsAndSpawn(z.map_id).peacefulZone) return;
       const action = String(pkt.action || "attack_light");
       const nowMs = Date.now();
       if (!p.action_cd_ms || typeof p.action_cd_ms !== "object") p.action_cd_ms = {};

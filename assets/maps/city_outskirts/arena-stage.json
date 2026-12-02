@@ -33,11 +33,9 @@
         "header_elev_px": 435.0,
         "portal_width_px": 120.0,
         "portal_height_px": 150.0,
-        "target_map_id": "",
-        "target_display_name": "Thành phố (Map 5)",
-        "pending_next_map": true,
-        "pending_notice": "◆ Lối vào Map 5 (Thành phố) sắp mở!",
-        "spawn_x": 0.0,
+        "target_map_id": "capsule_city",
+        "target_display_name": "Thành phố Capsule",
+        "spawn_x": 3312.0,
         "facing_left": false
       },
       {

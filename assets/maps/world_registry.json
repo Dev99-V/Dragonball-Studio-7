@@ -80,6 +80,26 @@
       "max_ground_y": 1060.0
     },
     {
+      "map_id": "capsule_city",
+      "display_name": "Thành phố Capsule",
+      "dropdown_label": "◆ Thành phố Capsule",
+      "region_id": "capsule_city",
+      "zone_order": 5,
+      "stage_json_path": "res://assets/maps/capsule_city/arena-stage.json",
+      "terrain_json_path": "res://assets/maps/capsule_city/terrain.json",
+      "monsters_enabled": false,
+      "peaceful_zone": true,
+      "fixed_single_view": false,
+      "use_stage_spawn_on_switch": true,
+      "walkable_bounds_x": [
+        -216.0,
+        6936.0
+      ],
+      "default_spawn_x": 3312.0,
+      "default_ground_y": 889.0,
+      "max_ground_y": 1060.0
+    },
+    {
       "map_id": "cell_arena",
       "display_name": "Đấu Trường Cell",
       "dropdown_label": "◆ Đấu Trường Cell",

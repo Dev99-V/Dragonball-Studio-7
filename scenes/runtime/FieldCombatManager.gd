@@ -202,6 +202,7 @@ const TAPION_SKILL_MAX_RANGE_PX := 1175.0 # Exact K70E 2460x1080 red-line horizo
 
 var pk_tan_sat_enabled: bool = false
 var pk_special_mode_override: bool = false
+var peaceful_zone: bool = false
 
 var auto_approach_active: bool = false
 var _auto_approach_kind: String = ""
@@ -350,7 +351,22 @@ func cancel_auto_approach() -> void:
 	_auto_approach_timeout_s = 0.0
 
 
+func set_peaceful_zone(enabled: bool) -> void:
+	peaceful_zone = enabled
+	if peaceful_zone:
+		pk_tan_sat_enabled = false
+		pk_special_mode_override = false
+		cancel_auto_approach()
+		refresh_pointer_valid()
+		pk_mode_changed.emit(false)
+		player_state_changed.emit()
+		if arena != null:
+			arena.queue_redraw()
+
+
 func set_pk_tan_sat_enabled(enabled: bool) -> void:
+	if peaceful_zone:
+		enabled = false
 	if pk_tan_sat_enabled == enabled:
 		return
 	pk_tan_sat_enabled = enabled
@@ -366,6 +382,8 @@ func set_pk_tan_sat_enabled(enabled: bool) -> void:
 
 
 func set_pk_special_mode_override(enabled: bool) -> void:
+	if peaceful_zone:
+		enabled = false
 	if pk_special_mode_override == enabled:
 		return
 	pk_special_mode_override = enabled
@@ -376,12 +394,16 @@ func set_pk_special_mode_override(enabled: bool) -> void:
 
 
 func is_remote_player_hostile(slot: Dictionary) -> bool:
+	if peaceful_zone:
+		return false
 	if slot.is_empty() or not bool(slot.get("is_remote_player", false)):
 		return false
 	return pk_tan_sat_enabled or pk_special_mode_override or bool(slot.get("pk_tan_sat", false))
 
 
 func can_attack_slot(slot: Dictionary) -> bool:
+	if peaceful_zone:
+		return false
 	if slot.is_empty() or not bool(slot.get("alive", false)) or not is_instance_valid(slot.get("node")):
 		return false
 	if bool(slot.get("is_remote_player", false)):
@@ -1571,6 +1593,8 @@ func request_player_primary_action() -> bool:
 		if arena.wish_panel != null:
 			arena.wish_panel.visible = true
 		return true
+	if peaceful_zone:
+		return false
 
 	# Base form of Son Goku: interactive movement only, cannot attack until transformed to SSJ1!
 	var is_goku := _is_hero_songoku_node(arena.player_node)
@@ -1640,7 +1664,7 @@ func request_player_primary_action() -> bool:
 
 
 func request_player_heavy_action() -> bool:
-	if not player_spawned or player_dead or arena.player_node == null:
+	if peaceful_zone or not player_spawned or player_dead or arena.player_node == null:
 		return false
 	cancel_auto_approach()
 	var tgt := _resolve_player_attack_target(false)
@@ -1654,7 +1678,7 @@ func request_player_heavy_action() -> bool:
 
 
 func request_player_power_up() -> bool:
-	if not player_spawned or player_dead or arena.player_node == null:
+	if peaceful_zone or not player_spawned or player_dead or arena.player_node == null:
 		return false
 	if player_mana < 100.0:
 		return false
@@ -3576,7 +3600,7 @@ func clear_all_tapion_marks() -> void:
 
 
 func request_player_barrier() -> bool:
-	if not player_spawned or player_dead or arena == null or arena.player_node == null:
+	if peaceful_zone or not player_spawned or player_dead or arena == null or arena.player_node == null:
 		return false
 	if not _is_hero_songoku_node(arena.player_node):
 		return false
@@ -3589,7 +3613,7 @@ func request_player_barrier() -> bool:
 
 
 func request_player_energy_recover() -> bool:
-	if not player_spawned or player_dead or arena == null or arena.player_node == null:
+	if peaceful_zone or not player_spawned or player_dead or arena == null or arena.player_node == null:
 		return false
 	if not _is_hero_songoku_node(arena.player_node):
 		return false
@@ -3610,7 +3634,7 @@ func resolve_skill_target() -> Dictionary:
 
 
 func request_player_flurry_kick() -> bool:
-	if not player_spawned or player_dead or arena == null or arena.player_node == null:
+	if peaceful_zone or not player_spawned or player_dead or arena == null or arena.player_node == null:
 		return false
 	if not _is_hero_songoku_node(arena.player_node):
 		return false
@@ -3629,7 +3653,7 @@ func request_player_flurry_kick() -> bool:
 
 
 func request_player_atomic_blast() -> bool:
-	if not player_spawned or player_dead or arena == null or arena.player_node == null:
+	if peaceful_zone or not player_spawned or player_dead or arena == null or arena.player_node == null:
 		return false
 	if not _is_hero_songoku_node(arena.player_node):
 		return false
@@ -3668,7 +3692,7 @@ func request_player_atomic_blast() -> bool:
 
 
 func request_player_kamehameha() -> bool:
-	if not player_spawned or player_dead or arena == null or arena.player_node == null:
+	if peaceful_zone or not player_spawned or player_dead or arena == null or arena.player_node == null:
 		return false
 	if not _is_hero_songoku_node(arena.player_node):
 		return false
@@ -3761,7 +3785,7 @@ func cancel_genki_on_player_death() -> void:
 
 
 func request_player_genki() -> bool:
-	if not player_spawned or player_dead or arena == null or arena.player_node == null:
+	if peaceful_zone or not player_spawned or player_dead or arena == null or arena.player_node == null:
 		return false
 	if not _is_hero_songoku_node(arena.player_node):
 		return false

@@ -49,6 +49,7 @@ const TerrainGeometryScript := preload("res://scenes/runtime/TerrainGeometry.gd"
 const WorldMapRegistryScript := preload("res://scenes/runtime/WorldMapRegistry.gd")
 const CameraFollowControllerScript := preload("res://scenes/runtime/CameraFollowController.gd")
 const MapPortalControllerScript := preload("res://scenes/runtime/MapPortalController.gd")
+const AmbientTrafficLayerScript := preload("res://scenes/runtime/AmbientTrafficLayer.gd")
 const AlphaNetworkBridgeScript := preload("res://scenes/runtime/AlphaNetworkBridge.gd")
 const WebSocketTransportScript := preload("res://scenes/net/WebSocketTransport.gd")
 const ZoneClientSyncScript := preload("res://scenes/net/ZoneClientSync.gd")
@@ -71,6 +72,8 @@ var _fixed_single_view_map: bool = false
 var _foreground_trees_cfg: Dictionary = {}
 var _camera_vertical_follow_cfg: Dictionary = {}
 var _interactive_water_cfg: Dictionary = {}
+var _ambient_traffic_cfg: Dictionary = {}
+var _ambient_traffic_layer: Node2D = null
 var _water_enabled: bool = false
 var _water_min_x: float = 0.0
 var _water_max_x: float = 0.0
@@ -241,6 +244,8 @@ const COMBAT_BANNER_DURATION_S: float = 0.55
 const DEFAULT_HERO_ID: String = "songoku"
 
 var current_map_id: String = "rocky_plateau"
+var current_map_peaceful_zone: bool = false
+var _peaceful_notice_cooldown_s: float = 0.0
 var field_mode_enabled: bool = false
 var hud_ui_hidden: bool = false
 var hero_immortal_enabled: bool = false
@@ -538,6 +543,9 @@ func _on_mobile_pad_action(_slot_id: int, action_id: String) -> void:
 
 
 func set_hero_auto_battle(enabled: bool) -> void:
+	if enabled and current_map_peaceful_zone:
+		_notify_peaceful_zone_blocked()
+		enabled = false
 	hero_auto_battle_enabled = enabled
 	if not enabled and field_manager != null:
 		field_manager.cancel_auto_approach()
@@ -545,6 +553,20 @@ func set_hero_auto_battle(enabled: bool) -> void:
 			field_manager.call(&"reset_auto_battle_ki_lock")
 	if mobile_pad != null and is_instance_valid(mobile_pad) and mobile_pad.has_method(&"set_auto_battle_enabled"):
 		mobile_pad.call(&"set_auto_battle_enabled", enabled)
+
+
+func is_peaceful_zone_active() -> bool:
+	return current_map_peaceful_zone
+
+
+func _notify_peaceful_zone_blocked() -> void:
+	if _peaceful_notice_cooldown_s > 0.0:
+		return
+	_peaceful_notice_cooldown_s = 1.2
+	if wish_notice_label != null and is_instance_valid(wish_notice_label):
+		wish_notice_label.text = "◆ Khu vực Hòa Bình — không thể dùng kỹ năng hay bật PK!"
+		wish_notice_label.visible = true
+		_wish_notice_timer_s = 2.0
 
 
 func _on_auto_battle_toggled(enabled: bool) -> void:
@@ -756,6 +778,23 @@ func _on_touch_action(action_name: String) -> void:
 		return
 	if field_mode_enabled and field_manager != null and field_manager.active and field_manager.player_dead:
 		return
+	if current_map_peaceful_zone and action_name not in ["jump", "fly_toggle", "pickup_items", "transform_ssj"]:
+		# Allow primary button to interact with items/NPCs in peaceful zones, and allow Son Goku SSJ1 transform only,
+		# while strictly blocking all combat attacks and skills!
+		if action_name == "attack_light" and field_mode_enabled and field_manager != null and field_manager.active:
+			field_manager.refresh_pointer_valid()
+			if field_manager.pointer_kind == "item" or field_manager.pointer_kind == "npc":
+				field_manager.request_player_primary_action()
+				return
+		_notify_peaceful_zone_blocked()
+		_sync_field_pad_state()
+		return
+	if current_map_peaceful_zone and action_name == "transform_ssj":
+		var is_goku_ssj_allowed := _is_hero_songoku(player_node) and not (player_node.has_method(&"is_hero_tapion") and bool(player_node.call(&"is_hero_tapion")))
+		if not is_goku_ssj_allowed:
+			_notify_peaceful_zone_blocked()
+			_sync_field_pad_state()
+			return
 	if action_name != "attack_light" and field_manager != null:
 		field_manager.cancel_auto_approach()
 	if action_name == "transform_ssj":
@@ -1017,6 +1056,9 @@ func _step_player_light_cooldown(delta: float) -> void:
 
 func _request_player_action(clip_name: String) -> bool:
 	if player_node == null:
+		return false
+	if current_map_peaceful_zone:
+		_notify_peaceful_zone_blocked()
 		return false
 	if clip_name == "attack_light" and not _has_clip_name(player_node, &"attack_light") and _has_clip_name(player_node, &"attack_nomal"):
 		clip_name = "attack_nomal"
@@ -1647,6 +1689,10 @@ func set_infinite_mana_enabled(enabled: bool) -> void:
 func _sync_pk_toggle_button() -> void:
 	if pk_toggle_button == null or not is_instance_valid(pk_toggle_button):
 		return
+	if current_map_peaceful_zone:
+		pk_toggle_button.text = "◆ Khu Hòa Bình"
+		pk_toggle_button.add_theme_color_override("font_color", Color(0.55, 0.96, 0.80, 1.0))
+		return
 	if pk_tan_sat_enabled:
 		pk_toggle_button.text = "☠️ Tàn sát: BẬT"
 		pk_toggle_button.add_theme_color_override("font_color", Color(1.0, 0.24, 0.24, 1.0))
@@ -1656,6 +1702,9 @@ func _sync_pk_toggle_button() -> void:
 
 
 func set_pk_tan_sat_enabled(enabled: bool) -> void:
+	if enabled and current_map_peaceful_zone:
+		_notify_peaceful_zone_blocked()
+		enabled = false
 	pk_tan_sat_enabled = enabled
 	_ensure_field_manager()
 	field_manager.set_pk_tan_sat_enabled(enabled)
@@ -2004,11 +2053,24 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 		_foreground_flora.queue_free()
 	_foreground_flora = null
 	_teardown_interactive_water_layers()
+	_teardown_ambient_traffic_layer()
 	_camera_vertical_follow_cfg.clear()
 	_interactive_water_cfg.clear()
+	_ambient_traffic_cfg.clear()
 	_water_enabled = false
 	_pending_portal_notice_shown = false
 	_map_transition_cooldown_s = 0.45
+
+	var reg_map_entry: Dictionary = WorldMapRegistryScript.get_map_entry(current_map_id)
+	current_map_peaceful_zone = bool(stage_config.get("peaceful_zone", reg_map_entry.get("peaceful_zone", false)))
+	if current_map_peaceful_zone:
+		if hero_auto_battle_enabled:
+			set_hero_auto_battle(false)
+		if pk_tan_sat_enabled:
+			pk_tan_sat_enabled = false
+			if alpha_session_active and zone_sync != null:
+				zone_sync.send_pk_mode(false)
+	_sync_pk_toggle_button()
 
 	_fixed_single_view_map = bool(stage_config.get("fixed_single_view", false))
 	var gp: Dictionary = stage_config.get("gameplay", {})
@@ -2060,9 +2122,10 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 			saved_goku_ssj = bool(player_node.get("is_ssj"))
 			saved_goku_stamina = float(player_node.get("stamina"))
 			saved_goku_ki = float(player_node.get("ki"))
-		var spawn_monsters := bool(stage_config.get("monsters_enabled", current_map_id != "cell_arena"))
+		var spawn_monsters := (not current_map_peaceful_zone) and bool(stage_config.get("monsters_enabled", current_map_id != "cell_arena"))
 		_clear_dropped_items()
 		field_manager.start_field(false, spawn_monsters)
+		field_manager.set_peaceful_zone(current_map_peaceful_zone)
 		field_manager.set_pk_tan_sat_enabled(pk_tan_sat_enabled)
 		field_manager.set_player_infinite_mana(hero_infinite_mana_enabled)
 		field_manager.set_player_immortal(hero_immortal_enabled)
@@ -2114,6 +2177,9 @@ func set_sandbox_map_id(map_id: String, map_stage_override: Dictionary = {}) -> 
 
 
 func spawn_selected_boss_now(boss_cid: String = "") -> Dictionary:
+	if current_map_peaceful_zone:
+		_notify_peaceful_zone_blocked()
+		return {}
 	var cid := boss_cid.strip_edges()
 	if cid.is_empty() and boss_selector != null and is_instance_valid(boss_selector) and boss_selector.selected >= 0:
 		cid = str(boss_selector.get_item_metadata(boss_selector.selected))
@@ -2166,7 +2232,8 @@ func enable_field_mode(enabled: bool, spawn_hero: bool = false) -> void:
 	var role_hud := get_node_or_null("ArenaRoleHud") as CanvasLayer
 	if role_hud != null:
 		role_hud.visible = false
-	field_manager.start_field(false)
+	field_manager.start_field(false, (not current_map_peaceful_zone) and bool(stage_config.get("monsters_enabled", current_map_id != "cell_arena")))
+	field_manager.set_peaceful_zone(current_map_peaceful_zone)
 	field_manager.set_pk_tan_sat_enabled(pk_tan_sat_enabled)
 	set_field_hero_visible(spawn_hero)
 	_update_follow_camera()
@@ -2708,6 +2775,7 @@ func _load_extended_map_config() -> void:
 	_foreground_trees_cfg = {}
 	_camera_vertical_follow_cfg = {}
 	_interactive_water_cfg = {}
+	_ambient_traffic_cfg = {}
 	_water_enabled = false
 
 	var map_cfg: Variant = stage_config.get("map", {})
@@ -2747,6 +2815,9 @@ func _load_extended_map_config() -> void:
 			_water_wade_depth_px = float(_interactive_water_cfg.get("wade_depth_px", 6.0))
 			_water_spray_min_x = float(_interactive_water_cfg.get("waterfall_spray_min_x", 2235.0))
 			_water_spray_max_x = float(_interactive_water_cfg.get("waterfall_spray_max_x", 2515.0))
+		var at_val: Variant = ext.get("ambient_traffic", {})
+		if at_val is Dictionary and bool((at_val as Dictionary).get("enabled", false)):
+			_ambient_traffic_cfg = at_val as Dictionary
 	if _extended_step_configs.is_empty():
 		_extended_step_configs = [
 			{"drop_x": STEP_ONE_X, "wall_x": STEP_ONE_WALL_X, "drop_y": STEP_ONE_DROP_Y},
@@ -2859,6 +2930,7 @@ func _update_background_cover() -> void:
 			background_sprite.position = Vector2(_map_left_x, _map_top_y)
 			_setup_foreground_trees()
 			_setup_interactive_water_layers()
+			_setup_ambient_traffic_layer()
 			_update_walkable_bounds()
 			_update_follow_camera()
 			queue_redraw()
@@ -2983,6 +3055,39 @@ func _setup_foreground_pillars() -> void:
 	# Topmost world layer ABOVE characters (20), bosses (30), and skill FX (65..70) with ZERO collision!
 	_foreground_pillars.z_index = int(pdict.get("z_index", 80))
 	_foreground_pillars.visible = true
+
+
+func _teardown_ambient_traffic_layer() -> void:
+	if _ambient_traffic_layer != null and is_instance_valid(_ambient_traffic_layer):
+		_ambient_traffic_layer.queue_free()
+	_ambient_traffic_layer = null
+
+
+func _setup_ambient_traffic_layer() -> void:
+	if _ambient_traffic_cfg.is_empty() or not bool(_ambient_traffic_cfg.get("enabled", false)):
+		_teardown_ambient_traffic_layer()
+		return
+	var atlas_res := str(_ambient_traffic_cfg.get("atlas_res_path", "")).strip_edges()
+	var tex := _load_texture_2d(atlas_res)
+	if tex == null:
+		_teardown_ambient_traffic_layer()
+		return
+	if _ambient_traffic_layer == null or not is_instance_valid(_ambient_traffic_layer):
+		_ambient_traffic_layer = AmbientTrafficLayerScript.new()
+		_ambient_traffic_layer.name = "AmbientTrafficLayer"
+		add_child(_ambient_traffic_layer)
+	_ambient_traffic_layer.call(&"configure", _ambient_traffic_cfg, tex)
+
+
+func step_ambient_traffic(delta: float) -> void:
+	if _ambient_traffic_layer != null and is_instance_valid(_ambient_traffic_layer):
+		_ambient_traffic_layer.call(&"step", delta)
+
+
+func get_ambient_traffic_states() -> Array:
+	if _ambient_traffic_layer != null and is_instance_valid(_ambient_traffic_layer):
+		return _ambient_traffic_layer.call(&"get_active_vehicle_states") as Array
+	return []
 
 
 func _teardown_interactive_water_layers() -> void:
@@ -5002,16 +5107,19 @@ func _physics_process(delta: float) -> void:
 	var enter_down := Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER)
 	var enter_just := enter_down and not _enter_key_was_down
 	_enter_key_was_down = enter_down
-	if enter_just and (not _active_transition_side.is_empty() or (map_transition_header != null and map_transition_header.visible)):
+	if enter_just and not _active_transition_side.is_empty() and not _active_transition_side.begins_with("entrance:"):
 		if trigger_active_map_transition():
 			return
 
+	if _peaceful_notice_cooldown_s > 0.0:
+		_peaceful_notice_cooldown_s = maxf(0.0, _peaceful_notice_cooldown_s - delta)
 	if player_node == null:
 		if field_mode_enabled and field_manager != null and field_manager.active:
 			field_manager.step(delta)
 			_update_follow_camera(delta)
 			_step_ground_dust(delta)
 			step_interactive_water(delta)
+			step_ambient_traffic(delta)
 			_update_parallax_scroll()
 			_update_hud()
 			queue_redraw()
@@ -5042,6 +5150,14 @@ func _physics_process(delta: float) -> void:
 		for action_name in [&"attack_light", &"attack_heavy", &"power_up"]:
 			if Input.is_action_just_pressed(action_name):
 				var aname := String(action_name)
+				if current_map_peaceful_zone:
+					if aname == "attack_light" and field_mode_enabled and field_manager != null and field_manager.active:
+						field_manager.refresh_pointer_valid()
+						if field_manager.pointer_kind == "item" or field_manager.pointer_kind == "npc":
+							field_manager.request_player_primary_action()
+							continue
+					_notify_peaceful_zone_blocked()
+					continue
 				if aname != "attack_light" and field_manager != null:
 					field_manager.cancel_auto_approach()
 				if field_mode_enabled and field_manager != null and field_manager.active:
@@ -5112,6 +5228,7 @@ func _physics_process(delta: float) -> void:
 
 	_step_ground_dust(delta)
 	step_interactive_water(delta)
+	step_ambient_traffic(delta)
 	_update_parallax_scroll()
 	_update_hud()
 	queue_redraw()

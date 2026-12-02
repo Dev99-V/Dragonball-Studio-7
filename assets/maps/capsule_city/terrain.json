@@ -1,0 +1,129 @@
+{
+  "schema_version": "dr7.terrain.v1",
+  "map_id": "capsule_city",
+  "display_name": "Thành phố Capsule",
+  "backdrop": {
+    "mode": "original_jpg",
+    "path": "assets/maps/capsule_city/capsule-city-bg.jpg",
+    "res_path": "res://assets/maps/capsule_city/capsule-city-bg.jpg",
+    "web_path": "/assets/maps/capsule_city/capsule-city-bg.jpg",
+    "sha256": "f6c6999685c6f0008562d69f4a076986c1af53c8dbee7e0393469e2db9daaa58"
+  },
+  "tileset": {
+    "path": "assets/maps/capsule_city/tiles/ground_tileset.png",
+    "res_path": "res://assets/maps/capsule_city/tiles/ground_tileset.png",
+    "web_path": "/assets/maps/capsule_city/tiles/ground_tileset.png",
+    "sha256": "ac00e95f9abcb7ef73b2996348b0534b06a2b65d04ce0c9adad3ce1da07a168d",
+    "tile_px": 32,
+    "columns": 30,
+    "rows": 4,
+    "image_size_px": [
+      960,
+      128
+    ],
+    "alpha_hardness_pct": 100.0
+  },
+  "ground": {
+    "surface_y": 889.0,
+    "surface_top_y": 873.0,
+    "render_scale": 2.0,
+    "solid": true,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 946.0
+      },
+      {
+        "x": 1414.0,
+        "y": 946.0
+      },
+      {
+        "x": 1442.0,
+        "y": 937.0
+      },
+      {
+        "x": 1636.0,
+        "y": 937.0
+      },
+      {
+        "x": 1660.0,
+        "y": 928.0
+      },
+      {
+        "x": 1742.0,
+        "y": 928.0
+      },
+      {
+        "x": 1764.0,
+        "y": 918.0
+      },
+      {
+        "x": 1836.0,
+        "y": 918.0
+      },
+      {
+        "x": 1858.0,
+        "y": 909.0
+      },
+      {
+        "x": 1922.0,
+        "y": 909.0
+      },
+      {
+        "x": 1944.0,
+        "y": 899.0
+      },
+      {
+        "x": 2006.0,
+        "y": 899.0
+      },
+      {
+        "x": 2030.0,
+        "y": 889.0
+      },
+      {
+        "x": 6960.0,
+        "y": 889.0
+      }
+    ]
+  },
+  "platforms": [],
+  "dust_fx": {
+    "path": "assets/maps/capsule_city/fx/ground_dust.png",
+    "res_path": "res://assets/maps/capsule_city/fx/ground_dust.png",
+    "web_path": "/assets/maps/capsule_city/fx/ground_dust.png",
+    "sha256": "45b398401e69e948705885827f4e433e1d62447a3e1a087c23bfaf75dc6a32d9",
+    "frame_size_1x_px": [
+      32,
+      20
+    ],
+    "frame_count": 6,
+    "tick_hz": 60,
+    "ticks_per_frame": 3,
+    "scale": 2.0,
+    "anchor_1x_px": [
+      16,
+      17
+    ]
+  },
+  "interactive_water": {
+    "enabled": false
+  },
+  "contact_shadow": {
+    "enabled": true,
+    "max_height_px": 320,
+    "min_half_w_px": 18,
+    "outer_rgba": [
+      22,
+      24,
+      30,
+      58
+    ],
+    "inner_rgba": [
+      14,
+      16,
+      22,
+      82
+    ]
+  }
+}

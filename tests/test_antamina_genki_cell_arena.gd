@@ -790,16 +790,134 @@ func _initialize() -> void:
 	var sel_meta_co: String = str(map_sel.get_item_metadata(map_sel.selected)) if (map_sel != null and map_sel.selected >= 0) else ""
 	_check(co_flat_ok and co_approved and sel_meta_co == "city_outskirts", "9.12a: Ngoại ô thành phố approved flat blue-line ground y=878.0 across full 4800px & dropdown synced (%s, approved=%s)" % [sel_meta_co, str(co_approved)])
 
-	# (f4b) Red-arrow footpath entrance at wx=1516: horizontal walk MUST NOT trigger notice/hijack; pressing UP detects Map 5 entrance & displays notice!
+	# (f4b) STRICT RULE (Owner 2026-12-02 / LRN-169): Mid-map entrance at wx=1516 MUST NEVER trigger on horizontal run, jump, flight, or analog-UP — ONLY explicit click/tap on visible header!
+	arena.call(&"set_pk_tan_sat_enabled", true)
+	var pk_before_city: bool = bool(arena.get("pk_tan_sat_enabled"))
+	var co_trans_init: Dictionary = (arena.get("stage_config") as Dictionary).get("transitions", {})
+	var co_ents_init: Array = co_trans_init.get("entrances", [])
+	var m5_hdr_init: Rect2 = arena.call(&"get_portal_header_world_rect", "entrance:city_path_map5", co_ents_init[0]) if co_ents_init.size() >= 1 else Rect2()
 	p_co.position = Vector2(1505.0, 878.0)
 	arena.set("_map_transition_cooldown_s", 0.0)
 	arena.set("_wish_notice_timer_s", 0.0)
 	arena.set("_pending_portal_notice_shown", false)
 	arena.call(&"step_player_movement", 1.0 / 60.0, 1)
 	var ent_horiz_safe: bool = str(arena.get("current_map_id")) == "city_outskirts" and float(arena.get("_wish_notice_timer_s")) <= 0.0
-	arena.call(&"step_player_movement", 1.0 / 60.0, 0, -1)
-	var t_co_ent: Dictionary = arena.call(&"get_map_transition_state")
-	_check(ent_horiz_safe and str(t_co_ent.get("side", "")) == "entrance:city_path_map5" and bool(t_co_ent.get("pending_next_map", false)) and float(arena.get("_wish_notice_timer_s")) > 0.0, "9.12b: Red-arrow Map 5 entrance at wx=1516 ignores horizontal run and triggers pending notice on UP (%s)" % str(t_co_ent.get("side", "")))
+	# Jump + analog UP + flight UP while inside entrance: MUST STILL stay in city_outskirts!
+	arena.call(&"step_player_movement", 1.0 / 60.0, 0, -1, true, false, false, Vector2(0.0, -1.0))
+	await process_frame
+	var ent_jump_up_safe: bool = str(arena.get("current_map_id")) == "city_outskirts" and float(arena.get("_wish_notice_timer_s")) <= 0.0
+	# Now stand within <=20px and explicitly click/tap visible header -> transitions cleanly to capsule_city!
+	p_co.position = Vector2(1516.0, 878.0)
+	arena.call(&"_update_map_transition_header")
+	var clicked_m5_into_city: bool = bool(arena.call(&"try_click_portal_header_at_world_pos", m5_hdr_init.get_center()))
+	await process_frame
+	var entered_city_via_click: bool = clicked_m5_into_city and str(arena.get("current_map_id")) == "capsule_city"
+	_check(pk_before_city and ent_horiz_safe and ent_jump_up_safe and entered_city_via_click, "9.12b: Mid-map Map 5 entrance ignores horizontal run AND jump/UP touch (horiz=%s, jump_up=%s) and enters Thành phố Capsule ONLY via explicit header click/tap (click=%s)" % [str(ent_horiz_safe), str(ent_jump_up_safe), str(entered_city_via_click)])
+
+	# (f4b-city) Comprehensive verification of Thành phố Capsule (Map 5): 7200x1350, exact 6-riser terraced stairs (including last step Riser 6 @ 1414..1442 & top Riser 1 @ 2006..2030), peaceful zone (Goku SSJ1 allowed, all other skills/PK/monsters blocked), 4A flying cars, 1A below-floor header!
+	var p_cc: Node2D = arena.player_node
+	var cc_w: float = float(arena.get("_map_right_x")) - float(arena.get("_map_left_x"))
+	var cc_h: float = float(arena.get("_map_bottom_y")) - float(arena.get("_map_top_y"))
+	var cc_y_lower: float = float(arena.call(&"_ground_y_at", 1248.0))
+	var cc_y_t5: float = float(arena.call(&"_ground_y_at", 1540.0))
+	var cc_y_t4: float = float(arena.call(&"_ground_y_at", 1700.0))
+	var cc_y_t3: float = float(arena.call(&"_ground_y_at", 1800.0))
+	var cc_y_t2: float = float(arena.call(&"_ground_y_at", 1890.0))
+	var cc_y_t1: float = float(arena.call(&"_ground_y_at", 1975.0))
+	var cc_y_upper: float = float(arena.call(&"_ground_y_at", 3312.0))
+	var cc_y_right: float = float(arena.call(&"_ground_y_at", 6200.0))
+	var cc_stairs_terraced: bool = absf(cc_y_lower - 946.0) < 0.5 and absf(cc_y_t5 - 937.0) < 0.5 and absf(cc_y_t4 - 928.0) < 0.5 and absf(cc_y_t3 - 918.0) < 0.5 and absf(cc_y_t2 - 909.0) < 0.5 and absf(cc_y_t1 - 899.0) < 0.5 and absf(cc_y_upper - 889.0) < 0.5 and absf(cc_y_right - 889.0) < 0.5
+	# Verify normal tile step interaction across ALL 6 steps: walk smoothly UP (1360 -> >2040) & DOWN (2060 -> <1380), contact shadow on last tread, and LOS ray blocking on Riser 6 (last step)!
+	p_cc.position = Vector2(1360.0, 946.0)
+	var cc_stepped_onto_last_tread: bool = false
+	for _st_up in range(210):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+		if p_cc.position.x >= 1460.0 and p_cc.position.x <= 1620.0 and absf(p_cc.position.y - 937.0) < 1.0:
+			cc_stepped_onto_last_tread = true
+	var cc_walked_up_stairs: bool = cc_stepped_onto_last_tread and p_cc.position.x > 2040.0 and absf(p_cc.position.y - 889.0) < 1.5
+	p_cc.position = Vector2(2060.0, 889.0)
+	var cc_down_max_err: float = 0.0
+	for _st_dn in range(210):
+		arena.call(&"step_player_movement", 1.0 / 60.0, -1)
+		cc_down_max_err = maxf(cc_down_max_err, absf(p_cc.position.y - float(arena.call(&"_ground_y_at", p_cc.position.x))))
+	var cc_walked_down_stairs: bool = p_cc.position.x < 1380.0 and absf(p_cc.position.y - 946.0) < 1.5 and cc_down_max_err < 2.0
+	var cc_last_step_blocks_ray: bool = bool(arena.call(&"terrain_blocks_segment", Vector2(1360.0, 941.0), Vector2(1540.0, 941.0)))
+	var cc_step_blocks_ray: bool = cc_last_step_blocks_ray and bool(arena.call(&"terrain_blocks_segment", Vector2(1600.0, 932.0), Vector2(2050.0, 932.0)))
+	var cc_last_tread_shadow: Dictionary = arena.call(&"compute_contact_shadow_params", 1540.0, 937.0, 56.0, true)
+	var cc_last_tread_shadow_ok: bool = bool(cc_last_tread_shadow.get("visible", false)) and absf(float(cc_last_tread_shadow.get("support_y", 0.0)) - 937.0) < 0.5
+	var cc_stage_cfg: Dictionary = arena.get("stage_config") as Dictionary
+	var cc_approved: bool = bool(cc_stage_cfg.get("map", {}).get("extended_map", {}).get("approved_by_owner", false))
+	p_cc.position = Vector2(3312.0, 889.0)
+	_check(cc_approved and absf(cc_w - 7200.0) < 0.5 and absf(cc_h - 1350.0) < 0.5 and (fm.get("slots") as Array).size() == 0 and cc_stairs_terraced and cc_walked_up_stairs and cc_walked_down_stairs and cc_step_blocks_ray and cc_last_tread_shadow_ok, "9.13a: Thành phố Capsule approved=%s 7200x1350, 0 monsters, exact 6-riser terraced treads (946->937->928->918->909->899->889), up=%s, down=%s(err=%.2f), last_step_ray=%s, shadow=%s" % [str(cc_approved), str(cc_walked_up_stairs), str(cc_walked_down_stairs), cc_down_max_err, str(cc_last_step_blocks_ray), str(cc_last_tread_shadow_ok)])
+
+	# Peaceful Zone checks: PK auto-cleared & blocked, Goku SSJ1 transform ALLOWED (Base <-> SSJ1), while ALL other skills/attacks/boss spawn remain blocked!
+	var pk_cleared_on_entry: bool = (not bool(arena.get("pk_tan_sat_enabled"))) and bool(arena.call(&"is_peaceful_zone_active")) and (not bool(fm.get("pk_tan_sat_enabled")))
+	arena.call(&"set_pk_tan_sat_enabled", true)
+	var pk_still_blocked: bool = not bool(arena.get("pk_tan_sat_enabled"))
+	var cc_pk_btn: Button = arena.get("pk_toggle_button")
+	var pk_btn_peaceful: bool = (cc_pk_btn == null) or ("Hòa Bình" in cc_pk_btn.text)
+	arena.set("_peaceful_notice_cooldown_s", 0.0)
+	arena.set("_wish_notice_timer_s", 0.0)
+	arena.call(&"_on_touch_action", "kamehameha")
+	var skill_blocked_ok: bool = (not bool(arena.call(&"_is_player_action_playing"))) and float(arena.get("_wish_notice_timer_s")) > 0.0
+	arena.set("_peaceful_notice_cooldown_s", 0.0)
+	arena.set("_wish_notice_timer_s", 0.0)
+	arena.call(&"_on_touch_action", "barrier")
+	var barrier_blocked_ok: bool = (not bool(arena.call(&"_is_player_action_playing"))) and float(arena.get("_wish_notice_timer_s")) > 0.0
+	var req_act_blocked: bool = not bool(arena.call(&"_request_player_action", "attack_light"))
+	var boss_blocked: bool = (arena.call(&"spawn_selected_boss_now", "drum") as Dictionary).is_empty()
+	var ssj_before_toggle: bool = bool(p_cc.get("is_ssj"))
+	arena.call(&"_on_touch_action", "transform_ssj")
+	var ssj_after_toggle1: bool = bool(p_cc.get("is_ssj"))
+	arena.call(&"_on_touch_action", "transform_ssj")
+	var ssj_after_toggle2: bool = bool(p_cc.get("is_ssj"))
+	var goku_ssj_peaceful_ok: bool = (ssj_after_toggle1 != ssj_before_toggle) and (ssj_after_toggle2 == ssj_before_toggle)
+	var p_cc_spr := p_cc.get_node_or_null("Sprite") as AnimatedSprite2D
+	if p_cc_spr != null and p_cc_spr.sprite_frames != null and p_cc_spr.sprite_frames.has_animation(&"idle_ssj_aura" if ssj_after_toggle2 else &"idle"):
+		p_cc_spr.play(&"idle_ssj_aura" if ssj_after_toggle2 else &"idle")
+	_check(pk_cleared_on_entry and pk_still_blocked and pk_btn_peaceful and goku_ssj_peaceful_ok and skill_blocked_ok and barrier_blocked_ok and req_act_blocked and boss_blocked, "9.13b: Peaceful Zone (Thành phố Capsule) allows Goku SSJ1 transform (ok=%s) while blocking PK, all other skills/attacks & boss spawn" % str(goku_ssj_peaceful_ok))
+
+	# Ambient flying cars check (4A: 7 lanes, deterministic motion & smooth endpoint fade!)
+	var cars_t0: Array = arena.call(&"get_ambient_traffic_states")
+	arena.call(&"step_ambient_traffic", 1.5)
+	var cars_t1: Array = arena.call(&"get_ambient_traffic_states")
+	var cars_moved: bool = cars_t0.size() == 7 and cars_t1.size() == 7 and (cars_t0[0]["pos"] as Vector2).distance_to(cars_t1[0]["pos"] as Vector2) > 40.0
+	_check(cars_moved, "9.13c: AmbientTrafficLayer runs 7 deterministic flying hovercar lanes on 1 atlas (lanes=%d)" % cars_t0.size())
+
+	# Below-floor frosted header (1A) + <=20px proximity reveal + click returns to Ngoại ô thành phố (wx=1516)!
+	var cc_trans: Dictionary = (arena.get("stage_config") as Dictionary).get("transitions", {})
+	var cc_ents: Array = cc_trans.get("entrances", [])
+	var cc_ret_spec: Dictionary = cc_ents[0] if cc_ents.size() >= 1 else {}
+	var cc_ret_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "entrance:outskirts_return_map4", cc_ret_spec)
+	var cc_hdr_below: bool = cc_ret_hdr.position.y > 889.0 + 10.0 and cc_ret_hdr.end.y <= 1140.0
+	# Far away at x=1800: header hidden & unclickable!
+	p_cc.position = Vector2(1800.0, float(arena.call(&"_ground_y_at", 1800.0)))
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"_update_map_transition_header")
+	var cc_far_hidden: bool = (arena.call(&"get_visible_portal_header_sides") as Array).is_empty() and (not bool(arena.call(&"try_click_portal_header_at_world_pos", cc_ret_hdr.get_center())))
+	# Left & right pending edges check:
+	var cc_left_pending_ok: bool = false
+	p_cc.position = Vector2(float(arena.get("walkable_min_x")), float(arena.call(&"_ground_y_at", float(arena.get("walkable_min_x")))))
+	arena.set("_wish_notice_timer_s", 0.0)
+	arena.set("_pending_portal_notice_shown", false)
+	arena.call(&"step_player_movement", 0.05, -1)
+	cc_left_pending_ok = str(arena.get("current_map_id")) == "capsule_city" and float(arena.get("_wish_notice_timer_s")) > 0.0
+	# Return near center entrance (x=3312): header visible below curb, horizontal walk AND jump/UP MUST NOT hijack, clicking visible header returns to city_outskirts @ x=1516!
+	p_cc.position = Vector2(3312.0, 889.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	var cc_ent_horiz_safe: bool = str(arena.get("current_map_id")) == "capsule_city"
+	arena.call(&"step_player_movement", 1.0 / 60.0, 0, -1, true, false, false, Vector2(0.0, -1.0))
+	await process_frame
+	var cc_ent_jump_safe: bool = str(arena.get("current_map_id")) == "capsule_city"
+	p_cc.position = Vector2(3312.0, 889.0)
+	arena.call(&"_update_map_transition_header")
+	var cc_ret_vis: Array = arena.call(&"get_visible_portal_header_sides")
+	var cc_ret_click: bool = cc_ret_vis.size() == 1 and str(cc_ret_vis[0]) == "entrance:outskirts_return_map4" and bool(arena.call(&"try_click_portal_header_at_world_pos", cc_ret_hdr.get_center()))
+	await process_frame
+	p_co = arena.player_node
+	var returned_to_outskirts: bool = str(arena.get("current_map_id")) == "city_outskirts" and absf(p_co.position.x - 1516.0) < 2.0 and (not bool(arena.call(&"is_peaceful_zone_active")))
+	_check(cc_hdr_below and cc_far_hidden and cc_left_pending_ok and cc_ent_horiz_safe and cc_ent_jump_safe and cc_ret_click and returned_to_outskirts, "9.13d: Capsule City below-floor frosted header (1A, y=%.1f) hides >20px, ignores horiz/jump touch, returns to Ngoại ô thành phố @x=1516 ONLY on click (ret=%s)" % [cc_ret_hdr.position.y, str(returned_to_outskirts)])
 
 	# (f4c) Proximity reveal (<= 20px) & strict click-only-when-visible gate across all 4 portals on Ngoại ô thành phố!
 	var co_trans: Dictionary = (arena.get("stage_config") as Dictionary).get("transitions", {})
@@ -818,20 +936,29 @@ func _initialize() -> void:
 	var far_vis: Array = arena.call(&"get_visible_portal_header_sides")
 	var far_click_blocked: bool = (not bool(arena.call(&"try_click_portal_header_at_world_pos", m4_left_hdr.get_center()))) and (not bool(arena.call(&"try_click_portal_header_at_world_pos", m5_hdr.get_center()))) and (not bool(arena.call(&"try_click_portal_header_at_world_pos", m6_hdr.get_center()))) and (not bool(arena.call(&"try_click_portal_header_at_world_pos", m7_hdr.get_center()))) and str(arena.get("current_map_id")) == "city_outskirts" and float(arena.get("_wish_notice_timer_s")) <= 0.0
 
-	# Move near Map 5 (x=1516): ONLY Map 5 header appears & responds to click; Map 6/7 remain hidden & unclickable!
+	# Move near Map 5 (x=1516): ONLY Map 5 header appears & clicking enters capsule_city; then switch back to city_outskirts!
 	p_co.position = Vector2(1516.0, 878.0)
 	arena.call(&"_update_map_transition_header")
 	var m5_vis: Array = arena.call(&"get_visible_portal_header_sides")
-	arena.set("_wish_notice_timer_s", 0.0)
-	var m5_click_ok: bool = (m5_vis.size() == 1 and str(m5_vis[0]) == "entrance:city_path_map5") and bool(arena.call(&"try_click_portal_header_at_world_pos", m5_hdr.get_center())) and float(arena.get("_wish_notice_timer_s")) > 0.0 and (not bool(arena.call(&"try_click_portal_header_at_world_pos", m6_hdr.get_center())))
+	var m5_m6_blocked: bool = not bool(arena.call(&"try_click_portal_header_at_world_pos", m6_hdr.get_center()))
+	var m5_click_fired: bool = bool(arena.call(&"try_click_portal_header_at_world_pos", m5_hdr.get_center()))
+	await process_frame
+	var m5_click_ok: bool = (m5_vis.size() == 1 and str(m5_vis[0]) == "entrance:city_path_map5") and m5_m6_blocked and m5_click_fired and str(arena.get("current_map_id")) == "capsule_city"
+	arena.call(&"switch_map", "city_outskirts", 3470.0, false, true)
+	await process_frame
+	p_co = arena.player_node
+	arena.set("_map_transition_cooldown_s", 0.0)
 
-	# Move near Map 6 mountain trail (x=3470): horizontal walk MUST NOT trigger; ONLY Map 6 header visible; UP & click both trigger Map 6 notice!
+	# Move near Map 6 mountain trail (x=3470): horizontal walk AND jump/UP MUST NOT trigger; ONLY clicking visible Map 6 header triggers Map 6 notice!
 	p_co.position = Vector2(3470.0, 878.0)
 	arena.set("_wish_notice_timer_s", 0.0)
 	arena.set("_pending_portal_notice_shown", false)
 	arena.call(&"step_player_movement", 1.0 / 60.0, 1)
 	var m6_horiz_safe: bool = str(arena.get("current_map_id")) == "city_outskirts" and float(arena.get("_wish_notice_timer_s")) <= 0.0
-	arena.call(&"step_player_movement", 1.0 / 60.0, 0, -1)
+	arena.call(&"step_player_movement", 1.0 / 60.0, 0, -1, true, false, false, Vector2(0.0, -1.0))
+	var m6_jump_safe: bool = str(arena.get("current_map_id")) == "city_outskirts" and float(arena.get("_wish_notice_timer_s")) <= 0.0
+	p_co.position = Vector2(3470.0, 878.0)
+	arena.call(&"_update_map_transition_header")
 	var t_co_m6: Dictionary = arena.call(&"get_map_transition_state")
 	var m6_vis: Array = arena.call(&"get_visible_portal_header_sides")
 	arena.set("_wish_notice_timer_s", 0.0)
@@ -843,7 +970,7 @@ func _initialize() -> void:
 	var m7_vis: Array = arena.call(&"get_visible_portal_header_sides")
 	arena.set("_wish_notice_timer_s", 0.0)
 	var m7_click_ok: bool = (m7_vis.size() == 1 and str(m7_vis[0]) == "right") and bool(arena.call(&"try_click_portal_header_at_world_pos", m7_hdr.get_center())) and float(arena.get("_wish_notice_timer_s")) > 0.0
-	_check(far_vis.is_empty() and far_click_blocked and m6_horiz_safe and str(t_co_m6.get("side", "")) == "entrance:mountain_path_map6" and bool(t_co_m6.get("pending_next_map", false)) and hdr_elev_ok and m5_click_ok and m6_click_ok and m7_click_ok, "9.12e: Proximity <=20px hides far headers & blocks hidden clicks; Map 5/6/7 reveal individually & respond to click/UP (far_blocked=%s, elev=%s, m5=%s, m6=%s, m7=%s)" % [str(far_click_blocked), str(hdr_elev_ok), str(m5_click_ok), str(m6_click_ok), str(m7_click_ok)])
+	_check(far_vis.is_empty() and far_click_blocked and m6_horiz_safe and m6_jump_safe and str(t_co_m6.get("side", "")) == "entrance:mountain_path_map6" and bool(t_co_m6.get("pending_next_map", false)) and hdr_elev_ok and m5_click_ok and m6_click_ok and m7_click_ok, "9.12e: Proximity <=20px hides far headers & blocks hidden clicks; Map 5/6 ignore jump/UP & respond ONLY to explicit click (far_blocked=%s, elev=%s, m5=%s, m6=%s, m6_jump_safe=%s, m7=%s)" % [str(far_click_blocked), str(hdr_elev_ok), str(m5_click_ok), str(m6_click_ok), str(m6_jump_safe), str(m7_click_ok)])
 
 	# (f4d) Horizontal edge click transitions ONLY when within <= 20px of edge: city_outskirts <-> teinan_riverbank!
 	p_co.position = Vector2(-182.0, 878.0)

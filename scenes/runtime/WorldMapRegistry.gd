@@ -109,6 +109,7 @@ static func load_server_map_geometry(map_id: String) -> Dictionary:
 	var spawn_x := float(entry.get("default_spawn_x", gp.get("player_spawn_x", 560.0)))
 	var max_y := float(entry.get("max_ground_y", 1060.0))
 	var monsters_enabled := bool(entry.get("monsters_enabled", stage_doc.get("monsters_enabled", false)))
+	var peaceful_zone := bool(entry.get("peaceful_zone", stage_doc.get("peaceful_zone", false)))
 
 	var floor_profile: Array[Dictionary] = []
 	var raw_prof: Variant = null
@@ -153,6 +154,7 @@ static func load_server_map_geometry(map_id: String) -> Dictionary:
 		"ground_y": ground_y,
 		"max_y": max_y,
 		"monsters_enabled": monsters_enabled,
+		"peaceful_zone": peaceful_zone,
 		"has_ext": has_ext,
 		"floor_profile": floor_profile,
 		"step_configs": step_configs,

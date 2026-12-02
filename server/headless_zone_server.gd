@@ -589,14 +589,15 @@ func _handle_peer_packet(pid: int, pkt: Dictionary) -> void:
 				pdata["character_id"] = req_cid
 				pinfo["character_id"] = req_cid
 		if pkt.has("pk_tan_sat"):
-			pdata["pk_tan_sat"] = bool(pkt.get("pk_tan_sat", false))
+			pdata["pk_tan_sat"] = false if bool(geo_now.get("peaceful_zone", false)) else bool(pkt.get("pk_tan_sat", false))
 		var act := str(pkt.get("act", "idle")).strip_edges()
 		if not act.is_empty() and act.length() <= 36:
 			pdata["act"] = act
 		return
 
 	if op == "set_pk_mode":
-		pdata["pk_tan_sat"] = bool(pkt.get("pk_tan_sat", false))
+		var geo_pk := _get_map_geo(str(z.get("map_id", "rocky_plateau")))
+		pdata["pk_tan_sat"] = false if bool(geo_pk.get("peaceful_zone", false)) else bool(pkt.get("pk_tan_sat", false))
 		_emit_zone_snapshot(z)
 		return
 
@@ -623,6 +624,9 @@ func _handle_peer_packet(pid: int, pkt: Dictionary) -> void:
 
 func _handle_combat_action(z: Dictionary, attacker_id: String, pkt: Dictionary) -> void:
 	if not z["players"].has(attacker_id):
+		return
+	var z_geo := _get_map_geo(str(z.get("map_id", "rocky_plateau")))
+	if bool(z_geo.get("peaceful_zone", false)):
 		return
 	var attacker: Dictionary = z["players"][attacker_id]
 	if not bool(attacker.get("alive", false)):
@@ -870,6 +874,8 @@ func _switch_peer_zone(pid: int, target_map: String, target_zone: int) -> void:
 		preserved_player["x"] = default_sx
 		preserved_player["y"] = default_sy
 		preserved_player["act"] = "idle"
+	if bool(target_geo.get("peaceful_zone", false)):
+		preserved_player["pk_tan_sat"] = false
 	new_z["players"][uid] = preserved_player
 	_send_to_peer(pid, {"op": "zone_joined", "map_id": target_map, "zone_id": target_zone})
 	_emit_zone_snapshot(new_z)

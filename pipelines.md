@@ -87,7 +87,7 @@ Khi Owner giao bất kỳ tác vụ nào thuộc các mục dưới đây, agent
      - **Chỉ khi bảng đang hiện mới cho phép bấm/chạm vào bảng để chuyển map** (`hit_test_portal_header` bắt buộc kiểm `is_portal_header_visible == true`; bấm vào vị trí bảng khi đang ẩn không có tác dụng).
    - **Quy tắc chuyển map cho 2 loại cổng**:
      1. **Cổng nối phương ngang (`transitions.left` / `transitions.right`)**: Hỗ trợ đồng thời **2 cách** — chạm/bấm trực tiếp vào bảng header kính mờ khi đã hiện (`<= 20 px`) **HOẶC** chạy/bay đuổi tới điểm cuối cùng của map để tự động chuyển map.
-     2. **Cổng nhánh giữa map (`transitions.entrances`, ví dụ Ngoại ô → Thành phố Map 5, Ngoại ô → Đường Vào Núi Map 6)**: Khi nhân vật chạy ngang qua chỉ hiện bảng trong vùng `<= 20 px` rồi tự ẩn đi và **tuyệt đối không tự động chuyển map**; bắt buộc người chơi **chạm/bấm trực tiếp vào bảng header khi đang hiện** hoặc đứng tại lối rẽ và **chọn thủ công (`Lên` / `Enter`)**.
+     2. **Cổng nhánh giữa map (`transitions.entrances`, ví dụ Ngoại ô → Thành phố Capsule Map 5, Thành phố Capsule → Ngoại ô, Ngoại ô → Đường Vào Núi Map 6)**: Khi nhân vật tiến gần trong vùng `<= 20 px` chỉ hiện bảng kính mờ rồi tự ẩn khi đi xa; **tuyệt đối KHÔNG tự chuyển map bằng di chuyển chạm, chạy ngang, nhảy hay bay chạm (`step_portal_character_touch` bỏ qua toàn bộ `entrance:*`)** — bắt buộc người chơi **chạm cảm ứng trực tiếp (Mobile) hoặc click chuột (PC) vào bảng header khi đang hiện**.
    - **Đăng ký Data-Driven**: Mọi map mới bắt buộc khai báo trong `assets/maps/world_registry.json` (tự đồng bộ Client `ArenaSandbox.gd`, `server/headless_zone_server.gd`, `tools/preview/server.py`) và đồng bộ `WORLD_MAP_REGISTRY` trong `cloudflare/alpha-staging/src/worker.js` (pass `tests/test_worker_do_parity.mjs`).
 
 ---

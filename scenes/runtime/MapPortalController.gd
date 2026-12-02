@@ -58,6 +58,17 @@ static func _draw_vector_arrow_icon(canvas: CanvasItem, center: Vector2, dir: St
 			center + Vector2(-1.0, 3.5),
 			center + Vector2(9.0, 3.5),
 		])
+	elif dir == "down":
+		# Down arrow for city/curb return entrances positioned below the walking line (Owner 1A)
+		pts = PackedVector2Array([
+			center + Vector2(-3.5, -9.0),
+			center + Vector2(-3.5, 1.0),
+			center + Vector2(-8.5, 1.0),
+			center + Vector2(0.0, 10.0),
+			center + Vector2(8.5, 1.0),
+			center + Vector2(3.5, 1.0),
+			center + Vector2(3.5, -9.0),
+		])
 	else:
 		# Up arrow for mid-map branch trails
 		pts = PackedVector2Array([
@@ -170,8 +181,14 @@ static func get_header_world_rect(arena: Node2D, side: String, spec: Dictionary)
 		var sample_x := clampf((right_x - 32.0) if is_right else (left_x + 32.0), float(arena.get("walkable_min_x")), float(arena.get("walkable_max_x")))
 		gy = float(arena.call("_ground_y_at", sample_x))
 		bx = (right_x - tw - 16.0) if is_right else (left_x + 16.0)
-	var elev := float(spec.get("header_elev_px", BRANCH_HEADER_DEFAULT_ELEV_PX if is_branch else EDGE_HEADER_DEFAULT_ELEV_PX))
-	var by := clampf(gy - elev - th, top_y + 240.0, gy - th - 120.0)
+	var by := 0.0
+	if bool(spec.get("header_below_floor", false)):
+		var below_off := float(spec.get("header_below_offset_px", 42.0))
+		var bottom_y := float(arena.get("_map_bottom_y"))
+		by = clampf(gy + below_off, gy + 12.0, bottom_y - th - 14.0)
+	else:
+		var elev := float(spec.get("header_elev_px", BRANCH_HEADER_DEFAULT_ELEV_PX if is_branch else EDGE_HEADER_DEFAULT_ELEV_PX))
+		by = clampf(gy - elev - th, top_y + 240.0, gy - th - 120.0)
 	return Rect2(bx, by, tw, th)
 
 
@@ -222,12 +239,15 @@ static func _draw_frosted_glass_header_card(arena: Node2D, canvas: CanvasItem, s
 	elif side == "left":
 		_draw_vector_arrow_icon(canvas, Vector2(rect.position.x + 28.0, arrow_y), "left")
 	else:
-		_draw_vector_arrow_icon(canvas, Vector2(rect.position.x + 28.0, arrow_y), "up")
+		var custom_dir := str(spec.get("arrow_dir", "up")).strip_edges()
+		if custom_dir not in ["up", "down", "left", "right"]:
+			custom_dir = "up"
+		_draw_vector_arrow_icon(canvas, Vector2(rect.position.x + 28.0, arrow_y), custom_dir)
 
 	var font := ThemeDB.fallback_font
 	if font != null:
 		var badge_txt := _format_header_title(side, spec)
-		var sub_txt := "Chạm bảng hoặc nhấn Lên" if is_branch else "Chạm bảng hoặc đi hết mép"
+		var sub_txt := "Chạm / bấm bảng để sang map" if is_branch else "Chạm bảng hoặc đi hết mép"
 		canvas.draw_string_outline(font, Vector2(text_x, title_y), badge_txt, HORIZONTAL_ALIGNMENT_CENTER, text_w, 23, 6, Color(0.03, 0.08, 0.16, 0.92))
 		canvas.draw_string(font, Vector2(text_x, title_y), badge_txt, HORIZONTAL_ALIGNMENT_CENTER, text_w, 23, Color(0.98, 1.0, 1.0, 1.0))
 		canvas.draw_string_outline(font, Vector2(rect.position.x, sub_y), sub_txt, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 13, 4, Color(0.03, 0.08, 0.16, 0.88))
@@ -369,10 +389,16 @@ static func update_map_transition_header(arena: Node2D) -> void:
 			wp.queue_redraw()
 
 
-static func step_portal_character_touch(arena: Node2D, move_dir_x: int, move_up: bool = false) -> void:
+static func step_portal_character_touch(arena: Node2D, move_dir_x: int, _move_up: bool = false) -> void:
 	var active_side := str(arena.get("_active_transition_side"))
 	var active_spec: Dictionary = arena.get("_active_transition_spec")
 	if bool(arena.get("_map_transition_in_progress")) or float(arena.get("_map_transition_cooldown_s")) > 0.0 or active_side.is_empty() or active_spec.is_empty():
+		return
+	# STRICT CONSTITUTION RULE (Owner 2026-12-01 / 2026-12-02):
+	# Mid-map branch entrances ("entrance:*") MUST NEVER transition via character touch, walk, run, jump, or flight!
+	# Players MUST explicitly tap on Mobile or click with mouse on PC directly on the visible frosted-glass header!
+	# Character touch auto-transition applies ONLY to far left/right end-of-map edge portals.
+	if active_side.begins_with("entrance:"):
 		return
 	var pnode := arena.get("player_node") as Node2D
 	if pnode == null or not is_instance_valid(pnode):
@@ -384,8 +410,6 @@ static func step_portal_character_touch(arena: Node2D, move_dir_x: int, move_up:
 		touching = move_dir_x > 0
 	elif active_side == "left":
 		touching = move_dir_x < 0
-	elif active_side.begins_with("entrance:"):
-		touching = move_up
 	if not touching:
 		return
 	if bool(active_spec.get("pending_next_map", false)) or str(active_spec.get("target_map_id", "")).strip_edges().is_empty():

@@ -139,4 +139,20 @@ const pTapCity = zCity.players.get("u-tapion");
 assert.equal(pTapCity.x, -120, "city_outskirts default spawn_x must be -120");
 assert.equal(pTapCity.y, 878, "city_outskirts default spawn_y must be 878");
 
+// 2i. Peaceful Zone (capsule_city): auto-resets PK, blocks PK toggle & combat_action!
+await room._handleMessage(wsTap, JSON.stringify({ op: "set_pk_mode", pk_tan_sat: true }));
+assert.equal(pTapCity.pk_tan_sat, true, "city_outskirts allows PK toggle");
+await room._handleMessage(wsTap, JSON.stringify({ op: "join_zone", map_id: "capsule_city", zone_id: 0 }));
+const zCap = room.zones.get("capsule_city:0");
+assert.ok(zCap, "capsule_city:0 zone must exist");
+assert.equal(zCap.monsters.size, 0, "capsule_city must have 0 monsters");
+const pTapCap = zCap.players.get("u-tapion");
+assert.equal(pTapCap.x, 3312, "capsule_city default spawn_x must be 3312");
+assert.equal(pTapCap.y, 889, "capsule_city default spawn_y must be 889");
+assert.equal(pTapCap.pk_tan_sat, false, "Joining peaceful capsule_city MUST reset pk_tan_sat to false");
+await room._handleMessage(wsTap, JSON.stringify({ op: "set_pk_mode", pk_tan_sat: true }));
+assert.equal(pTapCap.pk_tan_sat, false, "set_pk_mode(true) MUST be rejected in peaceful capsule_city");
+await room._handleMessage(wsTap, JSON.stringify({ op: "intent", x: 3320, y: 889, pk_tan_sat: true, act: "walk" }));
+assert.equal(pTapCap.pk_tan_sat, false, "intent pk_tan_sat=true MUST be rejected in peaceful capsule_city");
+
 console.log("[OK] Cloudflare worker.js ZoneRoomDO SSOT parity & anti-cheat tests PASSED!");

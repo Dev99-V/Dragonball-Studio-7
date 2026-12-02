@@ -612,38 +612,57 @@ def build_unified_emerald_water_asset_v7(
 
     # (c) Full Lower River Basin (`iy = 875..1350, ix = 2360..3636` — 100% active right to row `iy = 1349` in Green Box!)
     #     Start lower river bank detection smoothly below `iy = 885` so it never creates a 90-degree step at `iy = 875`!
+    #     Strict emerald/turquoise water seed + dry-shore flood-fill + single-connected-component gate guarantees
+    #     0.0% water bleed onto dry bank boulders/shadow flanks (Owner red box `image copy 3.png`) while keeping
+    #     100% of underwater pebbles and bottom river mouth (`iy=1338..1349`) smoothly animated!
     rv_box = (iy_g >= 882.0) & (iy_g <= 1350.0) & (ix_g >= 2360.0) & (ix_g <= 3636.0)
-    rv_water_seed = rv_box & (
-        ((pb >= pr - 6.0) & (pg >= pr + 12.0) & (pg >= 70.0))
-        | ((pg >= pr + 18.0) & (pb >= 88.0) & (pg >= 96.0))
-    ) & (~((pg > pb + 48.0) & (pb < 92.0)))
-    dry_land_px = rv_box & (
-        ((pr > pg + 8.0) & (pr > pb + 32.0))
-        | ((pg > pb + 38.0) & (pb < 88.0))
-    ) & (~rv_water_seed)
-    dry_land_core = ndimage.binary_erosion(dry_land_px, iterations=1)
-    lbl_dl, n_dl = ndimage.label(dry_land_core)
-    shore_ext = np.zeros_like(dry_land_px)
-    if n_dl > 0:
-        dl_ids = (
-            set(np.unique(lbl_dl[560:, :240]))
-            | set(np.unique(lbl_dl[560:, -8:]))
-            | set(np.unique(lbl_dl[560:814, 872:]))
+    true_water_seed = rv_box & (
+        (
+            ((pg >= pr + 36.0) & (pb >= pr + 22.0) & (pg >= 115.0) & (pb >= 102.0))
+            | ((pg >= pr + 38.0) & (pb >= 108.0) & (pg >= 136.0) & ((pg - pb) <= 50.0))
         )
-        dl_ids.discard(0)
-        shore_ext = ndimage.binary_dilation(np.isin(lbl_dl, list(dl_ids)), iterations=2)
-    shore_safe = ndimage.binary_dilation(shore_ext, iterations=2)
+        & (~((pg > pb + 46.0) & (pb < 102.0)))
+    )
+    tw_bridge = ndimage.binary_closing(
+        np.pad(true_water_seed, ((0, 16), (0, 0)), mode="edge"),
+        structure=np.ones((5, 5), dtype=bool),
+    )[:-16, :]
+    lbl_w, nw = ndimage.label(tw_bridge)
+    main_water_seed = np.zeros_like(rv_box)
+    if nw > 0:
+        sizes_w = ndimage.sum(tw_bridge, lbl_w, range(1, nw + 1))
+        main_water_seed = (lbl_w == (int(np.argmax(sizes_w)) + 1)) & rv_box
 
-    rv_pad = np.pad(rv_water_seed, ((0, 40), (0, 0)), mode="edge")
-    rv_c1 = ndimage.binary_closing(rv_pad, structure=np.ones((1, 75), dtype=bool))
-    rv_closed = ndimage.binary_closing(rv_c1, structure=np.ones((75, 1), dtype=bool))[:-40, :] & rv_box & (~shore_safe)
-    rv_pad2 = np.pad(rv_closed, ((0, 2), (0, 0)), mode="constant", constant_values=True)
-    river_filled = ndimage.binary_fill_holes(rv_pad2)[:-2, :] & rv_box & (~shore_safe)
+    water_barrier = ndimage.binary_dilation(main_water_seed, iterations=1)
+    non_water = rv_box & (~water_barrier)
+    lbl_dry, n_dry = ndimage.label(non_water)
+    shore_dry = np.zeros_like(rv_box)
+    if n_dry > 0:
+        dry_ids = (
+            set(np.unique(lbl_dry[556:, :120]))        # left dry grassy/boulder bank (`ix < 2288`)
+            | set(np.unique(lbl_dry[556:900, 1120:]))  # right dry bank under pine (`ix >= 3288, iy < 1226`)
+            | set(np.unique(lbl_dry[556:, -12:]))      # far right dry boulder edge (`ix >= 3628`)
+        )
+        dry_ids.discard(0)
+        shore_dry = np.isin(lbl_dry, list(dry_ids))
 
-    # Smooth lower river alpha (`mode="nearest"` preserves 1.00 alpha right down to `iy = 1349`!)
+    river_core = rv_box & (~shore_dry)
+    rf_pad = np.pad(river_core, ((0, 24), (0, 0)), mode="edge")
+    rf_pad = ndimage.binary_opening(rf_pad, structure=np.ones((3, 3), dtype=bool))
+    rf_pad = ndimage.binary_closing(rf_pad, structure=np.ones((9, 9), dtype=bool))
+    rf_pad = np.pad(rf_pad[:-24, :], ((0, 2), (0, 0)), mode="constant", constant_values=True)
+    river_filled = ndimage.binary_fill_holes(rf_pad)[:-2, :] & rv_box & (~shore_dry)
+
+    # Keep strictly the single largest connected river component (0 isolated dry rock shadow pockets!)
+    lbl_rf, nrf = ndimage.label(river_filled)
+    if nrf > 0:
+        rf_sizes = ndimage.sum(river_filled, lbl_rf, range(1, nrf + 1))
+        river_filled = lbl_rf == (int(np.argmax(rf_sizes)) + 1)
+
+    # Smooth inward 3.5px feather strictly INSIDE `river_filled` (`mode="edge"` at bottom preserves 1.00 alpha at `iy = 1349`!)
+    dist_in = ndimage.distance_transform_edt(np.pad(river_filled, ((0, 12), (0, 0)), mode="edge"))[:-12, :]
     rv_top_ramp = 0.5 - 0.5 * np.cos(np.pi * np.clip((iy_g - 882.0) / 28.0, 0.0, 1.0))
-    river_alpha = np.clip(ndimage.gaussian_filter(river_filled.astype(np.float32), sigma=4.0, mode="nearest") * 1.12, 0.0, 1.0) * rv_top_ramp
-    river_alpha = np.where(shore_ext & (chute_alpha < 0.02), 0.0, river_alpha)
+    river_alpha = np.clip(dist_in / 3.5, 0.0, 1.0).astype(np.float32) * rv_top_ramp
 
     # Combine all 3 smooth alpha fields (`upper_alpha`, `chute_alpha`, `river_alpha`):
     # Note: `chute_alpha` is intentionally NOT clipped by side cliffs so its 46-48px veil softly covers side rock seams!
@@ -974,9 +993,21 @@ def build_unified_emerald_water_asset_v7(
         for f in range(n_frames)
     ))
     left_dry_bank_diff = float(diff_06[(ix_g < 2340) & (iy_g > 900)].max())
+    # Strict Owner red-box dry boulder & shore rock bleed gate (`image copy 3.png`, `wx=[2110..2208], wy=[905..995]` + shore rocks):
+    redbox_dry_boulders = (
+        ((ix_g >= 2350.0) & (ix_g <= 2448.0) & (iy_g >= 1115.0) & (iy_g <= 1205.0))
+        | ((ix_g >= 2385.0) & (ix_g <= 2445.0) & (iy_g >= 1015.0) & (iy_g <= 1055.0))
+        | ((ix_g >= 2605.0) & (ix_g <= 2675.0) & (iy_g >= 1245.0) & (iy_g <= 1295.0))
+    )
+    left_dry_boulder_redbox_max = float(max(
+        float(qa_frames[f][:, :, 3][redbox_dry_boulders].max()) for f in range(n_frames)
+    ))
+    _, river_comp_count = ndimage.label(river_alpha > 0.05)
 
     assert top_tree_bleed_max == 0.0, f"Top tree/cliff bleed detected: {top_tree_bleed_max}"
     assert pine_trunk_bleed_max == 0.0, f"Pine trunk mist bleed detected: {pine_trunk_bleed_max}"
+    assert left_dry_boulder_redbox_max == 0.0, f"Left dry boulder water bleed detected: {left_dry_boulder_redbox_max}"
+    assert river_comp_count == 1, f"Disconnected river water islands detected: {river_comp_count}"
     assert yel_core_px > 12000 and yel_core_active_pct > 95.0, f"Upper stream core weak: px={yel_core_px} active={yel_core_active_pct:.1f}%"
     assert left_veil_px >= 34 and right_veil_px >= 32, f"Side waterfall fade too narrow: left={left_veil_px}px right={right_veil_px}px"
     assert grn_last12_px > 7500 and grn_last12_active_pct > 95.0, f"Bottom Green last 12px weak: px={grn_last12_px} active={grn_last12_active_pct:.1f}%"
@@ -1001,18 +1032,26 @@ def build_unified_emerald_water_asset_v7(
     )
 
     # Emerald-matched z=31 ankle wave strip (`8` frames `2x4`, `tpf = 5.88` `-15%` speed)
+    # Clipped strictly to the clean `river_alpha` waterline at `wy=886..910, wx=2205..2945` so ZERO foam spills onto dry shore boulders!
     rim_w, rim_h = 740, 24
     r_cols, r_rows = 2, 4
     rim_atlas = np.zeros((rim_h * r_rows, rim_w * r_cols, 4), dtype=np.uint8)
     ry_r, rx_r = np.mgrid[0:rim_h, 0:rim_w]
     edge_taper = np.clip(np.minimum(rx_r / 28.0, (rim_w - 1 - rx_r) / 28.0), 0.0, 1.0)
+    rim_wra_x0 = int(round(2205.0 - (WRA_IX0 + MAP_LEFT_X)))
+    rim_wra_y0 = int(round(886.0 - (WRA_IY0 + MAP_TOP_Y)))
+    rim_water_mask = np.clip(
+        river_alpha[rim_wra_y0 : rim_wra_y0 + rim_h, rim_wra_x0 : rim_wra_x0 + rim_w],
+        0.0,
+        1.0,
+    )
     for f in range(n_frames):
         ang = (2.0 * math.pi * f) / float(n_frames)
         wave_top = 8.0 + 2.6 * np.sin(rx_r * 0.065 - ang) + 1.4 * np.cos(rx_r * 0.14 - ang)
         in_wave = (ry_r >= wave_top) & (ry_r <= wave_top + 10.0)
         is_foam_crest = (ry_r >= wave_top) & (ry_r <= wave_top + 2.5)
         raw_a = np.where(is_foam_crest, 174.0, np.where(in_wave, 118.0 * (1.0 - (ry_r - wave_top) / 11.0), 0.0))
-        a_u8 = np.clip(np.round(raw_a * edge_taper), 0, 255).astype(np.uint8)
+        a_u8 = np.clip(np.round(raw_a * edge_taper * rim_water_mask), 0, 255).astype(np.uint8)
         fr = np.zeros((rim_h, rim_w, 4), dtype=np.uint8)
         fr[:, :, 0] = np.where(a_u8 > 0, np.where(is_foam_crest, 212, 27), 0)
         fr[:, :, 1] = np.where(a_u8 > 0, np.where(is_foam_crest, 248, 174), 0)
