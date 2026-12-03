@@ -81,8 +81,8 @@
     },
     {
       "map_id": "capsule_city",
-      "display_name": "Thành phố Capsule",
-      "dropdown_label": "◆ Thành phố Capsule",
+      "display_name": "Trung tâm thành phố Capsule",
+      "dropdown_label": "◆ Trung tâm thành phố Capsule",
       "region_id": "capsule_city",
       "zone_order": 5,
       "stage_json_path": "res://assets/maps/capsule_city/arena-stage.json",
@@ -96,6 +96,26 @@
         6936.0
       ],
       "default_spawn_x": 3312.0,
+      "default_ground_y": 889.0,
+      "max_ground_y": 1060.0
+    },
+    {
+      "map_id": "capsule_city_center",
+      "display_name": "Trung tâm phía tây",
+      "dropdown_label": "◆ Trung tâm phía tây",
+      "region_id": "capsule_city",
+      "zone_order": 6,
+      "stage_json_path": "res://assets/maps/capsule_city_center/arena-stage.json",
+      "terrain_json_path": "res://assets/maps/capsule_city_center/terrain.json",
+      "monsters_enabled": false,
+      "peaceful_zone": true,
+      "fixed_single_view": false,
+      "use_stage_spawn_on_switch": true,
+      "walkable_bounds_x": [
+        -216.0,
+        4536.0
+      ],
+      "default_spawn_x": -120.0,
       "default_ground_y": 889.0,
       "max_ground_y": 1060.0
     },

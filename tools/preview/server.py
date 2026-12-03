@@ -1232,7 +1232,7 @@ class PreviewHandler(BaseHTTPRequestHandler):
     def setup(self) -> None:
         super().setup()
         try:
-            self.connection.settimeout(45.0)
+            self.connection.settimeout(180.0)
             self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         except OSError:
             pass
@@ -1298,6 +1298,60 @@ class PreviewHandler(BaseHTTPRequestHandler):
         if extra_headers:
             headers.update(extra_headers)
         size_bytes = file_path.stat().st_size
+
+        # Support RFC 7233 HTTP Range requests (206 Partial Content) on uncompressed files so large binaries
+        # (e.g. Godot Web index.pck) download reliably in parallel resumable chunks through Codespaces proxies.
+        range_hdr = (self.headers.get("Range") or "").strip() if not compress else ""
+        if range_hdr.startswith("bytes=") and size_bytes > 0:
+            spec = range_hdr[len("bytes="):].split(",", 1)[0].strip()
+            m_rng = re.match(r"^(\d*)-(\d*)$", spec)
+            if m_rng and (m_rng.group(1) or m_rng.group(2)):
+                if m_rng.group(1) == "":
+                    suffix_len = int(m_rng.group(2))
+                    start = max(0, size_bytes - suffix_len)
+                    end = size_bytes - 1
+                else:
+                    start = int(m_rng.group(1))
+                    end = int(m_rng.group(2)) if m_rng.group(2) else (size_bytes - 1)
+                if start >= size_bytes or start > end:
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{size_bytes}")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                end = min(end, size_bytes - 1)
+                part_len = end - start + 1
+                self.send_response(206)
+                self.send_header("Cache-Control", cache_control)
+                if self.close_connection:
+                    self.send_header("Connection", "close")
+                else:
+                    self.send_header("Connection", "keep-alive")
+                    self.send_header("Keep-Alive", "timeout=30")
+                self.send_header("Content-Type", content_type)
+                self.send_header("Accept-Ranges", "bytes")
+                self.send_header("Content-Range", f"bytes {start}-{end}/{size_bytes}")
+                self.send_header("Content-Length", str(part_len))
+                for k, v in headers.items():
+                    self.send_header(k, v)
+                self.end_headers()
+                if getattr(self, "command", "GET") != "HEAD" and part_len > 0:
+                    try:
+                        with file_path.open("rb") as fh:
+                            fh.seek(start)
+                            remaining = part_len
+                            while remaining > 0:
+                                chunk = fh.read(min(262144, remaining))
+                                if not chunk:
+                                    break
+                                self.wfile.write(chunk)
+                                remaining -= len(chunk)
+                    except (BrokenPipeError, ConnectionResetError, TimeoutError):
+                        self.close_connection = True
+                return
+
+        if not compress:
+            headers.setdefault("Accept-Ranges", "bytes")
         if size_bytes < 4 * 1024 * 1024:
             self._send_bytes(
                 200,
@@ -1542,8 +1596,78 @@ class PreviewHandler(BaseHTTPRequestHandler):
                         "});});}).catch(function(){});"
                         "}"
                         "function setHint(t){try{var st=document.getElementById('status');if(!st)return;var el=document.getElementById('dr7-boot-hint');if(!el){el=document.createElement('div');el.id='dr7-boot-hint';el.style.cssText='position:absolute;bottom:4%;left:0;right:0;text-align:center;font:600 13px/1.4 system-ui,sans-serif;color:#b8d4ff;text-shadow:0 1px 4px #000;';st.appendChild(el);}el.textContent=t;}catch(_e){}}"
+                        "function setBar(done,tot){try{var p=document.getElementById('status-progress');if(p&&tot>0){p.style.display='block';p.max=tot;p.value=Math.min(done,tot);}}catch(_e){}}"
                         "window.addEventListener('unhandledrejection',function(ev){setHint('Lỗi tải Godot Web: '+String((ev&&ev.reason&&ev.reason.message)||ev.reason||'unknown'));});"
-                        "var _origFetch=window.fetch;if(_origFetch){window.fetch=function(u,o){try{"
+                        "var _origFetch=window.fetch;"
+                        "function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}"
+                        "function fetchBufRetry(url,opts,maxTry,label){"
+                        "var attempt=0;"
+                        "function go(){"
+                        "attempt++;"
+                        "return _origFetch.call(window,url,opts).then(function(r){"
+                        "if(!r||!r.ok)throw new Error('HTTP '+(r?r.status:0));"
+                        "return r.arrayBuffer();"
+                        "}).catch(function(err){"
+                        "if(attempt>=maxTry)throw err;"
+                        "if(label)setHint(label+' (thử lại '+attempt+'/'+maxTry+')...');"
+                        "return sleep(400*attempt).then(go);"
+                        "});"
+                        "}"
+                        "return go();"
+                        "}"
+                        "function fetchPckChunked(absUrl,cache){"
+                        "var ct='application/octet-stream';"
+                        "return _origFetch.call(window,absUrl,{method:'HEAD',cache:'default'}).catch(function(){return null;}).then(function(hr){"
+                        "var tot=hr&&hr.ok?parseInt(hr.headers.get('Content-Length')||'0',10):0;"
+                        "var canRng=hr&&hr.ok&&String(hr.headers.get('Accept-Ranges')||'').toLowerCase().indexOf('bytes')!==-1;"
+                        "if(!canRng||!(tot>4*1024*1024)){"
+                        "setHint('Đang tải Sân Tập lần đầu...');"
+                        "return fetchBufRetry(absUrl,{cache:'default'},4,'Đang tải Sân Tập').then(function(buf){"
+                        "if(cache){try{cache.put(absUrl,new Response(buf.slice(0),{status:200,headers:{'Content-Type':ct,'Content-Length':String(buf.byteLength)}})).catch(function(){});}catch(_ce){}}"
+                        "return new Response(buf,{status:200,headers:{'Content-Type':ct,'Content-Length':String(buf.byteLength)}});"
+                        "});"
+                        "}"
+                        "var CHUNK=2*1024*1024,ranges=[],pos=0;"
+                        "while(pos<tot){var end=Math.min(tot-1,pos+CHUNK-1);ranges.push([pos,end]);pos=end+1;}"
+                        "var assembled=new Uint8Array(tot),doneBytes=0,nextIdx=0,totMb=(tot/1048576).toFixed(1);"
+                        "setHint('Đang tải Sân Tập song song: 0.0 / '+totMb+' MB (0%)...');setBar(0,tot);"
+                        "function loadChunk(idx){"
+                        "var st=ranges[idx][0],en=ranges[idx][1],want=en-st+1,tries=0;"
+                        "function run(){"
+                        "tries++;"
+                        "return _origFetch.call(window,absUrl,{cache:'no-store',headers:{'Range':'bytes='+st+'-'+en}}).then(function(r){"
+                        "if(!r||(r.status!==206&&r.status!==200))throw new Error('Range HTTP '+(r?r.status:0));"
+                        "return r.arrayBuffer().then(function(ab){"
+                        "if(r.status===200&&ab.byteLength===tot){assembled.set(new Uint8Array(ab),0);doneBytes=tot;nextIdx=ranges.length;return;}"
+                        "if(ab.byteLength!==want)throw new Error('Chunk truncated '+ab.byteLength+'/'+want);"
+                        "assembled.set(new Uint8Array(ab),st);"
+                        "doneBytes+=want;"
+                        "var pct=Math.min(100,Math.round(doneBytes*100/tot));"
+                        "setBar(doneBytes,tot);"
+                        "setHint('Đang tải Sân Tập song song: '+(doneBytes/1048576).toFixed(1)+' / '+totMb+' MB ('+pct+'%)...');"
+                        "});"
+                        "}).catch(function(err){"
+                        "if(tries>=5)throw err;"
+                        "setHint('Mạng chập chờn — tự nối lại mảnh '+(idx+1)+'/'+ranges.length+' (lần '+tries+')...');"
+                        "return sleep(450*tries).then(run);"
+                        "});"
+                        "}"
+                        "return run();"
+                        "}"
+                        "function worker(){"
+                        "if(nextIdx>=ranges.length)return Promise.resolve();"
+                        "var cur=nextIdx++;"
+                        "return loadChunk(cur).then(worker);"
+                        "}"
+                        "var conc=Math.min(4,ranges.length),ws=[];for(var wi=0;wi<conc;wi++)ws.push(worker());"
+                        "return Promise.all(ws).then(function(){"
+                        "setHint('Đang khởi động Godot Engine 4.7...');"
+                        "if(cache){try{cache.put(absUrl,new Response(assembled.slice().buffer,{status:200,headers:{'Content-Type':ct,'Content-Length':String(tot)}})).catch(function(){});}catch(_ce){}}"
+                        "return new Response(assembled.buffer,{status:200,headers:{'Content-Type':ct,'Content-Length':String(tot)}});"
+                        "});"
+                        "});"
+                        "}"
+                        "if(_origFetch){window.fetch=function(u,o){try{"
                         "var s=typeof u==='string'?u:(u&&u.url?u.url:'');"
                         "var isPck=s.indexOf('index.pck')!==-1,isWasm=s.indexOf('index.wasm')!==-1;"
                         "if(s&&(isPck||isWasm)){"
@@ -1551,20 +1675,21 @@ class PreviewHandler(BaseHTTPRequestHandler):
                         "var urlObj=new URL(s,window.location.href);"
                         "if(!urlObj.searchParams.has('v')){urlObj.searchParams.set('v',tag);}"
                         "var absUrl=urlObj.href;"
-                        "var nu=absUrl;"
-                        "var reqArg=(typeof u==='string')?nu:new Request(nu,u);"
-                        "var fetchOpts=Object.assign({},o||{},{cache:'default'});"
-                        "if('caches' in window){"
-                        "return caches.open(CACHE_NAME).then(function(cache){"
-                        "return cache.match(absUrl).then(function(hit){"
+                        "var fetchWithCache=function(cache){"
+                        "var lookup=cache?cache.match(absUrl):Promise.resolve(null);"
+                        "return lookup.then(function(hit){"
                         "if(hit){setHint(isPck?'Đang nạp bản đồ & nhân vật từ bộ nhớ đệm...':'Đang khởi tạo WebGL từ bộ nhớ đệm...');return hit;}"
-                        "setHint('Đang tải tài nguyên Sân Tập lần đầu (lần sau sẽ mở tức thì)...');"
-                        "return _origFetch.call(window,reqArg,fetchOpts).then(function(resp){"
-                        "if(resp&&resp.ok){try{var cp=resp.clone();cp.arrayBuffer().then(function(buf){var ct=isWasm?'application/wasm':'application/octet-stream';return cache.put(absUrl,new Response(buf,{status:200,headers:{'Content-Type':ct,'Content-Length':String(buf.byteLength)}}));}).catch(function(){});}catch(_ce){}}"
-                        "return resp;});"
-                        "});}).catch(function(){return _origFetch.call(window,reqArg,fetchOpts);});"
-                        "}"
-                        "return _origFetch.call(window,reqArg,fetchOpts);"
+                        "if(isPck)return fetchPckChunked(absUrl,cache);"
+                        "setHint('Đang tải lõi WebAssembly (nén gzip ~9.8 MB)...');"
+                        "return fetchBufRetry(absUrl,Object.assign({},o||{},{cache:'default'}),4,'Đang tải lõi WebAssembly').then(function(buf){"
+                        "var ct='application/wasm';"
+                        "if(cache){try{cache.put(absUrl,new Response(buf.slice(0),{status:200,headers:{'Content-Type':ct,'Content-Length':String(buf.byteLength)}})).catch(function(){});}catch(_ce){}}"
+                        "return new Response(buf,{status:200,headers:{'Content-Type':ct,'Content-Length':String(buf.byteLength)}});"
+                        "});"
+                        "});"
+                        "};"
+                        "if('caches' in window){return caches.open(CACHE_NAME).then(fetchWithCache).catch(function(){return fetchWithCache(null);});}"
+                        "return fetchWithCache(null);"
                         "}}catch(_e){}return _origFetch.call(this,u,o);};}"
                         "})();</script>"
                     )

@@ -34,7 +34,7 @@
         "portal_width_px": 120.0,
         "portal_height_px": 150.0,
         "target_map_id": "capsule_city",
-        "target_display_name": "Thành phố Capsule",
+        "target_display_name": "Trung tâm thành phố Capsule",
         "spawn_x": 3312.0,
         "facing_left": false
       },

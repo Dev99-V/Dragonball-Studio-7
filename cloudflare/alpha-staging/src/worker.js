@@ -30,6 +30,7 @@ const WORLD_MAP_REGISTRY = {
   teinan_riverbank: { minX: -216, maxX: 4536, defX: -120, defY: 755, maxY: 1060, monstersEnabled: false, peacefulZone: false },
   city_outskirts: { minX: -216, maxX: 4536, defX: -120, defY: 878, maxY: 1060, monstersEnabled: false, peacefulZone: false },
   capsule_city: { minX: -216, maxX: 6936, defX: 3312, defY: 889, maxY: 1060, monstersEnabled: false, peacefulZone: true },
+  capsule_city_center: { minX: -216, maxX: 4536, defX: -120, defY: 889, maxY: 1060, monstersEnabled: false, peacefulZone: true },
   cell_arena: { minX: 24, maxX: 2376, defX: 1200, defY: 935.2, maxY: 982, monstersEnabled: false, peacefulZone: false },
 };
 

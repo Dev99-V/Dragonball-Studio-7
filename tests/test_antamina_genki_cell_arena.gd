@@ -895,13 +895,83 @@ func _initialize() -> void:
 	arena.set("_map_transition_cooldown_s", 0.0)
 	arena.call(&"_update_map_transition_header")
 	var cc_far_hidden: bool = (arena.call(&"get_visible_portal_header_sides") as Array).is_empty() and (not bool(arena.call(&"try_click_portal_header_at_world_pos", cc_ret_hdr.get_center())))
-	# Left & right pending edges check:
+	# Left pending edge check (`Khu Phố Tây`):
 	var cc_left_pending_ok: bool = false
 	p_cc.position = Vector2(float(arena.get("walkable_min_x")), float(arena.call(&"_ground_y_at", float(arena.get("walkable_min_x")))))
 	arena.set("_wish_notice_timer_s", 0.0)
 	arena.set("_pending_portal_notice_shown", false)
 	arena.call(&"step_player_movement", 0.05, -1)
 	cc_left_pending_ok = str(arena.get("current_map_id")) == "capsule_city" and float(arena.get("_wish_notice_timer_s")) > 0.0
+
+	# (f4b-center) Right edge of Trung tâm thành phố Capsule transitions LIVE 2-way into Trung tâm phía tây (`capsule_city_center`, 4800x1350)!
+	var cc_name_ok: bool = str((arena.get("stage_config") as Dictionary).get("display_name", "")) == "Trung tâm thành phố Capsule"
+	p_cc.position = Vector2(float(arena.get("walkable_max_x")), float(arena.call(&"_ground_y_at", float(arena.get("walkable_max_x")))))
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"step_player_movement", 0.05, 1)
+	await process_frame
+	var p_ccc: Node2D = arena.player_node
+	var ccc_w: float = float(arena.get("_map_right_x")) - float(arena.get("_map_left_x"))
+	var ccc_h: float = float(arena.get("_map_bottom_y")) - float(arena.get("_map_top_y"))
+	var ccc_cfg: Dictionary = arena.get("stage_config") as Dictionary
+	var ccc_name_ok: bool = str(ccc_cfg.get("display_name", "")) == "Trung tâm phía tây"
+	var ccc_approved: bool = bool(((ccc_cfg.get("map", {}) as Dictionary).get("extended_map", {}) as Dictionary).get("approved_by_owner", false))
+	var ccc_flat_ok: bool = true
+	for ccc_x in [-200.0, 0.0, 1200.0, 2400.0, 2870.0, 4400.0]:
+		if absf(float(arena.call(&"_ground_y_at", ccc_x)) - 889.0) > 0.2:
+			ccc_flat_ok = false
+	var ccc_peaceful_ok: bool = bool(arena.call(&"is_peaceful_zone_active")) and (fm.get("slots") as Array).size() == 0 and (not bool(arena.get("pk_tan_sat_enabled")))
+	_check(cc_name_ok and ccc_name_ok and ccc_approved and str(arena.get("current_map_id")) == "capsule_city_center" and absf(ccc_w - 4800.0) < 0.5 and absf(ccc_h - 1350.0) < 0.5 and absf(p_ccc.position.x - (-120.0)) < 2.0 and absf(p_ccc.position.y - 889.0) < 2.0 and ccc_flat_ok and ccc_peaceful_ok, "9.14a: Right portal of Trung tâm thành phố Capsule enters Trung tâm phía tây (approved=%s, 4800x1350, flat wy=889, spawn -120, peaceful 0 monsters, names synced)" % str(ccc_approved))
+
+	# 9.14b: Streetlamps disabled (0 foreground streetlamps per Owner), Portal layer z=85 > 80, and AmbientTrafficLayer (7 lanes)!
+	var ccc_props: Array = arena.call(&"get_foreground_props_states")
+	var ccc_props_ok: bool = ccc_props.is_empty()
+	var ccc_portal_z: int = (arena.get("_world_portal_layer") as Node2D).z_index if arena.get("_world_portal_layer") != null else 0
+	var ccc_cars0: Array = arena.call(&"get_ambient_traffic_states")
+	arena.call(&"step_ambient_traffic", 1.5)
+	arena.call(&"step_foreground_props", 1.5)
+	var ccc_cars1: Array = arena.call(&"get_ambient_traffic_states")
+	var ccc_cars_ok: bool = ccc_cars0.size() == 7 and ccc_cars1.size() == 7 and (ccc_cars0[0]["pos"] as Vector2).distance_to(ccc_cars1[0]["pos"] as Vector2) > 40.0
+	_check(ccc_props_ok and ccc_portal_z > 80 and ccc_cars_ok, "9.14b: Trung tâm phía tây has 0 streetlamps (props=%d), portal layer z=%d > 80, and 7 flying hovercar lanes" % [ccc_props.size(), ccc_portal_z])
+
+	# 9.14c: Mid-map `Đại hội võ thuật` entrance centered at exact modern gate axis (wx=2870.0) enforces <=20px proximity, click-only (ignores horiz/jump/UP) & right `Bãi sau thành phố` pending notice!
+	var ccc_trans: Dictionary = (arena.get("stage_config") as Dictionary).get("transitions", {})
+	var ccc_ents: Array = ccc_trans.get("entrances", [])
+	var ccc_arena_spec: Dictionary = ccc_ents[0] if ccc_ents.size() >= 1 else {}
+	var ccc_arena_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "entrance:budokai_arena_entrance", ccc_arena_spec)
+	var ccc_hdr_centered: bool = absf(ccc_arena_hdr.get_center().x - 2870.0) < 0.5
+	p_ccc.position = Vector2(1200.0, 889.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.set("_wish_notice_timer_s", 0.0)
+	arena.call(&"_update_map_transition_header")
+	var ccc_far_hidden: bool = (arena.call(&"get_visible_portal_header_sides") as Array).is_empty() and (not bool(arena.call(&"try_click_portal_header_at_world_pos", ccc_arena_hdr.get_center())))
+	p_ccc.position = Vector2(2870.0, 889.0)
+	arena.set("_wish_notice_timer_s", 0.0)
+	arena.set("_pending_portal_notice_shown", false)
+	arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	var ccc_ent_horiz_safe: bool = str(arena.get("current_map_id")) == "capsule_city_center" and float(arena.get("_wish_notice_timer_s")) <= 0.0
+	arena.call(&"step_player_movement", 1.0 / 60.0, 0, -1, true, false, false, Vector2(0.0, -1.0))
+	await process_frame
+	var ccc_ent_jump_safe: bool = str(arena.get("current_map_id")) == "capsule_city_center" and float(arena.get("_wish_notice_timer_s")) <= 0.0
+	p_ccc.position = Vector2(2870.0, 889.0)
+	arena.call(&"_update_map_transition_header")
+	var ccc_ent_vis: Array = arena.call(&"get_visible_portal_header_sides")
+	var ccc_ent_click_ok: bool = ccc_ent_vis.size() == 1 and str(ccc_ent_vis[0]) == "entrance:budokai_arena_entrance" and bool(arena.call(&"try_click_portal_header_at_world_pos", ccc_arena_hdr.get_center())) and float(arena.get("_wish_notice_timer_s")) > 0.0
+	p_ccc.position = Vector2(float(arena.get("walkable_max_x")), 889.0)
+	arena.set("_wish_notice_timer_s", 0.0)
+	arena.set("_pending_portal_notice_shown", false)
+	arena.call(&"step_player_movement", 0.05, 1)
+	var ccc_right_pending_ok: bool = str(arena.get("current_map_id")) == "capsule_city_center" and float(arena.get("_wish_notice_timer_s")) > 0.0
+	_check(ccc_hdr_centered and ccc_far_hidden and ccc_ent_horiz_safe and ccc_ent_jump_safe and ccc_ent_click_ok and ccc_right_pending_ok, "9.14c: Trung tâm phía tây `Đại hội võ thuật` header centered @wx=2870 (ok=%s), hides >20px, ignores horiz/jump touch, fires ONLY on click; right edge `Bãi sau thành phố` shows pending notice" % str(ccc_hdr_centered))
+
+	# 9.14d: Left edge of Trung tâm phía tây returns cleanly to Trung tâm thành phố Capsule @ x=6820 facing left & frees ForegroundPropsLayer!
+	p_ccc.position = Vector2(float(arena.get("walkable_min_x")), 889.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"step_player_movement", 0.05, -1)
+	await process_frame
+	p_cc = arena.player_node
+	var ccc_returned_ok: bool = str(arena.get("current_map_id")) == "capsule_city" and absf(p_cc.position.x - 6820.0) < 2.0 and bool(arena.get("player_facing_left")) and (arena.call(&"get_foreground_props_states") as Array).is_empty()
+	_check(ccc_returned_ok, "9.14d: Left edge of Trung tâm phía tây returned to Trung tâm thành phố Capsule @x=6820 facing left & tore down ForegroundPropsLayer cleanly")
+
 	# Return near center entrance (x=3312): header visible below curb, horizontal walk AND jump/UP MUST NOT hijack, clicking visible header returns to city_outskirts @ x=1516!
 	p_cc.position = Vector2(3312.0, 889.0)
 	arena.set("_map_transition_cooldown_s", 0.0)

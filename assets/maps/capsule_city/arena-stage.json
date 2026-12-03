@@ -1,7 +1,7 @@
 {
   "schema_version": "dr7.arena_stage.v1",
   "stage_id": "capsule_city",
-  "display_name": "Thành phố Capsule",
+  "display_name": "Trung tâm thành phố Capsule",
   "monsters_enabled": false,
   "peaceful_zone": true,
   "has_transition_header": true,
@@ -18,10 +18,8 @@
       "facing_left": true
     },
     "right": {
-      "target_map_id": "",
-      "target_display_name": "Trung Tâm Capsule",
-      "pending_next_map": true,
-      "pending_notice": "◆ Trung Tâm Capsule sắp mở!",
+      "target_map_id": "capsule_city_center",
+      "target_display_name": "Trung tâm phía tây",
       "portal_width_px": 26.0,
       "portal_height_px": 208.0,
       "header_elev_px": 315.0,

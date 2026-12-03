@@ -1,9 +1,9 @@
 {
   "schema": "dr7-studio.state.v1",
-  "updated_at": "2026-12-02T06:24:16Z",
+  "updated_at": "2026-12-03T08:24:33Z",
   "project": {
     "name": "DR7-Studio — Dragon Ball 2D",
-    "version": "0.22.0",
+    "version": "0.23.0",
     "version_history": [
       {
         "version": "0.1.0",
@@ -176,7 +176,14 @@
       "entrypoint": "python3 .agents/skills/generate2dmedia/scripts/route_media.py image --route codex-cli",
       "cost_model": "0d API (uses signed-in OpenAI Codex CLI subscription quota)",
       "prohibited_fallbacks": "Do not substitute code-drawn PIL/SVG (codeart2d) or external host subagent image-generator unless explicitly instructed by Owner."
-    }
+    },
+    "releases": [
+      {
+        "version": "0.23.0",
+        "date": "2026-12-03T08:24:33Z",
+        "summary": "Chốt chính thức v0.23.0: (1) Map 6 Trung tâm phía tây (capsule_city_center, approved_official, 4800x1350 Khu Hòa Bình wy=889.0, 0 quái/PK, 0 cột đèn, 7 làn xe bay 1 Draw Call, nén WebP Q=0.90 .ctex 1.8MB): nhà thi đấu & cổng Đại hội võ thuật hiện đại mái vòm kính Capsule gắn logo mặt nạ quỷ Oni có sừng chuẩn Dragon Ball (trục đối xứng wx=2870.0, header_elev_px=264.0 lộ trọn logo Oni, click-only <=20px), giữ nguyên 100% lối đi vào lát đá & hàng cây dừa chuẩn, thêm tòa báo danh hiện đại quầy mở trống bên phải kèm logo Oni đồng bộ, logo hiệu quần áo Dragon Ball ở tòa nhà trái, nối liền cầu monorail, khu đô thị sau lưng thành phố bên phải, giảm -15.2% độ rực màu đồng bộ và sửa sạch 100% dải gạch đáy sắc nét DP min-cut; (2) Đổi tên hiển thị đồng bộ toàn stack: capsule_city -> Trung tâm thành phố Capsule, capsule_city_center -> Trung tâm phía tây, đồng bộ world_registry.json <-> Headless Server <-> Cloudflare ZoneRoomDO, nới max_w header 420-424px chống cắt chữ, z_index cổng 85 > 80 và bổ sung module ForegroundPropsLayer.gd (LRN-172); (3) Nâng cấp loader Godot Web trên tools/preview/server.py (RFC 7233 HTTP Range 206, song song 4x2 MiB + 5x retry + fallback HEAD, timeout 180s, bỏ preload 13 atlas Tab 1, LRN-173) và xử lý sạch toàn bộ nợ kỹ thuật sau kiểm toán (xóa biến chết bgUrlSet trong app.js, gọn source/ 50MB->9.6MB, xóa /work & ảnh nháp root); (4) Đồng bộ SemVer v0.23.0 (VERSION, project.godot, Cargo.toml/Cargo.lock, export_presets.cfg code=7, state.json), pass 100% ./loop.sh test, test_worker_do_parity.mjs và đồng bộ phát hành."
+      }
+    ]
   },
   "mandatory_files": {
     "constitution": "AGENTS.md",
@@ -194,11 +201,11 @@
     "version_file": "VERSION"
   },
   "current_focus": {
-    "active_task_id": "release-v0.22.0-capsule-city-and-teinan-water-fix",
+    "active_task_id": "release-v0.23.0-west-center-and-web-range206",
     "status": "completed",
-    "summary": "Chốt chính thức v0.22.0: (1) Map 5 Thành phố Capsule (capsule_city, approved_official, 7200x1350 Khu Hòa Bình 0 quái/PK): mặt cắt rời đủ 6 bậc cầu thang gạch đỏ cong (946->937->928->918->909->899->889 + 6 STEPS, bổ sung bậc cuối 1414..1442 & bậc trên cùng 2006..2030, đi lên/xuống 0.00px sai số, chặn LOS & bóng tiếp xúc đủ từng bậc, LRN-170), cho phép Son Goku bật/tắt biến hình SSJ1 trong Khu Hòa Bình (khóa 100% kỹ năng/đòn đánh/boss/PK), 7 làn xe bay AmbientTrafficLayer (1 Draw Call atlas Nearest), header chuyển map dưới vỉa hè <=20px và đồng bộ 1:1 world_registry.json <-> Headless Server <-> Cloudflare ZoneRoomDO; (2) Triệt lỗi nhảy/bay chạm cổng nhánh giữa map tự chuyển cảnh (MapPortalController.gd + AGENTS.md Điều 7.3 + pipelines.md [PIPE-MAP] §5, LRN-169); (3) Phẫu thuật triệt 100% lem hiệu ứng nước lên tảng đá khô bờ trái Map 2 Sườn núi Teinan (bãi bỏ 44 đảo nước cô lập, khóa 1 thành phần sông liên thông + cắt water_ankle_rim theo đúng mép nước thật, bảo toàn 100% SHA-256 ảnh nền/tán thông/thác/sương mù v9/11 bậc, atlas gọn 9.73->8.78MB, LRN-171); (4) Dọn sạch toàn bộ ảnh nháp/feedback root & work/capsule_city_demo/, nâng SemVer v0.22.0 đồng bộ 4 nền tảng Web/APK/IPA/Windows & CI/CD main.",
+    "summary": "Chốt chính thức v0.23.0: Map 6 Trung tâm phía tây (capsule_city_center, approved_official, 4800x1350 Khu Hòa Bình), đổi tên Trung tâm thành phố Capsule <-> Trung tâm phía tây, tòa báo danh hiện đại mở trống + 2 logo mặt nạ quỷ Oni có sừng, header Đại hội võ thuật cân giữa wx=2870, HTTP Range 206 Web loader (LRN-173), xử lý sạch nợ kỹ thuật & dọn /work + ảnh nháp root, đồng bộ SemVer v0.23.0.",
     "next_steps_summary": [
-      "v0.22.0 (Map 5 Thành phố Capsule 6 bậc thang + Khu Hòa Bình SSJ1 + xe bay 1-DC + khóa cổng nhánh click-only LRN-169 + sửa lem nước đá khô Sườn núi Teinan LRN-171) đã chốt chính thức, dọn sạch file tạm và sẵn sàng cho Map tiếp theo."
+      "v0.23.0 (Map 6 Trung tâm phía tây approved_official, đổi tên Trung tâm thành phố Capsule <-> Trung tâm phía tây, tòa báo danh hiện đại quầy mở trống, logo mặt nạ quỷ Oni chuẩn Dragon Ball, HTTP Range 206 Web loader LRN-173) đã chốt chính thức, dọn sạch nợ kỹ thuật & file tạm, sẵn sàng cho NPC tương tác / Map Đại hội võ thuật / Bãi sau thành phố."
     ],
     "review_artifacts": [],
     "preview_url": "http://localhost:8080/?tab=arena"
@@ -1639,6 +1646,48 @@
       "timestamp": "2026-12-02T06:24:16Z",
       "status": "completed",
       "summary": "Chốt chính thức v0.22.0: (1) Map 5 Thành phố Capsule (capsule_city, approved_official, 7200x1350 Khu Hòa Bình 0 quái/PK): mặt cắt rời đủ 6 bậc cầu thang gạch đỏ cong (946->937->928->918->909->899->889 + 6 STEPS, bổ sung bậc cuối 1414..1442 & bậc trên cùng 2006..2030, đi lên/xuống 0.00px sai số, chặn LOS & bóng tiếp xúc đủ từng bậc, LRN-170), cho phép Son Goku bật/tắt biến hình SSJ1 trong Khu Hòa Bình (khóa 100% kỹ năng/đòn đánh/boss/PK), 7 làn xe bay AmbientTrafficLayer (1 Draw Call atlas Nearest), header chuyển map dưới vỉa hè <=20px và đồng bộ 1:1 world_registry.json <-> Headless Server <-> Cloudflare ZoneRoomDO; (2) Triệt lỗi nhảy/bay chạm cổng nhánh giữa map tự chuyển cảnh (MapPortalController.gd + AGENTS.md Điều 7.3 + pipelines.md [PIPE-MAP] §5, LRN-169); (3) Phẫu thuật triệt 100% lem hiệu ứng nước lên tảng đá khô bờ trái Map 2 Sườn núi Teinan (bãi bỏ 44 đảo nước cô lập, khóa 1 thành phần sông liên thông + cắt water_ankle_rim theo đúng mép nước thật, bảo toàn 100% SHA-256 ảnh nền/tán thông/thác/sương mù v9/11 bậc, atlas gọn 9.73->8.78MB, LRN-171); (4) Dọn sạch toàn bộ ảnh nháp/feedback root & work/capsule_city_demo/, nâng SemVer v0.22.0 đồng bộ 4 nền tảng Web/APK/IPA/Windows & CI/CD main."
+    },
+    {
+      "id": "demo-capsule-city-center-map6-human-test",
+      "timestamp": "2026-12-03T05:46:27Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Đóng gói & đưa Demo Map Trung Tâm Capsule (capsule_city_center, 4800x1350, Khu Hòa Bình wy=889.0, 0 quái/PK, giữ Goku SSJ1) lên Sân Tập Godot Web localhost:8080/?tab=arena: xây dựng ForegroundPropsLayer.gd (1 Draw Call, z=80, 4 cột đèn tiền cảnh + quầng sáng vàng nhạt trên bầu đèn không rọi sàn, sửa lỗi flip_x draw_set_transform LRN-172), nâng _world_portal_layer z=85 nổi trên cột đèn, 7 làn xe bay AmbientTrafficLayer (1 Draw Call Nearest), nối 2 chiều thật Thành phố Capsule <-> Trung Tâm Capsule, cổng nhánh Đại hội võ thuật (wx=3110 click-only <=20px) & cổng phải chờ Bãi sau thành phố, đồng bộ world_registry.json <-> headless_zone_server.gd <-> Cloudflare worker.js, nén Lossy WebP Q=0.90 (.ctex 1.8MB), kiểm 6 góc nhìn OpenGL3 thật, pass 100% ./loop.sh test & test_worker_do_parity.mjs, xuất Godot Web live."
+    },
+    {
+      "id": "demo-capsule-city-center-v2-human-test",
+      "timestamp": "2026-12-03T06:25:07Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Cập nhật Demo v2 Map Trung Tâm Capsule (capsule_city_center, 4800x1350, Khu Hòa Bình wy=889.0) trên Sân Tập Godot Web localhost:8080/?tab=arena theo đủ 5 góp ý Owner (2026-12-03): (1) Nâng cấp toàn bộ cây dừa Panel 1 & Panel 2 theo đúng mẫu chuẩn image.png qua Codex CLI (0đ); (2) Bỏ toàn bộ 4 cột đèn ven đường (foreground_props.enabled=false, xóa streetlamp_atlas.png dư); (3) Giảm đúng -15.3% độ rực màu tổng thể (HSV S 148.3->125.6) cho cả bản đồ lẫn 4 mẫu xe bay; (4) Tái thiết kế Nhà thi đấu & cổng Đại hội võ thuật (wx=2972.0, click-only <=20px) sang kiến trúc mái vòm kính xanh-trắng hiện đại đồng bộ thế giới Capsule City; (5) Đổi khung cảnh bên phải lối vào thành khu đô thị sau lưng thành phố (tường bao, vòm kỹ thuật Capsule, cửa cuốn xanh, sân bê tông dẫn sang Bãi sau thành phố). Nén Lossy WebP Q=0.90 (.ctex 1.7MB), kiểm chứng 4 góc nhìn OpenGL3 thật, pass 100% ./loop.sh test & test_worker_do_parity.mjs, xuất Godot Web live."
+    },
+    {
+      "id": "fix-godot-web-range-chunked-loader-and-tab1-bandwidth",
+      "timestamp": "2026-12-03T06:43:11Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Khắc phục triệt để lỗi 'Lỗi tải Godot Web: network error' & tốc độ tải chậm trên Sân Tập localhost:8080 (LRN-173): (1) Hỗ trợ RFC 7233 HTTP Range 206 / Accept-Ranges / 416 + tăng timeout socket 45s->180s trong tools/preview/server.py; (2) Nâng cấp loader /godot-web/index.html tải index.pck theo mảnh 2 MiB x 4 luồng song song kèm tự nối lại 5 lần từng mảnh, xác minh đủ byte, cập nhật tiến độ % thật và lưu CacheStorage sạch không dùng resp.clone() teeing + retry 4 lần cho index.wasm gzip 9.8MB; (3) Dừng vòng lặp tải ngầm 13 atlas 4K Tab 1 (>30MB) tranh băng thông trong tools/preview/static/app.js; (4) Loại 4 ảnh tham chiếu gốc khỏi export_presets.cfg (index.pck gọn 41.16->38.27 MiB), re-export Godot Web, khởi động lại localhost:8080 (pck_version=b0b09b52b1fa), bổ sung unit test Range 206/416 & pass 100% ./loop.sh test."
+    },
+    {
+      "id": "demo-capsule-city-center-v3-human-test",
+      "timestamp": "2026-12-03T07:07:13Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Cập nhật Demo v3 Map Trung Tâm Capsule (capsule_city_center, 4800x1350, Khu Hòa Bình wy=889.0) lên Sân Tập Godot Web localhost:8080/?tab=arena theo Phương án 3 & góp ý Owner (2026-12-03): (1) Sửa sạch 100% dải gạch đỏ & bồn hoa mép dưới cùng (DP min-cut sắc nét feather 3px, 0 điểm mờ/lem/cắt gạch suốt 4800px); (2) Khôi phục Nhà thi đấu & cổng Đại hội võ thuật concept mái ngói xanh cổ điển v1 (tâm cổng wx=2962.0, click-only <=20px) kết hợp 100% cây dừa chuẩn image.png; (3) Nối liền 100% cầu đường trên cao sau thân cây dừa (Screenshot 2026-12-03 135337.png); (4) Gắn logo hiệu bán quần áo Dragon Ball (võ phục treo móc trong huy hiệu Capsule) trên tòa nhà đầu tiên bên trái; (5) Giữ 0 cột đèn, khu đô thị sau lưng thành phố bên phải, giảm -15.3% độ rực màu (HSV S 152.2->129.0) cho cả map & 7 làn xe bay; nén Lossy WebP Q=0.90 (.ctex 1.8MB), kiểm chứng 4 góc nhìn OpenGL3 thật, pass 100% ./loop.sh test & xuất Godot Web live."
+    },
+    {
+      "id": "demo-capsule-city-center-v4-human-test",
+      "timestamp": "2026-12-03T07:42:19Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoàn thiện bản chốt Demo v4 chờ Owner Human Test (2026-12-03): (1) Đổi tên hiển thị đồng bộ toàn codebase: Thành phố Capsule (capsule_city) -> Trung tâm thành phố Capsule, Trung Tâm Capsule (capsule_city_center) -> Trung tâm phía tây, đồng thời mở rộng max_w bảng kính mờ lên 420-424px chống cắt chữ; (2) Căn bảng header Đại hội võ thuật cân đối chính giữa cổng vàng (wx=2866.0, header_elev_px=274.0, portal_width_px=240.0); (3) Ghép phẫu thuật 1.14% diện tích (ix=3462..3800, iy=715..980) thêm quầy ghi danh mái ngói xanh cổ điển Dragon Ball mở trống (0 NPC tĩnh) ngay bên phải cạnh lối vào qua Codex CLI (0d API), giữ nguyên 98.86% còn lại bit-exact (cây dừa, cổng, nhà thi đấu, cầu, logo quần áo, gạch đáy, -15.3% độ rực màu); kiểm chứng 3 góc nhìn OpenGL3 thật, pass 100% ./loop.sh test & xuất Godot Web live."
+    },
+    {
+      "id": "demo-capsule-city-center-v5-human-test",
+      "timestamp": "2026-12-03T08:04:45Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Cập nhật Demo v5 Map Trung tâm phía tây (capsule_city_center) chờ Owner Human Test (2026-12-03): chuyển riêng 3 công trình (Nhà thi đấu mái vòm kính Capsule + Cổng Đại hội vòm kính vàng + Tòa báo danh nhỏ mở trống bên phải) sang kiến trúc hiện đại đồng bộ v2 qua Codex CLI (0d API), đồng thời giữ nguyên 100% lối đi vào lát đá & hàng cây dừa hai bên, cầu trên cao nối liền, logo hiệu quần áo bên trái, khu đô thị sau lưng thành phố, viền gạch đỏ-trắng và dải gạch đáy sắc nét (Max pixel diff iy>=981 = 0); căn bảng header Đại hội võ thuật cân đối chính giữa cổng hiện đại (wx=2870.0, header_elev_px=264.0, lộ trọn huy hiệu tròn vàng phía trên), giữ tên map đã đổi (Trung tâm thành phố Capsule / Trung tâm phía tây), nén WebP Q=0.90 (.ctex 1.8MB), kiểm chứng 3 góc nhìn OpenGL3 thật, pass 100% ./loop.sh test & xuất Godot Web live."
+    },
+    {
+      "id": "release-v0.23.0-west-center-and-web-range206",
+      "timestamp": "2026-12-03T08:24:33Z",
+      "status": "completed",
+      "summary": "Chốt chính thức v0.23.0: Map 6 Trung tâm phía tây (capsule_city_center, approved_official, 4800x1350 Khu Hòa Bình), đổi tên Trung tâm thành phố Capsule <-> Trung tâm phía tây, tòa báo danh hiện đại mở trống + 2 logo mặt nạ quỷ Oni có sừng, header Đại hội võ thuật cân giữa wx=2870, HTTP Range 206 Web loader (LRN-173), xử lý sạch nợ kỹ thuật & dọn /work + ảnh nháp root, đồng bộ SemVer v0.23.0."
     }
   ],
   "quick_resume_commands": [
@@ -2010,9 +2059,9 @@
     "drum_clips": 11,
     "default_scale": 1.0,
     "arena_url": "http://localhost:8080",
-    "release_version": "0.22.0",
+    "release_version": "0.23.0",
     "owner_approved": true,
     "floating_camera_in_roster": true
   },
-  "last_updated_utc": "2026-12-02T06:24:16Z"
+  "last_updated_utc": "2026-12-03T08:24:33Z"
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": "dr7.terrain.v1",
   "map_id": "capsule_city",
-  "display_name": "Thành phố Capsule",
+  "display_name": "Trung tâm thành phố Capsule",
   "backdrop": {
     "mode": "original_jpg",
     "path": "assets/maps/capsule_city/capsule-city-bg.jpg",

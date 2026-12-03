@@ -50,6 +50,7 @@ const WorldMapRegistryScript := preload("res://scenes/runtime/WorldMapRegistry.g
 const CameraFollowControllerScript := preload("res://scenes/runtime/CameraFollowController.gd")
 const MapPortalControllerScript := preload("res://scenes/runtime/MapPortalController.gd")
 const AmbientTrafficLayerScript := preload("res://scenes/runtime/AmbientTrafficLayer.gd")
+const ForegroundPropsLayerScript := preload("res://scenes/runtime/ForegroundPropsLayer.gd")
 const AlphaNetworkBridgeScript := preload("res://scenes/runtime/AlphaNetworkBridge.gd")
 const WebSocketTransportScript := preload("res://scenes/net/WebSocketTransport.gd")
 const ZoneClientSyncScript := preload("res://scenes/net/ZoneClientSync.gd")
@@ -74,6 +75,8 @@ var _camera_vertical_follow_cfg: Dictionary = {}
 var _interactive_water_cfg: Dictionary = {}
 var _ambient_traffic_cfg: Dictionary = {}
 var _ambient_traffic_layer: Node2D = null
+var _foreground_props_cfg: Dictionary = {}
+var _foreground_props_layer: Node2D = null
 var _water_enabled: bool = false
 var _water_min_x: float = 0.0
 var _water_max_x: float = 0.0
@@ -1823,7 +1826,7 @@ func _setup_world_portal_layer() -> void:
 	if _world_portal_layer == null or not is_instance_valid(_world_portal_layer):
 		_world_portal_layer = Node2D.new()
 		_world_portal_layer.name = "WorldTransitionPortals"
-		_world_portal_layer.z_index = 36
+		_world_portal_layer.z_index = 85
 		_world_portal_layer.draw.connect(_on_world_portal_layer_draw)
 		add_child(_world_portal_layer)
 	_world_portal_layer.visible = true
@@ -2054,9 +2057,11 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 	_foreground_flora = null
 	_teardown_interactive_water_layers()
 	_teardown_ambient_traffic_layer()
+	_teardown_foreground_props_layer()
 	_camera_vertical_follow_cfg.clear()
 	_interactive_water_cfg.clear()
 	_ambient_traffic_cfg.clear()
+	_foreground_props_cfg.clear()
 	_water_enabled = false
 	_pending_portal_notice_shown = false
 	_map_transition_cooldown_s = 0.45
@@ -2776,6 +2781,7 @@ func _load_extended_map_config() -> void:
 	_camera_vertical_follow_cfg = {}
 	_interactive_water_cfg = {}
 	_ambient_traffic_cfg = {}
+	_foreground_props_cfg = {}
 	_water_enabled = false
 
 	var map_cfg: Variant = stage_config.get("map", {})
@@ -2818,6 +2824,9 @@ func _load_extended_map_config() -> void:
 		var at_val: Variant = ext.get("ambient_traffic", {})
 		if at_val is Dictionary and bool((at_val as Dictionary).get("enabled", false)):
 			_ambient_traffic_cfg = at_val as Dictionary
+		var fp_val: Variant = ext.get("foreground_props", {})
+		if fp_val is Dictionary and bool((fp_val as Dictionary).get("enabled", false)):
+			_foreground_props_cfg = fp_val as Dictionary
 	if _extended_step_configs.is_empty():
 		_extended_step_configs = [
 			{"drop_x": STEP_ONE_X, "wall_x": STEP_ONE_WALL_X, "drop_y": STEP_ONE_DROP_Y},
@@ -2931,6 +2940,7 @@ func _update_background_cover() -> void:
 			_setup_foreground_trees()
 			_setup_interactive_water_layers()
 			_setup_ambient_traffic_layer()
+			_setup_foreground_props_layer()
 			_update_walkable_bounds()
 			_update_follow_camera()
 			queue_redraw()
@@ -3087,6 +3097,39 @@ func step_ambient_traffic(delta: float) -> void:
 func get_ambient_traffic_states() -> Array:
 	if _ambient_traffic_layer != null and is_instance_valid(_ambient_traffic_layer):
 		return _ambient_traffic_layer.call(&"get_active_vehicle_states") as Array
+	return []
+
+
+func _teardown_foreground_props_layer() -> void:
+	if _foreground_props_layer != null and is_instance_valid(_foreground_props_layer):
+		_foreground_props_layer.queue_free()
+	_foreground_props_layer = null
+
+
+func _setup_foreground_props_layer() -> void:
+	if _foreground_props_cfg.is_empty() or not bool(_foreground_props_cfg.get("enabled", false)):
+		_teardown_foreground_props_layer()
+		return
+	var atlas_res := str(_foreground_props_cfg.get("atlas_res_path", "")).strip_edges()
+	var tex := _load_texture_2d(atlas_res)
+	if tex == null:
+		_teardown_foreground_props_layer()
+		return
+	if _foreground_props_layer == null or not is_instance_valid(_foreground_props_layer):
+		_foreground_props_layer = ForegroundPropsLayerScript.new()
+		_foreground_props_layer.name = "ForegroundPropsLayer"
+		add_child(_foreground_props_layer)
+	_foreground_props_layer.call(&"configure", _foreground_props_cfg, tex)
+
+
+func step_foreground_props(delta: float) -> void:
+	if _foreground_props_layer != null and is_instance_valid(_foreground_props_layer):
+		_foreground_props_layer.call(&"step", delta)
+
+
+func get_foreground_props_states() -> Array:
+	if _foreground_props_layer != null and is_instance_valid(_foreground_props_layer):
+		return _foreground_props_layer.call(&"get_prop_states") as Array
 	return []
 
 
@@ -5120,6 +5163,7 @@ func _physics_process(delta: float) -> void:
 			_step_ground_dust(delta)
 			step_interactive_water(delta)
 			step_ambient_traffic(delta)
+			step_foreground_props(delta)
 			_update_parallax_scroll()
 			_update_hud()
 			queue_redraw()
@@ -5229,6 +5273,7 @@ func _physics_process(delta: float) -> void:
 	_step_ground_dust(delta)
 	step_interactive_water(delta)
 	step_ambient_traffic(delta)
+	step_foreground_props(delta)
 	_update_parallax_scroll()
 	_update_hud()
 	queue_redraw()

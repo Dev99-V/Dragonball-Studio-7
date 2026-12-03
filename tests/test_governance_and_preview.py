@@ -515,6 +515,59 @@ class GovernanceAndPreviewTests(unittest.TestCase):
             txt = gd_file.read_text(encoding="utf-8", errors="ignore")
             self.assertNotIn("DR7-BALANCE-SPEC", txt, f"Balance export UI must stay on Localhost Tab 3, not {gd_file}")
 
+    def test_godot_web_range_206_and_chunked_loader_contract(self) -> None:
+        import http.server
+        import re
+        import threading
+        import urllib.error
+        import urllib.request
+
+        pck_path = REPO_ROOT / "build" / "web" / "index.pck"
+        if not pck_path.is_file():
+            self.skipTest("build/web/index.pck not built in CI environment")
+
+        httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), preview_server.PreviewHandler)
+        port = httpd.server_address[1]
+        th = threading.Thread(target=httpd.serve_forever, daemon=True)
+        th.start()
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/godot-web-status", timeout=5) as r:
+                st = json.loads(r.read().decode("utf-8"))
+            pck_v = st.get("pck_version", "")
+            pck_url = f"http://127.0.0.1:{port}/godot-web/index.pck?v={pck_v}"
+            req_h = urllib.request.Request(pck_url, method="HEAD")
+            with urllib.request.urlopen(req_h, timeout=5) as rh:
+                self.assertEqual(rh.status, 200)
+                self.assertEqual(rh.headers.get("Accept-Ranges"), "bytes")
+                total = int(rh.headers.get("Content-Length", "0"))
+            self.assertEqual(total, pck_path.stat().st_size)
+
+            with pck_path.open("rb") as fh:
+                expected_head = fh.read(4096)
+            req_r = urllib.request.Request(pck_url, headers={"Range": "bytes=0-4095"})
+            with urllib.request.urlopen(req_r, timeout=5) as rr:
+                self.assertEqual(rr.status, 206)
+                self.assertEqual(rr.headers.get("Content-Range"), f"bytes 0-4095/{total}")
+                self.assertEqual(rr.read(), expected_head)
+
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                urllib.request.urlopen(
+                    urllib.request.Request(pck_url, headers={"Range": f"bytes={total + 10}-"}),
+                    timeout=5,
+                )
+            self.assertEqual(ctx.exception.code, 416)
+
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/godot-web/index.html?dev_sandbox=1&v={pck_v}", timeout=5) as rh_html:
+                html = rh_html.read().decode("utf-8")
+            self.assertIn("fetchPckChunked", html)
+            self.assertIn("Accept-Ranges", html)
+            self.assertNotIn("resp.clone()", html)
+            m = re.search(r"<head><script>(.*?)</script>", html, re.S)
+            self.assertIsNotNone(m)
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+
     def test_cloudflare_worker_do_parity_and_anticheat(self) -> None:
         import shutil
         node = shutil.which("node")

@@ -161,17 +161,13 @@ function startDeferredPreviewAssets() {
   if (state._previewAssetsStarted) return;
   state._previewAssetsStarted = true;
   const prio = Array.isArray(state._deferredPriorityUrls) ? state._deferredPriorityUrls : [];
-  const bg = Array.isArray(state._deferredBgUrls) ? state._deferredBgUrls : [];
-  (async () => {
-    if (prio.length) {
-      await Promise.allSettled(prio.map(u => loadImage(u).catch(() => null)));
+  // Load ONLY the active character + item atlases on Tab 1; unselected roster characters load lazily on click
+  // so 13 huge 4K PNGs NEVER steal Codespaces bandwidth from Godot Web index.pck!
+  if (prio.length) {
+    Promise.allSettled(prio.map(u => loadImage(u).catch(() => null))).then(() => {
       scheduleUiAssetRedraw(true);
-    }
-    for (let i = 0; i < bg.length; i += 2) {
-      await Promise.allSettled(bg.slice(i, i + 2).map(u => loadImage(u).catch(() => null)));
-    }
-    scheduleUiAssetRedraw(true);
-  })();
+    });
+  }
 }
 
 function activateTab(targetTabId) {
@@ -235,8 +231,6 @@ async function initApp() {
       ? new URLSearchParams(globalThis.location?.search || '') : null;
     const reqTab = reviewQuery?.get('tab');
     const priorityUrlSet = new Set();
-    const bgUrlSet = new Set();
-    if (state.mapWebPath) bgUrlSet.add(state.mapWebPath);
 
     state.itemsById = {};
     if (bRes.items?.by_id) {
@@ -247,11 +241,6 @@ async function initApp() {
     }
     for (const b of bRes.bundles) {
       state.bundlesById[b.id] = b;
-      for (const anim of Object.values(b.animations)) {
-        for (const f of anim.frames) {
-          if (f.atlas_url) bgUrlSet.add(f.atlas_url);
-        }
-      }
     }
 
     const firstChar = bRes.roster.characters.find(c => c.character_id === reviewQuery?.get('character'))
@@ -264,7 +253,6 @@ async function initApp() {
         }
       }
     }
-    for (const u of priorityUrlSet) bgUrlSet.delete(u);
 
     setupEventListeners();
     renderParityHeader();
@@ -276,7 +264,6 @@ async function initApp() {
 
     const deferForGodotArena = (state.activeTab === 'tab-arena' && godotStage.godotWebReady);
     state._deferredPriorityUrls = Array.from(priorityUrlSet);
-    state._deferredBgUrls = Array.from(bgUrlSet);
     state._previewAssetsStarted = false;
 
     if (!deferForGodotArena) {
@@ -317,16 +304,6 @@ async function initApp() {
     renderInspector();
     renderDragonBallItemInspector();
     requestAnimationFrame(mainLoop);
-
-    if (!deferForGodotArena) {
-      const remaining = state._deferredBgUrls;
-      (async () => {
-        for (let i = 0; i < remaining.length; i += 2) {
-          await Promise.allSettled(remaining.slice(i, i + 2).map(u => loadImage(u).catch(() => null)));
-        }
-        scheduleUiAssetRedraw(true);
-      })();
-    }
   } catch (err) {
     showRuntimeError('initApp', err);
   }

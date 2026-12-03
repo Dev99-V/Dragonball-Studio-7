@@ -1331,4 +1331,21 @@
   - Siết `true_water_seed` đúng sắc ngọc bích thật (`G >= R + 36, B >= R + 22, G >= 115, B >= 102`), flood-fill bờ khô `shore_dry` từ các biên khô quanh rào nước `water_barrier` dừng sát mép nước thật, khóa duy nhất **1 thành phần sông liên thông (`river_comp_count == 1`)** + feather hướng vào trong lòng sông `3.5px`, đồng thời cắt `water_ankle_rim.png` theo đúng `river_alpha` tại `wy=886..910`.
   - Bổ sung cổng assert `left_dry_boulder_redbox_max == 0.0` & `river_comp_count == 1` vào `build_teinan_slope_map.py`: kiểm chứng `big_boulder = 0`, `upper_shore_rock = 0`, `lower_shore_rock = 0`, giữ nguyên `grn_last12_active_pct = 99.33%` (`8,595 px`), `mist_loop_ratio = 0.738`, atlas gọn hơn (`9.73 MB → 8.78 MB`), duyệt ảnh OpenGL3 trước/sau và pass 100% `./loop.sh test` + `test_worker_do_parity.mjs`.
 
+### [LRN-172] Godot 4 `draw_texture_rect_region` Với `Rect2.size.x < 0` Dịch Ngang `+w` Khi Lật Prop Tiền Cảnh (`ForegroundPropsLayer.gd`) (2026-12-03)
+- **Triệu chứng phát hiện qua chụp ảnh OpenGL3 thật trên Demo Map `Trung Tâm Capsule` (`capsule_city_center`)**:
+  - Khi vẽ cột đèn tiền cảnh `flip_x = true` (kích thước `335×920 px`) bằng `draw_texture_rect_region(tex, Rect2(left_x + w, top_y, -w, h), region)`, Godot 4 lật UV ngang nhưng neo hình chữ nhật vẽ bắt đầu từ `rect.position.x` kéo về `+abs(size.x)` thay vì `[left_x .. left_x + w]`, làm toàn bộ cột đèn lật ngang bị dịch sang phải đúng `+335 px` (`Lamp #2` ở `wx=1995` trượt sát `Lamp #3` ở `wx=2425`).
+- **Cách khắc phục & Kiểm chứng (`exit 0`)**:
+  - Thay phép truyền `size.x = -w` trong `scenes/runtime/ForegroundPropsLayer.gd` bằng biến đổi ma trận tường minh: `draw_set_transform(Vector2(dr.end.x, dr.position.y), 0.0, Vector2(-1.0, 1.0))` → `draw_texture_rect_region(tex, Rect2(0.0, 0.0, dr.size.x, dr.size.y), reg, Color.WHITE, false)` → `draw_set_transform(Vector2.ZERO)`.
+  - Đồng thời nâng `_world_portal_layer.z_index` từ `36` lên `85` trong `scenes/ArenaSandbox.gd` để bảng header chuyển map kính mờ luôn nổi phía trên lớp prop/cột đèn tiền cảnh (`z = 80`) và dưới Shenron (`z = 95`). Đã chụp kiểm chứng 6 góc nhìn OpenGL3 thật (`Lamp #1..#4` lệch `0.00 px`, `← Thành phố Capsule` nổi rõ trên thân cột đèn `#1`, `↑ Đại hội võ thuật` đúng tâm đại lộ) và pass 100% `./loop.sh test`.
+
+### [LRN-173] Triệt Lỗi `Lỗi tải Godot Web: network error` & Tải Chậm Qua Proxy Codespaces Bằng HTTP Range `206` Song Song (`4×2 MiB`) + Tự Retry + Dừng Tải Ngầm 13 Atlas Tab 1 (2026-12-03)
+- **Nguyên nhân gốc đã chứng minh từ log `tools/preview/server.py` & kiểm tra `index.pck`**:
+  1. `server.py` trước đó gửi trọn `41.16 MiB` `index.pck` qua 1 request HTTP đơn với `socket.settimeout(45.0)` và không hỗ trợ `HTTP Range 206`; đồng thời script bọc `window.fetch` dùng `resp.clone()` tee luồng 41 MB không có retry → chỉ cần đường hầm Codespaces cắt kết nối/timeout giữa chừng ở tốc độ `<1 MB/s` là trình duyệt báo thẳng `Lỗi tải Godot Web: network error`.
+  2. `tools/preview/static/app.js` chạy vòng lặp tải ngầm toàn bộ 13 atlas PNG 4K (>30 MB) của Tab 1 ngay cả khi người dùng mở `/` rồi chuyển sang Tab 2 Sân Tập, ăn tranh băng thông trực tiếp với `index.pck`.
+  3. 4 ảnh tham chiếu tạm ở root (`2.jpg`, `image.png`, 2 ảnh `background_dragon_ball_z_*.jpg`) chưa bị loại khỏi `exclude_filter` trong `export_presets.cfg`, làm phình thêm `+2.9 MiB` vào `index.pck`.
+- **Cách khắc phục & Kiểm chứng (`exit 0`)**:
+  - Thêm hỗ trợ chuẩn RFC 7233 `Accept-Ranges: bytes`, `206 Partial Content`, `416` và tăng `settimeout(180.0)` trong `tools/preview/server.py`; nâng cấp loader trong `/godot-web/index.html` tải `index.pck` theo mảnh `2 MiB` × `4` luồng song song kèm tự retry `5` lần từng mảnh, xác minh độ dài từng chunk, hiển thị tiến độ `%` thật và lưu gọn `CacheStorage` không dùng `resp.clone()` teeing (và retry `4` lần cho `index.wasm` gzip `9.8 MB`).
+  - Xóa vòng lặp tải ngầm `bgUrlSet` (13 atlas không chọn) trong `tools/preview/static/app.js` để Tab 1 chỉ tải nhân vật đang xem và lazy-load nhân vật khác khi bấm.
+  - Loại 4 ảnh tham chiếu gốc khỏi `exclude_filter` của cả 4 preset trong `export_presets.cfg` (`index.pck` giảm `41.16 → 38.3 MiB`), re-export Web, khởi động lại `localhost:8080`, kiểm chứng `HEAD`/`Range 206`/`416` thực tế & pass 100% `./loop.sh test`.
+
 <!-- LERNING_ENTRIES_END -->

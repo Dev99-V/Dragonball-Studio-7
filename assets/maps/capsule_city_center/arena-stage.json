@@ -1,0 +1,388 @@
+{
+  "schema_version": "dr7.arena_stage.v1",
+  "stage_id": "capsule_city_center",
+  "display_name": "Trung tâm phía tây",
+  "monsters_enabled": false,
+  "peaceful_zone": true,
+  "has_transition_header": true,
+  "transitions": {
+    "left": {
+      "target_map_id": "capsule_city",
+      "target_display_name": "Trung tâm thành phố Capsule",
+      "portal_width_px": 26.0,
+      "portal_height_px": 208.0,
+      "header_elev_px": 315.0,
+      "spawn_x": 6820.0,
+      "facing_left": true
+    },
+    "right": {
+      "target_map_id": "",
+      "target_display_name": "Bãi sau thành phố",
+      "pending_next_map": true,
+      "pending_notice": "◆ Khu vực Bãi sau thành phố sắp mở!",
+      "portal_width_px": 26.0,
+      "portal_height_px": 208.0,
+      "header_elev_px": 315.0,
+      "spawn_x": -120.0,
+      "facing_left": false
+    },
+    "entrances": [
+      {
+        "id": "budokai_arena_entrance",
+        "world_x": 2870.0,
+        "header_world_x": 2870.0,
+        "header_elev_px": 264.0,
+        "arrow_dir": "up",
+        "portal_width_px": 240.0,
+        "portal_height_px": 150.0,
+        "target_map_id": "",
+        "target_display_name": "Đại hội võ thuật",
+        "pending_next_map": true,
+        "pending_notice": "◆ Lối vào Đại hội võ thuật sắp mở!",
+        "spawn_x": 0.0,
+        "facing_left": false
+      }
+    ]
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "aspect_ratio": "16:9",
+    "orientation": "landscape",
+    "stretch_mode": "canvas_items",
+    "stretch_aspect": "expand",
+    "stretch_scale_mode": "fractional",
+    "pixel_perfect_toggle_supported": true,
+    "pixel_perfect_min_height_px": 1080,
+    "renderer": "gl_compatibility",
+    "device_profiles_path": "assets/maps/rocky_plateau/device-profiles.json",
+    "handheld_orientation_code": 0,
+    "ppu_reference": 64,
+    "tile_px": 32
+  },
+  "map": {
+    "background_path": "assets/maps/capsule_city_center/capsule-city-center-bg.jpg",
+    "background_res_path": "res://assets/maps/capsule_city_center/capsule-city-center-bg.jpg",
+    "background_web_path": "/assets/maps/capsule_city_center/capsule-city-center-bg.jpg",
+    "source_size_px": [
+      1920,
+      1080
+    ],
+    "sha256": "abfa59908f493382cd9e44f44e80799c7a8a812daf050b14ea89e80f14b74ec4",
+    "render_rect_px": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fit_mode": "cover_16_9",
+    "extended_map": {
+      "approved_by_owner": true,
+      "demo_status": "approved_official",
+      "background_path": "assets/maps/capsule_city_center/capsule-city-center-extended.png",
+      "background_res_path": "res://assets/maps/capsule_city_center/capsule-city-center-extended.png",
+      "background_web_path": "/assets/maps/capsule_city_center/capsule-city-center-extended.png",
+      "sha256": "3e3aac9739eae90f8cde7caf0e21d6432c6c0744538e04c193ec0058dd2193a0",
+      "image_size_px": [
+        4800,
+        1350
+      ],
+      "world_bounds": {
+        "left_x": -240,
+        "right_x": 4560,
+        "top_y": -210,
+        "bottom_y": 1140
+      },
+      "camera_vertical_follow": {
+        "enabled": true,
+        "player_y_offset_px": -338.0,
+        "min_cam_y": 480.0,
+        "max_cam_y": 595.0,
+        "sky_follow_ratio": 0.65,
+        "smooth_omega": 15.0
+      },
+      "steps": [],
+      "interactive_water": {
+        "enabled": false
+      },
+      "ambient_traffic": {
+        "enabled": true,
+        "atlas_path": "assets/maps/capsule_city_center/fx/flying_cars_atlas.png",
+        "atlas_res_path": "res://assets/maps/capsule_city_center/fx/flying_cars_atlas.png",
+        "atlas_web_path": "/assets/maps/capsule_city_center/fx/flying_cars_atlas.png",
+        "sha256": "c5aa4bcc5ed671b202afe0891fb1bb43e0a09b1441e391914bdd0c1f30357044",
+        "atlas_size_px": [
+          256,
+          64
+        ],
+        "alpha_hardness_pct": 100.0,
+        "texture_filter": "nearest",
+        "z_index": -25,
+        "sprites": {
+          "car_yellow_large": [
+            6,
+            19,
+            39,
+            25
+          ],
+          "car_orange_red": [
+            53,
+            23,
+            31,
+            17
+          ],
+          "car_white_saucer": [
+            92,
+            25,
+            22,
+            13
+          ],
+          "car_orange_sleek": [
+            122,
+            25,
+            27,
+            14
+          ]
+        },
+        "lanes": [
+          {
+            "id": "lane_yellow_p1_high",
+            "sprite_id": "car_yellow_large",
+            "start_pos": [
+              2380.0,
+              52.0
+            ],
+            "end_pos": [
+              -180.0,
+              26.0
+            ],
+            "duration_s": 21.0,
+            "phase": 0.38,
+            "scale": 2.25,
+            "flip_x": false,
+            "bob_amp_px": 4.2,
+            "bob_freq_hz": 0.55,
+            "fade_frac": 0.14,
+            "max_alpha": 1.0
+          },
+          {
+            "id": "lane_orange_p1_mid",
+            "sprite_id": "car_orange_red",
+            "start_pos": [
+              -140.0,
+              128.0
+            ],
+            "end_pos": [
+              2580.0,
+              96.0
+            ],
+            "duration_s": 23.0,
+            "phase": 0.45,
+            "scale": 2.05,
+            "flip_x": true,
+            "bob_amp_px": 3.4,
+            "bob_freq_hz": 0.65,
+            "fade_frac": 0.14,
+            "max_alpha": 0.98
+          },
+          {
+            "id": "lane_white_center_cruise",
+            "sprite_id": "car_white_saucer",
+            "start_pos": [
+              3120.0,
+              174.0
+            ],
+            "end_pos": [
+              420.0,
+              146.0
+            ],
+            "duration_s": 27.0,
+            "phase": 0.52,
+            "scale": 1.95,
+            "flip_x": false,
+            "bob_amp_px": 2.6,
+            "bob_freq_hz": 0.72,
+            "fade_frac": 0.16,
+            "max_alpha": 0.94
+          },
+          {
+            "id": "lane_orange2_p1_lower",
+            "sprite_id": "car_orange_sleek",
+            "start_pos": [
+              520.0,
+              212.0
+            ],
+            "end_pos": [
+              2660.0,
+              184.0
+            ],
+            "duration_s": 25.0,
+            "phase": 0.36,
+            "scale": 1.9,
+            "flip_x": true,
+            "bob_amp_px": 2.8,
+            "bob_freq_hz": 0.68,
+            "fade_frac": 0.15,
+            "max_alpha": 0.94
+          },
+          {
+            "id": "lane_yellow_p2_arena",
+            "sprite_id": "car_yellow_large",
+            "start_pos": [
+              1920.0,
+              48.0
+            ],
+            "end_pos": [
+              4500.0,
+              24.0
+            ],
+            "duration_s": 22.0,
+            "phase": 0.28,
+            "scale": 2.05,
+            "flip_x": true,
+            "bob_amp_px": 4.0,
+            "bob_freq_hz": 0.58,
+            "fade_frac": 0.14,
+            "max_alpha": 0.98
+          },
+          {
+            "id": "lane_white_p2_high",
+            "sprite_id": "car_white_saucer",
+            "start_pos": [
+              4480.0,
+              22.0
+            ],
+            "end_pos": [
+              2120.0,
+              50.0
+            ],
+            "duration_s": 26.0,
+            "phase": 0.46,
+            "scale": 1.85,
+            "flip_x": false,
+            "bob_amp_px": 2.4,
+            "bob_freq_hz": 0.76,
+            "fade_frac": 0.16,
+            "max_alpha": 0.92
+          },
+          {
+            "id": "lane_orange_p2_right",
+            "sprite_id": "car_orange_red",
+            "start_pos": [
+              4520.0,
+              96.0
+            ],
+            "end_pos": [
+              2420.0,
+              70.0
+            ],
+            "duration_s": 20.0,
+            "phase": 0.22,
+            "scale": 1.95,
+            "flip_x": false,
+            "bob_amp_px": 3.2,
+            "bob_freq_hz": 0.64,
+            "fade_frac": 0.15,
+            "max_alpha": 0.96
+          }
+        ]
+      },
+      "foreground_props": {
+        "enabled": false,
+        "placements": []
+      },
+      "foreground_trees": {
+        "path": "",
+        "res_path": "",
+        "web_path": "",
+        "z_index": -15,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "placements": [],
+        "auxiliary_props": {
+          "path": "",
+          "res_path": "",
+          "web_path": "",
+          "z_index": -19,
+          "placements": []
+        }
+      }
+    }
+  },
+  "gameplay": {
+    "ground_y": 889.0,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 889.0
+      },
+      {
+        "x": 4560.0,
+        "y": 889.0
+      }
+    ],
+    "walkable_bounds_x": [
+      -216,
+      4536
+    ],
+    "player_spawn_x": -120,
+    "player_spawn_facing_left_x": 4440,
+    "dummy_spawn_x": 640,
+    "character_scale_default": 2,
+    "character_scale_options": [
+      1,
+      2,
+      3
+    ],
+    "character_scale_min": 0.5,
+    "character_scale_max": 3.0,
+    "character_scale_step": 0.05,
+    "character_scale_presets": [
+      1,
+      1.25,
+      1.5,
+      1.75,
+      2,
+      2.5,
+      3
+    ],
+    "texture_filter": "nearest",
+    "screen_shake_enabled": false,
+    "ground_shadow_ellipse_enabled": false,
+    "burrow_dust_scale_default": 2.65,
+    "burrow_dust_scale_options": [
+      1,
+      1.5,
+      2.25,
+      2.65
+    ],
+    "flight": {
+      "min_y": -140,
+      "max_y": 889,
+      "default_y": 420,
+      "screen_middle_y": 460,
+      "middle_offset_px": -260,
+      "vertical_speed_px_per_s": 240
+    },
+    "jump_velocity_px_per_s": -780,
+    "gravity_px_per_s2": 2000,
+    "utility_ai": {
+      "enabled_by_default": false,
+      "distance_metric": "body_edge_2d",
+      "close_edge_px": 50,
+      "mid_max_edge_px": 200,
+      "heavy_max_edge_px": 200,
+      "attack_cooldown_s": 1.0,
+      "light_hits_before_heavy": 2,
+      "zone_width_max_px": 500,
+      "zone_width_default_px": 480,
+      "monster_count_per_map": [
+        0,
+        0
+      ],
+      "monster_spacing_max_px": 500
+    }
+  }
+}

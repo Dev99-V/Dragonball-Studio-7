@@ -167,7 +167,7 @@ static func get_header_world_rect(arena: Node2D, side: String, spec: Dictionary)
 	var is_branch := side.begins_with("entrance:")
 	var th := float(spec.get("header_height_px", BRANCH_HEADER_HEIGHT_PX if is_branch else EDGE_HEADER_HEIGHT_PX))
 	var min_w := 290.0 if is_branch else 248.0
-	var max_w := 372.0 if is_branch else 348.0
+	var max_w := 424.0 if is_branch else 420.0
 	var tw := float(spec.get("header_width_px", clampf(float(badge_txt.length()) * 11.8 + 96.0, min_w, max_w)))
 	var bx := 0.0
 	var gy := 0.0

@@ -685,7 +685,7 @@ def main() -> None:
     stage_doc = {
         "schema_version": "dr7.arena_stage.v1",
         "stage_id": "capsule_city",
-        "display_name": "Thành phố Capsule",
+        "display_name": "Trung tâm thành phố Capsule",
         "monsters_enabled": False,
         "peaceful_zone": True,
         "has_transition_header": True,
@@ -702,10 +702,8 @@ def main() -> None:
                 "facing_left": True,
             },
             "right": {
-                "target_map_id": "",
-                "target_display_name": "Trung Tâm Capsule",
-                "pending_next_map": True,
-                "pending_notice": "◆ Trung Tâm Capsule sắp mở!",
+                "target_map_id": "capsule_city_center",
+                "target_display_name": "Trung tâm phía tây",
                 "portal_width_px": 26.0,
                 "portal_height_px": 208.0,
                 "header_elev_px": 315.0,
@@ -842,7 +840,7 @@ def main() -> None:
     terrain_doc = {
         "schema_version": "dr7.terrain.v1",
         "map_id": "capsule_city",
-        "display_name": "Thành phố Capsule",
+        "display_name": "Trung tâm thành phố Capsule",
         "backdrop": {
             "mode": "original_jpg",
             "path": bg_jpg_path.relative_to(ROOT).as_posix(),

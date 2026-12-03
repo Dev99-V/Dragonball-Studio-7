@@ -1,0 +1,81 @@
+{
+  "schema_version": "dr7.terrain.v1",
+  "map_id": "capsule_city_center",
+  "display_name": "Trung tâm phía tây",
+  "backdrop": {
+    "mode": "original_jpg",
+    "path": "assets/maps/capsule_city_center/capsule-city-center-bg.jpg",
+    "res_path": "res://assets/maps/capsule_city_center/capsule-city-center-bg.jpg",
+    "web_path": "/assets/maps/capsule_city_center/capsule-city-center-bg.jpg",
+    "sha256": "abfa59908f493382cd9e44f44e80799c7a8a812daf050b14ea89e80f14b74ec4"
+  },
+  "tileset": {
+    "path": "assets/maps/capsule_city_center/tiles/ground_tileset.png",
+    "res_path": "res://assets/maps/capsule_city_center/tiles/ground_tileset.png",
+    "web_path": "/assets/maps/capsule_city_center/tiles/ground_tileset.png",
+    "sha256": "c8291f4d4a3e08a67bed10d293f83f4ff8c87858f0d301f4889b83d6e2dc0a3d",
+    "tile_px": 32,
+    "columns": 30,
+    "rows": 4,
+    "image_size_px": [
+      960,
+      128
+    ],
+    "alpha_hardness_pct": 100.0
+  },
+  "ground": {
+    "surface_y": 889.0,
+    "surface_top_y": 873.0,
+    "render_scale": 2.0,
+    "solid": true,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 889.0
+      },
+      {
+        "x": 4560.0,
+        "y": 889.0
+      }
+    ]
+  },
+  "platforms": [],
+  "dust_fx": {
+    "path": "assets/maps/capsule_city_center/fx/ground_dust.png",
+    "res_path": "res://assets/maps/capsule_city_center/fx/ground_dust.png",
+    "web_path": "/assets/maps/capsule_city_center/fx/ground_dust.png",
+    "sha256": "d337f4ba20b9f0c700728208db538316c5577c19f52afe37f9c55087034b0067",
+    "frame_size_1x_px": [
+      32,
+      20
+    ],
+    "frame_count": 6,
+    "tick_hz": 60,
+    "ticks_per_frame": 3,
+    "scale": 2.0,
+    "anchor_1x_px": [
+      16,
+      17
+    ]
+  },
+  "interactive_water": {
+    "enabled": false
+  },
+  "contact_shadow": {
+    "enabled": true,
+    "max_height_px": 320,
+    "min_half_w_px": 18,
+    "outer_rgba": [
+      22,
+      24,
+      30,
+      58
+    ],
+    "inner_rgba": [
+      14,
+      16,
+      22,
+      82
+    ]
+  }
+}
