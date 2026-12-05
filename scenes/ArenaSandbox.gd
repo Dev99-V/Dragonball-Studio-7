@@ -55,6 +55,7 @@ const CameraFollowControllerScript := preload("res://scenes/runtime/CameraFollow
 const MapPortalControllerScript := preload("res://scenes/runtime/MapPortalController.gd")
 const AmbientTrafficLayerScript := preload("res://scenes/runtime/AmbientTrafficLayer.gd")
 const AmbientCrowdLayerScript := preload("res://scenes/runtime/AmbientCrowdLayer.gd")
+const AmbientSmokeLayerScript := preload("res://scenes/runtime/AmbientSmokeLayer.gd")
 const BudokaiVipBoothLayerScript := preload("res://scenes/runtime/BudokaiVipBoothLayer.gd")
 const BudokaiTournamentControllerScript := preload("res://scenes/runtime/BudokaiTournamentController.gd")
 const ForegroundPropsLayerScript := preload("res://scenes/runtime/ForegroundPropsLayer.gd")
@@ -84,6 +85,8 @@ var _ambient_traffic_cfg: Dictionary = {}
 var _ambient_traffic_layer: Node2D = null
 var _ambient_crowd_cfg: Dictionary = {}
 var _ambient_crowd_layer: Node2D = null
+var _ambient_smoke_cfg: Dictionary = {}
+var _ambient_smoke_layer: Node2D = null
 var _vip_booth_cfg: Dictionary = {}
 var _vip_booth_layer: Node2D = null
 var budokai_tournament = null
@@ -2357,12 +2360,14 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 	_teardown_interactive_water_layers()
 	_teardown_ambient_traffic_layer()
 	_teardown_ambient_crowd_layer()
+	_teardown_ambient_smoke_layer()
 	_teardown_vip_booth_layer()
 	_teardown_foreground_props_layer()
 	_camera_vertical_follow_cfg.clear()
 	_interactive_water_cfg.clear()
 	_ambient_traffic_cfg.clear()
 	_ambient_crowd_cfg.clear()
+	_ambient_smoke_cfg.clear()
 	_vip_booth_cfg.clear()
 	_foreground_props_cfg.clear()
 	_water_enabled = false
@@ -3092,6 +3097,7 @@ func _load_extended_map_config() -> void:
 	_interactive_water_cfg = {}
 	_ambient_traffic_cfg = {}
 	_ambient_crowd_cfg = {}
+	_ambient_smoke_cfg = {}
 	_foreground_props_cfg = {}
 	_water_enabled = false
 
@@ -3138,6 +3144,9 @@ func _load_extended_map_config() -> void:
 		var ac_ext_val: Variant = ext.get("ambient_crowd", {})
 		if ac_ext_val is Dictionary and bool((ac_ext_val as Dictionary).get("enabled", false)):
 			_ambient_crowd_cfg = ac_ext_val as Dictionary
+		var as_ext_val: Variant = ext.get("ambient_smoke", {})
+		if as_ext_val is Dictionary and bool((as_ext_val as Dictionary).get("enabled", false)):
+			_ambient_smoke_cfg = as_ext_val as Dictionary
 		var fp_val: Variant = ext.get("foreground_props", {})
 		if fp_val is Dictionary and bool((fp_val as Dictionary).get("enabled", false)):
 			_foreground_props_cfg = fp_val as Dictionary
@@ -3260,6 +3269,7 @@ func _update_background_cover() -> void:
 			_setup_interactive_water_layers()
 			_setup_ambient_traffic_layer()
 			_setup_ambient_crowd_layer()
+			_setup_ambient_smoke_layer()
 			_setup_vip_booth_layer()
 			_setup_foreground_props_layer()
 			_update_walkable_bounds()
@@ -3452,6 +3462,39 @@ func get_ambient_crowd_states() -> Dictionary:
 	if _ambient_crowd_layer != null and is_instance_valid(_ambient_crowd_layer):
 		return _ambient_crowd_layer.call(&"get_active_crowd_states") as Dictionary
 	return {}
+
+
+func _teardown_ambient_smoke_layer() -> void:
+	if _ambient_smoke_layer != null and is_instance_valid(_ambient_smoke_layer):
+		_ambient_smoke_layer.queue_free()
+	_ambient_smoke_layer = null
+
+
+func _setup_ambient_smoke_layer() -> void:
+	if _ambient_smoke_cfg.is_empty() or not bool(_ambient_smoke_cfg.get("enabled", false)):
+		_teardown_ambient_smoke_layer()
+		return
+	var atlas_res := str(_ambient_smoke_cfg.get("atlas_res_path", "")).strip_edges()
+	var tex := _load_texture_2d(atlas_res)
+	if tex == null:
+		_teardown_ambient_smoke_layer()
+		return
+	if _ambient_smoke_layer == null or not is_instance_valid(_ambient_smoke_layer):
+		_ambient_smoke_layer = AmbientSmokeLayerScript.new()
+		_ambient_smoke_layer.name = "AmbientSmokeLayer"
+		add_child(_ambient_smoke_layer)
+	_ambient_smoke_layer.call(&"configure", _ambient_smoke_cfg, tex)
+
+
+func step_ambient_smoke(delta: float) -> void:
+	if _ambient_smoke_layer != null and is_instance_valid(_ambient_smoke_layer):
+		_ambient_smoke_layer.call(&"step", delta)
+
+
+func get_ambient_smoke_states() -> Array:
+	if _ambient_smoke_layer != null and is_instance_valid(_ambient_smoke_layer):
+		return _ambient_smoke_layer.call(&"get_active_plume_states") as Array
+	return []
 
 
 func _teardown_vip_booth_layer() -> void:
@@ -5602,6 +5645,7 @@ func _physics_process(delta: float) -> void:
 			step_interactive_water(delta)
 			step_ambient_traffic(delta)
 			step_ambient_crowd(delta)
+			step_ambient_smoke(delta)
 			step_foreground_props(delta)
 			_update_parallax_scroll()
 			_update_hud()
@@ -5713,6 +5757,7 @@ func _physics_process(delta: float) -> void:
 	step_interactive_water(delta)
 	step_ambient_traffic(delta)
 	step_ambient_crowd(delta)
+	step_ambient_smoke(delta)
 	step_budokai_tournament(delta)
 	step_foreground_props(delta)
 	_update_parallax_scroll()

@@ -953,11 +953,65 @@ func _initialize() -> void:
 	arena.call(&"step_player_movement", 1.0 / 60.0, 0, -1, true, false, false, Vector2(0.0, -1.0))
 	await process_frame
 	var ccc_ent_jump_safe: bool = str(arena.get("current_map_id")) == "capsule_city_center"
+	# 9.14c-alley: Right edge of Trung tâm phía tây transitions LIVE 2-way into Sau lưng thành phố (`city_back_alley` v2: 3600x1350 with +1200px left bright->dark transition, combat map 0 monsters, 14 animated sewer smoke plumes, mid-map `west_junkyard_gate` @wx=3115 arrow_up click-only -> pending `Bãi rác phía tây`, NO right-wall portal)!
 	p_ccc.position = Vector2(float(arena.get("walkable_max_x")), 889.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
 	arena.set("_wish_notice_timer_s", 0.0)
 	arena.set("_pending_portal_notice_shown", false)
 	arena.call(&"step_player_movement", 0.05, 1)
-	var ccc_right_pending_ok: bool = str(arena.get("current_map_id")) == "capsule_city_center" and float(arena.get("_wish_notice_timer_s")) > 0.0
+	await process_frame
+	var p_alley: Node2D = arena.player_node
+	var alley_w: float = float(arena.get("_map_right_x")) - float(arena.get("_map_left_x"))
+	var alley_h: float = float(arena.get("_map_bottom_y")) - float(arena.get("_map_top_y"))
+	var alley_cfg: Dictionary = arena.get("stage_config") as Dictionary
+	var alley_name_ok: bool = str(alley_cfg.get("display_name", "")) == "Sau lưng thành phố"
+	var alley_approved: bool = bool(((alley_cfg.get("map", {}) as Dictionary).get("extended_map", {}) as Dictionary).get("approved_by_owner", false))
+	var alley_flat_ok: bool = true
+	for ax in [-200.0, 200.0, 1000.0, 1800.0, 2600.0, 3115.0, 3300.0]:
+		if absf(float(arena.call(&"_ground_y_at", ax)) - 889.0) > 0.2:
+			alley_flat_ok = false
+	var alley_combat_ok: bool = (not bool(arena.call(&"is_peaceful_zone_active"))) and (fm.get("slots") as Array).size() == 0
+	var alley_enter_ok: bool = str(arena.get("current_map_id")) == "city_back_alley" and alley_name_ok and alley_approved and absf(alley_w - 3600.0) < 0.5 and absf(alley_h - 1350.0) < 0.5 and absf(p_alley.position.x - (-120.0)) < 2.0 and absf(p_alley.position.y - 889.0) < 2.0 and alley_flat_ok and alley_combat_ok
+	# Verify animated rising sewer smoke FX (14 plumes moving upward over 1.2s)
+	var alley_sm0: Array = arena.call(&"get_ambient_smoke_states")
+	arena.call(&"step_ambient_smoke", 1.2)
+	var alley_sm1: Array = arena.call(&"get_ambient_smoke_states")
+	var alley_smoke_ok: bool = alley_sm0.size() == 14 and alley_sm1.size() == 14 and (alley_sm0[0]["pos"] as Vector2).distance_to(alley_sm1[0]["pos"] as Vector2) > 15.0
+	# Verify NO right-wall transition; instead mid-map `west_junkyard_gate` @wx=3115 (<=20px reveal, click-only, ignores horiz/jump/UP, triggers pending Bãi rác phía tây)!
+	var alley_trans: Dictionary = alley_cfg.get("transitions", {}) as Dictionary
+	var alley_no_right_wall: bool = alley_trans.get("right", null) == null
+	var alley_ents: Array = alley_trans.get("entrances", [])
+	var alley_gate_spec: Dictionary = alley_ents[0] if alley_ents.size() >= 1 else {}
+	var alley_gate_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "entrance:west_junkyard_gate", alley_gate_spec)
+	var alley_gate_centered: bool = str(alley_gate_spec.get("id", "")) == "west_junkyard_gate" and str(alley_gate_spec.get("target_display_name", "")) == "Bãi rác phía tây" and absf(alley_gate_hdr.get_center().x - 3115.0) < 0.5
+	# Far from gate: header hidden & click blocked
+	p_alley.position = Vector2(1200.0, 889.0)
+	arena.call(&"_update_map_transition_header")
+	var alley_far_hidden: bool = (arena.call(&"get_visible_portal_header_sides") as Array).is_empty() and (not bool(arena.call(&"try_click_portal_header_at_world_pos", alley_gate_hdr.get_center())))
+	# Standing at gate @wx=3115: walking/jumping does NOT auto-trigger; clicking visible header shows pending notice!
+	p_alley.position = Vector2(3115.0, 889.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.set("_wish_notice_timer_s", 0.0)
+	arena.set("_pending_portal_notice_shown", false)
+	arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	arena.call(&"step_player_movement", 1.0 / 60.0, 0, -1, true, false, false, Vector2(0.0, -1.0))
+	await process_frame
+	var alley_gate_touch_safe: bool = str(arena.get("current_map_id")) == "city_back_alley" and float(arena.get("_wish_notice_timer_s")) <= 0.0
+	p_alley.position = Vector2(3115.0, 889.0)
+	arena.call(&"_update_map_transition_header")
+	var alley_gate_vis: Array = arena.call(&"get_visible_portal_header_sides")
+	var alley_gate_click_ok: bool = alley_gate_vis.size() == 1 and str(alley_gate_vis[0]) == "entrance:west_junkyard_gate" and bool(arena.call(&"try_click_portal_header_at_world_pos", alley_gate_hdr.get_center())) and float(arena.get("_wish_notice_timer_s")) > 0.0
+	var alley_right_gate_ok: bool = alley_no_right_wall and alley_gate_centered and alley_far_hidden and alley_gate_touch_safe and alley_gate_click_ok
+	# Left edge of Sau lưng thành phố returns LIVE to Trung tâm phía tây @x=4440 facing left & tears down AmbientSmokeLayer!
+	p_alley.position = Vector2(float(arena.get("walkable_min_x")), 889.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"step_player_movement", 0.05, -1)
+	await process_frame
+	p_ccc = arena.player_node
+	var alley_smoke_torn_down: bool = (arena.call(&"get_ambient_smoke_states") as Array).is_empty()
+	var alley_return_ok: bool = str(arena.get("current_map_id")) == "capsule_city_center" and absf(p_ccc.position.x - 4440.0) < 2.0 and absf(p_ccc.position.y - 889.0) < 2.0 and alley_smoke_torn_down
+	_check(alley_enter_ok and alley_smoke_ok and alley_right_gate_ok and alley_return_ok, "9.14d: Sau lưng thành phố v2 (3600x1350 bright->dark left ext, combat map 0 monsters, 14 animated sewer smoke plumes=%s, mid-map click-only gate Bãi rác phía tây @wx=3115=%s, clean return & teardown=%s)" % [str(alley_smoke_ok), str(alley_right_gate_ok), str(alley_return_ok)])
+	var ccc_right_pending_ok: bool = alley_enter_ok and alley_return_ok
 	p_ccc.position = Vector2(2870.0, 889.0)
 	arena.set("_map_transition_cooldown_s", 0.0)
 	arena.call(&"_update_map_transition_header")

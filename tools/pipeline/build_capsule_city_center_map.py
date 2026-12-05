@@ -381,10 +381,8 @@ def main() -> None:
                 "facing_left": True,
             },
             "right": {
-                "target_map_id": "",
-                "target_display_name": "Bãi sau thành phố",
-                "pending_next_map": True,
-                "pending_notice": "◆ Khu vực Bãi sau thành phố sắp mở!",
+                "target_map_id": "city_back_alley",
+                "target_display_name": "Sau lưng thành phố",
                 "portal_width_px": 26.0,
                 "portal_height_px": 208.0,
                 "header_elev_px": 315.0,

@@ -1,0 +1,81 @@
+{
+  "schema_version": "dr7.terrain.v1",
+  "map_id": "city_back_alley",
+  "display_name": "Sau lưng thành phố",
+  "backdrop": {
+    "mode": "original_jpg",
+    "path": "assets/maps/city_back_alley/city-back-alley-bg.jpg",
+    "res_path": "res://assets/maps/city_back_alley/city-back-alley-bg.jpg",
+    "web_path": "/assets/maps/city_back_alley/city-back-alley-bg.jpg",
+    "sha256": "887136edbc5aa7b8f23aa2143e6d7006136d914f461573782fe2150e10e6f224"
+  },
+  "tileset": {
+    "path": "assets/maps/city_back_alley/tiles/ground_tileset.png",
+    "res_path": "res://assets/maps/city_back_alley/tiles/ground_tileset.png",
+    "web_path": "/assets/maps/city_back_alley/tiles/ground_tileset.png",
+    "sha256": "075dde56d6955b4c812d3b35702da8afa032db2fec13ebdaf4a7c9b2fd89d990",
+    "tile_px": 32,
+    "columns": 30,
+    "rows": 4,
+    "image_size_px": [
+      960,
+      128
+    ],
+    "alpha_hardness_pct": 100.0
+  },
+  "ground": {
+    "surface_y": 889.0,
+    "surface_top_y": 873.0,
+    "render_scale": 2.0,
+    "solid": true,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 889.0
+      },
+      {
+        "x": 3360.0,
+        "y": 889.0
+      }
+    ]
+  },
+  "platforms": [],
+  "dust_fx": {
+    "path": "assets/maps/city_back_alley/fx/ground_dust.png",
+    "res_path": "res://assets/maps/city_back_alley/fx/ground_dust.png",
+    "web_path": "/assets/maps/city_back_alley/fx/ground_dust.png",
+    "sha256": "a7688fd31e55dc700bd844c158d76ee999261bf06a117d2628ed06c098e55454",
+    "frame_size_1x_px": [
+      32,
+      20
+    ],
+    "frame_count": 6,
+    "tick_hz": 60,
+    "ticks_per_frame": 3,
+    "scale": 2.0,
+    "anchor_1x_px": [
+      16,
+      17
+    ]
+  },
+  "interactive_water": {
+    "enabled": false
+  },
+  "contact_shadow": {
+    "enabled": true,
+    "max_height_px": 320,
+    "min_half_w_px": 18,
+    "outer_rgba": [
+      10,
+      12,
+      20,
+      82
+    ],
+    "inner_rgba": [
+      6,
+      8,
+      14,
+      118
+    ]
+  }
+}

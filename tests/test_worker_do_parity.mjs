@@ -171,6 +171,17 @@ assert.equal(pTapCenter.pk_tan_sat, false, "capsule_city_center must keep pk_tan
 await room._handleMessage(wsTap, JSON.stringify({ op: "set_pk_mode", pk_tan_sat: true }));
 assert.equal(pTapCenter.pk_tan_sat, false, "set_pk_mode(true) MUST be rejected in peaceful capsule_city_center");
 
+// 2j2. Combat Map Demo (city_back_alley — Sau lưng thành phố, 1/2 width of West Center): 0 monsters, spawn (-120, 889), ALLOWS PK toggle!
+await room._handleMessage(wsTap, JSON.stringify({ op: "join_zone", map_id: "city_back_alley", zone_id: 0 }));
+const zAlley = room.zones.get("city_back_alley:0");
+assert.ok(zAlley, "city_back_alley:0 zone must exist");
+assert.equal(zAlley.monsters.size, 0, "city_back_alley demo must have 0 monsters");
+const pTapAlley = zAlley.players.get("u-tapion");
+assert.equal(pTapAlley.x, -120, "city_back_alley default spawn_x must be -120");
+assert.equal(pTapAlley.y, 889, "city_back_alley default spawn_y must be 889");
+await room._handleMessage(wsTap, JSON.stringify({ op: "set_pk_mode", pk_tan_sat: true }));
+assert.equal(pTapAlley.pk_tan_sat, true, "city_back_alley is a combat map and MUST allow set_pk_mode(true)");
+
 // 2k. Peaceful Zone (budokai_lobby): 0 monsters, center spawn (1192, 968), blocks PK toggle!
 await room._handleMessage(wsTap, JSON.stringify({ op: "join_zone", map_id: "budokai_lobby", zone_id: 0 }));
 const zLobby = room.zones.get("budokai_lobby:0");
@@ -227,6 +238,7 @@ assert.equal(room.zones.has("budokai_arena:0"), false, "Empty budokai_arena:0 MU
 assert.equal(room.zones.has("city_outskirts:0"), false, "Empty city_outskirts:0 MUST hibernate (evicted when empty)");
 assert.equal(room.zones.has("capsule_city:0"), false, "Empty capsule_city:0 MUST hibernate (evicted when empty)");
 assert.equal(room.zones.has("capsule_city_center:0"), false, "Empty capsule_city_center:0 MUST hibernate (evicted when empty)");
+assert.equal(room.zones.has("city_back_alley:0"), false, "Empty city_back_alley:0 MUST hibernate (evicted when empty)");
 
 // Live bracket must reflect Vinh's QF1 victory!
 await room._handleMessage(wsTap, JSON.stringify({ op: "budokai_get_bracket" }));

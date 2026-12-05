@@ -1,0 +1,45 @@
+{
+  "schema": "dr7-studio.release_finalization.v1",
+  "version": "0.25.0",
+  "approved_by_owner": true,
+  "finalized_at_utc": "2026-12-05T06:03:02Z",
+  "summary": "Chốt chính thức Map Sau lưng thành phố (city_back_alley, 3600x1350, approved_official): mở rộng +1200px đầu trái chuyển tiếp nắng sáng từ Trung tâm phía tây sang hẻm tối (0% vết nối, vá sạch lem vỉa đỏ-trắng), hiệu ứng khói cống bốc mùi động AmbientSmokeLayer (1 Draw Call, 6 sprite Nearest 100% alpha, 14 luồng khói), cổng nhánh giữa map Bãi rác phía tây (⬆ click-only <=20px @wx=3115) mở ra hậu cảnh bãi rác trên con sông bẩn thỉu, map chiến đấu 0 quái (20 khu x 20 người/khu + ngủ đông khu trống), nâng cấp ScrollContainer cho WorldMapModal 10+ map & đồng bộ 1:1 Client/Server/Worker DO.",
+  "maps": {
+    "city_back_alley": {
+      "display_name": "Sau lưng thành phố",
+      "approved_by_owner": true,
+      "size_px": [
+        3600,
+        1350
+      ],
+      "left_transition_px": 1200,
+      "peaceful_zone": false,
+      "monsters_enabled": false,
+      "zoned": true,
+      "zone_count": 20,
+      "max_players_per_zone": 20,
+      "idle_zone_hibernation": true,
+      "junkyard_gate_wx": 3115.0,
+      "extended_bg_sha256": "6fe62a64b1868300f5c1edf80384e2dee75ccb0a7a03da7db73749d22ecf4280",
+      "bg_jpg_sha256": "887136edbc5aa7b8f23aa2143e6d7006136d914f461573782fe2150e10e6f224",
+      "stage_sha256": "00f8f9e0a75d5c311228fd5337cb7305befb45cdc695992761a674e6f2c0d467",
+      "terrain_sha256": "2b9ac8be38226382b435db49ca44d030bfbec5511436ef8a4ed24fcb1429f018",
+      "sewer_smoke_atlas_sha256": "a4b1afcdfedb7f5d45c144e7373034f9de72899e8c3969be9b66099cdf9cf479",
+      "sewer_smoke_plumes": 14
+    },
+    "capsule_city_center": {
+      "stage_sha256": "8137ae9f62960783d0f71c4a1b02788be45d57d3425c85704fda12160542f3fe",
+      "right_transition_live_to": "city_back_alley"
+    }
+  },
+  "runtime_modules": {
+    "AmbientSmokeLayer.gd": "fc879b5a9acc63797a58b89eb7d67407dd375b3a4fcfe932687244bbb2511271",
+    "WorldMapModal.gd": "1c1f7d9fbe8f9498438c454a1ac8ab43c8bda733f4bf003efffac1e1d6460569",
+    "world_registry.json": "8c899c8e57b51496bd106c1b383c189621cb49d4789360eb380f838b7cbc18bd",
+    "worker.js": "b899e831014f1c2d47e67cbb0c8a7695bc877114a67e5d3f457de91288037cf3"
+  },
+  "cleanup_performed": [
+    "Removed temporary work/city_back_alley_demo/ and work/city_back_alley_v2/ after zero-reference audit",
+    "Removed temporary root image.png and image.png.import after surgical curb fix approval"
+  ]
+}

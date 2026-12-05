@@ -114,11 +114,19 @@ func _build_ui() -> void:
 	map_hdr.add_theme_color_override("font_color", RpgUiKitScript.COL_INK)
 	vb.add_child(map_hdr)
 
+	var map_scroll := ScrollContainer.new()
+	map_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	map_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	map_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	map_scroll.custom_minimum_size = Vector2(0.0, 260.0)
+	vb.add_child(map_scroll)
+
 	_map_grid = GridContainer.new()
 	_map_grid.columns = 3
+	_map_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_map_grid.add_theme_constant_override("h_separation", 10)
 	_map_grid.add_theme_constant_override("v_separation", 8)
-	vb.add_child(_map_grid)
+	map_scroll.add_child(_map_grid)
 
 	# Zone Selector Panel (`20 người / khu`, idle zone hibernation info)
 	var zone_box := PanelContainer.new()
@@ -166,6 +174,7 @@ func _draw_world_trail() -> void:
 		"city_outskirts": "Ngoại Ô",
 		"capsule_city": "TP Capsule",
 		"capsule_city_center": "TT Phía Tây",
+		"city_back_alley": "Sau TP",
 		"budokai_lobby": "Sảnh ĐH",
 		"budokai_arena": "Võ Đài ĐH",
 		"cell_arena": "Sân Cell",
