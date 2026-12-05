@@ -1000,8 +1000,156 @@ func _initialize() -> void:
 	p_alley.position = Vector2(3115.0, 889.0)
 	arena.call(&"_update_map_transition_header")
 	var alley_gate_vis: Array = arena.call(&"get_visible_portal_header_sides")
-	var alley_gate_click_ok: bool = alley_gate_vis.size() == 1 and str(alley_gate_vis[0]) == "entrance:west_junkyard_gate" and bool(arena.call(&"try_click_portal_header_at_world_pos", alley_gate_hdr.get_center())) and float(arena.get("_wish_notice_timer_s")) > 0.0
-	var alley_right_gate_ok: bool = alley_no_right_wall and alley_gate_centered and alley_far_hidden and alley_gate_touch_safe and alley_gate_click_ok
+	var alley_gate_click_ok: bool = alley_gate_vis.size() == 1 and str(alley_gate_vis[0]) == "entrance:west_junkyard_gate" and bool(arena.call(&"try_click_portal_header_at_world_pos", alley_gate_hdr.get_center()))
+	await process_frame
+	var alley_right_gate_ok: bool = alley_no_right_wall and alley_gate_centered and alley_far_hidden and alley_gate_touch_safe and alley_gate_click_ok and str(arena.get("current_map_id")) == "west_junkyard"
+
+	# 9.14e: Verify Bãi rác phía tây (`west_junkyard` Demo v2 — 4800x2700 2-surface dirty canal):
+	#   - Entered live via `west_junkyard_gate` on upper-left concrete-to-steel entry @(-80, 940), 0 monsters, combat map (not peaceful)
+	#   - 16 SOLID 4-way platforms (`one_way = false, thickness_px = 60.0`, `linear_mipmap` 7-piece atlas, strictly 2 wall brackets, broken ends except entry concrete & exit wet bluestone):
+	#     * drop_req does NOT drop through solid deck
+	#     * jumping UP & flying UP from underneath are BLOCKED by solid underside (cannot pierce upward!)
+	#     * flying DOWN onto platform lands solidly on top (cannot pierce downward!)
+	#     * moving horizontally into slab thickness stops cleanly outside edge
+	#     * projectile LOS (`terrain_blocks_segment`) blocked by solid slab
+	#   - Falling through open gap plunges into dirty canal water floor (y=2220, splash, ripple, ankle rim z>=31, 7px wade sink, 30 floating debris, 12 culvert smoke plumes)
+	#   - Dual right-edge portals gated by height: upper wet bluestone `Vùng đá xanh` (`right` @y=940) & lower canal `Hạ lưu cống ngầm` (`edge_extra:right_canal_lower` @y=2220)
+	#   - Upper-left concrete portal (`-216, 940`) returns live to Sau lưng thành phố @wx=3115 while far-left canal bottom (`-216, 2220`) stays safely inside!
+	var p_wj: Node2D = arena.player_node
+	var wj_w: float = float(arena.get("_map_right_x")) - float(arena.get("_map_left_x"))
+	var wj_h: float = float(arena.get("_map_bottom_y")) - float(arena.get("_map_top_y"))
+	var wj_plats: Array = arena.get("terrain_platforms")
+	var wj_all_solid: bool = wj_plats.size() == 16
+	for wp_v in wj_plats:
+		if not (wp_v is Dictionary) or bool((wp_v as Dictionary).get("one_way", true)) or absf(float((wp_v as Dictionary).get("thickness_px", 0.0)) - 60.0) > 0.5:
+			wj_all_solid = false
+	var wj_tiles_cfg: Dictionary = (arena.get("terrain_config") as Dictionary).get("platforms_sheet", {})
+	var wj_pieces_dict: Dictionary = wj_tiles_cfg.get("pieces", {})
+	var wj_p0: Dictionary = wj_plats[0] if wj_plats.size() >= 1 else {}
+	var wj_p4: Dictionary = wj_plats[4] if wj_plats.size() >= 5 else {}
+	var wj_flush_edges_ok: bool = float(wj_p0.get("x", 0.0)) <= -240.0 and str(wj_p0.get("left_piece", "x")) == "" and float(wj_p0.get("solid_inset_left_px", 99.0)) == 0.0 and (float(wj_p4.get("x", 0.0)) + float(wj_p4.get("w", 0.0))) >= 4560.0 and str(wj_p4.get("right_piece", "x")) == "" and float(wj_p4.get("solid_inset_right_px", 99.0)) == 0.0
+	var wj_atlas_v2_ok: bool = str(wj_tiles_cfg.get("texture_filter", "")) == "linear_mipmap" and wj_pieces_dict.size() == 5 and wj_pieces_dict.has("broken_left_cap") and wj_pieces_dict.has("mid_tile") and wj_pieces_dict.has("broken_right_cap") and (not wj_pieces_dict.has("entry_concrete_to_steel")) and (not wj_pieces_dict.has("exit_steel_to_wet_bluestone")) and wj_flush_edges_ok
+	var wj_ext_cfg: Dictionary = ((arena.get("stage_config") as Dictionary).get("map", {}) as Dictionary).get("extended_map", {})
+	var wj_approved: bool = bool(wj_ext_cfg.get("approved_by_owner", false)) and str(wj_ext_cfg.get("demo_status", "")) == "approved_official"
+	var wj_enter_ok: bool = str(arena.get("current_map_id")) == "west_junkyard" and wj_approved and absf(wj_w - 4800.0) < 0.5 and absf(wj_h - 2700.0) < 0.5 and (not bool(arena.call(&"is_peaceful_zone_active"))) and (fm.get("slots") as Array).size() == 0 and absf(p_wj.position.x - (-80.0)) < 2.0 and absf(p_wj.position.y - 940.0) < 2.0 and wj_all_solid and wj_atlas_v2_ok
+	# Stand steady on upper concrete-to-steel entry + press drop_req -> MUST stay solidly at y=940 (no drop-through!), 0 water wade sink!
+	arena.call(&"step_player_movement", 1.0 / 60.0, 0, 0, false, true)
+	for _wu in range(18):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0)
+	var wj_upper_hold_ok: bool = absf(p_wj.position.y - 940.0) < 2.0 and float(arena.call(&"get_water_wade_sink_px", p_wj.position.x, p_wj.position.y)) == 0.0
+	arena.call(&"_update_follow_camera", -1.0)
+	var cam_upper_y: float = (arena.get("_arena_camera") as Camera2D).position.y
+	# SOLID 4-WAY CHECK 1: Upward jump impulse from underneath catwalk_upper_center (x=1830..2570, y=945..1005) MUST bonk ceiling (>= 1005 + body_h)!
+	var wj_fdims: Vector2 = arena.call(&"_get_fighter_solid_collision_dims", str(arena.get("active_character_id")), float(arena.get("char_scale")))
+	var wj_ceil_min_foot_y: float = 1005.0 + wj_fdims.y
+	p_wj.position = Vector2(2150.0, wj_ceil_min_foot_y + 30.0)
+	p_wj.set("flight_state", "ground")
+	arena.set("player_vy", -880.0)
+	var wj_jump_up_blocked: bool = true
+	for _wju in range(30):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0)
+		if p_wj.position.y < wj_ceil_min_foot_y - 1.5:
+			wj_jump_up_blocked = false
+	# SOLID 4-WAY CHECK 2: Flying UP from underneath catwalk_upper_center MUST remain hard-blocked below underside!
+	p_wj.position = Vector2(2150.0, wj_ceil_min_foot_y + 40.0)
+	p_wj.set("flight_state", "flying")
+	arena.set("_flight_vel", Vector2.ZERO)
+	arena.set("player_vy", 0.0)
+	var wj_fly_up_blocked: bool = true
+	for _wfu in range(50):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0, -1, false, false, false, Vector2(0.0, -1.0))
+		if p_wj.position.y < wj_ceil_min_foot_y - 1.5:
+			wj_fly_up_blocked = false
+	# SOLID 4-WAY CHECK 3: Flying DOWN onto catwalk_upper_center from above MUST land solidly at y=945 (cannot fly down through)!
+	p_wj.position = Vector2(2150.0, 880.0)
+	p_wj.set("flight_state", "flying")
+	arena.set("_flight_vel", Vector2.ZERO)
+	for _wfd in range(45):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0, 1, false, false, false, Vector2(0.0, 0.55))
+	var wj_fly_down_landed: bool = absf(p_wj.position.y - 945.0) < 2.5 and str(p_wj.get("flight_state")) == "ground"
+	# SOLID 4-WAY CHECK 4: Flying horizontally into catwalk_upper_center's solid side slab (y=995, solid_x=1830+32=1862) MUST stop outside x=1862!
+	p_wj.position = Vector2(1740.0, 995.0)
+	p_wj.set("flight_state", "flying")
+	arena.set("_flight_vel", Vector2.ZERO)
+	for _wfs in range(45):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1, 0, false, false, false, Vector2(1.0, 0.0))
+	var wj_side_blocked: bool = p_wj.position.x <= 1862.0 - wj_fdims.x + 2.0
+	# SOLID 4-WAY CHECK 5: Projectile LOS vertical ray across solid catwalk slab MUST be blocked!
+	var wj_los_blocked: bool = bool(arena.call(&"terrain_blocks_segment", Vector2(2150.0, 1080.0), Vector2(2150.0, 880.0)))
+	# SOLID 4-WAY CHECK 6 (Owner image copy 2.png regression): Exact broken-edge drop-off on catwalk_low_4 (x=3480, inset_l=32 -> solid_l=3512, y=1670)!
+	p_wj.position = Vector2(3514.0, 1670.0)
+	p_wj.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _wes in range(10):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0)
+	var wj_edge_stand_ok: bool = absf(p_wj.position.y - 1670.0) < 1.5
+	p_wj.position = Vector2(3504.0, 1670.0)
+	arena.set("player_vy", 0.0)
+	for _wed in range(18):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0)
+	var wj_edge_drop_ok: bool = wj_edge_stand_ok and p_wj.position.y > 1720.0
+	var wj_solid_4way_ok: bool = wj_jump_up_blocked and wj_fly_up_blocked and wj_fly_down_landed and wj_side_blocked and wj_los_blocked and wj_edge_drop_ok
+	# Fall off upper entry gap (x=760) -> caught solidly on mid catwalk_mid_1 (y=1310); then plunge down open shaft (x=1070) into dirty canal water floor (y=2220)!
+	p_wj.position = Vector2(760.0, 940.0)
+	p_wj.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _wd1 in range(90):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0)
+	var wj_mid_catch_ok: bool = absf(p_wj.position.y - 1310.0) < 2.5
+	p_wj.position = Vector2(1070.0, 1100.0)
+	arena.set("player_vy", 0.0)
+	for _wd2 in range(150):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0)
+	arena.call(&"_update_follow_camera", -1.0)
+	arena.call(&"step_interactive_water", 0.25)
+	var wj_wm: Dictionary = arena.call(&"get_interactive_water_metrics")
+	var wj_wade_sink: float = float(arena.call(&"get_water_wade_sink_px", p_wj.position.x, p_wj.position.y))
+	var wj_water_ok: bool = wj_mid_catch_ok and absf(p_wj.position.y - 2220.0) < 2.5 and bool(wj_wm.get("enabled", false)) and bool(wj_wm.get("river_surface_mounted", false)) and bool(wj_wm.get("ankle_rim_mounted", false)) and int(wj_wm.get("ankle_rim_z_index", 0)) >= 31 and absf(wj_wade_sink - 7.0) < 0.5 and int(wj_wm.get("active_ripple_count", 0)) >= 1
+	var cam_lower_y: float = (arena.get("_arena_camera") as Camera2D).position.y
+	var wj_cam_vertical_ok: bool = (cam_lower_y - cam_upper_y) > 600.0
+	# Floating debris (30 items) & sewer culvert smoke (12 plumes) advance live!
+	var deb0: Array = arena.call(&"get_floating_debris_states")
+	arena.call(&"step_floating_debris", 1.0)
+	var deb1: Array = arena.call(&"get_floating_debris_states")
+	var wj_debris_ok: bool = deb0.size() == 30 and deb1.size() == 30 and absf((deb1[0]["pos"] as Vector2).x - (deb0[0]["pos"] as Vector2).x) > 5.0
+	var wj_smoke_ok: bool = (arena.call(&"get_ambient_smoke_states") as Array).size() == 12
+	# Dual right-edge portals gated strictly by height:
+	# (1) Upper wet bluestone edge (x=4525, y=940) -> ONLY `right` (`Vùng đá xanh`) visible & clickable!
+	var wj_trans: Dictionary = (arena.get("stage_config") as Dictionary).get("transitions", {})
+	var wj_right_upper_spec: Dictionary = wj_trans.get("right", {})
+	var wj_extra_edges: Array = wj_trans.get("extra_edges", [])
+	var wj_right_lower_spec: Dictionary = wj_extra_edges[0] if wj_extra_edges.size() >= 1 else {}
+	var wj_upper_r_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "right", wj_right_upper_spec)
+	var wj_lower_r_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "edge_extra:right_canal_lower", wj_right_lower_spec)
+	p_wj.position = Vector2(4525.0, 940.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.set("_wish_notice_timer_s", 0.0)
+	arena.call(&"_update_map_transition_header")
+	var wj_ur_vis: Array = arena.call(&"get_visible_portal_header_sides")
+	var wj_ur_ok: bool = wj_ur_vis.size() == 1 and str(wj_ur_vis[0]) == "right" and str(wj_right_upper_spec.get("target_display_name", "")) == "Vùng đá xanh" and (not bool(arena.call(&"try_click_portal_header_at_world_pos", wj_lower_r_hdr.get_center()))) and bool(arena.call(&"try_click_portal_header_at_world_pos", wj_upper_r_hdr.get_center())) and float(arena.get("_wish_notice_timer_s")) > 0.0
+	# (2) Lower canal water edge (x=4525, y=2220) -> ONLY `edge_extra:right_canal_lower` (`Hạ lưu cống ngầm`) visible & clickable!
+	p_wj.position = Vector2(4525.0, 2220.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.set("_wish_notice_timer_s", 0.0)
+	arena.call(&"_update_map_transition_header")
+	var wj_lr_vis: Array = arena.call(&"get_visible_portal_header_sides")
+	var wj_lr_ok: bool = wj_lr_vis.size() == 1 and str(wj_lr_vis[0]) == "edge_extra:right_canal_lower" and str(wj_right_lower_spec.get("target_display_name", "")) == "Hạ lưu cống ngầm" and (not bool(arena.call(&"try_click_portal_header_at_world_pos", wj_upper_r_hdr.get_center()))) and bool(arena.call(&"try_click_portal_header_at_world_pos", wj_lower_r_hdr.get_center())) and float(arena.get("_wish_notice_timer_s")) > 0.0
+	var wj_dual_right_ok: bool = wj_ur_ok and wj_lr_ok
+	# Canal bottom at far-left (-216, 2220) MUST NOT trigger upper-catwalk return portal (portal_y=940)!
+	p_wj.position = Vector2(float(arena.get("walkable_min_x")), 2220.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"step_player_movement", 0.05, -1)
+	await process_frame
+	var wj_bottom_portal_safe: bool = str(arena.get("current_map_id")) == "west_junkyard"
+	# Return via upper-left concrete entry portal (-216, 940) -> arrives back at Sau lưng thành phố @wx=3115 & tears down floating debris!
+	p_wj.position = Vector2(float(arena.get("walkable_min_x")), 940.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"step_player_movement", 0.05, -1)
+	await process_frame
+	p_alley = arena.player_node
+	var wj_return_ok: bool = str(arena.get("current_map_id")) == "city_back_alley" and absf(p_alley.position.x - 3115.0) < 2.0 and (arena.call(&"get_floating_debris_states") as Array).is_empty()
+	_check(wj_enter_ok and wj_upper_hold_ok and wj_solid_4way_ok and wj_water_ok and wj_cam_vertical_ok and wj_debris_ok and wj_smoke_ok and wj_dual_right_ok and wj_bottom_portal_safe and wj_return_ok, "9.14e: Bãi rác phía tây approved_official (4800x2700, 16 SOLID 4-way platforms jumpUp=%s/flyUp=%s/flyDn=%s/side=%s/los=%s/edgeDrop=%s, pure 5-piece flush=%s, dirty canal wade=%s, dual right portals upper=%s/lower=%s, return=%s)" % [str(wj_jump_up_blocked), str(wj_fly_up_blocked), str(wj_fly_down_landed), str(wj_side_blocked), str(wj_los_blocked), str(wj_edge_drop_ok), str(wj_atlas_v2_ok), str(wj_water_ok), str(wj_ur_ok), str(wj_lr_ok), str(wj_return_ok)])
+
 	# Left edge of Sau lưng thành phố returns LIVE to Trung tâm phía tây @x=4440 facing left & tears down AmbientSmokeLayer!
 	p_alley.position = Vector2(float(arena.get("walkable_min_x")), 889.0)
 	arena.set("_map_transition_cooldown_s", 0.0)

@@ -102,6 +102,19 @@ static func _get_player_body_world_rect(arena: Node2D) -> Rect2:
 	return player_rect
 
 
+static func _resolve_edge_dir(side: String, spec: Dictionary) -> String:
+	if side == "left" or side == "right":
+		return side
+	if side.begins_with("edge_extra:"):
+		var sd := str(spec.get("side", "right")).strip_edges().to_lower()
+		return "left" if sd == "left" else "right"
+	return "entrance"
+
+
+static func _is_edge_portal_side(side: String) -> bool:
+	return side == "left" or side == "right" or side.begins_with("edge_extra:")
+
+
 static func get_player_portal_distance_px(arena: Node2D, side: String, spec: Dictionary) -> float:
 	var player_rect := _get_player_body_world_rect(arena)
 	if player_rect.size.x <= 0.0:
@@ -112,9 +125,11 @@ static func get_player_portal_distance_px(arena: Node2D, side: String, spec: Dic
 		dx = prect.position.x - player_rect.end.x
 	elif player_rect.position.x > prect.end.x:
 		dx = player_rect.position.x - prect.end.x
-	if not side.begins_with("entrance:"):
-		# Horizontal edge portals reveal whether walking on ground or flying near the edge!
-		return dx
+	if _is_edge_portal_side(side):
+		# Horizontal edge portals reveal whether walking on ground or flying near the edge,
+		# UNLESS explicit `portal_y` pins the portal to a specific vertical catwalk/canal level.
+		if not spec.has("portal_y"):
+			return dx
 	var dy := 0.0
 	if player_rect.end.y < prect.position.y:
 		dy = prect.position.y - player_rect.end.y
@@ -147,6 +162,15 @@ static func get_visible_portal_header_sides(arena: Node2D) -> Array[String]:
 		if val is Dictionary and not (val as Dictionary).is_empty():
 			if is_portal_header_visible(arena, side_key, val as Dictionary):
 				out.append(side_key)
+	var extra_edges: Variant = tdict.get("extra_edges", [])
+	if extra_edges is Array:
+		for xi in range((extra_edges as Array).size()):
+			var xspec_v: Variant = (extra_edges as Array)[xi]
+			if xspec_v is Dictionary and not (xspec_v as Dictionary).is_empty():
+				var xspec := xspec_v as Dictionary
+				var xside := "edge_extra:%s" % str(xspec.get("id", str(xi)))
+				if is_portal_header_visible(arena, xside, xspec):
+					out.append(xside)
 	var ent_val: Variant = tdict.get("entrances", [])
 	if ent_val is Array:
 		for ei in range((ent_val as Array).size()):
@@ -174,12 +198,12 @@ static func get_header_world_rect(arena: Node2D, side: String, spec: Dictionary)
 	if is_branch:
 		var cx := float(spec.get("header_world_x", spec.get("world_x", 0.0)))
 		var sample_x := clampf(float(spec.get("world_x", cx)), float(arena.get("walkable_min_x")), float(arena.get("walkable_max_x")))
-		gy = float(arena.call("_ground_y_at", sample_x))
+		gy = float(spec.get("portal_y", float(arena.call("_ground_y_at", sample_x))))
 		bx = clampf(cx - tw * 0.5, left_x + 12.0, right_x - tw - 12.0)
 	else:
-		var is_right := (side == "right")
+		var is_right := (_resolve_edge_dir(side, spec) == "right")
 		var sample_x := clampf((right_x - 32.0) if is_right else (left_x + 32.0), float(arena.get("walkable_min_x")), float(arena.get("walkable_max_x")))
-		gy = float(arena.call("_ground_y_at", sample_x))
+		gy = float(spec.get("portal_y", float(arena.call("_ground_y_at", sample_x))))
 		bx = (right_x - tw - 16.0) if is_right else (left_x + 16.0)
 	var by := 0.0
 	if bool(spec.get("header_below_floor", false)):
@@ -235,10 +259,11 @@ static func _draw_frosted_glass_header_card(arena: Node2D, canvas: CanvasItem, s
 	var arrow_y := rect.position.y + rect.size.y * 0.38
 	var text_x := rect.position.x + 42.0
 	var text_w := rect.size.x - 54.0
-	if side == "right":
+	var edge_dir := _resolve_edge_dir(side, spec)
+	if edge_dir == "right":
 		_draw_vector_arrow_icon(canvas, Vector2(rect.end.x - 28.0, arrow_y), "right")
 		text_x = rect.position.x + 12.0
-	elif side == "left":
+	elif edge_dir == "left":
 		_draw_vector_arrow_icon(canvas, Vector2(rect.position.x + 28.0, arrow_y), "left")
 	else:
 		var custom_dir := str(spec.get("arrow_dir", "up")).strip_edges()
@@ -284,6 +309,17 @@ static func hit_test_portal_header(arena: Node2D, world_pos: Vector2) -> Diction
 				continue
 			if get_header_world_rect(arena, side_key, spec).has_point(world_pos):
 				return {"side": side_key, "spec": spec}
+	var extra_edges: Variant = tdict.get("extra_edges", [])
+	if extra_edges is Array:
+		for xi in range((extra_edges as Array).size()):
+			var xspec_v: Variant = (extra_edges as Array)[xi]
+			if xspec_v is Dictionary and not (xspec_v as Dictionary).is_empty():
+				var xspec := xspec_v as Dictionary
+				var xside := "edge_extra:%s" % str(xspec.get("id", str(xi)))
+				if not is_portal_header_visible(arena, xside, xspec):
+					continue
+				if get_header_world_rect(arena, xside, xspec).has_point(world_pos):
+					return {"side": xside, "spec": xspec}
 	var ent_val: Variant = tdict.get("entrances", [])
 	if ent_val is Array:
 		for ei in range((ent_val as Array).size()):
@@ -303,16 +339,16 @@ static func get_portal_world_rect(arena: Node2D, side: String, spec: Dictionary)
 		var pw_e := clampf(float(spec.get("portal_width_px", 120.0)), 48.0, 240.0)
 		var ph_e := clampf(float(spec.get("portal_height_px", 150.0)), 64.0, 260.0)
 		var cx_e := float(spec.get("world_x", 0.0))
-		var gy_e := float(arena.call("_ground_y_at", cx_e))
+		var gy_e := float(spec.get("portal_y", float(arena.call("_ground_y_at", cx_e))))
 		return Rect2(cx_e - pw_e * 0.5, gy_e - ph_e, pw_e, ph_e)
-	var is_right := (side == "right")
+	var is_right := (_resolve_edge_dir(side, spec) == "right")
 	var pw := clampf(float(spec.get("portal_width_px", 26.0)), 18.0, 96.0)
 	var ph := clampf(float(spec.get("portal_height_px", 196.0)), 96.0, 260.0)
 	var left_x := float(arena.get("_map_left_x"))
 	var right_x := float(arena.get("_map_right_x"))
 	var x0 := (right_x - pw) if is_right else left_x
 	var sample_x := clampf((right_x - 32.0) if is_right else (left_x + 32.0), float(arena.get("walkable_min_x")), float(arena.get("walkable_max_x")))
-	var gy := float(arena.call("_ground_y_at", sample_x))
+	var gy := float(spec.get("portal_y", float(arena.call("_ground_y_at", sample_x))))
 	return Rect2(x0, gy - ph, pw, ph)
 
 
@@ -322,10 +358,17 @@ static func is_player_physically_touching_portal(arena: Node2D, side: String, sp
 	if pnode == null or not is_instance_valid(pnode) or player_rect.size.x <= 0.0:
 		return false
 	var prect := get_portal_world_rect(arena, side, spec)
-	if side == "left":
-		return player_rect.position.x <= prect.end.x or pnode.position.x <= float(arena.get("walkable_min_x")) + 1.5
-	if side == "right":
-		return player_rect.end.x >= prect.position.x or pnode.position.x >= float(arena.get("walkable_max_x")) - 1.5
+	var edge_dir := _resolve_edge_dir(side, spec)
+	if edge_dir == "left":
+		var hit_l := player_rect.position.x <= prect.end.x or pnode.position.x <= float(arena.get("walkable_min_x")) + 1.5
+		if spec.has("portal_y"):
+			return hit_l and player_rect.end.y >= prect.position.y - 24.0 and player_rect.position.y <= prect.end.y + 24.0
+		return hit_l
+	if edge_dir == "right":
+		var hit_r := player_rect.end.x >= prect.position.x or pnode.position.x >= float(arena.get("walkable_max_x")) - 1.5
+		if spec.has("portal_y"):
+			return hit_r and player_rect.end.y >= prect.position.y - 24.0 and player_rect.position.y <= prect.end.y + 24.0
+		return hit_r
 	return player_rect.intersects(prect)
 
 
@@ -366,6 +409,18 @@ static func update_map_transition_header(arena: Node2D) -> void:
 			if is_player_physically_touching_portal(arena, "left", lspec):
 				matched_side = "left"
 				matched_spec = lspec
+	if matched_side.is_empty():
+		var extra_edges: Variant = tdict.get("extra_edges", [])
+		if extra_edges is Array:
+			for xi in range((extra_edges as Array).size()):
+				var xspec_v: Variant = (extra_edges as Array)[xi]
+				if xspec_v is Dictionary and not (xspec_v as Dictionary).is_empty():
+					var xspec := xspec_v as Dictionary
+					var xside := "edge_extra:%s" % str(xspec.get("id", str(xi)))
+					if is_player_physically_touching_portal(arena, xside, xspec):
+						matched_side = xside
+						matched_spec = xspec
+						break
 	if matched_side.is_empty():
 		var ent_val: Variant = tdict.get("entrances", [])
 		if ent_val is Array:
@@ -410,9 +465,10 @@ static func step_portal_character_touch(arena: Node2D, move_dir_x: int, _move_up
 	if not is_player_physically_touching_portal(arena, active_side, active_spec):
 		return
 	var touching := false
-	if active_side == "right":
+	var edge_dir := _resolve_edge_dir(active_side, active_spec)
+	if edge_dir == "right":
 		touching = move_dir_x > 0
-	elif active_side == "left":
+	elif edge_dir == "left":
 		touching = move_dir_x < 0
 	if not touching:
 		return

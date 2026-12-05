@@ -107,6 +107,8 @@ static func load_server_map_geometry(map_id: String) -> Dictionary:
 		max_x = float(bounds_arr[1])
 
 	var spawn_x := float(entry.get("default_spawn_x", gp.get("player_spawn_x", 560.0)))
+	var has_spawn_y := entry.has("default_spawn_y") or gp.has("player_spawn_y")
+	var spawn_y := float(entry.get("default_spawn_y", gp.get("player_spawn_y", ground_y))) if has_spawn_y else -999999.0
 	var max_y := float(entry.get("max_ground_y", 1060.0))
 	var monsters_enabled := bool(entry.get("monsters_enabled", stage_doc.get("monsters_enabled", false)))
 	var peaceful_zone := bool(entry.get("peaceful_zone", stage_doc.get("peaceful_zone", false)))
@@ -156,6 +158,7 @@ static func load_server_map_geometry(map_id: String) -> Dictionary:
 		"min_x": min_x,
 		"max_x": max_x,
 		"spawn_x": spawn_x,
+		"spawn_y": spawn_y,
 		"ground_y": ground_y,
 		"max_y": max_y,
 		"monsters_enabled": monsters_enabled,

@@ -157,8 +157,15 @@ static func terrain_blocks_segment(
 	specs: Array[Dictionary],
 	has_ext: bool,
 	step_configs: Array,
-	ground_y: float
+	ground_y: float,
+	platforms: Array = []
 ) -> bool:
+	if not platforms.is_empty():
+		for plat in platforms:
+			if plat is Dictionary:
+				var prect := get_solid_platform_rect(plat as Dictionary)
+				if prect.size.x > 0.0 and segment_intersects_rect(from_pos, to_pos, prect):
+					return true
 	if from_pos.y > terrain_surface_y_at(from_pos.x, floor_profile, has_ext, step_configs, ground_y) + 0.001:
 		return true
 	if to_pos.y >= terrain_surface_y_at(to_pos.x, floor_profile, has_ext, step_configs, ground_y):
@@ -293,3 +300,171 @@ static func clear_descending_cliff_x(specs: Array[Dictionary], pos_x: float, pos
 			if post_y > lower_y + 10.0 and out_x > clear_lx and out_x <= wall_x:
 				out_x = maxf(min_x, clear_lx)
 	return out_x
+
+
+static func get_platform_walk_span(plat: Dictionary) -> Vector2:
+	var px := float(plat.get("x", 0.0))
+	var pw := maxf(8.0, float(plat.get("w", 64.0)))
+	var inset_l := maxf(0.0, float(plat.get("solid_inset_left_px", 0.0)))
+	var inset_r := maxf(0.0, float(plat.get("solid_inset_right_px", 0.0)))
+	if inset_l + inset_r < pw - 16.0:
+		return Vector2(px + inset_l, px + pw - inset_r)
+	return Vector2(px, px + pw)
+
+
+static func get_solid_platform_rect(plat: Dictionary) -> Rect2:
+	if bool(plat.get("one_way", true)):
+		return Rect2()
+	var span := get_platform_walk_span(plat)
+	var py := float(plat.get("y", 0.0))
+	var ph := clampf(float(plat.get("thickness_px", 56.0)), 16.0, 240.0)
+	return Rect2(span.x, py, maxf(8.0, span.y - span.x), ph)
+
+
+static func is_standing_on_one_way_platform(platforms: Array, pos_x: float, foot_y: float) -> bool:
+	for plat in platforms:
+		if not (plat is Dictionary):
+			continue
+		var pd := plat as Dictionary
+		if not bool(pd.get("one_way", true)):
+			continue
+		var span := get_platform_walk_span(pd)
+		var py := float(pd.get("y", 0.0))
+		if pos_x >= span.x - 10.0 and pos_x <= span.y + 10.0 and absf(foot_y - py) <= 6.0:
+			return true
+	return false
+
+
+static func resolve_solid_platforms_horizontal(
+	platforms: Array,
+	from_x: float,
+	raw_target_x: float,
+	foot_y: float,
+	body_half_w: float,
+	body_h: float,
+	min_bound: float,
+	max_bound: float
+) -> float:
+	var target_x := clampf(raw_target_x, min_bound, max_bound)
+	if platforms.is_empty() or is_equal_approx(from_x, target_x):
+		return target_x
+	var hw := clampf(body_half_w, 16.0, 96.0)
+	var bh := clampf(body_h, 48.0, 260.0)
+	var head_y := foot_y - bh
+	for plat in platforms:
+		if not (plat is Dictionary):
+			continue
+		var r := get_solid_platform_rect(plat as Dictionary)
+		if r.size.x <= 0.0:
+			continue
+		# Only block horizontally when the actor's body vertically overlaps the solid slab thickness
+		if foot_y <= r.position.y + 3.0 or head_y >= r.end.y - 3.0:
+			continue
+		if target_x > from_x:
+			var stop_l := r.position.x - hw
+			if from_x <= stop_l + 6.0 and target_x > stop_l:
+				target_x = minf(target_x, stop_l)
+			elif from_x > stop_l + 6.0 and from_x <= r.position.x + 6.0:
+				# Just stepped off the left ledge while falling: block stepping right back into the slab side!
+				target_x = from_x
+		else:
+			var stop_r := r.end.x + hw
+			if from_x >= stop_r - 6.0 and target_x < stop_r:
+				target_x = maxf(target_x, stop_r)
+			elif from_x < stop_r - 6.0 and from_x >= r.end.x - 6.0:
+				# Just stepped off the right ledge while falling: block stepping left back into the slab side!
+				target_x = from_x
+	return clampf(target_x, min_bound, max_bound)
+
+
+static func resolve_solid_platforms_vertical_up(
+	platforms: Array,
+	pos_x: float,
+	prev_foot_y: float,
+	next_foot_y: float,
+	body_half_w: float,
+	body_h: float
+) -> Dictionary:
+	var out_y := next_foot_y
+	var hit := false
+	if platforms.is_empty() or next_foot_y >= prev_foot_y:
+		return {"foot_y": out_y, "hit_ceiling": false}
+	var hw := clampf(body_half_w, 12.0, 24.0)
+	var bh := clampf(body_h, 48.0, 260.0)
+	var prev_head := prev_foot_y - bh
+	var next_head := next_foot_y - bh
+	for plat in platforms:
+		if not (plat is Dictionary):
+			continue
+		var r := get_solid_platform_rect(plat as Dictionary)
+		if r.size.x <= 0.0:
+			continue
+		if (pos_x + hw) <= r.position.x + 2.0 or (pos_x - hw) >= r.end.x - 2.0:
+			continue
+		# Head was below (or touching) slab underside and tried to move upward into/through slab
+		if prev_head >= r.end.y - 12.0 and next_head < r.end.y:
+			var clamp_foot := r.end.y + bh
+			if not hit or clamp_foot > out_y:
+				out_y = clamp_foot
+				hit = true
+	return {"foot_y": out_y, "hit_ceiling": hit}
+
+
+static func resolve_solid_platforms_vertical_down(
+	platforms: Array,
+	pos_x: float,
+	prev_foot_y: float,
+	next_foot_y: float,
+	_body_half_w: float
+) -> Dictionary:
+	var out_y := next_foot_y
+	var hit := false
+	if platforms.is_empty() or next_foot_y < prev_foot_y:
+		return {"foot_y": out_y, "hit_floor": false}
+	const FOOT_EDGE_PAD := 4.0
+	for plat in platforms:
+		if not (plat is Dictionary):
+			continue
+		var r := get_solid_platform_rect(plat as Dictionary)
+		if r.size.x <= 0.0:
+			continue
+		if pos_x < r.position.x - FOOT_EDGE_PAD or pos_x > r.end.x + FOOT_EDGE_PAD:
+			continue
+		if prev_foot_y <= r.position.y + 12.0 and next_foot_y >= r.position.y:
+			if not hit or r.position.y < out_y:
+				out_y = r.position.y
+				hit = true
+	return {"foot_y": out_y, "hit_floor": hit}
+
+
+static func segment_intersects_rect(p0: Vector2, p1: Vector2, rect: Rect2) -> bool:
+	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+		return false
+	if rect.has_point(p0) or rect.has_point(p1):
+		return true
+	var d := p1 - p0
+	var tmin := 0.0
+	var tmax := 1.0
+	if absf(d.x) < 1e-6:
+		if p0.x < rect.position.x or p0.x > rect.end.x:
+			return false
+	else:
+		var inv_x := 1.0 / d.x
+		var tx1 := (rect.position.x - p0.x) * inv_x
+		var tx2 := (rect.end.x - p0.x) * inv_x
+		tmin = maxf(tmin, minf(tx1, tx2))
+		tmax = minf(tmax, maxf(tx1, tx2))
+		if tmax < tmin:
+			return false
+	if absf(d.y) < 1e-6:
+		if p0.y < rect.position.y or p0.y > rect.end.y:
+			return false
+	else:
+		var inv_y := 1.0 / d.y
+		var ty1 := (rect.position.y - p0.y) * inv_y
+		var ty2 := (rect.end.y - p0.y) * inv_y
+		tmin = maxf(tmin, minf(ty1, ty2))
+		tmax = minf(tmax, maxf(ty1, ty2))
+		if tmax < tmin:
+			return false
+	return tmax >= 0.0 and tmin <= 1.0

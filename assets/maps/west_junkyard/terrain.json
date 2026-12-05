@@ -1,0 +1,516 @@
+{
+  "schema_version": "dr7.terrain.v1",
+  "map_id": "west_junkyard",
+  "display_name": "Bãi rác phía tây",
+  "backdrop": {
+    "mode": "original_jpg",
+    "path": "assets/maps/west_junkyard/west-junkyard-bg.jpg",
+    "res_path": "res://assets/maps/west_junkyard/west-junkyard-bg.jpg",
+    "web_path": "/assets/maps/west_junkyard/west-junkyard-bg.jpg",
+    "sha256": "31773da1a6db9722051ef6c987cb6cedff3c5cb3e4006db32f6fd1db2d7beda6"
+  },
+  "tileset": {
+    "path": "assets/maps/west_junkyard/tiles/ground_tileset.png",
+    "res_path": "res://assets/maps/west_junkyard/tiles/ground_tileset.png",
+    "web_path": "/assets/maps/west_junkyard/tiles/ground_tileset.png",
+    "sha256": "f6bc33cbb6850f90a6c77b720367e149675f21b1d2be08c6da62a4eecad2c502",
+    "tile_px": 32,
+    "columns": 30,
+    "rows": 4,
+    "image_size_px": [
+      960,
+      128
+    ],
+    "alpha_hardness_pct": 100.0
+  },
+  "ground": {
+    "surface_y": 2220.0,
+    "surface_top_y": 2204.0,
+    "render_scale": 2.0,
+    "solid": true,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 2220.0
+      },
+      {
+        "x": 4560.0,
+        "y": 2220.0
+      }
+    ]
+  },
+  "platforms_sheet": {
+    "mode": "modular_9slice_1x",
+    "texture_filter": "linear_mipmap",
+    "path": "assets/maps/west_junkyard/tiles/steel_grating_atlas.png",
+    "res_path": "res://assets/maps/west_junkyard/tiles/steel_grating_atlas.png",
+    "web_path": "/assets/maps/west_junkyard/tiles/steel_grating_atlas.png",
+    "sha256": "c8edc82691700c08545b705d0ddc5601059dbdf5312f8a227f5233dcd2c5a033",
+    "image_size_px": [
+      1024,
+      128
+    ],
+    "scale": 1.0,
+    "z_index": -14,
+    "alpha_hardness_pct": 99.0,
+    "pieces": {
+      "broken_left_cap": {
+        "rect_px": [
+          12,
+          12,
+          106,
+          71
+        ],
+        "surface_offset_y": 14.0
+      },
+      "mid_tile": {
+        "rect_px": [
+          130,
+          12,
+          243,
+          69
+        ],
+        "surface_offset_y": 14.0
+      },
+      "broken_right_cap": {
+        "rect_px": [
+          385,
+          12,
+          107,
+          71
+        ],
+        "surface_offset_y": 14.0
+      },
+      "wall_bracket": {
+        "rect_px": [
+          504,
+          12,
+          121,
+          100
+        ],
+        "surface_offset_y": 44.0
+      },
+      "guardrail": {
+        "rect_px": [
+          637,
+          12,
+          170,
+          70
+        ],
+        "surface_offset_y": -10.0
+      }
+    }
+  },
+  "platforms": [
+    {
+      "id": "catwalk_upper_entry_left",
+      "x": -244.0,
+      "y": 940.0,
+      "w": 884.0,
+      "thickness_px": 60.0,
+      "one_way": false,
+      "left_piece": "",
+      "right_piece": "broken_right_cap",
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 32.0,
+      "has_guardrail": true,
+      "guardrail_pad_left_px": 0.0,
+      "guardrail_pad_right_px": 74.0,
+      "has_brackets": true,
+      "bracket_inset_left_px": 22.0,
+      "bracket_inset_right_px": 74.0,
+      "tier": "upper"
+    },
+    {
+      "id": "catwalk_upper_high_1",
+      "x": 890.0,
+      "y": 865.0,
+      "w": 680.0,
+      "thickness_px": 60.0,
+      "one_way": false,
+      "left_piece": "broken_left_cap",
+      "right_piece": "broken_right_cap",
+      "solid_inset_left_px": 32.0,
+      "solid_inset_right_px": 32.0,
+      "has_guardrail": true,
+      "guardrail_pad_left_px": 68.0,
+      "guardrail_pad_right_px": 68.0,
+      "has_brackets": true,
+      "bracket_inset_left_px": 68.0,
+      "bracket_inset_right_px": 68.0,
+      "tier": "upper"
+    },
+    {
+      "id": "catwalk_upper_center",
+      "x": 1830.0,
+      "y": 945.0,
+      "w": 740.0,
+      "thickness_px": 60.0,
+      "one_way": false,
+      "left_piece": "broken_left_cap",
+      "right_piece": "broken_right_cap",
+      "solid_inset_left_px": 32.0,
+      "solid_inset_right_px": 32.0,
+      "has_guardrail": true,
+      "guardrail_pad_left_px": 68.0,
+      "guardrail_pad_right_px": 68.0,
+      "has_brackets": true,
+      "bracket_inset_left_px": 68.0,
+      "bracket_inset_right_px": 68.0,
+      "tier": "upper"
+    },
+    {
+      "id": "catwalk_upper_high_2",
+      "x": 2790.0,
+      "y": 870.0,
+      "w": 640.0,
+      "thickness_px": 60.0,
+      "one_way": false,
+      "left_piece": "broken_left_cap",
+      "right_piece": "broken_right_cap",
+      "solid_inset_left_px": 32.0,
+      "solid_inset_right_px": 32.0,
+      "has_guardrail": true,
+      "guardrail_pad_left_px": 68.0,
+      "guardrail_pad_right_px": 68.0,
+      "has_brackets": true,
+      "bracket_inset_left_px": 68.0,
+      "bracket_inset_right_px": 68.0,
+      "tier": "upper"
+    },
+    {
+      "id": "catwalk_upper_exit_right",
+      "x": 3660.0,
+      "y": 940.0,
+      "w": 904.0,
+      "thickness_px": 60.0,
+      "one_way": false,
+      "left_piece": "broken_left_cap",
+      "right_piece": "",
+      "solid_inset_left_px": 32.0,
+      "solid_inset_right_px": 0.0,
+      "has_guardrail": true,
+      "guardrail_pad_left_px": 74.0,
+      "guardrail_pad_right_px": 0.0,
+      "has_brackets": true,
+      "bracket_inset_left_px": 74.0,
+      "bracket_inset_right_px": 22.0,
+      "tier": "upper"
+    },
+    {
+      "id": "catwalk_mid_1",
+      "x": 460.0,
+      "y": 1310.0,
+      "w": 520.0,
+      "thickness_px": 60.0,
+      "one_way": false,
+      "left_piece": "broken_left_cap",
+      "right_piece": "broken_right_cap",
+      "solid_inset_left_px": 32.0,
+      "solid_inset_right_px": 32.0,
+      "has_guardrail": false,
+      "has_brackets": true,
+      "bracket_inset_left_px": 64.0,
+      "bracket_inset_right_px": 64.0,
+      "tier": "mid"
+    },
+    {
+      "id": "catwalk_mid_2",
+      "x": 2040.0,
+      "y": 1330.0,
+      "w": 500.0,
+      "thickness_px": 60.0,
+      "one_way": false,
+      "left_piece": "broken_left_cap",
+      "right_piece": "broken_right_cap",
+      "solid_inset_left_px": 32.0,
+      "solid_inset_right_px": 32.0,
+      "has_guardrail": false,
+      "has_brackets": true,
+      "bracket_inset_left_px": 64.0,
+      "bracket_inset_right_px": 64.0,
+      "tier": "mid"
+    },
+    {
+      "id": "catwalk_mid_3",
+      "x": 2920.0,
+      "y": 1300.0,
+      "w": 520.0,
+      "thickness_px": 60.0,
+      "one_way": false,
+      "left_piece": "broken_left_cap",
+      "right_piece": "broken_right_cap",
+      "solid_inset_left_px": 32.0,
+      "solid_inset_right_px": 32.0,
+      "has_guardrail": false,
+      "has_brackets": true,
+      "bracket_inset_left_px": 64.0,
+      "bracket_inset_right_px": 64.0,
+      "tier": "mid"
+    },
+    {
+      "id": "catwalk_low_1",
+      "x": -20.0,
+      "y": 1680.0,
+      "w": 480.0,
+      "thickness_px": 60.0,
+      "one_way": false,
+      "left_piece": "broken_left_cap",
+      "right_piece": "broken_right_cap",
+      "solid_inset_left_px": 32.0,
+      "solid_inset_right_px": 32.0,
+      "has_guardrail": false,
+      "has_brackets": true,
+      "bracket_inset_left_px": 62.0,
+      "bracket_inset_right_px": 62.0,
+      "tier": "low"
+    },
+    {
+      "id": "catwalk_low_2",
+      "x": 1120.0,
+      "y": 1665.0,
+      "w": 540.0,
+      "thickness_px": 60.0,
+      "one_way": false,
+      "left_piece": "broken_left_cap",
+      "right_piece": "broken_right_cap",
+      "solid_inset_left_px": 32.0,
+      "solid_inset_right_px": 32.0,
+      "has_guardrail": false,
+      "has_brackets": true,
+      "bracket_inset_left_px": 64.0,
+      "bracket_inset_right_px": 64.0,
+      "tier": "low"
+    },
+    {
+      "id": "catwalk_low_3",
+      "x": 2360.0,
+      "y": 1690.0,
+      "w": 540.0,
+      "thickness_px": 60.0,
+      "one_way": false,
+      "left_piece": "broken_left_cap",
+      "right_piece": "broken_right_cap",
+      "solid_inset_left_px": 32.0,
+      "solid_inset_right_px": 32.0,
+      "has_guardrail": false,
+      "has_brackets": true,
+      "bracket_inset_left_px": 64.0,
+      "bracket_inset_right_px": 64.0,
+      "tier": "low"
+    },
+    {
+      "id": "catwalk_low_4",
+      "x": 3480.0,
+      "y": 1670.0,
+      "w": 580.0,
+      "thickness_px": 60.0,
+      "one_way": false,
+      "left_piece": "broken_left_cap",
+      "right_piece": "broken_right_cap",
+      "solid_inset_left_px": 32.0,
+      "solid_inset_right_px": 32.0,
+      "has_guardrail": false,
+      "has_brackets": true,
+      "bracket_inset_left_px": 64.0,
+      "bracket_inset_right_px": 64.0,
+      "tier": "low"
+    },
+    {
+      "id": "catwalk_dock_1",
+      "x": 580.0,
+      "y": 1920.0,
+      "w": 440.0,
+      "thickness_px": 60.0,
+      "one_way": false,
+      "left_piece": "broken_left_cap",
+      "right_piece": "broken_right_cap",
+      "solid_inset_left_px": 32.0,
+      "solid_inset_right_px": 32.0,
+      "has_guardrail": false,
+      "has_brackets": true,
+      "bracket_inset_left_px": 58.0,
+      "bracket_inset_right_px": 58.0,
+      "tier": "dock"
+    },
+    {
+      "id": "catwalk_dock_2",
+      "x": 1720.0,
+      "y": 1930.0,
+      "w": 460.0,
+      "thickness_px": 60.0,
+      "one_way": false,
+      "left_piece": "broken_left_cap",
+      "right_piece": "broken_right_cap",
+      "solid_inset_left_px": 32.0,
+      "solid_inset_right_px": 32.0,
+      "has_guardrail": false,
+      "has_brackets": true,
+      "bracket_inset_left_px": 58.0,
+      "bracket_inset_right_px": 58.0,
+      "tier": "dock"
+    },
+    {
+      "id": "catwalk_dock_3",
+      "x": 2960.0,
+      "y": 1920.0,
+      "w": 440.0,
+      "thickness_px": 60.0,
+      "one_way": false,
+      "left_piece": "broken_left_cap",
+      "right_piece": "broken_right_cap",
+      "solid_inset_left_px": 32.0,
+      "solid_inset_right_px": 32.0,
+      "has_guardrail": false,
+      "has_brackets": true,
+      "bracket_inset_left_px": 58.0,
+      "bracket_inset_right_px": 58.0,
+      "tier": "dock"
+    },
+    {
+      "id": "catwalk_dock_4",
+      "x": 3980.0,
+      "y": 1925.0,
+      "w": 420.0,
+      "thickness_px": 60.0,
+      "one_way": false,
+      "left_piece": "broken_left_cap",
+      "right_piece": "broken_right_cap",
+      "solid_inset_left_px": 32.0,
+      "solid_inset_right_px": 32.0,
+      "has_guardrail": false,
+      "has_brackets": true,
+      "bracket_inset_left_px": 56.0,
+      "bracket_inset_right_px": 56.0,
+      "tier": "dock"
+    }
+  ],
+  "dust_fx": {
+    "path": "assets/maps/west_junkyard/fx/ground_dust.png",
+    "res_path": "res://assets/maps/west_junkyard/fx/ground_dust.png",
+    "web_path": "/assets/maps/west_junkyard/fx/ground_dust.png",
+    "sha256": "a7688fd31e55dc700bd844c158d76ee999261bf06a117d2628ed06c098e55454",
+    "frame_size_1x_px": [
+      32,
+      20
+    ],
+    "frame_count": 6,
+    "tick_hz": 60,
+    "ticks_per_frame": 3,
+    "scale": 2.0,
+    "anchor_1x_px": [
+      16,
+      17
+    ]
+  },
+  "interactive_water": {
+    "enabled": true,
+    "min_world_x": -240.0,
+    "max_world_x": 4560.0,
+    "width_px": 4800.0,
+    "bed_world_y": 2220.0,
+    "wade_depth_px": 7.0,
+    "speed_multiplier": 1.0,
+    "waterfall_spray_min_x": 0.0,
+    "waterfall_spray_max_x": -1.0,
+    "ripple_foam_rgba": [
+      194,
+      198,
+      142,
+      230
+    ],
+    "ripple_ring_rgba": [
+      96,
+      108,
+      56,
+      200
+    ],
+    "river_surface_anim": {
+      "path": "assets/maps/west_junkyard/fx/dirty_water_surface.png",
+      "res_path": "res://assets/maps/west_junkyard/fx/dirty_water_surface.png",
+      "web_path": "/assets/maps/west_junkyard/fx/dirty_water_surface.png",
+      "sha256": "4b9a152fe0b37927f5570157cdd47f454ced036ea8392e28a81db4901bb9fa91",
+      "tiled_horizontal": true,
+      "span_width_px": 4800.0,
+      "frame_size_px": [
+        1200,
+        468
+      ],
+      "hframes": 2,
+      "vframes": 4,
+      "frame_count": 8,
+      "ticks_per_frame": 6.0,
+      "world_pos": [
+        -240.0,
+        2022.0
+      ],
+      "z_index": -16
+    },
+    "ankle_rim_anim": {
+      "path": "assets/maps/west_junkyard/fx/dirty_water_ankle_rim.png",
+      "res_path": "res://assets/maps/west_junkyard/fx/dirty_water_ankle_rim.png",
+      "web_path": "/assets/maps/west_junkyard/fx/dirty_water_ankle_rim.png",
+      "sha256": "053ab7bb167f657792090c6e626ea29cf001b183234dc820ba0af76efb0d888f",
+      "tiled_horizontal": true,
+      "span_width_px": 4800.0,
+      "frame_size_px": [
+        1200,
+        28
+      ],
+      "hframes": 2,
+      "vframes": 4,
+      "frame_count": 8,
+      "ticks_per_frame": 6.0,
+      "world_pos": [
+        -240.0,
+        2212.0
+      ],
+      "z_index": 31
+    },
+    "splash_fx": {
+      "path": "assets/maps/west_junkyard/fx/dirty_water_splash.png",
+      "res_path": "res://assets/maps/west_junkyard/fx/dirty_water_splash.png",
+      "web_path": "/assets/maps/west_junkyard/fx/dirty_water_splash.png",
+      "sha256": "9b596c21ef227b435f61d27e9f6a1f82c3714592ab1d7cf371e6fd92ba53a41e",
+      "frame_size_1x_px": [
+        160,
+        80
+      ],
+      "frame_count": 13,
+      "tick_hz": 60,
+      "ticks_per_frame": 3,
+      "scale": 1.35,
+      "alpha_hardness_pct": 100.0,
+      "z_index": 25
+    }
+  },
+  "contact_shadow": {
+    "enabled": true,
+    "max_height_px": 320,
+    "min_half_w_px": 18,
+    "outer_rgba": [
+      14,
+      16,
+      22,
+      84
+    ],
+    "inner_rgba": [
+      8,
+      10,
+      14,
+      122
+    ],
+    "water_outer_rgba": [
+      28,
+      34,
+      16,
+      86
+    ],
+    "water_inner_rgba": [
+      16,
+      20,
+      8,
+      124
+    ]
+  }
+}

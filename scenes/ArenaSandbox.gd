@@ -56,6 +56,9 @@ const MapPortalControllerScript := preload("res://scenes/runtime/MapPortalContro
 const AmbientTrafficLayerScript := preload("res://scenes/runtime/AmbientTrafficLayer.gd")
 const AmbientCrowdLayerScript := preload("res://scenes/runtime/AmbientCrowdLayer.gd")
 const AmbientSmokeLayerScript := preload("res://scenes/runtime/AmbientSmokeLayer.gd")
+const FloatingDebrisLayerScript := preload("res://scenes/runtime/FloatingDebrisLayer.gd")
+const TiledWaterAnimLayerScript := preload("res://scenes/runtime/TiledWaterAnimLayer.gd")
+const ModularPlatformLayerScript := preload("res://scenes/runtime/ModularPlatformLayer.gd")
 const BudokaiVipBoothLayerScript := preload("res://scenes/runtime/BudokaiVipBoothLayer.gd")
 const BudokaiTournamentControllerScript := preload("res://scenes/runtime/BudokaiTournamentController.gd")
 const ForegroundPropsLayerScript := preload("res://scenes/runtime/ForegroundPropsLayer.gd")
@@ -87,6 +90,12 @@ var _ambient_crowd_cfg: Dictionary = {}
 var _ambient_crowd_layer: Node2D = null
 var _ambient_smoke_cfg: Dictionary = {}
 var _ambient_smoke_layer: Node2D = null
+var _floating_debris_cfg: Dictionary = {}
+var _floating_debris_back_layer: Node2D = null
+var _floating_debris_front_layer: Node2D = null
+var _water_surface_tiled_layer: Node2D = null
+var _water_ankle_tiled_layer: Node2D = null
+var _modular_platform_layer: Node2D = null
 var _vip_booth_cfg: Dictionary = {}
 var _vip_booth_layer: Node2D = null
 var budokai_tournament = null
@@ -183,6 +192,7 @@ var walkable_max_x: float = 1780.0
 var viewport_width: int = 1920
 var viewport_height: int = 1080
 var player_spawn_x: float = 560.0
+var player_spawn_y: float = -999999.0
 var dummy_spawn_x: float = 1360.0
 var fly_min_y: float = 60.0
 var fly_default_y: float = 250.0
@@ -728,14 +738,23 @@ func _step_songoku_teleport_midclip() -> void:
 		_move_player_horizontal(dvec.x * dash_px, is_air_dash)
 		var max_y := _ground_y_at(player_node.position.x)
 		if is_air_dash or absf(dvec.y) > 0.2:
-			var ny := clampf(player_node.position.y + dvec.y * dash_px, fly_min_y, max_y)
-			player_node.position.y = ny
-			if ny < max_y - 8.0 and bool(player_node.call(&"can_fly")):
+			var prev_dash_y := player_node.position.y
+			var raw_ny := clampf(prev_dash_y + dvec.y * dash_px, fly_min_y, max_y)
+			var p_sc_d := _get_fighter_solid_collision_dims(active_character_id, char_scale)
+			if raw_ny < prev_dash_y:
+				var up_d := TerrainGeometryScript.resolve_solid_platforms_vertical_up(terrain_platforms, player_node.position.x, prev_dash_y, raw_ny, p_sc_d.x, p_sc_d.y)
+				raw_ny = float(up_d["foot_y"])
+			else:
+				var dn_d := TerrainGeometryScript.resolve_solid_platforms_vertical_down(terrain_platforms, player_node.position.x, prev_dash_y, raw_ny, p_sc_d.x)
+				raw_ny = float(dn_d["foot_y"])
+			player_node.position.y = raw_ny
+			var dash_sup_y := get_nearest_support_y_below(player_node.position.x, raw_ny)
+			if raw_ny < dash_sup_y - 8.0 and bool(player_node.call(&"can_fly")):
 				player_node.set("flight_state", "hovering")
 				player_node.set("hover_timer_s", 3.0)
 				player_vy = 0.0
 		else:
-			_spawn_ground_dust(player_node.position.x, max_y, 0.78)
+			_spawn_ground_dust(player_node.position.x, get_nearest_support_y_below(player_node.position.x, player_node.position.y), 0.78)
 		if player_node.has_method(&"spawn_teleport_streak_fx"):
 			var is_vert_dash := absf(dvec.y) > absf(dvec.x) and absf(dvec.y) > 0.35
 			player_node.call(&"spawn_teleport_streak_fx", origin_dash_pos, player_node.position, is_vert_dash)
@@ -2143,6 +2162,14 @@ func _on_world_portal_layer_draw() -> void:
 	var r_val: Variant = tdict.get("right", null)
 	if r_val is Dictionary and not (r_val as Dictionary).is_empty():
 		_draw_single_world_frosted_portal(_world_portal_layer, "right", r_val as Dictionary, _active_transition_side == "right")
+	var extra_edges: Variant = tdict.get("extra_edges", [])
+	if extra_edges is Array:
+		for xi in range((extra_edges as Array).size()):
+			var xspec_v: Variant = (extra_edges as Array)[xi]
+			if xspec_v is Dictionary and not (xspec_v as Dictionary).is_empty():
+				var xspec := xspec_v as Dictionary
+				var xside := "edge_extra:%s" % str(xspec.get("id", str(xi)))
+				_draw_single_world_frosted_portal(_world_portal_layer, xside, xspec, _active_transition_side == xside)
 	var ent_val: Variant = tdict.get("entrances", [])
 	if ent_val is Array:
 		for ei in range((ent_val as Array).size()):
@@ -2240,23 +2267,24 @@ func trigger_active_map_transition() -> bool:
 		return false
 	var target_name := str(_active_transition_spec.get("target_display_name", target_map))
 	var target_spawn_x := float(_active_transition_spec.get("spawn_x", -999999.0))
+	var target_spawn_y := float(_active_transition_spec.get("spawn_y", -999999.0))
 	var face_left := bool(_active_transition_spec.get("facing_left", false))
 	_map_transition_cooldown_s = 0.50
 	if DisplayServer.get_name() == "headless":
-		return switch_map(target_map, target_spawn_x, face_left, true)
+		return switch_map(target_map, target_spawn_x, face_left, true, target_spawn_y)
 	_map_transition_in_progress = true
 	var overlay := _ensure_map_loading_overlay()
 	overlay.call("start_loading", "Đang di chuyển tới %s..." % target_name, 12.0)
-	call_deferred("_execute_async_map_transition", target_map, target_spawn_x, face_left)
+	call_deferred("_execute_async_map_transition", target_map, target_spawn_x, face_left, target_spawn_y)
 	return true
 
 
-func _execute_async_map_transition(target_map: String, target_spawn_x: float, face_left: bool) -> void:
+func _execute_async_map_transition(target_map: String, target_spawn_x: float, face_left: bool, target_spawn_y: float = -999999.0) -> void:
 	var tree := get_tree()
 	if tree != null:
 		await tree.process_frame
 		await tree.process_frame
-	switch_map(target_map, target_spawn_x, face_left, true)
+	switch_map(target_map, target_spawn_x, face_left, true, target_spawn_y)
 	if tree != null:
 		await tree.process_frame
 		await tree.create_timer(0.20).timeout
@@ -2331,7 +2359,7 @@ func _resolve_map_paths(target_id: String) -> Array[String]:
 	return WorldMapRegistryScript.resolve_map_paths(target_id)
 
 
-func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_facing_left: bool = false, has_facing_override: bool = false) -> bool:
+func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_facing_left: bool = false, has_facing_override: bool = false, override_spawn_y: float = -999999.0) -> bool:
 	var target_id := map_id.strip_edges()
 	if target_id.is_empty():
 		target_id = "rocky_plateau"
@@ -2361,6 +2389,7 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 	_teardown_ambient_traffic_layer()
 	_teardown_ambient_crowd_layer()
 	_teardown_ambient_smoke_layer()
+	_teardown_floating_debris_layers()
 	_teardown_vip_booth_layer()
 	_teardown_foreground_props_layer()
 	_camera_vertical_follow_cfg.clear()
@@ -2368,6 +2397,7 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 	_ambient_traffic_cfg.clear()
 	_ambient_crowd_cfg.clear()
 	_ambient_smoke_cfg.clear()
+	_floating_debris_cfg.clear()
 	_vip_booth_cfg.clear()
 	_foreground_props_cfg.clear()
 	_water_enabled = false
@@ -2389,7 +2419,12 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 	var gp: Dictionary = stage_config.get("gameplay", {})
 	ground_y = float(gp.get("ground_y", 840.0))
 	player_spawn_x = float(gp.get("player_spawn_x", 560.0))
+	player_spawn_y = float(gp.get("player_spawn_y", -999999.0))
 	dummy_spawn_x = float(gp.get("dummy_spawn_x", 1360.0))
+	var fl_sw: Variant = gp.get("flight", {})
+	if fl_sw is Dictionary:
+		fly_min_y = float((fl_sw as Dictionary).get("min_y", 60.0))
+		fly_default_y = float((fl_sw as Dictionary).get("default_y", 250.0))
 	terrain_platforms.clear()
 	var raw_plats: Variant = terrain_config.get("platforms", [])
 	if raw_plats is Array:
@@ -2452,7 +2487,8 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 			var reg_entry: Dictionary = WorldMapRegistryScript.get_map_entry(current_map_id)
 			var use_stage_spawn := bool(reg_entry.get("use_stage_spawn_on_switch", current_map_id != "rocky_plateau"))
 			var custom_x := override_spawn_x if override_spawn_x > -900000.0 else (player_spawn_x if use_stage_spawn else -999999.0)
-			set_field_hero_visible(true, saved_cid, custom_x)
+			var custom_y := override_spawn_y if override_spawn_y > -900000.0 else (player_spawn_y if use_stage_spawn else -999999.0)
+			set_field_hero_visible(true, saved_cid, custom_x, custom_y)
 			if saved_goku_ssj and player_node != null and is_instance_valid(player_node) and _is_hero_songoku(player_node):
 				player_node.set("is_ssj", true)
 				player_node.set("stamina", saved_goku_stamina)
@@ -2467,7 +2503,8 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 	elif player_node != null and is_instance_valid(player_node):
 		var eff_sx := override_spawn_x if override_spawn_x > -900000.0 else player_spawn_x
 		var px := clampf(eff_sx, walkable_min_x, walkable_max_x)
-		player_node.position = Vector2(px, _ground_y_at(px))
+		var eff_sy := override_spawn_y if override_spawn_y > -900000.0 else (player_spawn_y if player_spawn_y > -900000.0 else _ground_y_at(px))
+		player_node.position = Vector2(px, eff_sy)
 		player_vy = 0.0
 		if has_facing_override:
 			player_facing_left = override_facing_left
@@ -2601,7 +2638,7 @@ func _spawn_field_hero(char_id: String) -> bool:
 	return true
 
 
-func set_field_hero_visible(visible_flag: bool, hero_char_id: String = "", custom_spawn_x: float = -999999.0) -> void:
+func set_field_hero_visible(visible_flag: bool, hero_char_id: String = "", custom_spawn_x: float = -999999.0, custom_spawn_y: float = -999999.0) -> void:
 	_ensure_field_manager()
 	var wanted_cid := hero_char_id.strip_edges()
 	if wanted_cid.is_empty():
@@ -2617,10 +2654,10 @@ func set_field_hero_visible(visible_flag: bool, hero_char_id: String = "", custo
 		field_manager.reset_hero_combat_state(true)
 	if visible_flag:
 		if _spawn_field_hero(resolved_cid):
-			if custom_spawn_x > -900000.0 and player_node != null:
-				var sx := clampf(custom_spawn_x, walkable_min_x, walkable_max_x)
+			if (custom_spawn_x > -900000.0 or custom_spawn_y > -900000.0 or player_spawn_y > -900000.0) and player_node != null:
+				var sx := clampf(custom_spawn_x if custom_spawn_x > -900000.0 else player_node.position.x, walkable_min_x, walkable_max_x)
 				var entry := _find_character_entry(resolved_cid)
-				var sy := _get_entry_flight_y(entry) if _is_flying_entry(entry) else _ground_y_at(sx)
+				var sy := _get_entry_flight_y(entry) if _is_flying_entry(entry) else (custom_spawn_y if custom_spawn_y > -900000.0 else (player_spawn_y if player_spawn_y > -900000.0 else _ground_y_at(sx)))
 				player_node.position = Vector2(sx, sy)
 			field_manager.player_spawned = true
 			field_manager.player_hp = field_manager.player_max_hp
@@ -2997,6 +3034,7 @@ func load_stage_and_roster() -> void:
 		walkable_min_x = float(bounds[0])
 		walkable_max_x = float(bounds[1])
 	player_spawn_x = float(gp.get("player_spawn_x", 560.0))
+	player_spawn_y = float(gp.get("player_spawn_y", -999999.0))
 	dummy_spawn_x = float(gp.get("dummy_spawn_x", 1360.0))
 	char_scale = float(gp.get("character_scale_default", 2.0))
 	enemy_scale = char_scale
@@ -3147,6 +3185,9 @@ func _load_extended_map_config() -> void:
 		var as_ext_val: Variant = ext.get("ambient_smoke", {})
 		if as_ext_val is Dictionary and bool((as_ext_val as Dictionary).get("enabled", false)):
 			_ambient_smoke_cfg = as_ext_val as Dictionary
+		var fd_ext_val: Variant = ext.get("floating_debris", {})
+		if fd_ext_val is Dictionary and bool((fd_ext_val as Dictionary).get("enabled", false)):
+			_floating_debris_cfg = fd_ext_val as Dictionary
 		var fp_val: Variant = ext.get("foreground_props", {})
 		if fp_val is Dictionary and bool((fp_val as Dictionary).get("enabled", false)):
 			_foreground_props_cfg = fp_val as Dictionary
@@ -3270,6 +3311,7 @@ func _update_background_cover() -> void:
 			_setup_ambient_traffic_layer()
 			_setup_ambient_crowd_layer()
 			_setup_ambient_smoke_layer()
+			_setup_floating_debris_layers()
 			_setup_vip_booth_layer()
 			_setup_foreground_props_layer()
 			_update_walkable_bounds()
@@ -3497,6 +3539,52 @@ func get_ambient_smoke_states() -> Array:
 	return []
 
 
+func _teardown_floating_debris_layers() -> void:
+	if _floating_debris_back_layer != null and is_instance_valid(_floating_debris_back_layer):
+		_floating_debris_back_layer.queue_free()
+	_floating_debris_back_layer = null
+	if _floating_debris_front_layer != null and is_instance_valid(_floating_debris_front_layer):
+		_floating_debris_front_layer.queue_free()
+	_floating_debris_front_layer = null
+
+
+func _setup_floating_debris_layers() -> void:
+	if _floating_debris_cfg.is_empty() or not bool(_floating_debris_cfg.get("enabled", false)):
+		_teardown_floating_debris_layers()
+		return
+	var atlas_res := str(_floating_debris_cfg.get("atlas_res_path", "")).strip_edges()
+	var tex := _load_texture_2d(atlas_res)
+	if tex == null:
+		_teardown_floating_debris_layers()
+		return
+	if _floating_debris_back_layer == null or not is_instance_valid(_floating_debris_back_layer):
+		_floating_debris_back_layer = FloatingDebrisLayerScript.new()
+		_floating_debris_back_layer.name = "FloatingDebrisBackLayer"
+		add_child(_floating_debris_back_layer)
+	_floating_debris_back_layer.call(&"configure", _floating_debris_cfg, tex, "back")
+	if _floating_debris_front_layer == null or not is_instance_valid(_floating_debris_front_layer):
+		_floating_debris_front_layer = FloatingDebrisLayerScript.new()
+		_floating_debris_front_layer.name = "FloatingDebrisFrontLayer"
+		add_child(_floating_debris_front_layer)
+	_floating_debris_front_layer.call(&"configure", _floating_debris_cfg, tex, "front")
+
+
+func step_floating_debris(delta: float) -> void:
+	if _floating_debris_back_layer != null and is_instance_valid(_floating_debris_back_layer):
+		_floating_debris_back_layer.call(&"step", delta)
+	if _floating_debris_front_layer != null and is_instance_valid(_floating_debris_front_layer):
+		_floating_debris_front_layer.call(&"step", delta)
+
+
+func get_floating_debris_states() -> Array:
+	var out: Array = []
+	if _floating_debris_back_layer != null and is_instance_valid(_floating_debris_back_layer):
+		out.append_array(_floating_debris_back_layer.call(&"get_active_debris_states") as Array)
+	if _floating_debris_front_layer != null and is_instance_valid(_floating_debris_front_layer):
+		out.append_array(_floating_debris_front_layer.call(&"get_active_debris_states") as Array)
+	return out
+
+
 func _teardown_vip_booth_layer() -> void:
 	if _vip_booth_layer != null and is_instance_valid(_vip_booth_layer):
 		_vip_booth_layer.queue_free()
@@ -3581,9 +3669,15 @@ func _teardown_interactive_water_layers() -> void:
 	if _water_surface_sprite != null and is_instance_valid(_water_surface_sprite):
 		_water_surface_sprite.queue_free()
 	_water_surface_sprite = null
+	if _water_surface_tiled_layer != null and is_instance_valid(_water_surface_tiled_layer):
+		_water_surface_tiled_layer.queue_free()
+	_water_surface_tiled_layer = null
 	if _water_ankle_rim_sprite != null and is_instance_valid(_water_ankle_rim_sprite):
 		_water_ankle_rim_sprite.queue_free()
 	_water_ankle_rim_sprite = null
+	if _water_ankle_tiled_layer != null and is_instance_valid(_water_ankle_tiled_layer):
+		_water_ankle_tiled_layer.queue_free()
+	_water_ankle_tiled_layer = null
 	if _water_ripple_overlay != null and is_instance_valid(_water_ripple_overlay):
 		_water_ripple_overlay.queue_free()
 	_water_ripple_overlay = null
@@ -3638,42 +3732,58 @@ func _setup_interactive_water_layers() -> void:
 			add_child(_waterfall_sprite)
 
 	var surf_cfg: Variant = _interactive_water_cfg.get("river_surface_anim", {})
-	if surf_cfg is Dictionary and not (surf_cfg as Dictionary).is_empty() and (_water_surface_sprite == null or not is_instance_valid(_water_surface_sprite)):
+	if surf_cfg is Dictionary and not (surf_cfg as Dictionary).is_empty():
 		var sf_d := surf_cfg as Dictionary
 		var sf_tex := _load_texture_2d(str(sf_d.get("res_path", "")))
 		if sf_tex != null:
-			_water_surface_sprite = Sprite2D.new()
-			_water_surface_sprite.name = "RiverSurfaceWaveAnim"
-			_water_surface_sprite.texture = sf_tex
-			_water_surface_sprite.hframes = maxi(1, int(sf_d.get("frame_count", 12)))
-			_water_surface_sprite.frame = 0
-			_water_surface_sprite.centered = false
-			var sp_arr: Variant = sf_d.get("world_pos", [2060.0, 660.0])
-			var spx := float(sp_arr[0]) if (sp_arr is Array and sp_arr.size() >= 2) else 2060.0
-			var spy := float(sp_arr[1]) if (sp_arr is Array and sp_arr.size() >= 2) else 660.0
-			_water_surface_sprite.position = Vector2(spx, spy)
-			_water_surface_sprite.z_index = int(sf_d.get("z_index", -16))
-			add_child(_water_surface_sprite)
+			if bool(sf_d.get("tiled_horizontal", false)):
+				if _water_surface_tiled_layer == null or not is_instance_valid(_water_surface_tiled_layer):
+					_water_surface_tiled_layer = TiledWaterAnimLayerScript.new()
+					_water_surface_tiled_layer.name = "RiverSurfaceTiledAnim"
+					add_child(_water_surface_tiled_layer)
+				_water_surface_tiled_layer.call(&"configure", sf_tex, sf_d)
+			elif _water_surface_sprite == null or not is_instance_valid(_water_surface_sprite):
+				_water_surface_sprite = Sprite2D.new()
+				_water_surface_sprite.name = "RiverSurfaceWaveAnim"
+				_water_surface_sprite.texture = sf_tex
+				_water_surface_sprite.hframes = maxi(1, int(sf_d.get("hframes", sf_d.get("frame_count", 12))))
+				_water_surface_sprite.vframes = maxi(1, int(sf_d.get("vframes", 1)))
+				_water_surface_sprite.frame = 0
+				_water_surface_sprite.centered = false
+				var sp_arr: Variant = sf_d.get("world_pos", [2060.0, 660.0])
+				var spx := float(sp_arr[0]) if (sp_arr is Array and sp_arr.size() >= 2) else 2060.0
+				var spy := float(sp_arr[1]) if (sp_arr is Array and sp_arr.size() >= 2) else 660.0
+				_water_surface_sprite.position = Vector2(spx, spy)
+				_water_surface_sprite.z_index = int(sf_d.get("z_index", -16))
+				add_child(_water_surface_sprite)
 
 	var rim_cfg: Variant = _interactive_water_cfg.get("ankle_rim_anim", {})
-	if rim_cfg is Dictionary and (_water_ankle_rim_sprite == null or not is_instance_valid(_water_ankle_rim_sprite)):
+	if rim_cfg is Dictionary and not (rim_cfg as Dictionary).is_empty():
 		var rim_d := rim_cfg as Dictionary
 		var rim_tex := _load_texture_2d(str(rim_d.get("res_path", "")))
 		if rim_tex != null:
-			_water_ankle_rim_sprite = Sprite2D.new()
-			_water_ankle_rim_sprite.name = "WaterAnkleRimAnim"
-			_water_ankle_rim_sprite.texture = rim_tex
-			_water_ankle_rim_sprite.hframes = maxi(1, int(rim_d.get("hframes", rim_d.get("frame_count", 12))))
-			_water_ankle_rim_sprite.vframes = maxi(1, int(rim_d.get("vframes", 1)))
-			_water_ankle_rim_sprite.frame = 0
-			_water_ankle_rim_sprite.centered = false
-			_water_ankle_rim_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			var rp_arr: Variant = rim_d.get("world_pos", [2235.0, 886.0])
-			var rpx := float(rp_arr[0]) if (rp_arr is Array and rp_arr.size() >= 2) else 2235.0
-			var rpy := float(rp_arr[1]) if (rp_arr is Array and rp_arr.size() >= 2) else 886.0
-			_water_ankle_rim_sprite.position = Vector2(rpx, rpy)
-			_water_ankle_rim_sprite.z_index = maxi(31, int(rim_d.get("z_index", 31)))
-			add_child(_water_ankle_rim_sprite)
+			if bool(rim_d.get("tiled_horizontal", false)):
+				if _water_ankle_tiled_layer == null or not is_instance_valid(_water_ankle_tiled_layer):
+					_water_ankle_tiled_layer = TiledWaterAnimLayerScript.new()
+					_water_ankle_tiled_layer.name = "WaterAnkleRimTiledAnim"
+					add_child(_water_ankle_tiled_layer)
+				_water_ankle_tiled_layer.call(&"configure", rim_tex, rim_d)
+				_water_ankle_tiled_layer.z_index = maxi(31, int(rim_d.get("z_index", 31)))
+			elif _water_ankle_rim_sprite == null or not is_instance_valid(_water_ankle_rim_sprite):
+				_water_ankle_rim_sprite = Sprite2D.new()
+				_water_ankle_rim_sprite.name = "WaterAnkleRimAnim"
+				_water_ankle_rim_sprite.texture = rim_tex
+				_water_ankle_rim_sprite.hframes = maxi(1, int(rim_d.get("hframes", rim_d.get("frame_count", 12))))
+				_water_ankle_rim_sprite.vframes = maxi(1, int(rim_d.get("vframes", 1)))
+				_water_ankle_rim_sprite.frame = 0
+				_water_ankle_rim_sprite.centered = false
+				_water_ankle_rim_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				var rp_arr: Variant = rim_d.get("world_pos", [2235.0, 886.0])
+				var rpx := float(rp_arr[0]) if (rp_arr is Array and rp_arr.size() >= 2) else 2235.0
+				var rpy := float(rp_arr[1]) if (rp_arr is Array and rp_arr.size() >= 2) else 886.0
+				_water_ankle_rim_sprite.position = Vector2(rpx, rpy)
+				_water_ankle_rim_sprite.z_index = maxi(31, int(rim_d.get("z_index", 31)))
+				add_child(_water_ankle_rim_sprite)
 
 	if _water_ripple_overlay == null or not is_instance_valid(_water_ripple_overlay):
 		_water_ripple_overlay = Node2D.new()
@@ -3812,13 +3922,19 @@ func step_interactive_water(delta: float) -> void:
 	var sf_cfg: Dictionary = _interactive_water_cfg.get("river_surface_anim", {}) if _interactive_water_cfg.get("river_surface_anim", {}) is Dictionary else {}
 	var sf_fc := maxi(1, int(sf_cfg.get("frame_count", 12)))
 	var sf_tpf := maxf(1.0, float(sf_cfg.get("ticks_per_frame", 5.88)))
+	var sf_frame_idx := int(floor(_water_anim_elapsed_s * 60.0 / sf_tpf)) % sf_fc
 	if _water_surface_sprite != null and is_instance_valid(_water_surface_sprite):
-		_water_surface_sprite.frame = int(floor(_water_anim_elapsed_s * 60.0 / sf_tpf)) % sf_fc
+		_water_surface_sprite.frame = sf_frame_idx
+	if _water_surface_tiled_layer != null and is_instance_valid(_water_surface_tiled_layer):
+		_water_surface_tiled_layer.call(&"set_anim_frame", sf_frame_idx)
 	var rim_cfg: Dictionary = _interactive_water_cfg.get("ankle_rim_anim", {}) if _interactive_water_cfg.get("ankle_rim_anim", {}) is Dictionary else {}
 	var rim_fc := maxi(1, int(rim_cfg.get("frame_count", 12)))
 	var rim_tpf := maxf(1.0, float(rim_cfg.get("ticks_per_frame", 5.88)))
+	var rim_frame_idx := int(floor(_water_anim_elapsed_s * 60.0 / rim_tpf)) % rim_fc
 	if _water_ankle_rim_sprite != null and is_instance_valid(_water_ankle_rim_sprite):
-		_water_ankle_rim_sprite.frame = int(floor(_water_anim_elapsed_s * 60.0 / rim_tpf)) % rim_fc
+		_water_ankle_rim_sprite.frame = rim_frame_idx
+	if _water_ankle_tiled_layer != null and is_instance_valid(_water_ankle_tiled_layer):
+		_water_ankle_tiled_layer.call(&"set_anim_frame", rim_frame_idx)
 
 	for ri in range(_active_water_ripples.size() - 1, -1, -1):
 		var rp: Dictionary = _active_water_ripples[ri]
@@ -3876,6 +3992,12 @@ func _draw_single_ankle_ripple_ring(canvas: CanvasItem, wx: float, wy: float, hw
 		return
 	var foam_col := Color(0.88, 0.99, 1.0, clampf(alpha_val, 0.0, 0.92))
 	var aqua_col := Color(0.22, 0.82, 0.92, clampf(alpha_val * 0.72, 0.0, 0.75))
+	var f_cfg: Variant = _interactive_water_cfg.get("ripple_foam_rgba", [])
+	if f_cfg is Array and (f_cfg as Array).size() >= 3:
+		foam_col = Color(float(f_cfg[0]) / 255.0, float(f_cfg[1]) / 255.0, float(f_cfg[2]) / 255.0, clampf(alpha_val, 0.0, 0.92))
+	var r_cfg: Variant = _interactive_water_cfg.get("ripple_ring_rgba", [])
+	if r_cfg is Array and (r_cfg as Array).size() >= 3:
+		aqua_col = Color(float(r_cfg[0]) / 255.0, float(r_cfg[1]) / 255.0, float(r_cfg[2]) / 255.0, clampf(alpha_val * 0.78, 0.0, 0.82))
 	canvas.draw_rect(Rect2(rx0, wy - 2.0, rx1 - rx0, 2.0), aqua_col)
 	var tip_w := minf(10.0, (rx1 - rx0) * 0.26)
 	canvas.draw_rect(Rect2(rx0, wy - 3.0, tip_w, 3.0), foam_col)
@@ -3938,6 +4060,10 @@ func get_interactive_water_metrics() -> Dictionary:
 	var has_wf := has_wra or (_waterfall_sprite != null and is_instance_valid(_waterfall_sprite))
 	var wf_fr := _waterfall_river_asset.frame if has_wra else (_waterfall_sprite.frame if (_waterfall_sprite != null and is_instance_valid(_waterfall_sprite)) else -1)
 	var wf_z := _waterfall_river_asset.z_index if has_wra else (_waterfall_sprite.z_index if (_waterfall_sprite != null and is_instance_valid(_waterfall_sprite)) else 0)
+	var has_surf_tiled := _water_surface_tiled_layer != null and is_instance_valid(_water_surface_tiled_layer)
+	var has_surf_spr := _water_surface_sprite != null and is_instance_valid(_water_surface_sprite)
+	var has_rim_tiled := _water_ankle_tiled_layer != null and is_instance_valid(_water_ankle_tiled_layer)
+	var has_rim_spr := _water_ankle_rim_sprite != null and is_instance_valid(_water_ankle_rim_sprite)
 	return {
 		"enabled": _water_enabled,
 		"min_world_x": _water_min_x,
@@ -3950,12 +4076,12 @@ func get_interactive_water_metrics() -> Dictionary:
 		"waterfall_mounted": has_wf,
 		"waterfall_frame": wf_fr,
 		"waterfall_z_index": wf_z,
-		"river_surface_mounted": has_wra or (_water_surface_sprite != null and is_instance_valid(_water_surface_sprite)),
-		"river_surface_frame": wf_fr if has_wra else (_water_surface_sprite.frame if (_water_surface_sprite != null and is_instance_valid(_water_surface_sprite)) else -1),
-		"river_surface_z_index": wf_z if has_wra else (_water_surface_sprite.z_index if (_water_surface_sprite != null and is_instance_valid(_water_surface_sprite)) else 0),
-		"ankle_rim_mounted": _water_ankle_rim_sprite != null and is_instance_valid(_water_ankle_rim_sprite),
-		"ankle_rim_frame": _water_ankle_rim_sprite.frame if (_water_ankle_rim_sprite != null and is_instance_valid(_water_ankle_rim_sprite)) else -1,
-		"ankle_rim_z_index": _water_ankle_rim_sprite.z_index if (_water_ankle_rim_sprite != null and is_instance_valid(_water_ankle_rim_sprite)) else 0,
+		"river_surface_mounted": has_wra or has_surf_spr or has_surf_tiled,
+		"river_surface_frame": wf_fr if has_wra else (int(_water_surface_tiled_layer.call(&"get_anim_frame")) if has_surf_tiled else (_water_surface_sprite.frame if has_surf_spr else -1)),
+		"river_surface_z_index": wf_z if has_wra else (_water_surface_tiled_layer.z_index if has_surf_tiled else (_water_surface_sprite.z_index if has_surf_spr else 0)),
+		"ankle_rim_mounted": has_rim_spr or has_rim_tiled,
+		"ankle_rim_frame": int(_water_ankle_tiled_layer.call(&"get_anim_frame")) if has_rim_tiled else (_water_ankle_rim_sprite.frame if has_rim_spr else -1),
+		"ankle_rim_z_index": _water_ankle_tiled_layer.z_index if has_rim_tiled else (_water_ankle_rim_sprite.z_index if has_rim_spr else 0),
 		"active_splash_count": splash_cnt,
 		"active_ripple_count": _active_water_ripples.size(),
 	}
@@ -3988,7 +4114,7 @@ func _terrain_surface_y_at(world_x: float) -> float:
 
 func terrain_blocks_segment(from_pos: Vector2, to_pos: Vector2) -> bool:
 	return TerrainGeometryScript.terrain_blocks_segment(
-		from_pos, to_pos, _active_floor_profile, _get_terrain_step_specs(), _has_extended_terrain_steps(), _extended_step_configs, ground_y
+		from_pos, to_pos, _active_floor_profile, _get_terrain_step_specs(), _has_extended_terrain_steps(), _extended_step_configs, ground_y, terrain_platforms
 	)
 
 
@@ -4002,17 +4128,31 @@ func _get_fighter_half_width_px(char_id: String, sc: float) -> float:
 	return (float(dims.x) * sc * 0.5) if dims.x > 0 else (56.0 * sc)
 
 
-func _resolve_terrain_horizontal_move(from_x: float, raw_target_x: float, foot_y: float, flying: bool, min_bound: float, max_bound: float, body_half_w: float = 0.0) -> float:
-	return TerrainGeometryScript.resolve_terrain_horizontal_move(
+func _get_fighter_solid_collision_dims(char_id: String, sc: float) -> Vector2:
+	var entry := _find_character_entry_ro(char_id)
+	var dims := _get_body_dims(entry)
+	var hw := clampf(float(dims.x) * sc * 0.34, 22.0, 44.0) if dims.x > 0 else clampf(28.0 * sc * 0.5, 22.0, 44.0)
+	var bh := clampf(float(dims.y) * sc, 80.0, 180.0) if dims.y > 0 else clampf(62.0 * sc, 80.0, 180.0)
+	return Vector2(hw, bh)
+
+
+func _resolve_terrain_horizontal_move(from_x: float, raw_target_x: float, foot_y: float, flying: bool, min_bound: float, max_bound: float, body_half_w: float = 0.0, body_h: float = 120.0) -> float:
+	var res_x := TerrainGeometryScript.resolve_terrain_horizontal_move(
 		_get_terrain_step_specs(), from_x, raw_target_x, foot_y, flying, min_bound, max_bound, body_half_w
 	)
+	if not terrain_platforms.is_empty():
+		var solid_hw := clampf(body_half_w * 0.68, 22.0, 44.0) if body_half_w > 0.0 else 28.0
+		res_x = TerrainGeometryScript.resolve_solid_platforms_horizontal(
+			terrain_platforms, from_x, res_x, foot_y, solid_hw, body_h, min_bound, max_bound
+		)
+	return res_x
 
 
-func _move_node_horizontal(node: Node2D, distance: float, flying: bool, min_bound: float, max_bound: float, body_half_w: float = 0.0) -> float:
+func _move_node_horizontal(node: Node2D, distance: float, flying: bool, min_bound: float, max_bound: float, body_half_w: float = 0.0, body_h: float = 120.0) -> float:
 	if node == null:
 		return 0.0
 	var from_x := node.position.x
-	var resolved_x := _resolve_terrain_horizontal_move(from_x, from_x + distance, node.position.y, flying, min_bound, max_bound, body_half_w)
+	var resolved_x := _resolve_terrain_horizontal_move(from_x, from_x + distance, node.position.y, flying, min_bound, max_bound, body_half_w, body_h)
 	node.position.x = resolved_x
 	return resolved_x - from_x
 
@@ -4021,7 +4161,8 @@ func _move_player_horizontal(distance: float, flying: bool = false) -> void:
 	if player_node == null:
 		return
 	var half_w := _get_fighter_half_width_px(active_character_id, char_scale)
-	_move_node_horizontal(player_node, distance, flying, walkable_min_x, walkable_max_x, half_w)
+	var solid_dims := _get_fighter_solid_collision_dims(active_character_id, char_scale)
+	_move_node_horizontal(player_node, distance, flying, walkable_min_x, walkable_max_x, half_w, solid_dims.y)
 
 
 func _setup_terrain_layer() -> void:
@@ -4110,23 +4251,26 @@ func _setup_terrain_layer() -> void:
 	# Solid stepped terrain or exact piecewise-linear red-line floor polygon (+ boundary walls on fixed 1-view maps).
 	var ground_body := StaticBody2D.new()
 	ground_body.name = "GroundFloorCollider"
+	var floor_skirt_y := maxf(1400.0, _map_bottom_y + 260.0)
+	var wall_span_h := maxf(2000.0, (_map_bottom_y - _map_top_y) + 400.0)
+	var wall_mid_y := (_map_top_y + _map_bottom_y) * 0.5
 	if not _active_floor_profile.is_empty():
 		var poly := CollisionPolygon2D.new()
 		poly.name = "FloorProfilePolygon"
 		var pts := PackedVector2Array()
 		for knot in _active_floor_profile:
 			pts.append(Vector2(float(knot["x"]), float(knot["y"])))
-		pts.append(Vector2(float(_active_floor_profile[_active_floor_profile.size() - 1]["x"]), 1400.0))
-		pts.append(Vector2(float(_active_floor_profile[0]["x"]), 1400.0))
+		pts.append(Vector2(float(_active_floor_profile[_active_floor_profile.size() - 1]["x"]), floor_skirt_y))
+		pts.append(Vector2(float(_active_floor_profile[0]["x"]), floor_skirt_y))
 		poly.polygon = pts
 		ground_body.add_child(poly)
-		# Solid left & right world boundary walls so no actor/skill clips out of the 1-view arena!
+		# Solid left & right world boundary walls so no actor/skill clips out of the arena!
 		for side_x in [_map_left_x - 32.0, _map_right_x + 32.0]:
 			var w_shape := CollisionShape2D.new()
 			var w_rect := RectangleShape2D.new()
-			w_rect.size = Vector2(64.0, 2000.0)
+			w_rect.size = Vector2(64.0, wall_span_h)
 			w_shape.shape = w_rect
-			w_shape.position = Vector2(side_x, 540.0)
+			w_shape.position = Vector2(side_x, wall_mid_y)
 			ground_body.add_child(w_shape)
 	else:
 		for section in _get_terrain_sections():
@@ -4135,22 +4279,30 @@ func _setup_terrain_layer() -> void:
 			var top_y := float(section["ground_y"])
 			var ground_shape := CollisionShape2D.new()
 			var ground_rect := RectangleShape2D.new()
-			ground_rect.size = Vector2(right_x - left_x, 1400.0 - top_y)
+			ground_rect.size = Vector2(right_x - left_x, floor_skirt_y - top_y)
 			ground_shape.shape = ground_rect
-			ground_shape.position = Vector2((left_x + right_x) * 0.5, (top_y + 1400.0) * 0.5)
+			ground_shape.position = Vector2((left_x + right_x) * 0.5, (top_y + floor_skirt_y) * 0.5)
 			ground_body.add_child(ground_shape)
 	_terrain_root.add_child(ground_body)
 
-	# One-Way Rocky Platforms (Sprite2D + StaticBody2D collider)
+	# One-Way Platforms (Modular 1-Draw-Call Steel Grating OR Legacy Sprite2D + StaticBody2D collider)
 	var ps_cfg: Dictionary = terrain_config.get("platforms_sheet", {})
 	var ps_tex := _load_texture_2d(str(ps_cfg.get("res_path", "")))
 	var pieces: Dictionary = ps_cfg.get("pieces", {})
+	var modular_mode := str(ps_cfg.get("mode", "")) == "modular_9slice_1x"
+	if modular_mode and ps_tex != null and not terrain_platforms.is_empty():
+		_modular_platform_layer = ModularPlatformLayerScript.new()
+		_modular_platform_layer.name = "ModularPlatformLayer"
+		_terrain_root.add_child(_modular_platform_layer)
+		_modular_platform_layer.call(&"configure", ps_tex, ps_cfg, terrain_platforms)
+	else:
+		_modular_platform_layer = null
 	for plat in terrain_platforms:
 		var px := float(plat.get("x", 0.0))
 		var py := float(plat.get("y", ground_y))
 		var pw := float(plat.get("w", 256.0))
 		var pkey := str(plat.get("tile_key", ""))
-		if ps_tex != null and pieces.has(pkey):
+		if (not modular_mode) and ps_tex != null and pieces.has(pkey):
 			var pm: Dictionary = pieces[pkey]
 			var rect_arr: Array = pm.get("rect_px", [0, 0, 160, 50])
 			var off_y_2x := float(pm.get("surface_offset_y_2x", 10.0))
@@ -4168,10 +4320,14 @@ func _setup_terrain_layer() -> void:
 		body.name = "PlatformBody_%s" % str(plat.get("id", pkey))
 		var cs := CollisionShape2D.new()
 		var rect_shape := RectangleShape2D.new()
-		rect_shape.size = Vector2(pw, 16.0)
+		var is_ow := bool(plat.get("one_way", true))
+		var plat_thick := 16.0 if is_ow else clampf(float(plat.get("thickness_px", 56.0)), 16.0, 240.0)
+		var walk_span := TerrainGeometryScript.get_platform_walk_span(plat)
+		var col_w := maxf(8.0, walk_span.y - walk_span.x)
+		rect_shape.size = Vector2(col_w, plat_thick)
 		cs.shape = rect_shape
-		cs.one_way_collision = bool(plat.get("one_way", true))
-		cs.position = Vector2(px + pw * 0.5, py + 8.0)
+		cs.one_way_collision = is_ow
+		cs.position = Vector2(walk_span.x + col_w * 0.5, py + plat_thick * 0.5)
 		body.add_child(cs)
 		_terrain_root.add_child(body)
 
@@ -4190,10 +4346,12 @@ func get_nearest_support_y_below(pos_x: float, pos_y: float) -> float:
 	for plat in terrain_platforms:
 		if not (plat is Dictionary):
 			continue
-		var px := float(plat.get("x", 0.0))
-		var pw := float(plat.get("w", 0.0))
-		var py := float(plat.get("y", ground_y))
-		if pos_x >= px - 10.0 and pos_x <= px + pw + 10.0 and pos_y <= py + 6.0 and py < best_y:
+		var pd := plat as Dictionary
+		var is_ow := bool(pd.get("one_way", true))
+		var pad_x := 10.0 if is_ow else 4.0
+		var span := TerrainGeometryScript.get_platform_walk_span(pd)
+		var py := float(pd.get("y", ground_y))
+		if pos_x >= span.x - pad_x and pos_x <= span.y + pad_x and pos_y <= py + 8.0 and py < best_y:
 			best_y = py
 	return best_y
 
@@ -4203,7 +4361,7 @@ func _try_start_player_jump(jump_pressed: bool, drop_pressed: bool) -> bool:
 		return false
 	var px := player_node.position.x
 	var prev_y := player_node.position.y
-	if drop_pressed and not terrain_platforms.is_empty() and prev_y < _ground_y_at(px) - 4.0:
+	if drop_pressed and not terrain_platforms.is_empty() and prev_y < _ground_y_at(px) - 4.0 and TerrainGeometryScript.is_standing_on_one_way_platform(terrain_platforms, px, prev_y):
 		_player_drop_timer_s = 0.22
 		player_node.position.y = prev_y + 2.0
 		return false
@@ -4241,14 +4399,27 @@ func _integrate_player_vertical(delta: float, jumped: bool = false) -> Dictionar
 		step_dy = minf(2.0, sup_y - prev_y)
 	var next_y := prev_y + step_dy
 	var landed := false
-	if _player_drop_timer_s <= 0.0 and player_vy >= 0.0:
+	var p_sdims := _get_fighter_solid_collision_dims(active_character_id, char_scale)
+	# Solid platform underside ceiling collision (NEVER jump up through a solid platform!)
+	if next_y < prev_y and not terrain_platforms.is_empty():
+		var up_res := TerrainGeometryScript.resolve_solid_platforms_vertical_up(
+			terrain_platforms, px, prev_y, next_y, p_sdims.x, p_sdims.y
+		)
+		if bool(up_res["hit_ceiling"]):
+			next_y = float(up_res["foot_y"])
+			player_vy = 0.0
+	if player_vy >= 0.0:
 		for plat in terrain_platforms:
 			if not (plat is Dictionary):
 				continue
-			var plat_x := float(plat.get("x", 0.0))
-			var plat_w := float(plat.get("w", 0.0))
-			var plat_y := float(plat.get("y", ground_y))
-			if px >= plat_x - 10.0 and px <= plat_x + plat_w + 10.0 and prev_y <= plat_y + 6.0 and next_y >= plat_y and plat_y < sup_y:
+			var pd := plat as Dictionary
+			var is_ow := bool(pd.get("one_way", true))
+			if is_ow and _player_drop_timer_s > 0.0:
+				continue
+			var span := TerrainGeometryScript.get_platform_walk_span(pd)
+			var plat_y := float(pd.get("y", ground_y))
+			var pad_x := 10.0 if is_ow else 4.0
+			if px >= span.x - pad_x and px <= span.y + pad_x and prev_y <= plat_y + 10.0 and next_y >= plat_y and plat_y < sup_y:
 				sup_y = plat_y
 
 	if next_y >= sup_y:
@@ -5211,12 +5382,22 @@ func _get_walk_speed_px_per_s(entry: Dictionary, scale_override: float = -1.0) -
 func step_flight_vertical(fly_dir_y: float, delta: float) -> float:
 	if player_node == null:
 		return fly_default_y
+	var prev_y := player_node.position.y
 	var max_y := _ground_y_at(player_node.position.x)
-	player_node.position.y = clampf(
-		player_node.position.y + fly_dir_y * fly_vertical_speed_px_per_s * (char_scale / 2.0) * delta,
+	var next_y := clampf(
+		prev_y + fly_dir_y * fly_vertical_speed_px_per_s * (char_scale / 2.0) * delta,
 		fly_min_y,
 		max_y
 	)
+	if not terrain_platforms.is_empty():
+		var p_sdims := _get_fighter_solid_collision_dims(active_character_id, char_scale)
+		if next_y < prev_y:
+			var up_f := TerrainGeometryScript.resolve_solid_platforms_vertical_up(terrain_platforms, player_node.position.x, prev_y, next_y, p_sdims.x, p_sdims.y)
+			next_y = float(up_f["foot_y"])
+		elif next_y > prev_y:
+			var dn_f := TerrainGeometryScript.resolve_solid_platforms_vertical_down(terrain_platforms, player_node.position.x, prev_y, next_y, p_sdims.x)
+			next_y = float(dn_f["foot_y"])
+	player_node.position.y = next_y
 	player_vy = 0.0
 	return player_node.position.y
 
@@ -5490,8 +5671,30 @@ func step_player_movement(delta: float, move_dir: int, fly_dir_y: int = 0, jump_
 			# Hold altitude cleanly during 3s hover window (`fly_prep`)
 			pass
 		else:
-			player_node.position.y = clampf(player_node.position.y + _flight_vel.y * delta, fly_min_y, max_fly_y)
-			if is_goku and player_node.position.y >= max_fly_y - 1.5 and (_flight_vel.y > 15.0 or eff_fly_dir_y > 0 or holding_down):
+			var prev_fly_y := player_node.position.y
+			var raw_fly_y := clampf(prev_fly_y + _flight_vel.y * delta, fly_min_y, max_fly_y)
+			var hit_solid_floor := false
+			if not terrain_platforms.is_empty():
+				var p_fdims := _get_fighter_solid_collision_dims(active_character_id, char_scale)
+				if raw_fly_y < prev_fly_y:
+					var up_res := TerrainGeometryScript.resolve_solid_platforms_vertical_up(
+						terrain_platforms, player_node.position.x, prev_fly_y, raw_fly_y, p_fdims.x, p_fdims.y
+					)
+					raw_fly_y = float(up_res["foot_y"])
+					if bool(up_res["hit_ceiling"]) and _flight_vel.y < 0.0:
+						_flight_vel.y = 0.0
+				elif raw_fly_y > prev_fly_y:
+					var dn_res := TerrainGeometryScript.resolve_solid_platforms_vertical_down(
+						terrain_platforms, player_node.position.x, prev_fly_y, raw_fly_y, p_fdims.x
+					)
+					raw_fly_y = float(dn_res["foot_y"])
+					if bool(dn_res["hit_floor"]):
+						hit_solid_floor = true
+						if _flight_vel.y > 0.0:
+							_flight_vel.y = 0.0
+			player_node.position.y = raw_fly_y
+			var touched_floor := (player_node.position.y >= max_fly_y - 1.5) or hit_solid_floor
+			if is_goku and touched_floor and (_flight_vel.y > 15.0 or eff_fly_dir_y > 0 or holding_down or hit_solid_floor):
 				player_node.set("flight_state", "ground")
 				player_node.set("hover_timer_s", 0.0)
 				is_flying = false
@@ -5646,6 +5849,7 @@ func _physics_process(delta: float) -> void:
 			step_ambient_traffic(delta)
 			step_ambient_crowd(delta)
 			step_ambient_smoke(delta)
+			step_floating_debris(delta)
 			step_foreground_props(delta)
 			_update_parallax_scroll()
 			_update_hud()
@@ -5717,8 +5921,9 @@ func _physics_process(delta: float) -> void:
 			fly_dir_y = clampi(mobile_pad.analog_dir_y, -1, 1)
 
 		var jump_req := Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_UP) or Input.is_action_pressed(&"jump")
-		var drop_req := Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or Input.is_action_pressed(&"move_down")
 		var pad_vec: Vector2 = mobile_pad.analog_vector if (mobile_pad != null and is_instance_valid(mobile_pad)) else Vector2.ZERO
+		var mobile_plat_drop := (not terrain_platforms.is_empty()) and pad_vec.y > 0.68 and absf(pad_vec.x) < 0.42
+		var drop_req := Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or Input.is_action_pressed(&"move_down") or mobile_plat_drop
 		var has_manual_move := dir != 0 or fly_dir_y != 0 or jump_req or drop_req or pad_vec.length() > 0.12
 		if has_manual_move:
 			if hero_auto_battle_enabled:
@@ -5758,6 +5963,7 @@ func _physics_process(delta: float) -> void:
 	step_ambient_traffic(delta)
 	step_ambient_crowd(delta)
 	step_ambient_smoke(delta)
+	step_floating_debris(delta)
 	step_budokai_tournament(delta)
 	step_foreground_props(delta)
 	_update_parallax_scroll()
@@ -5975,13 +6181,25 @@ func _draw_pixel_contact_shadow(pos_x: float, pos_y: float, body_w: float, scale
 	var inner: Array = cfg.get("water_inner_rgba", [8, 52, 76, 98]) if in_water else cfg.get("inner_rgba", [24, 14, 10, 85])
 	var sec_left := _map_left_x
 	var sec_right := _map_right_x
-	for sec in _get_terrain_sections():
-		var sl := float(sec["left_x"])
-		var sr := float(sec["right_x"])
-		if pos_x >= sl and pos_x < sr:
-			sec_left = sl
-			sec_right = sr
-			break
+	var on_plat := false
+	if not terrain_platforms.is_empty() and sy < _ground_y_at(pos_x) - 1.0:
+		for plat in terrain_platforms:
+			if plat is Dictionary:
+				var span_p := TerrainGeometryScript.get_platform_walk_span(plat as Dictionary)
+				var py_p := float((plat as Dictionary).get("y", ground_y))
+				if absf(sy - py_p) <= 2.0 and pos_x >= span_p.x - 6.0 and pos_x <= span_p.y + 6.0:
+					sec_left = span_p.x
+					sec_right = span_p.y
+					on_plat = true
+					break
+	if not on_plat:
+		for sec in _get_terrain_sections():
+			var sl := float(sec["left_x"])
+			var sr := float(sec["right_x"])
+			if pos_x >= sl and pos_x < sr:
+				sec_left = sl
+				sec_right = sr
+				break
 	var ox0 := maxf(pos_x - hw, sec_left) if pos_y <= sy + 24.0 else (pos_x - hw)
 	var ox1 := minf(pos_x + hw, sec_right) if pos_y <= sy + 24.0 else (pos_x + hw)
 	if ox1 > ox0:
@@ -6092,10 +6310,9 @@ func _draw() -> void:
 		return
 	for plat in terrain_platforms:
 		if plat is Dictionary:
-			var px := float(plat.get("x", 0.0))
-			var py := float(plat.get("y", ground_y))
-			var pw := float(plat.get("w", 0.0))
-			draw_line(Vector2(px, py), Vector2(px + pw, py), Color(0.22, 0.90, 0.55, 0.72), 2.0)
+			var span_g := TerrainGeometryScript.get_platform_walk_span(plat as Dictionary)
+			var py := float((plat as Dictionary).get("y", ground_y))
+			draw_line(Vector2(span_g.x, py), Vector2(span_g.y, py), Color(0.22, 0.90, 0.55, 0.72), 2.0)
 	if utility_ai_enabled:
 		var zy := ground_y + 12.0
 		draw_line(Vector2(ai_controller.zone_min_x, zy), Vector2(ai_controller.zone_max_x, zy), Color(0.96, 0.62, 0.04, 0.90), 3.0)

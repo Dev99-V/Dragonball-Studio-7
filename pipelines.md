@@ -98,7 +98,7 @@ Khi Owner giao bất kỳ tác vụ nào thuộc các mục dưới đây, agent
    - **Toàn bộ map mặc định đều phân khu độc lập** để giới hạn băng thông, giữ Client Mobile `60 FPS` mát máy và giảm tải CCU phía Server.
    - **Giới hạn cứng người chơi mỗi khu (`max_players_per_zone = 20`)**: Mỗi khu chứa tối đa **`20` người chơi** (cộng thêm quái/NPC bản địa của khu đó để tổng thực thể Client luôn `<= 50`). Khi khu hiện tại đạt `20/20`, người chơi mới tự động được định tuyến sang khu còn trống thấp nhất hoặc chọn thủ công khu còn chỗ.
    - **Số khu cấu hình linh hoạt theo tính chất từng map (`zone_count`)** ngay trong `assets/maps/world_registry.json`:
-      - Map luyện cấp / Thành phố chính (`rocky_plateau`, `teinan_slope`, `teinan_riverbank`, `city_outskirts`, `capsule_city`, `capsule_city_center`, `city_back_alley`): `zone_count = 20`, `max_players_per_zone = 20`.
+      - Map luyện cấp / Thành phố chính (`rocky_plateau`, `teinan_slope`, `teinan_riverbank`, `city_outskirts`, `capsule_city`, `capsule_city_center`, `city_back_alley`, `west_junkyard`): `zone_count = 20`, `max_players_per_zone = 20`.
      - Sảnh chờ Đại hội (`budokai_lobby`): `zone_count = 10`, `max_players_per_zone = 20` (Khu Hòa Bình).
      - Khán đài xem trực tiếp Đại hội (`budokai_arena` nhánh khán giả từ Tivi): `zoned = true`, `zone_count = 10`, **`max_spectators_per_zone = 20`** chia đều **`10` người cánh trái + `10` người cánh phải** (mặc định Hòa Bình, chỉ đi bộ trong phạm vi khán đài, khóa bay/nhảy/kỹ năng; luồng trạng thái 2 thí sinh dưới võ đài được phát đồng bộ xuống tất cả các khu khán đài đang hoạt động).
 2. **Cơ chế Ngủ Đông Khu Trống (`Idle Zone Hibernation` — Pipeline Server hiện tại & tương lai)**:

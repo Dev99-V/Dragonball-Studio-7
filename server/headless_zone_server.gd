@@ -664,7 +664,8 @@ func _complete_peer_auth(pid: int, claims: Dictionary, req_map: String, req_zone
 	var min_bx_auth := float(z_geo.get("min_x", _stage_left_x + 24.0))
 	var max_bx_auth := float(z_geo.get("max_x", _stage_right_x - 24.0))
 	var eff_spawn_x := clampf(spawn_x, min_bx_auth, max_bx_auth)
-	var spawn_y := _terrain_surface_y_for_map(map_id, eff_spawn_x)
+	var geo_sy_auth := float(z_geo.get("spawn_y", -999999.0))
+	var spawn_y := geo_sy_auth if geo_sy_auth > -900000.0 else _terrain_surface_y_for_map(map_id, eff_spawn_x)
 	var init_mana := PLAYER_MAX_MANA if cid == "songoku" else 0.0
 	z["players"][uid] = {
 		"id": uid,
@@ -1201,7 +1202,8 @@ func _switch_peer_zone(pid: int, target_map: String, target_zone: int, keep_spec
 		new_z["peer_ids"].append(pid)
 	var target_geo := _get_map_geo(target_map)
 	var default_sx := float(target_geo.get("spawn_x", 560.0))
-	var default_sy := _terrain_surface_y_for_map(target_map, default_sx)
+	var geo_sy_sw := float(target_geo.get("spawn_y", -999999.0))
+	var default_sy := geo_sy_sw if geo_sy_sw > -900000.0 else _terrain_surface_y_for_map(target_map, default_sx)
 	if preserved_player.is_empty():
 		var init_z_mana := PLAYER_MAX_MANA if str(pinfo["character_id"]) == "songoku" else 0.0
 		preserved_player = {
@@ -1268,10 +1270,11 @@ func _step_active_zones(dt: float) -> void:
 					var rmap := str(z.get("map_id", "rocky_plateau"))
 					var rgeo := _get_map_geo(rmap)
 					var rsx := float(rgeo.get("spawn_x", 560.0))
+					var geo_sy_r := float(rgeo.get("spawn_y", -999999.0))
 					p["alive"] = true
 					p["hp"] = float(p["max_hp"])
 					p["x"] = rsx
-					p["y"] = _terrain_surface_y_for_map(rmap, rsx)
+					p["y"] = geo_sy_r if geo_sy_r > -900000.0 else _terrain_surface_y_for_map(rmap, rsx)
 					p["act"] = "idle"
 		# Step monster respawns
 		for m_val in z["monsters"].values():

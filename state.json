@@ -1,9 +1,9 @@
 {
   "schema": "dr7-studio.state.v1",
-  "updated_at": "2026-12-05T06:03:03Z",
+  "updated_at": "2026-12-05T08:58:32Z",
   "project": {
     "name": "DR7-Studio — Dragon Ball 2D",
-    "version": "0.25.0",
+    "version": "0.26.0",
     "version_history": [
       {
         "version": "0.1.0",
@@ -164,6 +164,11 @@
         "version": "0.25.0",
         "date": "2026-12-05T06:03:02Z",
         "summary": "Chốt chính thức Map Sau lưng thành phố (city_back_alley, 3600x1350, approved_official): mở rộng +1200px đầu trái chuyển tiếp nắng sáng từ Trung tâm phía tây sang hẻm tối (0% vết nối, vá sạch lem vỉa đỏ-trắng), hiệu ứng khói cống bốc mùi động AmbientSmokeLayer (1 Draw Call, 6 sprite Nearest 100% alpha, 14 luồng khói), cổng nhánh giữa map Bãi rác phía tây (⬆ click-only <=20px @wx=3115) mở ra hậu cảnh bãi rác trên con sông bẩn thỉu, map chiến đấu 0 quái (20 khu x 20 người/khu + ngủ đông khu trống), nâng cấp ScrollContainer cho WorldMapModal 10+ map & đồng bộ 1:1 Client/Server/Worker DO."
+      },
+      {
+        "version": "0.26.0",
+        "date": "2026-12-05T08:58:32Z",
+        "summary": "Chốt chính thức Map chiến đấu Bãi rác phía tây (west_junkyard, 4800x2700 cao gấp đôi, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): 2 bề mặt tương tác gồm đáy kênh nước bẩn (TiledWaterAnimLayer 8f C∞ + ankle rim z=31 không gạch đứt + 13f bùn bắn + 30 rác trôi FloatingDebrisLayer 2 làn + 12 luồng khói cống AmbientSmokeLayer) và 16 bục khung lưới thép vật thể rắn 4 chiều (ModularPlatformLayer 5 mảnh 1024x128 linear_mipmap chống nhấp nháy, đúng 2 bản lề tường đầu-cuối/bục, đầu gãy solid_inset=32px + FOOT_EDGE_PAD=4px triệt lỗi lơ lửng mép gãy, lưới thép sát mép 0px hai cổng chuyển cảnh tầng trên), cổng 2 chiều LIVE Sau lưng thành phố <-> Bãi rác phía tây và 2 cổng mép phải phân tầng (extra_edges: tầng trên Vùng đá xanh @y=940 & đáy kênh Hạ lưu cống ngầm @y=2220); dọn sạch work/west_junkyard_demo/, ảnh feedback root & nguồn bridge thừa, nâng SemVer v0.26.0 đồng bộ 4 nền tảng."
       }
     ],
     "genre": "2D Dragon Ball Real-Time Mass Action / RPG",
@@ -221,9 +226,9 @@
     "version_file": "VERSION"
   },
   "current_focus": {
-    "active_task_id": "release-v0.25.0-finalized",
-    "status": "completed",
-    "summary": "Chốt chính thức v0.25.0: Map chiến đấu Sau lưng thành phố (city_back_alley 3600x1350 approved_official, chuyển tiếp sáng->tối đầu trái 0% vết nối, vá sạch lem vỉa đỏ-trắng, AmbientSmokeLayer 14 luồng khói cống động 1-DC, cổng giữa map Bãi rác phía tây @wx=3115 mở ra bãi rác sông bẩn, WorldMapModal ScrollContainer, đồng bộ 1:1 Worker DO & dọn sạch rác demo)",
+    "active_task_id": "west-junkyard-demo-v3",
+    "status": "ready_for_owner_review",
+    "summary": "Demo v3 Bai rac phia tay: fixed broken-edge mid-air float (solid_inset=32px + foot_pad=4px), removed 2 transition tiles -> pure 5-piece linear_mipmap steel grating flush 0px to both upper transition edges (-244..4564); all tests + Web export (pck a39c38cc19b3) PASS",
     "next_steps_summary": [
       "Sẵn sàng nhận yêu cầu map tiếp theo (VD: Nhà Son Goku / Map 7 hoặc tính năng trong 15 icon Danh mục hệ thống).",
       "Ghi chú PENDING theo chốt Owner: cơ chế chia nhánh & lịch vận hành Đại hội chính thức chờ đợt test nhiều player; xác thực Gmail 100% & WAF GeoIP JP/VN chờ mốc Pre-Beta."
@@ -1768,6 +1773,24 @@
       "timestamp": "2026-12-05T06:03:03Z",
       "status": "completed",
       "summary": "Chốt chính thức v0.25.0: Map chiến đấu Sau lưng thành phố (city_back_alley 3600x1350 approved_official, chuyển tiếp sáng->tối đầu trái 0% vết nối, vá sạch lem vỉa đỏ-trắng, AmbientSmokeLayer 14 luồng khói cống động 1-DC, cổng giữa map Bãi rác phía tây @wx=3115 mở ra bãi rác sông bẩn, WorldMapModal ScrollContainer, đồng bộ 1:1 Worker DO & dọn sạch rác demo)"
+    },
+    {
+      "id": "west-junkyard-demo-v1",
+      "timestamp": "2026-12-05T07:25:34Z",
+      "status": "ready_for_owner_review",
+      "summary": "Demo v1 Map chiến đấu Bãi rác phía tây (west_junkyard 4800x2700 — ngang Trung tâm phía tây, cao gấp đôi 2700px, pending quái, 20 khu x 20 người + ngủ đông): 2 bề mặt tương tác gồm đáy kênh nước bẩn tương tác giống thác nước (wy=2220, wade 7px, tốc độ 1.0x, dirty_water_surface 8f C∞ tiled, dirty_water_ankle_rim tàng hình liền mạch, dirty_water_splash 13f nâu-rêu + 30 rác trôi 2 làn FloatingDebrisLayer) và 16 sàn khung sắt lưới thép One-Way ModularPlatformLayer (5 sàn tầng trên wy=860..945 cao hơn 1/2 map + 11 sàn trung chuyển né trọn 6 ống cống tròn + 12 luồng khói cống AmbientSmokeLayer), hậu cảnh thành phố tối nối 3 mảnh 0% vết ghép qua local:codex-cli, cổng 2 chiều từ Sau lưng thành phố @wx=3115 spawn (-80,940) tầng trên, pass 100% ./loop.sh test & worker parity, chờ Owner duyệt demo trên localhost:8080."
+    },
+    {
+      "id": "west-junkyard-demo-v2",
+      "timestamp": "2026-12-05T08:15:29Z",
+      "status": "ready_for_owner_review",
+      "summary": "Demo v2 Bai rac phia tay (4800x2700): concrete->steel left entry, anti-flicker linear_mipmap 7-piece atlas, 16 solid 4-way platforms (one_way=false), strictly 2 wall brackets/platform, jagged broken ends, steel->wet bluestone right exit (image copy.png), dual right portals (Vung da xanh + Ha luu cong ngam); all tests + Web export (pck ab1d59be7b37) PASS"
+    },
+    {
+      "id": "west-junkyard-demo-v3",
+      "timestamp": "2026-12-05T08:40:18Z",
+      "status": "ready_for_owner_review",
+      "summary": "Demo v3 Bai rac phia tay: fixed broken-edge mid-air float (solid_inset=32px + foot_pad=4px), removed 2 transition tiles -> pure 5-piece linear_mipmap steel grating flush 0px to both upper transition edges (-244..4564); all tests + Web export (pck a39c38cc19b3) PASS"
     }
   ],
   "quick_resume_commands": [
@@ -2143,5 +2166,13 @@
     "owner_approved": true,
     "floating_camera_in_roster": true
   },
-  "last_updated_utc": "2026-12-05T06:03:03Z"
+  "last_updated_utc": "2026-12-05T08:40:18Z",
+  "tasks": [
+    {
+      "id": "west-junkyard-v0.26.0",
+      "status": "done",
+      "notes": "Owner approved & finalized v0.26.0 official combat map Bai rac phia tay (west_junkyard 4800x2700), cleaned work/ & temp root images, synced SemVer & 4-platform builds",
+      "timestamp": "2026-12-05T08:58:32Z"
+    }
+  ]
 }

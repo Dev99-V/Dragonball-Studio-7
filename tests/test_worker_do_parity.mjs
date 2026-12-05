@@ -182,6 +182,21 @@ assert.equal(pTapAlley.y, 889, "city_back_alley default spawn_y must be 889");
 await room._handleMessage(wsTap, JSON.stringify({ op: "set_pk_mode", pk_tan_sat: true }));
 assert.equal(pTapAlley.pk_tan_sat, true, "city_back_alley is a combat map and MUST allow set_pk_mode(true)");
 
+// 2j3. Combat Map Demo (west_junkyard — Bãi rác phía tây, 4800x2700 2-surface canal): 0 monsters, upper catwalk spawn (-80, 940), canal water floor y=2220 <= maxY=2400, ALLOWS PK toggle!
+await room._handleMessage(wsTap, JSON.stringify({ op: "join_zone", map_id: "west_junkyard", zone_id: 0 }));
+const zJunk = room.zones.get("west_junkyard:0");
+assert.ok(zJunk, "west_junkyard:0 zone must exist");
+assert.equal(zJunk.monsters.size, 0, "west_junkyard demo must have 0 monsters");
+const pTapJunk = zJunk.players.get("u-tapion");
+assert.equal(pTapJunk.x, -80, "west_junkyard default spawn_x must be -80");
+assert.equal(pTapJunk.y, 940, "west_junkyard default spawn_y must be 940 (upper steel catwalk)");
+for (const wyStep of [1300, 1660, 2000, 2220]) {
+  await room._handleMessage(wsTap, JSON.stringify({ op: "intent", x: -80, y: wyStep, act: "walk" }));
+}
+assert.equal(pTapJunk.y, 2220, "west_junkyard MUST accept canal bottom water wading y=2220 <= maxY=2400");
+await room._handleMessage(wsTap, JSON.stringify({ op: "set_pk_mode", pk_tan_sat: true }));
+assert.equal(pTapJunk.pk_tan_sat, true, "west_junkyard is a combat map and MUST allow set_pk_mode(true)");
+
 // 2k. Peaceful Zone (budokai_lobby): 0 monsters, center spawn (1192, 968), blocks PK toggle!
 await room._handleMessage(wsTap, JSON.stringify({ op: "join_zone", map_id: "budokai_lobby", zone_id: 0 }));
 const zLobby = room.zones.get("budokai_lobby:0");
@@ -239,6 +254,7 @@ assert.equal(room.zones.has("city_outskirts:0"), false, "Empty city_outskirts:0 
 assert.equal(room.zones.has("capsule_city:0"), false, "Empty capsule_city:0 MUST hibernate (evicted when empty)");
 assert.equal(room.zones.has("capsule_city_center:0"), false, "Empty capsule_city_center:0 MUST hibernate (evicted when empty)");
 assert.equal(room.zones.has("city_back_alley:0"), false, "Empty city_back_alley:0 MUST hibernate (evicted when empty)");
+assert.equal(room.zones.has("west_junkyard:0"), false, "Empty west_junkyard:0 MUST hibernate (evicted when empty)");
 
 // Live bracket must reflect Vinh's QF1 victory!
 await room._handleMessage(wsTap, JSON.stringify({ op: "budokai_get_bracket" }));

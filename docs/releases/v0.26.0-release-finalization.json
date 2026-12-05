@@ -1,0 +1,72 @@
+{
+  "schema": "dr7-studio.release_finalization.v1",
+  "version": "0.26.0",
+  "approved_by_owner": true,
+  "finalized_at_utc": "2026-12-05T08:58:32Z",
+  "summary": "Chốt chính thức Map chiến đấu Bãi rác phía tây (west_junkyard, 4800x2700 cao gấp đôi, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): 2 bề mặt tương tác gồm đáy kênh nước bẩn (TiledWaterAnimLayer 8f C∞ + ankle rim z=31 không gạch đứt + 13f bùn bắn + 30 rác trôi FloatingDebrisLayer 2 làn + 12 luồng khói cống AmbientSmokeLayer) và 16 bục khung lưới thép vật thể rắn 4 chiều (ModularPlatformLayer 5 mảnh 1024x128 linear_mipmap chống nhấp nháy, đúng 2 bản lề tường đầu-cuối/bục, đầu gãy solid_inset=32px + FOOT_EDGE_PAD=4px triệt lỗi lơ lửng mép gãy, lưới thép sát mép 0px hai cổng chuyển cảnh tầng trên), cổng 2 chiều LIVE Sau lưng thành phố <-> Bãi rác phía tây và 2 cổng mép phải phân tầng (extra_edges: tầng trên Vùng đá xanh @y=940 & đáy kênh Hạ lưu cống ngầm @y=2220); dọn sạch work/west_junkyard_demo/, ảnh feedback root & nguồn bridge thừa, nâng SemVer v0.26.0 đồng bộ 4 nền tảng.",
+  "maps": {
+    "west_junkyard": {
+      "display_name": "Bãi rác phía tây",
+      "approved_by_owner": true,
+      "demo_status": "approved_official",
+      "size_px": [
+        4800,
+        2700
+      ],
+      "peaceful_zone": false,
+      "monsters_enabled": false,
+      "zoned": true,
+      "zone_count": 20,
+      "max_players_per_zone": 20,
+      "idle_zone_hibernation": true,
+      "solid_platforms_count": 16,
+      "brackets_per_platform": 2,
+      "floating_debris_count": 30,
+      "sewer_smoke_plumes": 12,
+      "right_portals": [
+        {
+          "side": "right",
+          "portal_y": 940.0,
+          "target_display_name": "Vùng đá xanh",
+          "pending_next_map": true
+        },
+        {
+          "id": "right_canal_lower",
+          "side": "right",
+          "portal_y": 2220.0,
+          "target_display_name": "Hạ lưu cống ngầm",
+          "pending_next_map": true
+        }
+      ],
+      "extended_bg_sha256": "e072b11204d54e89bcf34c60ef4306e2596254b37e3af041d2ed004e4779e848",
+      "bg_jpg_sha256": "31773da1a6db9722051ef6c987cb6cedff3c5cb3e4006db32f6fd1db2d7beda6",
+      "stage_sha256": "628d7521269f62b10f02f7db724c5bebfc948701a9a466e4f8449c72c6a9ce15",
+      "terrain_sha256": "6a348724b14492e1a683ab81560a8a00aa1839617f7cbd0975893c4a72b2cefc",
+      "steel_grating_atlas_sha256": "c8edc82691700c08545b705d0ddc5601059dbdf5312f8a227f5233dcd2c5a033",
+      "dirty_water_surface_sha256": "4b9a152fe0b37927f5570157cdd47f454ced036ea8392e28a81db4901bb9fa91",
+      "dirty_water_ankle_rim_sha256": "053ab7bb167f657792090c6e626ea29cf001b183234dc820ba0af76efb0d888f",
+      "dirty_water_splash_sha256": "9b596c21ef227b435f61d27e9f6a1f82c3714592ab1d7cf371e6fd92ba53a41e",
+      "floating_debris_atlas_sha256": "ed7cb0a32e10f58be2f3ff77f2d50058711edce2481f163ca5d88ef1af75b01d",
+      "sewer_smoke_atlas_sha256": "a4b1afcdfedb7f5d45c144e7373034f9de72899e8c3969be9b66099cdf9cf479"
+    },
+    "city_back_alley": {
+      "stage_sha256": "044822bb2817ee1c17d5674507cd16a12134c1cc2aa298745e4d5cb61b48c5c4",
+      "west_junkyard_gate_live_to": "west_junkyard"
+    }
+  },
+  "runtime_modules": {
+    "ModularPlatformLayer.gd": "f6cdc7fc3eb0a2dfba636f767c83564e182c4af874ee9bdc8185e159e066c198",
+    "FloatingDebrisLayer.gd": "91fae71aa8ab8fd1580bc1939ba5d41950f4bb597badcd48d28fcfb8b8b296ca",
+    "TiledWaterAnimLayer.gd": "c5974954b34e9b5a4cde2819a03ddff8f282acdc90c74746fb2f68a1fd859a56",
+    "TerrainGeometry.gd": "586d44d239d2d552eef8a3ec70cb2a15a58e85e1a062124cd8f60f9112688a62",
+    "MapPortalController.gd": "93374a009dcf0d1c70d0d97551a8239ab29b1f59e1d68893a17a9988edbda300",
+    "WorldMapRegistry.gd": "fe313dfbc49739847334974014fb3859b69c5724924fed0385b59a9175b4946d",
+    "world_registry.json": "479c777a3f9e57449274f97c88cf6bad54763ec8ea3c80242bf946c7f34a1b2c",
+    "worker.js": "4bb2a7e1f8243dd51d7c46dace816eb8b4e326dac8cd189464e64c1250d2a1b2"
+  },
+  "cleanup_performed": [
+    "Removed temporary work/west_junkyard_demo/ after zero-reference audit",
+    "Removed temporary root image.png, image copy.png, image copy 2.png and their .import files",
+    "Removed unused transition bridge sources west_junkyard_entry_exit_bridges_codex.png & ref_wet_bluestone_owner.png from assets/maps/west_junkyard/source/"
+  ]
+}
