@@ -1,0 +1,142 @@
+{
+  "schema": "dr7-studio.map_terrain.v2",
+  "map_id": "budokai_lobby",
+  "display_name": "Sảnh chờ ghi danh",
+  "art_source": "modern_budokai_lobby_demo_v3_seamless",
+  "approved_by_owner": false,
+  "demo_status": "pending_owner_human_test",
+  "fixed_single_view": false,
+  "has_transition_header": true,
+  "monsters_enabled": false,
+  "peaceful_zone": true,
+  "budokai_lobby": true,
+  "transitions": {
+    "left": null,
+    "right": null,
+    "entrances": [
+      {
+        "id": "capsule_city_center_exit",
+        "world_x": 1192.0,
+        "header_world_x": 1192.0,
+        "header_elev_px": 310.0,
+        "arrow_dir": "down",
+        "portal_width_px": 280.0,
+        "portal_height_px": 150.0,
+        "target_map_id": "capsule_city_center",
+        "target_display_name": "Trung tâm phía tây",
+        "spawn_x": 2870.0,
+        "facing_left": false,
+        "click_only": true,
+        "reveal_distance_px": 20.0
+      },
+      {
+        "id": "budokai_bracket_kiosk",
+        "world_x": 430.0,
+        "header_world_x": 430.0,
+        "header_elev_px": 350.0,
+        "arrow_dir": "up",
+        "portal_width_px": 340.0,
+        "portal_height_px": 200.0,
+        "target_map_id": "",
+        "target_display_name": "Bảng đấu Đại hội",
+        "interaction_action": "open_budokai_bracket",
+        "click_only": true,
+        "reveal_distance_px": 120.0
+      },
+      {
+        "id": "budokai_live_tv",
+        "world_x": 1950.0,
+        "header_world_x": 1950.0,
+        "header_elev_px": 360.0,
+        "arrow_dir": "up",
+        "portal_width_px": 340.0,
+        "portal_height_px": 200.0,
+        "target_map_id": "",
+        "target_display_name": "Tivi Trực Tiếp",
+        "interaction_action": "enter_budokai_spectator",
+        "click_only": true,
+        "reveal_distance_px": 140.0
+      }
+    ]
+  },
+  "backdrop": {
+    "mode": "original_jpg",
+    "bg_path": "assets/maps/budokai_lobby/budokai-lobby-extended.png",
+    "bg_res_path": "res://assets/maps/budokai_lobby/budokai-lobby-extended.png",
+    "bg_web_path": "/assets/maps/budokai_lobby/budokai-lobby-extended.png",
+    "sha256": "96d00debc7e8883e74076f30335b129f75b6800f855088c86a21de615686f770",
+    "image_size_px": [
+      2400,
+      1350
+    ],
+    "world_bounds": {
+      "left_x": 0,
+      "right_x": 2400,
+      "top_y": -270,
+      "bottom_y": 1080
+    }
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "ppu_reference": 64,
+    "tile_px": 32
+  },
+  "ground": {
+    "ground_y": 968.0,
+    "surface_top_y": 952.0,
+    "render_scale": 2,
+    "floor_profile": [
+      {
+        "x": 0.0,
+        "y": 968.0
+      },
+      {
+        "x": 2400.0,
+        "y": 968.0
+      }
+    ]
+  },
+  "tileset": {
+    "path": "assets/maps/budokai_lobby/tiles/ground_tileset.png",
+    "res_path": "res://assets/maps/budokai_lobby/tiles/ground_tileset.png",
+    "web_path": "/assets/maps/budokai_lobby/tiles/ground_tileset.png",
+    "sha256": "e3db64dd3c800ede043d57af5d9b37e20a34704522c9de0fd2c7a413a772a6a6",
+    "tile_px": 32,
+    "columns": 4,
+    "rows": 1,
+    "image_size_px": [
+      128,
+      32
+    ],
+    "alpha_hardness_pct": 100.0
+  },
+  "ground_dust": {
+    "path": "assets/maps/budokai_lobby/fx/ground_dust.png",
+    "res_path": "res://assets/maps/budokai_lobby/fx/ground_dust.png",
+    "web_path": "/assets/maps/budokai_lobby/fx/ground_dust.png",
+    "sha256": "790b520fd6bff1a5c9e86e62ea950e30e963fc698ba86dfa7ae7a6cd4c4b34db",
+    "frame_size_1x_px": [
+      32,
+      20
+    ],
+    "frame_count": 6,
+    "tick_hz": 60,
+    "ticks_per_frame": 3,
+    "scale": 2.0,
+    "anchor_1x_px": [
+      16,
+      17
+    ]
+  },
+  "platforms": [],
+  "npc_slots": [
+    {
+      "id": "budokai_registration_desk",
+      "label": "Quầy ghi danh Đại hội",
+      "world_x": 450.0,
+      "floor_y": 968.0,
+      "status": "empty_ready_for_npc"
+    }
+  ]
+}

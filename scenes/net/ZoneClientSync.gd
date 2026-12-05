@@ -9,6 +9,7 @@ signal session_rejected(reason: String)
 signal zone_switched(map_id: String, zone_id: int)
 signal snapshot_applied(tick: int, payload: Dictionary)
 signal combat_event_received(payload: Dictionary)
+signal budokai_event_received(payload: Dictionary)
 
 const MAX_ZONE_ENTITIES := 50
 const SNAPSHOT_RATE_HZ := 20.0
@@ -144,6 +145,20 @@ func send_pk_mode(enabled: bool) -> Error:
 	})
 
 
+func send_budokai_action(op: String, extra: Dictionary = {}) -> Error:
+	if transport == null or not transport.is_connected_state or not session_authenticated:
+		return ERR_UNAVAILABLE
+	var pkt := {
+		"op": op,
+		"map_id": current_map_id,
+		"zone_id": current_zone_id,
+	}
+	for k in extra.keys():
+		if not pkt.has(k):
+			pkt[k] = extra[k]
+	return transport.send_packet(pkt)
+
+
 func _on_packet(payload: Dictionary) -> void:
 	if not (payload is Dictionary):
 		return
@@ -245,3 +260,6 @@ func _on_packet(payload: Dictionary) -> void:
 		if payload.has("zone_id") and int(payload.get("zone_id", -1)) != current_zone_id:
 			return
 		combat_event_received.emit(payload)
+		return
+	if op.begins_with("budokai_"):
+		budokai_event_received.emit(payload)

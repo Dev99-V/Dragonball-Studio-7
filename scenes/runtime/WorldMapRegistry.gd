@@ -110,6 +110,11 @@ static func load_server_map_geometry(map_id: String) -> Dictionary:
 	var max_y := float(entry.get("max_ground_y", 1060.0))
 	var monsters_enabled := bool(entry.get("monsters_enabled", stage_doc.get("monsters_enabled", false)))
 	var peaceful_zone := bool(entry.get("peaceful_zone", stage_doc.get("peaceful_zone", false)))
+	var zoned := bool(entry.get("zoned", true))
+	var zone_count := maxi(1, int(entry.get("zone_count", 20 if zoned else 1)))
+	var max_players_per_zone := maxi(1, int(entry.get("max_players_per_zone", 20)))
+	var idle_zone_hibernation := bool(entry.get("idle_zone_hibernation", true))
+	var non_zoned_reason := str(entry.get("non_zoned_reason", ""))
 
 	var floor_profile: Array[Dictionary] = []
 	var raw_prof: Variant = null
@@ -155,6 +160,11 @@ static func load_server_map_geometry(map_id: String) -> Dictionary:
 		"max_y": max_y,
 		"monsters_enabled": monsters_enabled,
 		"peaceful_zone": peaceful_zone,
+		"zoned": zoned,
+		"zone_count": zone_count,
+		"max_players_per_zone": max_players_per_zone,
+		"idle_zone_hibernation": idle_zone_hibernation,
+		"non_zoned_reason": non_zoned_reason,
 		"has_ext": has_ext,
 		"floor_profile": floor_profile,
 		"step_configs": step_configs,

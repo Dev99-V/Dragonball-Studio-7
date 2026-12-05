@@ -1,0 +1,219 @@
+{
+  "schema": "dr7-studio.skill_icons.v1",
+  "concept_id": "monochrome_action_silhouette_glyph",
+  "reference": "docs/art-standards/ui-skill-icon-reference.png",
+  "size_px": [
+    128,
+    128
+  ],
+  "icons": {
+    "songoku_attack_light": {
+      "path": "res://assets/ui/icons/skills/songoku_attack_light.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "b41ed270f567d24eb1891f4e13eb6e20cd969ef5ef3facfb2f040430d5c0c7d8"
+    },
+    "songoku_transform_ssj": {
+      "path": "res://assets/ui/icons/skills/songoku_transform_ssj.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "ae539a732a74f5596371be1d012cf7432a1579b6d8e884c242147192bae1ea29"
+    },
+    "songoku_flurry_kick": {
+      "path": "res://assets/ui/icons/skills/songoku_flurry_kick.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "e1f2282030b9ff0e80c4ac4f5afef643ae1f98e2e76734d4cb7298c7b6812eab"
+    },
+    "songoku_atomic_blast": {
+      "path": "res://assets/ui/icons/skills/songoku_atomic_blast.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "e8f7c10963d1684d984d17b62a06c77d330fdccb078246d481680faa29896d40"
+    },
+    "songoku_kamehameha": {
+      "path": "res://assets/ui/icons/skills/songoku_kamehameha.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "04c5ffa1aa2a97b48a45a1d19697d9d441d902ad3a55e3091c30c0ebcd73c815"
+    },
+    "songoku_genki": {
+      "path": "res://assets/ui/icons/skills/songoku_genki.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "1571f4c0f847844b9d7b55669eaf4fc06c86afd0c060f997c25dc407ce1d2a58"
+    },
+    "songoku_barrier": {
+      "path": "res://assets/ui/icons/skills/songoku_barrier.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "57ad00d14f32897892e17fd26b752e06255207fe19eafa5a841ca65caf401a37"
+    },
+    "songoku_energy_recover": {
+      "path": "res://assets/ui/icons/skills/songoku_energy_recover.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "3cc7a505a2082a6a61673eb141f11b875eef1a6444c642e78339f5e048c413cd"
+    },
+    "tapion_attack_light": {
+      "path": "res://assets/ui/icons/skills/tapion_attack_light.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "76a576fdc5f2e6a64fd9e7f842e033bcf8b15e331974eeb88e0d5744e5c56275"
+    },
+    "tapion_kentaima": {
+      "path": "res://assets/ui/icons/skills/tapion_kentaima.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "7574fb375fa6a63a9afeef9e682200d596161637c17bccb1add8e0e9cf86b425"
+    },
+    "tapion_mahasenko": {
+      "path": "res://assets/ui/icons/skills/tapion_mahasenko.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "fcca44d8ee16276a421211746cbd84d99c4eeb35aea65ef56fe4b6f1070726b7"
+    },
+    "tapion_antamina": {
+      "path": "res://assets/ui/icons/skills/tapion_antamina.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "b57eea7adeb42f20f8fb26a111d59af0eac0a328be9757fe29ba7eb78dd8929d"
+    },
+    "tapion_bukadai": {
+      "path": "res://assets/ui/icons/skills/tapion_bukadai.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "047d6f35bd7a1d08c8781d59db144733f0bf6c0019e23028836e2f8995c84ea6"
+    },
+    "tapion_barrier": {
+      "path": "res://assets/ui/icons/skills/tapion_barrier.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "63b1d906aa5c5cf6597bd6448dcec722b5f38742085db8e3a9f3dcc0e371436f"
+    },
+    "tapion_energy_recover": {
+      "path": "res://assets/ui/icons/skills/tapion_energy_recover.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "91cfc6fcf3414881e3ecf3f83b9b8d1b17980ab8fdb4d0f1299d7dbf0d1cbaf0"
+    },
+    "tapion_teleport": {
+      "path": "res://assets/ui/icons/skills/tapion_teleport.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "329e36f01a28fb9f09e27e7ecc855a5003703453b56c623e57adbf1fafca91f9"
+    },
+    "attack_light": {
+      "path": "res://assets/ui/icons/skills/attack_light.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "9266c72c8605fb293b37ea610139389d86ef64f3be08fb091503d5664c888975"
+    },
+    "attack_heavy": {
+      "path": "res://assets/ui/icons/skills/attack_heavy.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "b63e7d2813c048c0444b8d3f892b61edb94152dd03a9df3d725eac90ab89926d"
+    },
+    "jump": {
+      "path": "res://assets/ui/icons/skills/jump.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "bab319f622a397c2cc44f400ace4e499a2fee6348a5c23e6be92953c540915fd"
+    },
+    "fly_toggle": {
+      "path": "res://assets/ui/icons/skills/fly_toggle.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "0a1a61b1c348e19ce834e1264dbc6abbe829277b5feb54c143b0ecefca60a524"
+    },
+    "teleport": {
+      "path": "res://assets/ui/icons/skills/teleport.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "e1948050e7a71bc53498c69c67b6f14a5de25206bba03ca2bea1463711f321f4"
+    },
+    "power_up": {
+      "path": "res://assets/ui/icons/skills/power_up.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "736b8f0327e40f29658e4c5b9127568ef598785256602ca1600aca3a3dcf84ad"
+    },
+    "pickup_items": {
+      "path": "res://assets/ui/icons/skills/pickup_items.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "c79983dcbc909ab913d98ecbdaac5a882f35d59627864d1d95a7f082563bdb4f"
+    },
+    "talk": {
+      "path": "res://assets/ui/icons/skills/talk.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "e53a81ac4df3f7f2a5f71de069f6a25dfb0e592ee85b68495a5485ae33726e4b"
+    },
+    "cycle_target": {
+      "path": "res://assets/ui/icons/skills/cycle_target.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "1012153f41c76b05d1d59dde951babcc32754f8aef88509ab826ee4c06ef51b7"
+    },
+    "auto_battle": {
+      "path": "res://assets/ui/icons/skills/auto_battle.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "ca0f4439aa66d867b7a10a280930939776dc659238fb3aa1a3558020854676ad"
+    }
+  }
+}

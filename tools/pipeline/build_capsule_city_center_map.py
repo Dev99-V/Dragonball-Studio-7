@@ -295,6 +295,52 @@ def build_ground_tileset_and_dust(full_u8: np.ndarray) -> tuple[dict[str, Any], 
     return ts_info, dust_info
 
 
+def build_registration_booth_overlay(full_u8: np.ndarray) -> dict[str, Any]:
+    from scipy import ndimage
+    FX_DIR.mkdir(parents=True, exist_ok=True)
+    x0, y0, x1, y1 = 3510, 836, 3746, 974
+    crop_rgb = full_u8[y0:y1, x0:x1].copy()
+    sub = crop_rgb.astype(np.float32)
+    r, g, b = sub[..., 0], sub[..., 1], sub[..., 2]
+    brown = (r > b + 30.0) & (g > b + 10.0) & (b < 88.0) & (g < 168.0) & (r > 55.0)
+    lbl, _ = ndimage.label(brown)
+    seed_lbl = lbl[890 - y0, 3628 - x0]
+    hole = ndimage.binary_fill_holes(lbl == seed_lbl)
+    ys, xs = np.where(hole)
+    overlay = np.zeros((y1 - y0, x1 - x0, 4), dtype=np.uint8)
+    overlay[..., :3] = crop_rgb
+    overlay[..., 3] = 255
+    overlay[hole, :] = 0
+    ov_path = FX_DIR / "registration_booth_overlay.png"
+    Image.fromarray(overlay, mode="RGBA").save(ov_path, optimize=True)
+    return {
+        "enabled": True,
+        "window_rect_px": [int(x0 + xs.min() - 240), int(y0 + ys.min() - 210), int(xs.max() - xs.min() + 1), int(ys.max() - ys.min() + 1)],
+        "glass_mode": "open_ticket_counter",
+        "glass_overlay_path": ov_path.relative_to(ROOT).as_posix(),
+        "glass_overlay_res_path": f"res://{ov_path.relative_to(ROOT).as_posix()}",
+        "glass_overlay_web_path": "/" + ov_path.relative_to(ROOT).as_posix(),
+        "glass_overlay_sha256": sha256_file(ov_path),
+        "glass_overlay_pos": [float(x0 - 240), float(y0 - 210)],
+        "glass_overlay_size": [int(x1 - x0), int(y1 - y0)],
+        "glass_overlay_z_index": -15,
+        "npc_z_index": -16,
+        "npcs": [
+            {
+                "id": "npc_ghi_danh",
+                "display_name": "Ghi danh Đại hội",
+                "tres_res_path": "res://assets/maps/capsule_city_center/npcs/npc_ghi_danh/npc_ghi_danh.tres",
+                "clip": "idle",
+                "pos": [3388.0, 742.0],
+                "scale": 0.94,
+                "anchor_px": [80.0, 144.0],
+                "flip_h": False,
+                "z_index": -16,
+            }
+        ],
+    }
+
+
 def main() -> None:
     # Remove unused streetlamp atlas & import from capsule_city_center/fx/ since streetlamps were removed per Owner 2026-12-03
     for stale in (FX_DIR / "streetlamp_atlas.png", FX_DIR / "streetlamp_atlas.png.import"):
@@ -315,6 +361,7 @@ def main() -> None:
 
     ts_info, dust_info = build_ground_tileset_and_dust(full_u8)
     traffic_info = build_flying_cars_atlas()
+    booth_info = build_registration_booth_overlay(full_u8)
 
     stage_doc = {
         "schema_version": "dr7.arena_stage.v1",
@@ -353,13 +400,26 @@ def main() -> None:
                     "arrow_dir": "up",
                     "portal_width_px": 240.0,
                     "portal_height_px": 150.0,
-                    "target_map_id": "",
+                    "target_map_id": "budokai_lobby",
                     "target_display_name": "Đại hội võ thuật",
-                    "pending_next_map": True,
-                    "pending_notice": "◆ Lối vào Đại hội võ thuật sắp mở!",
-                    "spawn_x": 0.0,
+                    "spawn_x": 1192.0,
                     "facing_left": False,
-                }
+                },
+                {
+                    "id": "budokai_registration_npc",
+                    "world_x": 3388.0,
+                    "header_world_x": 3388.0,
+                    "header_elev_px": 382.0,
+                    "arrow_dir": "down",
+                    "portal_width_px": 180.0,
+                    "portal_height_px": 150.0,
+                    "target_map_id": "",
+                    "target_display_name": "Ghi danh Đại hội",
+                    "subtitle": "Chạm bảng để đăng ký thi đấu",
+                    "interaction_action": "open_budokai_registration_npc",
+                    "click_only": True,
+                    "reveal_distance_px": 20.0,
+                },
             ],
         },
         "viewport": {
@@ -411,6 +471,7 @@ def main() -> None:
                 "steps": [],
                 "interactive_water": {"enabled": False},
                 "ambient_traffic": traffic_info,
+                "vip_booth": booth_info,
                 "foreground_props": {
                     "enabled": False,
                     "placements": [],

@@ -1,9 +1,9 @@
 {
   "schema": "dr7-studio.state.v1",
-  "updated_at": "2026-12-03T08:24:33Z",
+  "updated_at": "2026-12-05T03:31:19Z",
   "project": {
     "name": "DR7-Studio — Dragon Ball 2D",
-    "version": "0.23.0",
+    "version": "0.24.0",
     "version_history": [
       {
         "version": "0.1.0",
@@ -149,6 +149,16 @@
         "version": "0.22.0",
         "date": "2026-12-02T06:24:16Z",
         "summary": "Chốt chính thức v0.22.0: (1) Map 5 Thành phố Capsule (capsule_city, approved_official, 7200x1350 Khu Hòa Bình 0 quái/PK): mặt cắt rời đủ 6 bậc cầu thang gạch đỏ cong (946->937->928->918->909->899->889 + 6 STEPS, bổ sung bậc cuối 1414..1442 & bậc trên cùng 2006..2030, đi lên/xuống 0.00px sai số, chặn LOS & bóng tiếp xúc đủ từng bậc, LRN-170), cho phép Son Goku bật/tắt biến hình SSJ1 trong Khu Hòa Bình (khóa 100% kỹ năng/đòn đánh/boss/PK), 7 làn xe bay AmbientTrafficLayer (1 Draw Call atlas Nearest), header chuyển map dưới vỉa hè <=20px và đồng bộ 1:1 world_registry.json <-> Headless Server <-> Cloudflare ZoneRoomDO; (2) Triệt lỗi nhảy/bay chạm cổng nhánh giữa map tự chuyển cảnh (MapPortalController.gd + AGENTS.md Điều 7.3 + pipelines.md [PIPE-MAP] §5, LRN-169); (3) Phẫu thuật triệt 100% lem hiệu ứng nước lên tảng đá khô bờ trái Map 2 Sườn núi Teinan (bãi bỏ 44 đảo nước cô lập, khóa 1 thành phần sông liên thông + cắt water_ankle_rim theo đúng mép nước thật, bảo toàn 100% SHA-256 ảnh nền/tán thông/thác/sương mù v9/11 bậc, atlas gọn 9.73->8.78MB, LRN-171); (4) Dọn sạch toàn bộ ảnh nháp/feedback root & work/capsule_city_demo/, nâng SemVer v0.22.0 đồng bộ 4 nền tảng Web/APK/IPA/Windows & CI/CD main."
+      },
+      {
+        "version": "0.23.0",
+        "date": "2026-12-03T08:24:33Z",
+        "summary": "Chốt chính thức v0.23.0: Map 6 Trung tâm phía tây (capsule_city_center, nhà thi đấu & cổng Đại hội vỏ kính Capsule gắn logo Oni), đổi tên đồng bộ Trung tâm thành phố Capsule <-> Trung tâm phía tây, loader Web Range 206."
+      },
+      {
+        "version": "0.24.0",
+        "date": "2026-12-05T03:28:00Z",
+        "summary": "Chốt chính thức v0.24.0: (1) Cụm Đại hội Võ thuật (budokai_lobby 10 khu, budokai_arena 10 khu + khán đài VIP 10+10, cơ chế Thua/Thắng tự rời sàn về Sảnh chờ & ngủ đông khu trống, lịch giải chính thức giữ pending chờ test nhiều người chơi) và 3 NPC Native 1px (npc_ghi_danh 6f vòng lặp ghi sổ mượt sha=b226b363e1d3, npc_satan 7f cười kéo dài sha=24d9e6938d12, npc_blv 12f@200ms sha=4268d98715e0); (2) Chuẩn hóa `[PIPE-UI]` 3 mốc concept qua Codex CLI 0đ (12 PNG Table/Panel giấy da & gỗ `image copy 11`, 16 System Icons `128x128` `image copy 12`, 26 Monochrome Skill Icons `128x128` `image copy 13` cho Goku/Tapion/dùng chung), HUD chính siêu tối giản (`Open Menu` + `Analog 1/6` + `Skill`), Menu 15 icon có Avatar nhân vật xóa phông nổi bật trên Header, bảng `Map` cuộn giấy ZONES & `Debuging` gom toàn bộ công cụ test/mod, thuật toán Analog `1/6` Dynamic Floating bám tay; (3) Sửa dứt điểm 6 lỗi logic/nợ kỹ thuật sau tổng kiểm toán (chống soft-lock ẩn HUD, phân khu đúng theo world_registry trên Map modal, hiển thị tên Tapion trong Bảng đấu, đóng modal chồng & ESC, chọn pose idle đẹp cho Avatar xóa phông, loại trừ `assets/*/*/*/source/*`), dọn sạch 169.2 MB rác (`work/`, `review/npc_*`, 14 ảnh tạm root), đồng bộ SemVer 5 file và pass 100% `./loop.sh test` + `test_worker_do_parity.mjs` + Web export."
       }
     ],
     "genre": "2D Dragon Ball Real-Time Mass Action / RPG",
@@ -182,6 +192,11 @@
         "version": "0.23.0",
         "date": "2026-12-03T08:24:33Z",
         "summary": "Chốt chính thức v0.23.0: (1) Map 6 Trung tâm phía tây (capsule_city_center, approved_official, 4800x1350 Khu Hòa Bình wy=889.0, 0 quái/PK, 0 cột đèn, 7 làn xe bay 1 Draw Call, nén WebP Q=0.90 .ctex 1.8MB): nhà thi đấu & cổng Đại hội võ thuật hiện đại mái vòm kính Capsule gắn logo mặt nạ quỷ Oni có sừng chuẩn Dragon Ball (trục đối xứng wx=2870.0, header_elev_px=264.0 lộ trọn logo Oni, click-only <=20px), giữ nguyên 100% lối đi vào lát đá & hàng cây dừa chuẩn, thêm tòa báo danh hiện đại quầy mở trống bên phải kèm logo Oni đồng bộ, logo hiệu quần áo Dragon Ball ở tòa nhà trái, nối liền cầu monorail, khu đô thị sau lưng thành phố bên phải, giảm -15.2% độ rực màu đồng bộ và sửa sạch 100% dải gạch đáy sắc nét DP min-cut; (2) Đổi tên hiển thị đồng bộ toàn stack: capsule_city -> Trung tâm thành phố Capsule, capsule_city_center -> Trung tâm phía tây, đồng bộ world_registry.json <-> Headless Server <-> Cloudflare ZoneRoomDO, nới max_w header 420-424px chống cắt chữ, z_index cổng 85 > 80 và bổ sung module ForegroundPropsLayer.gd (LRN-172); (3) Nâng cấp loader Godot Web trên tools/preview/server.py (RFC 7233 HTTP Range 206, song song 4x2 MiB + 5x retry + fallback HEAD, timeout 180s, bỏ preload 13 atlas Tab 1, LRN-173) và xử lý sạch toàn bộ nợ kỹ thuật sau kiểm toán (xóa biến chết bgUrlSet trong app.js, gọn source/ 50MB->9.6MB, xóa /work & ảnh nháp root); (4) Đồng bộ SemVer v0.23.0 (VERSION, project.godot, Cargo.toml/Cargo.lock, export_presets.cfg code=7, state.json), pass 100% ./loop.sh test, test_worker_do_parity.mjs và đồng bộ phát hành."
+      },
+      {
+        "version": "0.24.0",
+        "date": "2026-12-05T03:28:00Z",
+        "summary": "Chốt chính thức v0.24.0: Cụm Đại hội Võ thuật (budokai_lobby, budokai_arena, 3 NPC 1px Ghi danh 6f vòng lặp ghi sổ / Satan 7f / BLV 12f@200ms), quy chuẩn `[PIPE-UI]` 3 mốc concept (11 Parchment & Timber 12 PNG, 12 System Icons 16 PNG, 13 Skill Icons 26 PNG), HUD siêu tối giản + Menu 15 icon Avatar xóa phông trên Header + Map & Debuging modals, Analog 1/6 Dynamic Floating bám tay, sửa 6 lỗi logic sau kiểm toán, dọn sạch 169.2 MB work/review/root temp PNGs, đồng bộ SemVer v0.24.0 (code=8) & biên nhận docs/releases/v0.24.0-release-finalization.json."
       }
     ]
   },
@@ -201,13 +216,19 @@
     "version_file": "VERSION"
   },
   "current_focus": {
-    "active_task_id": "release-v0.23.0-west-center-and-web-range206",
+    "active_task_id": "release-v0.24.0-finalized",
     "status": "completed",
-    "summary": "Chốt chính thức v0.23.0: Map 6 Trung tâm phía tây (capsule_city_center, approved_official, 4800x1350 Khu Hòa Bình), đổi tên Trung tâm thành phố Capsule <-> Trung tâm phía tây, tòa báo danh hiện đại mở trống + 2 logo mặt nạ quỷ Oni có sừng, header Đại hội võ thuật cân giữa wx=2870, HTTP Range 206 Web loader (LRN-173), xử lý sạch nợ kỹ thuật & dọn /work + ảnh nháp root, đồng bộ SemVer v0.23.0.",
+    "summary": "Chốt chính thức v0.24.0: Cụm Đại hội Võ thuật + 3 NPC 1px, chuẩn [PIPE-UI] 3 mốc (11/12/13), HUD siêu tối giản + Menu 15 icon Avatar xóa phông + Map/Debuging + Analog 1/6 bám tay, sửa 6 lỗi logic sau kiểm toán & dọn sạch 169.2 MB rác",
     "next_steps_summary": [
-      "v0.23.0 (Map 6 Trung tâm phía tây approved_official, đổi tên Trung tâm thành phố Capsule <-> Trung tâm phía tây, tòa báo danh hiện đại quầy mở trống, logo mặt nạ quỷ Oni chuẩn Dragon Ball, HTTP Range 206 Web loader LRN-173) đã chốt chính thức, dọn sạch nợ kỹ thuật & file tạm, sẵn sàng cho NPC tương tác / Map Đại hội võ thuật / Bãi sau thành phố."
+      "Sẵn sàng nhận yêu cầu map tiếp theo (VD: Nhà Son Goku / Map 7 hoặc tính năng trong 15 icon Danh mục hệ thống).",
+      "Ghi chú PENDING theo chốt Owner: cơ chế chia nhánh & lịch vận hành Đại hội chính thức chờ đợt test nhiều player; xác thực Gmail 100% & WAF GeoIP JP/VN chờ mốc Pre-Beta."
     ],
-    "review_artifacts": [],
+    "review_artifacts": [
+      "docs/releases/v0.24.0-release-finalization.json",
+      "pipelines.md",
+      "AGENTS.md",
+      "skills.md"
+    ],
     "preview_url": "http://localhost:8080/?tab=arena"
   },
   "open_issues": [],
@@ -1688,6 +1709,42 @@
       "timestamp": "2026-12-03T08:24:33Z",
       "status": "completed",
       "summary": "Chốt chính thức v0.23.0: Map 6 Trung tâm phía tây (capsule_city_center, approved_official, 4800x1350 Khu Hòa Bình), đổi tên Trung tâm thành phố Capsule <-> Trung tâm phía tây, tòa báo danh hiện đại mở trống + 2 logo mặt nạ quỷ Oni có sừng, header Đại hội võ thuật cân giữa wx=2870, HTTP Range 206 Web loader (LRN-173), xử lý sạch nợ kỹ thuật & dọn /work + ảnh nháp root, đồng bộ SemVer v0.23.0."
+    },
+    {
+      "id": "budokai-interior-demo-v1",
+      "timestamp": "2026-12-04T02:10:24Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Dựng demo 2 map nội thất Nhà thi đấu Đại hội võ thuật đồng bộ concept hiện đại Trung tâm phía tây (với ngoại lệ sinh ảnh image-generator được Owner duyệt do Codex CLI AUTH_REQUIRED): (1) Map 7 Sảnh chờ ghi danh (budokai_lobby, 3200x1350 Khu Hòa Bình phẳng wy=889, quầy ghi danh hiện đại mở trống + bảng đấu hologram, cổng Logo Oni wx=1320 click-only <=20px vào Sân đấu, biên trái về Trung tâm phía tây); (2) Map 8 Sân đấu Đại hội (budokai_arena, 2400x1080 1-View K70E mở chiến đấu 0 quái, võ đài hình vuông nhô 1 bậc 954->900->954 có đai vòng màu đỏ, khán đài vòng tròn full khán giả, khán đài VIP chính giữa trên cao mở trống, cửa hầm trái wx=418 click-only về Sảnh chờ); (3) Module AmbientCrowdLayer.gd (1 Draw Call PNG Nearest 100% binary alpha, 0 spill, 25 cụm khán giả cổ vũ theo làn sóng + 18 hiệu ứng hô hào GO!/YEAH!/WOAH!/sparkles/clap/flash). Đã nối cổng live từ capsule_city_center, đồng bộ world_registry.json <-> worker.js, xác minh 6 ảnh OpenGL3, pass 100% ./loop.sh test & test_worker_do_parity.mjs, export Godot Web mới lên localhost:8080 chờ Owner Human Test."
+    },
+    {
+      "id": "budokai-interior-demo-v4",
+      "timestamp": "2026-12-04T07:08:52Z",
+      "status": "completed",
+      "summary": "Hoàn tất trọn bộ Nhóm A + Nhóm B v4 chờ Owner Human Test: (A) Hiến pháp phân khu 20 người/khu + ngủ đông khu trống + danh mục map không phân khu trên AGENTS.md/pipelines.md/ADR-0001/world_registry.json/headless_zone_server.gd/worker.js; mặt đất lobby=968 & arena ring=856/outer=944, vách bậc rắn 496..526/1874..1904 (0px tràn), lan can VIP Nearest 100% alpha cứng, Kiosk Bảng đấu thời gian thực, Tivi trực tiếp lên 2 Khán đài đặc biệt 10+10=20/khu chỉ đi bộ Hòa Bình; (B) Tái tạo bằng image-generator Antigravity: npc_satan 6f toàn thân (Sobel 253.255, 1px, 100% alpha), npc_blv 12f bình luận liên tục (Sobel 340.118, 1px, 100% alpha) và lồng kiến trúc AI 2 Khán đài đặc biệt vào budokai-arena-bg.png (134 cụm khán giả thật, 0px lem). Pass 100% ./loop.sh test, test_worker_do_parity.mjs và ./loop.sh web-export."
+    },
+    {
+      "id": "budokai-registration-npc-v1",
+      "timestamp": "2026-12-05T01:27:08Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoàn tất NPC bán vé ghi danh Đại hội (npc_ghi_danh 6f native 1px via Codex CLI, Sobel 455.676, single_px=0.9921, alpha=100%, stance_mid=79.5..80.5) ngồi trong trạm đầu cửa Đại hội trên Trung tâm phía tây (wx=3388, z=-16 sau mặt nạ quầy vàng z=-15) + hộp thoại tương tác BudokaiRegistrationModal + cập nhật cả Thua (KO, registered=false) lẫn Thắng (registered=true, registered_waiting) tự rời sàn về Sảnh chờ trên Client/Headless Server/Cloudflare Worker DO; cơ chế giải đấu chính thức giữ PENDING chờ test nhiều player; pass 100% ./loop.sh test + test_worker_do_parity.mjs, live Godot Web pck=6fa5544747ca trên localhost:8080 chờ Owner Human Test."
+    },
+    {
+      "id": "budokai-npc-rpg-ui-menu-v2",
+      "timestamp": "2026-12-05T02:00:39Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Cập nhật 3 NPC (npc_ghi_danh 5f ghi sổ + 1f #5 tương tác, npc_satan 7f bỏ #1 chèn 2f cười, npc_blv 12f 200ms), RPG UI-Kit theo image copy 10.png + hiệu ứng bấm nút 60FPS, nút Open Menu + bảng 13 icon đúng thứ tự, giữ header chuyển map kính mờ thuần; pass ./loop.sh test + worker parity, live Web pck=d4fe2a8362d2"
+    },
+    {
+      "id": "pipe-ui-parchment-icons-analog-v1",
+      "timestamp": "2026-12-05T03:10:21Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoàn tất [PIPE-UI] 3 concept chuẩn (11 Parchment & Timber 12 PNG, 12 System Icons 16 PNG, 13 Skill Icons 26 PNG), HUD siêu tối giản + Menu 15 icon có Avatar xóa phông trên Header + Map/Debuging modals, Analog 1/6 Dynamic Floating bám tay, NPC Ghi danh 6f vòng lặp ghi sổ mượt; pass full test & export Godot Web live"
+    },
+    {
+      "id": "release-v0.24.0-finalized",
+      "timestamp": "2026-12-05T03:31:19Z",
+      "status": "completed",
+      "summary": "Chốt chính thức v0.24.0: Cụm Đại hội Võ thuật + 3 NPC 1px, chuẩn [PIPE-UI] 3 mốc (11/12/13), HUD siêu tối giản + Menu 15 icon Avatar xóa phông + Map/Debuging + Analog 1/6 bám tay, sửa 6 lỗi logic sau kiểm toán & dọn sạch 169.2 MB rác"
     }
   ],
   "quick_resume_commands": [
@@ -2059,9 +2116,9 @@
     "drum_clips": 11,
     "default_scale": 1.0,
     "arena_url": "http://localhost:8080",
-    "release_version": "0.23.0",
+    "release_version": "0.24.0",
     "owner_approved": true,
     "floating_camera_in_roster": true
   },
-  "last_updated_utc": "2026-12-03T08:24:33Z"
+  "last_updated_utc": "2026-12-05T03:31:19Z"
 }

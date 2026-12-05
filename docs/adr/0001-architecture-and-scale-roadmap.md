@@ -31,3 +31,9 @@
 - **Authoritative Zone Server & Rust Trigger Threshold (`D5`, `D10`):**
   - **Phase 1 (`0đ` Dev/Alpha):** **Godot Headless Dedicated Server** (`WebSocketTransport`, shared GDScript AI/zone rules, idle zones paused).
   - **Phase 2 Trigger (Switch Server to `Rust` on VPS behind Cloudflare IP Allowlist):** Trigger immediately when approaching `D10` multi-map scale (`> 20` active zones / multi-hundred CCU) OR when **server `p99` tick time > `25 ms` (`50%` of `50 ms` @ `20 Hz`)** after GDScript optimization, OR when infra cost per CCU becomes CPU/RAM bound.
+
+### 2.4 System-Wide Zone Partitioning & Idle Zone Hibernation (Owner Update 2026-12-04)
+- **Standard Zone Cap (`max_players_per_zone = 20`):** Every standard map (`zoned: true`) partitions players into independent zones of **at most `20` players per zone** (plus local monsters/NPCs staying `<= 50` total client entities/zone). The number of zones (`zone_count`) is configured per map in `assets/maps/world_registry.json` according to map traffic/purpose.
+- **Budokai Spectator Balcony Sharding:** Spectators entering `budokai_arena` via the Lobby TV are partitioned into **20-viewer zones (`10` Left Balcony + `10` Right Balcony)**, strictly Peaceful & Walk-only inside balcony bounds, decoupled from the `2` active fighters on the tournament ring.
+- **Idle Zone Hibernation (`0 CPU`):** Any zone with `0` connected players immediately enters `HIBERNATING` (0Hz ticks, 0 AI updates, 0 broadcast snapshots) on both Phase 1 (`headless_zone_server.gd`, `ZoneRoomDO`) and Phase 2 (Rust Core VPS), ensuring server CCU load scales only with occupied zones.
+- **Explicit Non-Zoned Map Registry:** Maps that intentionally do NOT use 20-player zoning (e.g., `cell_arena` 1v1 solo ring, or the `2`-contestant active match instance of `budokai_arena`) MUST be explicitly flagged (`zoned: false, zone_count: 1, non_zoned_reason`) in `assets/maps/world_registry.json` and `pipelines.md` (`[PIPE-ZONING]`).

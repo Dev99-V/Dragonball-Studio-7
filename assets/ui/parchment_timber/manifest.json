@@ -1,0 +1,119 @@
+{
+  "schema": "dr7-studio.ui_kit.v1",
+  "concept_id": "parchment_timber_adventure",
+  "reference": "docs/art-standards/ui-table-parchment-reference.png",
+  "palette": {
+    "parchment_light": "#F2E2CC",
+    "parchment_mid": "#DFC6A6",
+    "parchment_shadow": "#C4A582",
+    "wood_light": "#7D563C",
+    "wood_mid": "#6B4A35",
+    "wood_dark": "#4A3022",
+    "ink_outline": "#332119",
+    "slot_bg": "#4F382B",
+    "coral_red": "#D6584D",
+    "wax_crimson": "#C84D48",
+    "teal": "#288A94",
+    "honey_gold": "#F0AF2A",
+    "olive_green": "#91A42B",
+    "plum_purple": "#6F3787"
+  },
+  "assets": {
+    "panel_parchment": {
+      "path": "res://assets/ui/parchment_timber/panel_parchment.png",
+      "size": [
+        417,
+        334
+      ],
+      "sha256": "c4fedcc1e1f3bed37908d86cf2fdfb3a0aa516d60a99c119c6ee3a4f8de185d7"
+    },
+    "panel_wood": {
+      "path": "res://assets/ui/parchment_timber/panel_wood.png",
+      "size": [
+        426,
+        109
+      ],
+      "sha256": "f7707ed8c52e23cc82bfc68f958e29db51b71231afb7817a3cb1988ffd0061b5"
+    },
+    "scroll_map": {
+      "path": "res://assets/ui/parchment_timber/scroll_map.png",
+      "size": [
+        576,
+        264
+      ],
+      "sha256": "f1b264b9a300560724d5e8876115bec134a17f251a3cab61b7b1a12a0fe42ebc"
+    },
+    "btn_red": {
+      "path": "res://assets/ui/parchment_timber/btn_red.png",
+      "size": [
+        317,
+        139
+      ],
+      "sha256": "dac123505b55922d66ff50fb0d9178880fe5c98814cd59fed398e3c0053a691e"
+    },
+    "btn_teal": {
+      "path": "res://assets/ui/parchment_timber/btn_teal.png",
+      "size": [
+        300,
+        136
+      ],
+      "sha256": "cf03906a7febb763a0a4faa5317ac4ac97fbd6778c40ba59807706278a9837e3"
+    },
+    "btn_gold": {
+      "path": "res://assets/ui/parchment_timber/btn_gold.png",
+      "size": [
+        307,
+        138
+      ],
+      "sha256": "eca5a8bbd6186a193d1d63c86c3918d3fbc65d830d20575ef8b596d5e20273eb"
+    },
+    "btn_olive": {
+      "path": "res://assets/ui/parchment_timber/btn_olive.png",
+      "size": [
+        303,
+        135
+      ],
+      "sha256": "c2d6ca3d922bee44686d39efd5f8b3bb3be70b7f6917b5cc2d469a63e53b3707"
+    },
+    "btn_close": {
+      "path": "res://assets/ui/parchment_timber/btn_close.png",
+      "size": [
+        128,
+        130
+      ],
+      "sha256": "493a15de21d63c54e733bb49b40ce24eb9c4d7eb27363aba2c77a3828e433b5f"
+    },
+    "slot_cell": {
+      "path": "res://assets/ui/parchment_timber/slot_cell.png",
+      "size": [
+        256,
+        257
+      ],
+      "sha256": "95581cd35986ce884b46b97af25f17bca013947a24ad8ac7377a8e0c765d1f19"
+    },
+    "wax_seal": {
+      "path": "res://assets/ui/parchment_timber/wax_seal.png",
+      "size": [
+        192,
+        202
+      ],
+      "sha256": "e200cbe4afe7493bf78c168c380eb4ba1c588df2f30d983125762aab5d944178"
+    },
+    "hex_badge": {
+      "path": "res://assets/ui/parchment_timber/hex_badge.png",
+      "size": [
+        224,
+        198
+      ],
+      "sha256": "7d2eacd78487e9d7d9ba7301a40a57e397a12c412b120cc6aca58beb2443dfe4"
+    },
+    "wood_frame": {
+      "path": "res://assets/ui/parchment_timber/wood_frame.png",
+      "size": [
+        301,
+        349
+      ],
+      "sha256": "c8beadfcf991e5090d04b90fbcfae5b88d9ef0f746403025c543917c6b8e7dd2"
+    }
+  }
+}

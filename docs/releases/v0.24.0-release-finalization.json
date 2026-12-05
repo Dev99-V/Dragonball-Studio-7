@@ -1,0 +1,117 @@
+{
+  "schema": "dr7-studio.release_finalization.v1",
+  "version": "0.24.0",
+  "approved_by_owner": true,
+  "finalized_at_utc": "2026-12-05T03:28:01Z",
+  "summary": "Official release v0.24.0: Budokai Tournament Maps & 3 Native-1px NPCs, Canonical [PIPE-UI] 3-Concept Assets (Parchment & Timber, 16 System Icons, 26 Monochrome Skill Icons), Ultra-Minimal HUD, 15-Icon Menu with Cutout Header Avatar, World Map & Debuging Modals, 1/6 Dynamic Floating Analog, Technical Audit Fixes & Full Cleanup.",
+  "art_standard_references": {
+    "ui_table_parchment": {
+      "path": "docs/art-standards/ui-table-parchment-reference.png",
+      "sha256": "11fdd032f84159b2b011f41379104eeb8b819a76317a842139f71b24073a60b2"
+    },
+    "ui_system_icon": {
+      "path": "docs/art-standards/ui-system-icon-reference.png",
+      "sha256": "f1c5f4297a62ba92052811800aa35aae74124ac10d69cb65cf5e0c2e09d12744"
+    },
+    "ui_skill_icon": {
+      "path": "docs/art-standards/ui-skill-icon-reference.png",
+      "sha256": "db1513bc215625df039633510cecedcfae7888a368954b546c076bf08d106109"
+    }
+  },
+  "ui_asset_manifests": {
+    "parchment_timber": {
+      "path": "assets/ui/parchment_timber/manifest.json",
+      "sha256": "e80afabc6c1d600cce84d5791e3989c8d510dfcc2f7917fefb6dbe73d162f69c",
+      "count": 12
+    },
+    "system_icons": {
+      "path": "assets/ui/icons/system/manifest.json",
+      "sha256": "3d02e5974a5d7ac04126b6c54f0644752e970bfecfdc0c41d616b565a9f2d403",
+      "count": 16
+    },
+    "skill_icons": {
+      "path": "assets/ui/icons/skills/manifest.json",
+      "sha256": "10a68877e855c3ee141c7eef535b2b1ea5f446384d90f3bc98f4ef5f95dcf663",
+      "count": 26
+    }
+  },
+  "budokai_npcs": {
+    "npc_ghi_danh": {
+      "atlas": "assets/maps/capsule_city_center/npcs/npc_ghi_danh/npc_ghi_danh-atlas-00.png",
+      "atlas_sha256": "b226b363e1d3d24b5bb38e3c8f1e0b2cfd04e40b0496dd7d0fd441b9535944f8",
+      "tres_sha256": "2e8152157f8595d41f8d02c7203df448f7f72a60cc337b11316095ff2f677bf2",
+      "frames": 6,
+      "ticks": [
+        11,
+        11,
+        11,
+        11,
+        11,
+        11
+      ]
+    },
+    "npc_satan": {
+      "atlas": "assets/maps/budokai_arena/npcs/npc_satan/npc_satan-atlas-00.png",
+      "atlas_sha256": "24d9e6938d12865f2db54ebc0fc59d12d9d9d2e6606f37419bf03307d4c200e6",
+      "tres_sha256": "eb438a2643ef405b09bc2b0331f5ff25bae1188c0916b492e90920ce19eeb6a2",
+      "frames": 7,
+      "ticks": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        9
+      ]
+    },
+    "npc_blv": {
+      "atlas": "assets/maps/budokai_arena/npcs/npc_blv/npc_blv-atlas-00.png",
+      "atlas_sha256": "4268d98715e0f1960eb55b778cdc11709658ba091388c0382d41fd071632db57",
+      "tres_sha256": "63a44218c1b301c36f9f94a730abba5f1cf2b920f887bab0a6600fbd2d6ca12c",
+      "frames": 12,
+      "ticks": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ]
+    }
+  },
+  "budokai_maps": {
+    "budokai_lobby": {
+      "stage_sha256": "6f0dfe8299ed6bbe6941bad1ebaf7633ff10ca1269109c1e2c447418f4450b0e",
+      "approved_by_owner": true
+    },
+    "budokai_arena": {
+      "stage_sha256": "fbd13b68b74765edc0c996a664770e2ec30552faf687d532be532c34e8b11a2d",
+      "approved_by_owner": true
+    },
+    "capsule_city_center": {
+      "stage_sha256": "df992641a58836d6140719fb8b528ca8eb88a716305e47d2734235ec3c781507",
+      "booth_overlay_sha256": "d3c77843fcaa0dbb7485f5b9af4e7f33ae14d89df0dd03ab47f10c94877873e5"
+    }
+  },
+  "audit_fixes_applied": [
+    "Prevented mobile soft-lock when hud_ui_hidden=true (Open Menu stays visible at alpha=0.36 to always reopen Debuging)",
+    "WorldMapModal strictly respects world_registry.json zoned/zone_count (10 zones on Budokai, non-zoned notice on cell_arena, 20 zones on normal maps)",
+    "Fixed BudokaiTournamentController._local_fighter_display_name() Tapion ID check ('tapion' instead of legacy 'hero_tapion')",
+    "Prevented overlapping overlay modals (open_main_menu closes sub-modals; ESC closes ruler/pad settings/debug/map/menu/budokai cleanly)",
+    "GameMainMenuModal Header cutout avatar prioritizes upright idle/idle_combat pose instead of transient attack/KO frames",
+    "Removed dead helper _make_glass_style, added assets/*/*/*/source/* to export_presets.cfg, marked budokai_lobby/budokai_arena approved_by_owner=true",
+    "Cleaned 169.2 MB of temporary artifacts (work/, review/npc_*, 14 root image*.png + .import) after zero-reference audit"
+  ],
+  "intentional_pending_items": [
+    "Budokai official bracket scheduling & multi-player tournament rules (pending multi-player testing per Owner)",
+    "Mandatory 100% Gmail verification & Cloudflare WAF GeoIP JP/VN enforcement (pending [PIPE-PRE-BETA])",
+    "Backend gameplay implementations for placeholder System Menu icons (Events, Check-in, Guild, Shop, Market, Auction, Collection)"
+  ]
+}

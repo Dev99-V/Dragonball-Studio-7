@@ -43,6 +43,10 @@ const DisplayPolicyScript := preload("res://scenes/runtime/DisplayPolicy.gd")
 const I18nManagerScript := preload("res://scenes/runtime/I18nManager.gd")
 const PixelRulerModalScript := preload("res://scenes/runtime/PixelRulerModal.gd")
 const ArenaThemeScript := preload("res://scenes/runtime/ArenaTheme.gd")
+const RpgUiKitScript := preload("res://scenes/runtime/RpgUiKit.gd")
+const GameMainMenuModalScript := preload("res://scenes/runtime/GameMainMenuModal.gd")
+const DebugModModalScript := preload("res://scenes/runtime/DebugModModal.gd")
+const WorldMapModalScript := preload("res://scenes/runtime/WorldMapModal.gd")
 const MobileActionPadScript := preload("res://scenes/runtime/MobileActionPad.gd")
 const FieldCombatManagerScript := preload("res://scenes/runtime/FieldCombatManager.gd")
 const TerrainGeometryScript := preload("res://scenes/runtime/TerrainGeometry.gd")
@@ -50,6 +54,9 @@ const WorldMapRegistryScript := preload("res://scenes/runtime/WorldMapRegistry.g
 const CameraFollowControllerScript := preload("res://scenes/runtime/CameraFollowController.gd")
 const MapPortalControllerScript := preload("res://scenes/runtime/MapPortalController.gd")
 const AmbientTrafficLayerScript := preload("res://scenes/runtime/AmbientTrafficLayer.gd")
+const AmbientCrowdLayerScript := preload("res://scenes/runtime/AmbientCrowdLayer.gd")
+const BudokaiVipBoothLayerScript := preload("res://scenes/runtime/BudokaiVipBoothLayer.gd")
+const BudokaiTournamentControllerScript := preload("res://scenes/runtime/BudokaiTournamentController.gd")
 const ForegroundPropsLayerScript := preload("res://scenes/runtime/ForegroundPropsLayer.gd")
 const AlphaNetworkBridgeScript := preload("res://scenes/runtime/AlphaNetworkBridge.gd")
 const WebSocketTransportScript := preload("res://scenes/net/WebSocketTransport.gd")
@@ -75,6 +82,17 @@ var _camera_vertical_follow_cfg: Dictionary = {}
 var _interactive_water_cfg: Dictionary = {}
 var _ambient_traffic_cfg: Dictionary = {}
 var _ambient_traffic_layer: Node2D = null
+var _ambient_crowd_cfg: Dictionary = {}
+var _ambient_crowd_layer: Node2D = null
+var _vip_booth_cfg: Dictionary = {}
+var _vip_booth_layer: Node2D = null
+var budokai_tournament = null
+var open_menu_button: Button = null
+var main_menu_modal: Control = null
+var debug_mod_modal: Control = null
+var world_map_modal: Control = null
+var debug_hud_label_visible: bool = false
+var current_zone_index: int = 0
 var _foreground_props_cfg: Dictionary = {}
 var _foreground_props_layer: Node2D = null
 var _water_enabled: bool = false
@@ -102,6 +120,8 @@ var _map_transition_in_progress: bool = false
 var _map_transition_cooldown_s: float = 0.0
 var _pending_portal_notice_shown: bool = false
 var _portal_anim_time_s: float = 0.0
+var _portal_click_flash_s: float = 0.0
+var _portal_click_flash_side: String = ""
 var _arena_camera: Camera2D = null
 var _camera_vel_y: float = 0.0
 var _bg_left_ext: Sprite2D = null
@@ -311,6 +331,8 @@ func _ready() -> void:
 	_setup_ruler_control()
 	_setup_field_hud_controls()
 	_ensure_field_manager()
+	budokai_tournament = BudokaiTournamentControllerScript.new()
+	budokai_tournament.setup(self, get_node_or_null("HUDLayer") as CanvasLayer)
 	if DisplayServer.get_name() != "headless":
 		enable_field_mode(true, true)
 	else:
@@ -566,10 +588,14 @@ func _notify_peaceful_zone_blocked() -> void:
 	if _peaceful_notice_cooldown_s > 0.0:
 		return
 	_peaceful_notice_cooldown_s = 1.2
+	show_portal_notice("◆ Khu vực Hòa Bình — không thể dùng kỹ năng hay bật PK!", 2.0)
+
+
+func show_portal_notice(msg: String, duration_s: float = 2.8) -> void:
 	if wish_notice_label != null and is_instance_valid(wish_notice_label):
-		wish_notice_label.text = "◆ Khu vực Hòa Bình — không thể dùng kỹ năng hay bật PK!"
-		wish_notice_label.visible = true
-		_wish_notice_timer_s = 2.0
+		wish_notice_label.text = msg
+		wish_notice_label.visible = not msg.is_empty()
+		_wish_notice_timer_s = maxf(0.2, duration_s)
 
 
 func _on_auto_battle_toggled(enabled: bool) -> void:
@@ -780,6 +806,10 @@ func _on_touch_action(action_name: String) -> void:
 	if player_node == null:
 		return
 	if field_mode_enabled and field_manager != null and field_manager.active and field_manager.player_dead:
+		return
+	if budokai_tournament != null and bool(budokai_tournament.get("is_spectator_mode")):
+		show_portal_notice("Khán đài Đặc biệt Hòa Bình — Chỉ có thể đi bộ trong phạm vi khán đài!", 2.2)
+		_sync_field_pad_state()
 		return
 	if current_map_peaceful_zone and action_name not in ["jump", "fly_toggle", "pickup_items", "transform_ssj"]:
 		# Allow primary button to interact with items/NPCs in peaceful zones, and allow Son Goku SSJ1 transform only,
@@ -1116,19 +1146,23 @@ func _setup_summon_control() -> void:
 	wish_panel.anchor_right = 1.0
 	wish_panel.offset_left = -500.0
 	wish_panel.offset_right = -40.0
-	wish_panel.offset_top = 244.0
+	wish_panel.offset_top = 120.0
 	wish_panel.custom_minimum_size = Vector2(460, 0)
 	wish_panel.visible = false
+	wish_panel.add_theme_stylebox_override("panel", RpgUiKitScript.make_parchment_panel_style(22, 18))
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 10)
 	var title_lbl := Label.new()
 	title_lbl.text = "Chọn Điều Ước Shenron"
-	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.25))
+	title_lbl.add_theme_font_size_override("font_size", 18)
+	title_lbl.add_theme_color_override("font_color", RpgUiKitScript.COL_INK)
+	title_lbl.add_theme_constant_override("outline_size", 0)
 	vbox.add_child(title_lbl)
 	for wish in shenron_summon.config.get("wishes", []):
 		var w_btn := Button.new()
 		w_btn.text = str(wish.get("label", wish.get("id", "Wish")))
 		w_btn.custom_minimum_size = Vector2(420, 44)
+		RpgUiKitScript.style_button(w_btn, "gold", "", 15, 14, 8)
 		var wid := str(wish.get("id", ""))
 		w_btn.pressed.connect(func() -> void: _on_wish_button_pressed(wid))
 		vbox.add_child(w_btn)
@@ -1260,6 +1294,13 @@ func _apply_hud_safe_area() -> void:
 		hero_avatar_panel.offset_right = 88.0 + ins_l
 		hero_avatar_panel.offset_top = 104.0 + ins_t
 		hero_avatar_panel.offset_bottom = 196.0 + ins_t
+	if open_menu_button != null and is_instance_valid(open_menu_button):
+		open_menu_button.anchor_left = 0.0
+		open_menu_button.anchor_right = 0.0
+		open_menu_button.offset_left = 18.0 + ins_l
+		open_menu_button.offset_right = 114.0 + ins_l
+		open_menu_button.offset_top = (62.0 + ins_t) if debug_hud_label_visible else (18.0 + ins_t)
+		open_menu_button.offset_bottom = (162.0 + ins_t) if debug_hud_label_visible else (118.0 + ins_t)
 	if pk_toggle_button != null and is_instance_valid(pk_toggle_button):
 		pk_toggle_button.anchor_left = 0.0
 		pk_toggle_button.anchor_right = 0.0
@@ -1665,7 +1706,256 @@ func _setup_field_hud_controls() -> void:
 			for c in _shenron_ui_layer.get_children():
 				if c is Control:
 					(c as Control).theme = _arena_theme
+	_bind_rpg_tactile_recursive(hud_layer)
+	if _shenron_ui_layer != null and is_instance_valid(_shenron_ui_layer):
+		_bind_rpg_tactile_recursive(_shenron_ui_layer)
+	_setup_open_menu_control(hud_layer)
+	_apply_minimal_gameplay_hud()
 	_apply_hud_safe_area()
+
+
+func _apply_minimal_gameplay_hud() -> void:
+	## Owner Ultra-Minimal HUD spec (`[PIPE-UI]`):
+	## Outside modals, main gameplay screen displays ONLY `Open Menu` + `Analog` + `Skill`
+	## (plus contextual frosted Map Portal header & Budokai HUD when in tournament zones).
+	## All test/mod/debug/zone/map/avatar clutter lives cleanly inside Open Menu -> Debuging / Map / Header!
+	if hud_label != null and is_instance_valid(hud_label):
+		hud_label.visible = debug_hud_label_visible and (not hud_ui_hidden)
+	for clutter_ctrl in [
+		logout_button, zone_selector, hero_selector, hero_avatar_panel, pk_toggle_button,
+		map_switch_button, map_selector, pad_settings_button, toggle_ui_button,
+		infinite_mana_button, immortal_button, toggle_hero_button, boss_selector, boss_spawn_button,
+		summon_button, item_toggle_button, item_drop_test_button, item_pickup_button,
+	]:
+		if clutter_ctrl != null and is_instance_valid(clutter_ctrl):
+			(clutter_ctrl as Control).visible = false
+	if open_menu_button != null and is_instance_valid(open_menu_button):
+		# NEVER hide Open Menu completely (would soft-lock touch devices unable to reopen Debuging -> Show HUD!)
+		open_menu_button.visible = true
+		open_menu_button.modulate = Color(1.0, 1.0, 1.0, 0.36) if hud_ui_hidden else Color.WHITE
+	if mobile_pad != null and is_instance_valid(mobile_pad) and field_manager != null and bool(field_manager.player_spawned):
+		mobile_pad.visible = not hud_ui_hidden
+	if budokai_tournament != null and budokai_tournament.has_method(&"on_map_changed"):
+		var bt_hud: Variant = budokai_tournament.get("_hud_panel")
+		if bt_hud is Control and is_instance_valid(bt_hud):
+			if hud_ui_hidden:
+				(bt_hud as Control).visible = false
+			else:
+				budokai_tournament.call(&"on_map_changed", current_map_id)
+
+
+func set_debug_hud_label_visible(enabled: bool) -> void:
+	debug_hud_label_visible = enabled
+	_apply_minimal_gameplay_hud()
+	_apply_hud_safe_area()
+	if enabled:
+		_update_hud(true)
+
+
+func _setup_open_menu_control(hud_layer: Node) -> void:
+	if hud_layer == null or not is_instance_valid(hud_layer):
+		return
+	if open_menu_button == null or not is_instance_valid(open_menu_button):
+		open_menu_button = Button.new()
+		open_menu_button.name = "OpenMenuButton"
+		open_menu_button.tooltip_text = "Open Menu — Danh mục hệ thống (15 chức năng: Map, Debuging, Balo...)"
+		open_menu_button.focus_mode = Control.FOCUS_NONE
+		open_menu_button.text = ""
+		var empty_sb := StyleBoxEmpty.new()
+		for st_k in ["normal", "hover", "pressed", "disabled", "focus"]:
+			open_menu_button.add_theme_stylebox_override(st_k, empty_sb)
+		var art := Control.new()
+		art.name = "OpenMenuMedallionArt"
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		art.draw.connect(func() -> void:
+			var sz := art.size
+			var is_open := is_main_menu_open()
+			# Canonical `image copy 12.png` painted `open_menu` icon + `image copy 11.png` timber label pill
+			var ic := RpgUiKitScript.get_system_icon("open_menu")
+			var ic_d := 70.0
+			if ic != null:
+				art.draw_texture_rect(ic, Rect2(Vector2((sz.x - ic_d) * 0.5, 2.0), Vector2(ic_d, ic_d)), false, Color(1.12, 1.08, 0.96, 1.0) if is_open else Color.WHITE)
+			else:
+				RpgUiKitScript.draw_hex_badge(art, Vector2(sz.x * 0.5, 36.0), 66.0, RpgUiKitScript.COL_WOOD_MID)
+			var badge_rect := Rect2(4.0, 74.0, sz.x - 8.0, 23.0)
+			var wood_tex := RpgUiKitScript.get_ui_texture("panel_wood")
+			if wood_tex != null:
+				art.draw_texture_rect(wood_tex, badge_rect, false)
+			else:
+				art.draw_rect(badge_rect, RpgUiKitScript.COL_WOOD_MID, true)
+				art.draw_rect(badge_rect, RpgUiKitScript.COL_INK, false, 2.0)
+			var font := ThemeDB.fallback_font
+			if font != null:
+				art.draw_string_outline(font, Vector2(4.0, 90.0), "Open Menu", HORIZONTAL_ALIGNMENT_CENTER, sz.x - 8.0, 12, 3, RpgUiKitScript.COL_INK)
+				art.draw_string(font, Vector2(4.0, 90.0), "Open Menu", HORIZONTAL_ALIGNMENT_CENTER, sz.x - 8.0, 12, RpgUiKitScript.COL_GOLD_BRIGHT if is_open else RpgUiKitScript.COL_TEXT_CREAM)
+		)
+		open_menu_button.add_child(art)
+		RpgUiKitScript.attach_tactile_feedback(open_menu_button, RpgUiKitScript.COL_HONEY_GOLD, false)
+		open_menu_button.pressed.connect(func() -> void:
+			toggle_main_menu()
+			art.queue_redraw()
+		)
+		hud_layer.add_child(open_menu_button)
+
+	if main_menu_modal == null or not is_instance_valid(main_menu_modal):
+		main_menu_modal = GameMainMenuModalScript.new()
+		main_menu_modal.call(&"setup", self)
+		main_menu_modal.connect(&"closed", func() -> void:
+			if open_menu_button != null and is_instance_valid(open_menu_button):
+				var art_n := open_menu_button.get_node_or_null("OpenMenuMedallionArt") as Control
+				if art_n != null:
+					art_n.queue_redraw()
+		)
+		main_menu_modal.connect(&"quick_action_requested", Callable(self, "_on_main_menu_quick_action"))
+		hud_layer.add_child(main_menu_modal)
+
+	if debug_mod_modal == null or not is_instance_valid(debug_mod_modal):
+		debug_mod_modal = DebugModModalScript.new()
+		debug_mod_modal.call(&"setup", self)
+		debug_mod_modal.connect(&"back_to_menu_requested", Callable(self, "open_main_menu"))
+		hud_layer.add_child(debug_mod_modal)
+
+	if world_map_modal == null or not is_instance_valid(world_map_modal):
+		world_map_modal = WorldMapModalScript.new()
+		world_map_modal.call(&"setup", self)
+		world_map_modal.connect(&"back_to_menu_requested", Callable(self, "open_main_menu"))
+		world_map_modal.connect(&"zone_selected", func(zi: int) -> void:
+			current_zone_index = zi
+		)
+		hud_layer.add_child(world_map_modal)
+
+
+func _on_main_menu_quick_action(action_id: String) -> void:
+	match action_id:
+		"toggle_bag_items":
+			toggle_dropped_items_visible()
+		"pickup_bag_items":
+			pickup_dropped_items()
+		"open_pad_settings":
+			if mobile_pad != null and is_instance_valid(mobile_pad) and mobile_pad.has_method(&"toggle_settings_modal"):
+				mobile_pad.call(&"toggle_settings_modal")
+		"open_budokai_bracket":
+			if budokai_tournament != null and budokai_tournament.has_method(&"open_bracket_modal"):
+				budokai_tournament.call(&"open_bracket_modal")
+		"open_world_map_modal":
+			open_world_map_modal()
+		"open_debug_modal":
+			open_debug_modal()
+		"toggle_pk_mode":
+			set_pk_tan_sat_enabled(not pk_tan_sat_enabled)
+		"logout_session":
+			logout_requested.emit()
+		"cycle_playable_hero":
+			var heroes := get_playable_hero_entries()
+			if heroes.size() >= 2:
+				var next_idx := 0
+				for i in range(heroes.size()):
+					if str(heroes[i].get("character_id", "")) == active_character_id:
+						next_idx = (i + 1) % heroes.size()
+						break
+				var next_cid := str(heroes[next_idx].get("character_id", ""))
+				if not next_cid.is_empty():
+					if field_mode_enabled:
+						set_field_hero_visible(true, next_cid)
+					else:
+						select_character(next_cid)
+
+
+func open_debug_modal() -> void:
+	close_main_menu()
+	close_world_map_modal()
+	if debug_mod_modal != null and is_instance_valid(debug_mod_modal):
+		debug_mod_modal.call(&"open_modal")
+
+
+func close_debug_modal() -> void:
+	if debug_mod_modal != null and is_instance_valid(debug_mod_modal):
+		debug_mod_modal.call(&"close_modal")
+
+
+func is_debug_modal_open() -> bool:
+	return debug_mod_modal != null and is_instance_valid(debug_mod_modal) and debug_mod_modal.visible
+
+
+func open_world_map_modal() -> void:
+	close_main_menu()
+	close_debug_modal()
+	if world_map_modal != null and is_instance_valid(world_map_modal):
+		world_map_modal.call(&"open_modal")
+
+
+func close_world_map_modal() -> void:
+	if world_map_modal != null and is_instance_valid(world_map_modal):
+		world_map_modal.call(&"close_modal")
+
+
+func is_world_map_modal_open() -> bool:
+	return world_map_modal != null and is_instance_valid(world_map_modal) and world_map_modal.visible
+
+
+func _close_all_overlay_modals_except(keep_modal: String = "") -> void:
+	if keep_modal != "main_menu":
+		close_main_menu()
+	if keep_modal != "debug":
+		close_debug_modal()
+	if keep_modal != "world_map":
+		close_world_map_modal()
+	if keep_modal != "budokai" and budokai_tournament != null:
+		if budokai_tournament.has_method(&"close_registration_modal"):
+			budokai_tournament.call(&"close_registration_modal")
+		if budokai_tournament.has_method(&"close_bracket_modal"):
+			budokai_tournament.call(&"close_bracket_modal")
+	if keep_modal != "pad_settings" and mobile_pad != null and is_instance_valid(mobile_pad):
+		var sp: Variant = mobile_pad.get("_settings_panel")
+		if sp is Control and is_instance_valid(sp):
+			(sp as Control).visible = false
+
+
+func open_main_menu() -> void:
+	_close_all_overlay_modals_except("main_menu")
+	if main_menu_modal != null and is_instance_valid(main_menu_modal):
+		main_menu_modal.call(&"open_modal")
+
+
+func close_main_menu() -> void:
+	if main_menu_modal != null and is_instance_valid(main_menu_modal):
+		main_menu_modal.call(&"close_modal")
+
+
+func toggle_main_menu() -> bool:
+	if is_main_menu_open():
+		close_main_menu()
+		return false
+	open_main_menu()
+	return is_main_menu_open()
+
+
+func is_main_menu_open() -> bool:
+	return main_menu_modal != null and is_instance_valid(main_menu_modal) and main_menu_modal.visible
+
+
+func get_main_menu_entries() -> Array[Dictionary]:
+	if main_menu_modal != null and is_instance_valid(main_menu_modal):
+		return main_menu_modal.call(&"get_menu_entries") as Array[Dictionary]
+	return []
+
+
+func select_main_menu_entry(item_id: String) -> Dictionary:
+	if main_menu_modal != null and is_instance_valid(main_menu_modal):
+		return main_menu_modal.call(&"select_item", item_id) as Dictionary
+	return {}
+
+
+func _bind_rpg_tactile_recursive(node: Node) -> void:
+	if node == null or not is_instance_valid(node):
+		return
+	if node == mobile_pad or node == map_transition_header:
+		return
+	if node is BaseButton:
+		RpgUiKitScript.attach_tactile_feedback(node as BaseButton)
+	for ch in node.get_children():
+		_bind_rpg_tactile_recursive(ch)
 
 
 func _sync_infinite_mana_button() -> void:
@@ -1819,7 +2109,7 @@ func _setup_map_transition_header(hud_layer: Node) -> void:
 
 
 func _setup_world_portal_layer() -> void:
-	if _fixed_single_view_map or not bool(stage_config.get("has_transition_header", false)):
+	if not bool(stage_config.get("has_transition_header", false)):
 		if _world_portal_layer != null and is_instance_valid(_world_portal_layer):
 			_world_portal_layer.visible = false
 		return
@@ -1838,7 +2128,7 @@ func _draw_single_world_frosted_portal(canvas: CanvasItem, side: String, spec: D
 
 
 func _on_world_portal_layer_draw() -> void:
-	if _world_portal_layer == null or _fixed_single_view_map or not bool(stage_config.get("has_transition_header", false)):
+	if _world_portal_layer == null or not bool(stage_config.get("has_transition_header", false)):
 		return
 	var trans_cfg: Variant = stage_config.get("transitions", {})
 	if not (trans_cfg is Dictionary):
@@ -1903,6 +2193,13 @@ func try_click_portal_header_at_world_pos(world_pos: Vector2) -> bool:
 		return false
 	_active_transition_side = str(hit.get("side", ""))
 	_active_transition_spec = (hit.get("spec", {}) as Dictionary).duplicate(true)
+	_portal_click_flash_side = _active_transition_side
+	_portal_click_flash_s = 0.28
+	var inter_action := str(_active_transition_spec.get("interaction_action", "")).strip_edges()
+	if not inter_action.is_empty():
+		if budokai_tournament != null and budokai_tournament.has_method(&"handle_lobby_interaction"):
+			return bool(budokai_tournament.call(&"handle_lobby_interaction", inter_action))
+		return false
 	if bool(_active_transition_spec.get("pending_next_map", false)) or str(_active_transition_spec.get("target_map_id", "")).strip_edges().is_empty():
 		if wish_notice_label != null and is_instance_valid(wish_notice_label):
 			wish_notice_label.text = str(_active_transition_spec.get("pending_notice", "◆ Khu vực tiếp theo sắp mở!"))
@@ -1935,6 +2232,8 @@ func trigger_active_map_transition() -> bool:
 		return false
 	var target_map := str(_active_transition_spec.get("target_map_id", "")).strip_edges()
 	if target_map.is_empty():
+		return false
+	if target_map == "budokai_lobby" and budokai_tournament != null and not bool(budokai_tournament.call(&"can_enter_budokai_lobby_via_portal")):
 		return false
 	var target_name := str(_active_transition_spec.get("target_display_name", target_map))
 	var target_spawn_x := float(_active_transition_spec.get("spawn_x", -999999.0))
@@ -2057,10 +2356,14 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 	_foreground_flora = null
 	_teardown_interactive_water_layers()
 	_teardown_ambient_traffic_layer()
+	_teardown_ambient_crowd_layer()
+	_teardown_vip_booth_layer()
 	_teardown_foreground_props_layer()
 	_camera_vertical_follow_cfg.clear()
 	_interactive_water_cfg.clear()
 	_ambient_traffic_cfg.clear()
+	_ambient_crowd_cfg.clear()
+	_vip_booth_cfg.clear()
 	_foreground_props_cfg.clear()
 	_water_enabled = false
 	_pending_portal_notice_shown = false
@@ -2100,6 +2403,12 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 		_map_right_x = float(wb.get("right_x", 2460.0))
 		_map_top_y = float(wb.get("top_y", 0.0))
 		_map_bottom_y = float(wb.get("bottom_y", 1080.0))
+		var ac_val: Variant = map_cfg.get("ambient_crowd", {})
+		if ac_val is Dictionary and bool((ac_val as Dictionary).get("enabled", false)):
+			_ambient_crowd_cfg = ac_val as Dictionary
+		var vb_val: Variant = map_cfg.get("vip_booth", {})
+		if vb_val is Dictionary and bool((vb_val as Dictionary).get("enabled", false)):
+			_vip_booth_cfg = vb_val as Dictionary
 	else:
 		_load_extended_map_config()
 		if _foreground_pillars != null and is_instance_valid(_foreground_pillars):
@@ -2159,6 +2468,8 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 			player_facing_left = override_facing_left
 			player_node.scale = Vector2(-char_scale if player_facing_left else char_scale, char_scale)
 
+	if budokai_tournament != null:
+		budokai_tournament.on_map_changed(current_map_id)
 	var sync_target_map := zone_sync.pending_map_id if (zone_sync != null and not zone_sync.pending_map_id.is_empty()) else (zone_sync.current_map_id if zone_sync != null else "")
 	if alpha_session_active and zone_sync != null and sync_target_map != current_map_id:
 		zone_sync.request_zone_switch(current_map_id, zone_sync.current_zone_id)
@@ -2208,10 +2519,7 @@ func spawn_boss_drum_now() -> Dictionary:
 
 func set_hud_ui_hidden(hidden: bool) -> void:
 	hud_ui_hidden = hidden
-	var vis_flag := not hidden
-	for n in [hud_label, pk_toggle_button, map_switch_button, map_selector, pad_settings_button, infinite_mana_button, immortal_button, toggle_hero_button, boss_selector, boss_spawn_button, summon_button, item_toggle_button, item_drop_test_button, item_pickup_button]:
-		if n != null and is_instance_valid(n):
-			n.visible = vis_flag
+	_apply_minimal_gameplay_hud()
 	if toggle_ui_button != null:
 		toggle_ui_button.text = "👁️ Hiện UI" if hidden else "👁️ Ẩn UI"
 	_apply_hud_safe_area()
@@ -2283,6 +2591,7 @@ func _spawn_field_hero(char_id: String) -> bool:
 	var spawn_x := walkable_min_x + 24.0
 	var spawn_y := _get_entry_flight_y(entry) if _is_flying_entry(entry) else _ground_y_at(spawn_x)
 	_configure_fighter_instance(player_node, spawn_x, spawn_y, false, char_scale)
+	player_node.z_as_relative = true
 	player_node.z_index = get_fighter_layer_z(char_id, true)
 	return true
 
@@ -2323,9 +2632,8 @@ func set_field_hero_visible(visible_flag: bool, hero_char_id: String = "", custo
 				var av_path := str(hentry.get("avatar_path", ""))
 				if not av_path.is_empty() and ResourceLoader.exists(av_path):
 					hero_avatar_rect.texture = _load_texture_2d(av_path)
-					hero_avatar_panel.visible = not hud_ui_hidden
-				else:
-					hero_avatar_panel.visible = false
+				# Avatar now appears prominently background-free on the System Menu Header (ultra-minimal gameplay HUD!)
+				hero_avatar_panel.visible = false
 	else:
 		_camera_shake_timer_s = 0.0
 		_camera_shake_amp_px = 0.0
@@ -2368,6 +2676,8 @@ func configure_alpha_session(session: Dictionary, transport: NetworkTransport, s
 			zone_sync.snapshot_applied.connect(_on_zone_snapshot_applied)
 		if not zone_sync.combat_event_received.is_connected(_on_zone_combat_event):
 			zone_sync.combat_event_received.connect(_on_zone_combat_event)
+		if zone_sync.has_signal("budokai_event_received") and not zone_sync.budokai_event_received.is_connected(_on_zone_budokai_event):
+			zone_sync.budokai_event_received.connect(_on_zone_budokai_event)
 		if not zone_sync.zone_switched.is_connected(_on_zone_switched):
 			zone_sync.zone_switched.connect(_on_zone_switched)
 		if zone_sync.has_signal("session_rejected") and not zone_sync.session_rejected.is_connected(_on_alpha_auth_rejected):
@@ -2781,6 +3091,7 @@ func _load_extended_map_config() -> void:
 	_camera_vertical_follow_cfg = {}
 	_interactive_water_cfg = {}
 	_ambient_traffic_cfg = {}
+	_ambient_crowd_cfg = {}
 	_foreground_props_cfg = {}
 	_water_enabled = false
 
@@ -2824,9 +3135,15 @@ func _load_extended_map_config() -> void:
 		var at_val: Variant = ext.get("ambient_traffic", {})
 		if at_val is Dictionary and bool((at_val as Dictionary).get("enabled", false)):
 			_ambient_traffic_cfg = at_val as Dictionary
+		var ac_ext_val: Variant = ext.get("ambient_crowd", {})
+		if ac_ext_val is Dictionary and bool((ac_ext_val as Dictionary).get("enabled", false)):
+			_ambient_crowd_cfg = ac_ext_val as Dictionary
 		var fp_val: Variant = ext.get("foreground_props", {})
 		if fp_val is Dictionary and bool((fp_val as Dictionary).get("enabled", false)):
 			_foreground_props_cfg = fp_val as Dictionary
+		var vb_ext_val: Variant = ext.get("vip_booth", map_cfg.get("vip_booth", {}) if map_cfg is Dictionary else {})
+		if vb_ext_val is Dictionary and bool((vb_ext_val as Dictionary).get("enabled", false)):
+			_vip_booth_cfg = vb_ext_val as Dictionary
 	if _extended_step_configs.is_empty():
 		_extended_step_configs = [
 			{"drop_x": STEP_ONE_X, "wall_x": STEP_ONE_WALL_X, "drop_y": STEP_ONE_DROP_Y},
@@ -2926,6 +3243,8 @@ func _update_background_cover() -> void:
 			_bg_left_ext.visible = false
 		if _bg_right_ext != null:
 			_bg_right_ext.visible = false
+		_setup_ambient_crowd_layer()
+		_setup_vip_booth_layer()
 		_update_walkable_bounds()
 		_update_follow_camera()
 		queue_redraw()
@@ -2940,6 +3259,8 @@ func _update_background_cover() -> void:
 			_setup_foreground_trees()
 			_setup_interactive_water_layers()
 			_setup_ambient_traffic_layer()
+			_setup_ambient_crowd_layer()
+			_setup_vip_booth_layer()
 			_setup_foreground_props_layer()
 			_update_walkable_bounds()
 			_update_follow_camera()
@@ -3098,6 +3419,80 @@ func get_ambient_traffic_states() -> Array:
 	if _ambient_traffic_layer != null and is_instance_valid(_ambient_traffic_layer):
 		return _ambient_traffic_layer.call(&"get_active_vehicle_states") as Array
 	return []
+
+
+func _teardown_ambient_crowd_layer() -> void:
+	if _ambient_crowd_layer != null and is_instance_valid(_ambient_crowd_layer):
+		_ambient_crowd_layer.queue_free()
+	_ambient_crowd_layer = null
+
+
+func _setup_ambient_crowd_layer() -> void:
+	if _ambient_crowd_cfg.is_empty() or not bool(_ambient_crowd_cfg.get("enabled", false)):
+		_teardown_ambient_crowd_layer()
+		return
+	var atlas_res := str(_ambient_crowd_cfg.get("atlas_res_path", "")).strip_edges()
+	var tex := _load_texture_2d(atlas_res)
+	if tex == null:
+		_teardown_ambient_crowd_layer()
+		return
+	if _ambient_crowd_layer == null or not is_instance_valid(_ambient_crowd_layer):
+		_ambient_crowd_layer = AmbientCrowdLayerScript.new()
+		_ambient_crowd_layer.name = "AmbientCrowdLayer"
+		add_child(_ambient_crowd_layer)
+	_ambient_crowd_layer.call(&"configure", _ambient_crowd_cfg, tex)
+
+
+func step_ambient_crowd(delta: float) -> void:
+	if _ambient_crowd_layer != null and is_instance_valid(_ambient_crowd_layer):
+		_ambient_crowd_layer.call(&"step", delta)
+
+
+func get_ambient_crowd_states() -> Dictionary:
+	if _ambient_crowd_layer != null and is_instance_valid(_ambient_crowd_layer):
+		return _ambient_crowd_layer.call(&"get_active_crowd_states") as Dictionary
+	return {}
+
+
+func _teardown_vip_booth_layer() -> void:
+	if _vip_booth_layer != null and is_instance_valid(_vip_booth_layer):
+		_vip_booth_layer.queue_free()
+	_vip_booth_layer = null
+
+
+func _setup_vip_booth_layer() -> void:
+	if _vip_booth_cfg.is_empty() or not bool(_vip_booth_cfg.get("enabled", false)):
+		_teardown_vip_booth_layer()
+		return
+	var glass_res := str(_vip_booth_cfg.get("glass_overlay_res_path", "")).strip_edges()
+	var gtex := _load_texture_2d(glass_res) if not glass_res.is_empty() else null
+	if _vip_booth_layer == null or not is_instance_valid(_vip_booth_layer):
+		_vip_booth_layer = BudokaiVipBoothLayerScript.new()
+		_vip_booth_layer.name = "BudokaiVipBoothLayer"
+		add_child(_vip_booth_layer)
+	_vip_booth_layer.call(&"configure", _vip_booth_cfg, gtex)
+
+
+func get_vip_booth_states() -> Dictionary:
+	if _vip_booth_layer != null and is_instance_valid(_vip_booth_layer):
+		return _vip_booth_layer.call(&"get_vip_booth_states") as Dictionary
+	return {}
+
+
+func get_budokai_tournament_state() -> Dictionary:
+	if budokai_tournament != null:
+		return budokai_tournament.get_state_snapshot()
+	return {}
+
+
+func step_budokai_tournament(delta: float) -> void:
+	if budokai_tournament != null:
+		budokai_tournament.step(delta)
+
+
+func _on_zone_budokai_event(ev: Dictionary) -> void:
+	if budokai_tournament != null:
+		budokai_tournament.apply_server_budokai_event(ev)
 
 
 func _teardown_foreground_props_layer() -> void:
@@ -4822,6 +5217,44 @@ func _reconcile_chilopoda_terrain(node: Node2D, char_id: String, min_b: float, m
 		node.position.y = _ground_y_at(resolved_x)
 
 
+func _step_budokai_spectator_walk(delta: float, move_dir: int, analog_vec: Vector2) -> void:
+	if player_node == null or budokai_tournament == null:
+		return
+	var min_x := float(budokai_tournament.get("spectator_balcony_min_x"))
+	var max_x := float(budokai_tournament.get("spectator_balcony_max_x"))
+	var floor_y := float(budokai_tournament.get("spectator_floor_y"))
+	var spec_sc := float(budokai_tournament.get("spectator_scale"))
+	if spec_sc <= 0.1:
+		spec_sc = 0.56
+	var dir := clampi(move_dir, -1, 1)
+	if dir == 0 and absf(analog_vec.x) > 0.18:
+		dir = -1 if analog_vec.x < 0.0 else 1
+	player_vy = 0.0
+	_flight_vel = Vector2.ZERO
+	if _is_hero_songoku(player_node):
+		player_node.set("flight_state", "ground")
+		player_node.set("hover_timer_s", 0.0)
+	if dir != 0:
+		player_facing_left = (dir < 0)
+	var prev_x := player_node.position.x
+	var walk_speed := 155.0
+	var next_x := clampf(prev_x + float(dir) * walk_speed * delta, min_x, max_x)
+	var next_y := float(budokai_tournament.call(&"get_spectator_floor_y_at", next_x)) if budokai_tournament.has_method(&"get_spectator_floor_y_at") else floor_y
+	player_node.position = Vector2(next_x, next_y)
+	player_node.scale = Vector2(-spec_sc if player_facing_left else spec_sc, spec_sc)
+	player_node.z_as_relative = false
+	player_node.z_index = -16
+	var spr := player_node.get_node_or_null("Sprite") as AnimatedSprite2D
+	if spr != null and spr.sprite_frames != null:
+		spr.position.y = 0.0
+		var moved := absf(next_x - prev_x) > 0.05
+		var want_clip: StringName = &"walk" if (moved and spr.sprite_frames.has_animation(&"walk")) else &"idle"
+		if not spr.sprite_frames.has_animation(want_clip):
+			want_clip = StringName(spr.sprite_frames.get_animation_names()[0])
+		if spr.animation != want_clip or not spr.is_playing():
+			spr.play(want_clip)
+
+
 func step_player_movement(delta: float, move_dir: int, fly_dir_y: int = 0, jump_req: bool = false, drop_req: bool = false, is_run: bool = false, analog_vec: Vector2 = Vector2.ZERO) -> void:
 	if DisplayServer.get_name() == "headless":
 		_step_camera_micro_shake(delta)
@@ -4829,6 +5262,9 @@ func step_player_movement(delta: float, move_dir: int, fly_dir_y: int = 0, jump_
 		return
 	_step_player_light_cooldown(delta)
 	_flush_player_queued_action()
+	if budokai_tournament != null and bool(budokai_tournament.get("is_spectator_mode")):
+		_step_budokai_spectator_walk(delta, move_dir, analog_vec)
+		return
 
 	var entry := _find_character_entry(active_character_id)
 	var is_goku := _is_hero_songoku(player_node)
@@ -5101,6 +5537,8 @@ func _physics_process(delta: float) -> void:
 	if _map_transition_cooldown_s > 0.0:
 		_map_transition_cooldown_s = maxf(0.0, _map_transition_cooldown_s - delta)
 	_portal_anim_time_s += maxf(0.0, delta)
+	if _portal_click_flash_s > 0.0:
+		_portal_click_flash_s = maxf(0.0, _portal_click_flash_s - maxf(0.0, delta))
 	if _world_portal_layer != null and is_instance_valid(_world_portal_layer) and _world_portal_layer.visible:
 		_world_portal_layer.queue_redraw()
 
@@ -5163,6 +5601,7 @@ func _physics_process(delta: float) -> void:
 			_step_ground_dust(delta)
 			step_interactive_water(delta)
 			step_ambient_traffic(delta)
+			step_ambient_crowd(delta)
 			step_foreground_props(delta)
 			_update_parallax_scroll()
 			_update_hud()
@@ -5273,6 +5712,8 @@ func _physics_process(delta: float) -> void:
 	_step_ground_dust(delta)
 	step_interactive_water(delta)
 	step_ambient_traffic(delta)
+	step_ambient_crowd(delta)
+	step_budokai_tournament(delta)
 	step_foreground_props(delta)
 	_update_parallax_scroll()
 	_update_hud()
@@ -5370,9 +5811,13 @@ func _input(event: InputEvent) -> void:
 func _is_point_over_hud_controls(screen_pos: Vector2) -> bool:
 	if _is_ruler_ui_hit(screen_pos):
 		return true
+	if is_main_menu_open() or is_debug_modal_open() or is_world_map_modal_open():
+		return true
+	if budokai_tournament != null and bool(budokai_tournament.is_hud_point_hit(screen_pos)):
+		return true
 	if mobile_pad != null and is_instance_valid(mobile_pad) and bool(mobile_pad.call("is_screen_point_over_pad", screen_pos)):
 		return true
-	for ctrl in [map_transition_header, logout_button, zone_selector, hero_selector, summon_button, wish_panel, item_toggle_button, item_drop_test_button, item_pickup_button, infinite_mana_button, toggle_hero_button, pad_settings_button, toggle_ui_button, immortal_button, boss_selector, boss_spawn_button, pk_toggle_button, map_switch_button, map_selector, hero_avatar_panel]:
+	for ctrl in [open_menu_button, map_transition_header, logout_button, zone_selector, hero_selector, summon_button, wish_panel, item_toggle_button, item_drop_test_button, item_pickup_button, infinite_mana_button, toggle_hero_button, pad_settings_button, toggle_ui_button, immortal_button, boss_selector, boss_spawn_button, pk_toggle_button, map_switch_button, map_selector, hero_avatar_panel]:
 		if ctrl != null and is_instance_valid(ctrl) and (ctrl as Control).visible:
 			if (ctrl as Control).get_global_rect().has_point(screen_pos):
 				return true
@@ -5403,6 +5848,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			if try_click_portal_header_at_world_pos(wp):
 				get_viewport().set_input_as_handled()
 				return
+			if budokai_tournament != null and budokai_tournament.has_method(&"try_click_registration_npc_at_world_pos") and bool(budokai_tournament.call(&"try_click_registration_npc_at_world_pos", wp)):
+				get_viewport().set_input_as_handled()
+				return
 			if field_mode_enabled and field_manager != null and field_manager.active:
 				var picked: Dictionary = field_manager.select_target_at_world_pos(wp)
 				if bool(picked.get("selected", false)):
@@ -5414,6 +5862,37 @@ func _unhandled_input(event: InputEvent) -> void:
 	var kev := event as InputEventKey
 	if not kev.pressed or kev.echo:
 		return
+	if kev.keycode == KEY_ESCAPE and ruler_modal != null and is_instance_valid(ruler_modal) and ruler_modal.visible:
+		set_ruler_modal_visible(false)
+		get_viewport().set_input_as_handled()
+		return
+	if kev.keycode == KEY_ESCAPE and mobile_pad != null and is_instance_valid(mobile_pad):
+		var sp_esc: Variant = mobile_pad.get("_settings_panel")
+		if sp_esc is Control and is_instance_valid(sp_esc) and (sp_esc as Control).visible:
+			(sp_esc as Control).visible = false
+			get_viewport().set_input_as_handled()
+			return
+	if kev.keycode == KEY_ESCAPE and is_debug_modal_open():
+		close_debug_modal()
+		get_viewport().set_input_as_handled()
+		return
+	if kev.keycode == KEY_ESCAPE and is_world_map_modal_open():
+		close_world_map_modal()
+		get_viewport().set_input_as_handled()
+		return
+	if kev.keycode == KEY_ESCAPE and is_main_menu_open():
+		close_main_menu()
+		get_viewport().set_input_as_handled()
+		return
+	if kev.keycode == KEY_ESCAPE and budokai_tournament != null:
+		if bool(budokai_tournament.call(&"is_registration_modal_open")):
+			budokai_tournament.call(&"close_registration_modal")
+			get_viewport().set_input_as_handled()
+			return
+		if bool(budokai_tournament.call(&"is_bracket_modal_open")):
+			budokai_tournament.call(&"close_bracket_modal")
+			get_viewport().set_input_as_handled()
+			return
 	if field_mode_enabled:
 		return
 	if kev.keycode == KEY_1:
@@ -5509,7 +5988,8 @@ func _draw_ruler_overlay() -> void:
 
 func _draw() -> void:
 	# Dynamic Pixel Contact Shadows on exact surface below each fighter/item (zero ellipse)
-	if player_node != null:
+	var is_budokai_spectator := budokai_tournament != null and bool(budokai_tournament.get("is_spectator_mode"))
+	if player_node != null and not is_budokai_spectator:
 		var p_dims := _get_body_dims(_find_character_entry_ro(active_character_id))
 		var p_shadow_y := player_node.position.y
 		var p_cm_hover := 0.0

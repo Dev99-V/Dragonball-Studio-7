@@ -10,6 +10,8 @@ signal snap_point_b_requested(world_x: float)
 signal clear_points_requested()
 signal modal_closed()
 
+const RpgUiKitScript = preload("res://scenes/runtime/RpgUiKit.gd")
+
 var panel: PanelContainer = null
 var pick_button: Button = null
 var grid_button: Button = null
@@ -40,16 +42,7 @@ func _build_ui() -> void:
 	panel.custom_minimum_size = Vector2(580.0, 0.0)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.05, 0.09, 0.16, 0.92)
-	style.border_color = Color(0.22, 0.74, 0.97, 0.85)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(10)
-	style.content_margin_left = 14
-	style.content_margin_right = 14
-	style.content_margin_top = 10
-	style.content_margin_bottom = 12
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", RpgUiKitScript.make_parchment_panel_style(22, 18))
 	add_child(panel)
 
 	var vbox := VBoxContainer.new()
@@ -58,13 +51,13 @@ func _build_ui() -> void:
 
 	var header := HBoxContainer.new()
 	var title := Label.new()
-	title.text = "📏 Thước Đo PX (1:1 World PX ⇄ APK)"
+	title.text = "Thước Đo PX (1:1 World PX ⇄ APK)"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.add_theme_color_override("font_color", Color(0.38, 0.86, 1.0))
+	title.add_theme_color_override("font_color", RpgUiKitScript.COL_INK)
+	title.add_theme_constant_override("outline_size", 0)
 	header.add_child(title)
 
-	var close_btn := Button.new()
-	close_btn.text = "✕ Đóng"
+	var close_btn := RpgUiKitScript.make_close_x_button(34.0)
 	close_btn.pressed.connect(func() -> void:
 		modal_closed.emit()
 	)
@@ -118,7 +111,8 @@ func _build_ui() -> void:
 
 	readout_label = Label.new()
 	readout_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	readout_label.add_theme_color_override("font_color", Color(0.93, 0.96, 1.0))
+	readout_label.add_theme_color_override("font_color", RpgUiKitScript.COL_INK)
+	readout_label.add_theme_constant_override("outline_size", 0)
 	readout_label.text = "Chạm 'Đo Player ⇄ Quái' hoặc bật 'Chạm/Kéo Đo 2 Điểm' rồi chạm/kéo trực tiếp trên map."
 	vbox.add_child(readout_label)
 

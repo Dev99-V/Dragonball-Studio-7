@@ -92,6 +92,29 @@ Khi Owner giao bất kỳ tác vụ nào thuộc các mục dưới đây, agent
 
 ---
 
+## `[PIPE-ZONING]` Kiến Trúc Phân Khu Toàn Hệ Thống (`20` Người/Khu), Ngủ Đông Khu Trống & Map Không Phân Khu (Chốt Owner 2026-12-04)
+
+1. **Nguyên tắc phân khu mặc định (`zoned = true`)**:
+   - **Toàn bộ map mặc định đều phân khu độc lập** để giới hạn băng thông, giữ Client Mobile `60 FPS` mát máy và giảm tải CCU phía Server.
+   - **Giới hạn cứng người chơi mỗi khu (`max_players_per_zone = 20`)**: Mỗi khu chứa tối đa **`20` người chơi** (cộng thêm quái/NPC bản địa của khu đó để tổng thực thể Client luôn `<= 50`). Khi khu hiện tại đạt `20/20`, người chơi mới tự động được định tuyến sang khu còn trống thấp nhất hoặc chọn thủ công khu còn chỗ.
+   - **Số khu cấu hình linh hoạt theo tính chất từng map (`zone_count`)** ngay trong `assets/maps/world_registry.json`:
+     - Map luyện cấp / Thành phố chính (`rocky_plateau`, `teinan_slope`, `teinan_riverbank`, `city_outskirts`, `capsule_city`, `capsule_city_center`): `zone_count = 20`, `max_players_per_zone = 20`.
+     - Sảnh chờ Đại hội (`budokai_lobby`): `zone_count = 10`, `max_players_per_zone = 20` (Khu Hòa Bình).
+     - Khán đài xem trực tiếp Đại hội (`budokai_arena` nhánh khán giả từ Tivi): `zoned = true`, `zone_count = 10`, **`max_spectators_per_zone = 20`** chia đều **`10` người cánh trái + `10` người cánh phải** (mặc định Hòa Bình, chỉ đi bộ trong phạm vi khán đài, khóa bay/nhảy/kỹ năng; luồng trạng thái 2 thí sinh dưới võ đài được phát đồng bộ xuống tất cả các khu khán đài đang hoạt động).
+2. **Cơ chế Ngủ Đông Khu Trống (`Idle Zone Hibernation` — Pipeline Server hiện tại & tương lai)**:
+   - Một khu chỉ được đánh thức (`ACTIVE`) khi có **`>= 1` người chơi kết nối thật** trong khu đó.
+   - Ngay khi người chơi cuối cùng rời khu (`players.size == 0` / `peer_ids.is_empty()`), Server **bắt buộc đưa khu đó về trạng thái ngủ đông (`HIBERNATING`)**:
+     - **0 CPU tick (`20Hz` loop bỏ qua 100%)**, **0 AI quái**, **0 gói `zone_snapshot`**, giải phóng bộ đệm trạng thái tạm thời của khu sau thời gian giữ ngắn nếu cần.
+     - Trạng thái nghỉ được giữ thống nhất trên cả **Pha 1** (`server/headless_zone_server.gd` & `cloudflare/alpha-staging/src/worker.js` `ZoneRoomDO`) lẫn **Pipeline Pha 2 (Rust Core VPS `engines/rust_combat_sim`)** để CCU thực tế chỉ tốn CPU cho các khu đang có người thật (ví dụ 2,000 CCU tối đa đánh thức `~100` khu thay vì chạy rỗng `700` khu).
+3. **Danh sách & Quy tắc ghi chú Map Không Phân Khu (`zoned = false`, `zone_count = 1`)**:
+   - Mọi map không áp dụng phân khu 20 người/khu **BẮT BUỘC khai báo tường minh `"zoned": false, "zone_count": 1, "non_zoned_reason": "..."`** trong `assets/maps/world_registry.json` và ghi nhận tại bảng dưới đây để mọi agent không tự ý chia khu sai thiết kế:
+     | `map_id` | Chế độ khu | Lý do nghiệp vụ (`non_zoned_reason`) |
+     | :--- | :--- | :--- |
+     | `cell_arena` | `zoned: false` (`zone_count = 1`) | Đấu trường PvP Solo `1v1` / phòng thách đấu riêng (tối đa `2` võ sĩ trực tiếp trên sàn). |
+     | `budokai_arena` *(phần võ đài 2 thí sinh)* | `match_instance` riêng (tách khỏi `spectator_zones`) | Võ đài thi đấu chính chỉ gồm đúng **`2` thí sinh** ghép cặp theo nhánh bảng đấu; **khán giả xem qua Tivi vẫn phân khu riêng (`20` người/khu = `10` trái + `10` phải, ngủ đông khi 0 người xem)**. |
+
+---
+
 ## `[PIPE-TEST]` Quy Trình Human Test, Sân Tập Godot Web Thật & Đối Chiếu K70E
 
 1. **Ba khu vực chức năng tại `localhost:8080` (không chuyển sang URL demo khác khi chọn nhân vật)**:
@@ -103,6 +126,33 @@ Khi Owner giao bất kỳ tác vụ nào thuộc các mục dưới đây, agent
    - Tối đa **5 vòng phân tích → sửa → `./loop.sh test`** cho mỗi lỗi; quá 5 vòng phải dừng báo Owner kèm bằng chứng.
 3. **Chuẩn K70E & đồng bộ 4 nền tảng**:
    - Redmi K70E (`2712×1220`) là thiết bị chuẩn. Mỗi lần chốt version phải đồng bộ 1:1 `Localhost Godot Web ⇄ Android APK ⇄ iOS IPA unsigned ⇄ Windows setup.exe` từ cùng nguồn asset/map/camera/tick `60Hz` + xác minh SHA-256 & đẩy tự động lên Cloudflare Staging (`ci.yml` / `./loop.sh deploy-staging`).
+
+---
+
+## `[PIPE-UI]` Quy Chuẩn Concept UI, Table, System Icons, Skill Icons & Điều Khiển Di Động (Chốt Owner 2026-12-05)
+
+Mọi giao diện, bảng (`table/modal/panel`), icon chức năng và skill icon thêm mới trong tương lai **BẮT BUỘC đối chiếu đúng 3 mốc chuẩn dưới đây** để giữ 100% đồng nhất mỹ thuật toàn repo (tuyệt đối cấm tự ý đổi sang dark-gold arcane, neon sci-fi hay vẽ tay PIL/SVG thô):
+
+1. **Mốc 1 — Concept Table, Modal, Panel & Nút Bấm (`Hand-drawn Stylized Adventure Parchment & Timber UI`)**:
+   - **Ảnh mốc chuẩn**: [docs/art-standards/ui-table-parchment-reference.png](docs/art-standards/ui-table-parchment-reference.png) (`image copy 11.png`).
+   - **Tài nguyên gốc chuẩn hóa**: `assets/ui/parchment_timber/` (`panel_parchment.png`, `panel_wood.png`, `scroll_map.png`, `btn_red.png`, `btn_teal.png`, `btn_gold.png`, `btn_olive.png`, `btn_close.png`, `slot_cell.png`, `wax_seal.png`, `hex_badge.png`, `wood_frame.png` + `manifest.json`), đóng gói bởi `tools/pipeline/build_ui_concept_assets.py`, quản lý chung tại `scenes/runtime/RpgUiKit.gd` & `scenes/runtime/ArenaTheme.gd`.
+   - **Ngôn ngữ bắt buộc**: Giấy da kem rách mép 2 lớp (`#F2E2CC` / `#DFC6A6`), ván gỗ nâu đóng đinh (`#6B4A35` / `#4A3022`), viền mực nâu sẫm cứng (`#332119`), tem sáp đỏ niêm phong (`#C84D48`), thẻ banner/nút vải phẳng cel-shaded (đỏ san hô `#D6584D`, xanh ngọc `#288A94`, vàng mật `#F0AF2A`, xanh oliu `#91A42B`), nút đóng vuông đỏ `[X]`, phản hồi bấm nút 60FPS (`RpgUiKit.attach_tactile_feedback`: hover lift, nhấn lún `0.93×0.90`, chớp sáng & ripple burst).
+   - **Ngoại lệ bất biến không đổi sang gỗ/giấy da**:
+     - `scenes/ui/LoginScreen.gd`: giữ nguyên thiết kế kính bạc theo mẫu `image.png`.
+     - `scenes/runtime/MapPortalController.gd`: header chuyển map giữ nguyên **kính mờ trắng-bạc xuyên thấu thuần** (`AGENTS.md` Điều 7.3).
+     - `scenes/runtime/MobileActionPad.gd`: đĩa nền nút Skill giữ **đĩa tròn tối mờ xuyên thấu** để tôn tương phản cao cho Skill Icon đơn sắc trắng-đen.
+2. **Mốc 2 — Concept System / Function / Props Icon Toàn Repo (`2D Stylized 3/4 Casual Adventure Painted Icon`)**:
+   - **Ảnh mốc chuẩn**: [docs/art-standards/ui-system-icon-reference.png](docs/art-standards/ui-system-icon-reference.png) (`image copy 12.png`, phong cách `@南诺Nanuo`).
+   - **Thư mục tài nguyên chuẩn**: `assets/ui/icons/system/<id>.png` + `manifest.json` (`128×128` RGBA trong suốt 100%, đục sạch mọi hốc nền kín, `0` viền màu nền).
+   - **Quy cách khi thêm icon mới**: Sinh bắt buộc qua `route_media.py image --route codex-cli` tham chiếu `ui-system-icon-reference.png` trên nền chroma phẳng `#FF00FF`, viền nâu ấm `#4D3021`, khối nổi 3/4 hướng sáng trên-trái, bảng màu ấm sáng khớp giấy da & gỗ.
+3. **Mốc 3 — Concept Skill Icon Cho Từng Nhân Vật (`High-Contrast Monochrome White-on-Black Stylized Action Silhouette Glyph`)**:
+   - **Ảnh mốc chuẩn**: [docs/art-standards/ui-skill-icon-reference.png](docs/art-standards/ui-skill-icon-reference.png) (`image copy 13.png`).
+   - **Thư mục tài nguyên chuẩn**: `assets/ui/icons/skills/<char_id>_<skill_id>.png` (ưu tiên riêng từng tướng, fallback `<skill_id>.png` dùng chung) + `manifest.json` (`128×128` RGBA trắng-xám tương phản cao nền trong suốt).
+   - **Quy cách khi thêm tướng/chiêu mới**: Sinh qua `route_media.py image --route codex-cli` tham chiếu `ui-skill-icon-reference.png` trên nền đen đặc `#000000` (100% đơn sắc trắng `#FFFFFF` / xám `#A8A8A8`, bố cục tròn động lực học, không chữ/số), tách alpha mượt bằng luminance-matte trong `tools/pipeline/build_ui_concept_assets.py` và nạp qua `RpgUiKit.get_skill_icon(char_id, action_id)`.
+4. **Bố Cục HUD Siêu Tối Giản & Thuật Toán Analog `1/6` Bám Tay**:
+   - **HUD Gameplay ngoài màn hình chính**: Siêu tối giản — chỉ hiện **`Open Menu`** (góc trên-trái) + **Analog `1/6`** (dưới-trái) + **Cụm nút Skill** (dưới-phải) cùng các thành phần ngữ cảnh (Header chuyển map kính mờ khi đứng sát cổng `<= 20 px`, HUD Đại hội khi ở khu Đại hội).
+   - **Bảng Danh mục Hệ thống (`GameMainMenuModal.gd`)**: Avatar nhân vật đang chọn **xóa phông 100% trong suốt nổi bật ngay trên Header**; danh sách đủ **15 icon đúng thứ tự**: `Balo`, `Thông tin nhân vật`, `Kỹ năng`, `Sự Kiện`, `Điểm danh`, `BXH`, `Bang hội`, `Cài đặt`, `Cửa hàng`, `Quản lý nhân vật`, `Chợ`, `Đấu giá`, `Bộ sưu tập`, **`Map`** (`WorldMapModal.gd` dạng cuộn giấy `ZONES` chuyển map & phân khu), **`Debuging`** (`DebugModModal.gd` gom 100% nút test/mod, FPS/tọa độ, Đổi tướng, Boss, Shenron, Ngọc, Phím, Thước, PK, Đăng xuất).
+   - **Analog `1/6` Dynamic Floating (`MobileActionPad.gd`)**: Chia viewport ngang thành **3 cột × 2 hàng = 6 phần bằng nhau**; ô `1/6` góc dưới-trái `Rect2(0, H/2, W/3, H/2)` là vùng nhận diện Analog toàn diện. Chạm bất kỳ đâu trong ô `1/6` là tâm đế Analog nhảy tới đúng điểm chạm (kẹp biên an toàn), kéo di chuyển/bay ngay không cần chạm trúng vòng tròn nghỉ, nhả tay tự thu về vị trí nghỉ.
 
 ---
 
@@ -138,6 +188,7 @@ Khi Owner giao bất kỳ tác vụ nào thuộc các mục dưới đây, agent
 | :--- | :--- | :--- |
 | Khởi động / Login / Loading | `scenes/AppStartup.gd`, `scenes/ui/LoginScreen.gd`, `scenes/ui/DragonBallLoadingOverlay.gd` | `tests/test_alpha_login_and_sync.gd` |
 | Điều phối Sân Tập (Facade) | `scenes/ArenaSandbox.gd` | `tests/test_arena_sandbox.gd` |
+| UI-Kit, Menu 15 Icon, Map, Debuging & Mobile Pad | `scenes/runtime/RpgUiKit.gd`, `scenes/runtime/GameMainMenuModal.gd`, `scenes/runtime/WorldMapModal.gd`, `scenes/runtime/DebugModModal.gd`, `scenes/runtime/MobileActionPad.gd` | `tests/test_antamina_genki_cell_arena.gd`, `tests/test_arena_sandbox.gd` |
 | Địa hình, va chạm bậc & dốc | `scenes/runtime/TerrainGeometry.gd` | `tests/test_arena_sandbox.gd`, `tests/test_antamina_genki_cell_arena.gd` |
 | Camera theo nhân vật & rung | `scenes/runtime/CameraFollowController.gd` | `tests/test_arena_sandbox.gd` |
 | Chuyển map & cổng chạm | `scenes/runtime/MapPortalController.gd` | `tests/test_antamina_genki_cell_arena.gd` |

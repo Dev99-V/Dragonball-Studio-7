@@ -1,0 +1,59 @@
+[gd_resource type="SpriteFrames" load_steps=8 format=3]
+
+[ext_resource type="Texture2D" path="npc_ghi_danh-atlas-00.png" id="1_atlas00"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p0c0"]
+atlas = ExtResource("1_atlas00")
+region = Rect2(3, 3, 160, 160)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p0c1"]
+atlas = ExtResource("1_atlas00")
+region = Rect2(167, 3, 160, 160)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p0c2"]
+atlas = ExtResource("1_atlas00")
+region = Rect2(331, 3, 160, 160)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p0c3"]
+atlas = ExtResource("1_atlas00")
+region = Rect2(3, 167, 160, 160)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p0c4"]
+atlas = ExtResource("1_atlas00")
+region = Rect2(167, 167, 160, 160)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p0c5"]
+atlas = ExtResource("1_atlas00")
+region = Rect2(331, 167, 160, 160)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 10.98,
+"texture": SubResource("AtlasTexture_p0c0")
+}, {
+"duration": 11.04,
+"texture": SubResource("AtlasTexture_p0c1")
+}, {
+"duration": 10.98,
+"texture": SubResource("AtlasTexture_p0c2")
+}, {
+"duration": 10.98,
+"texture": SubResource("AtlasTexture_p0c3")
+}, {
+"duration": 11.04,
+"texture": SubResource("AtlasTexture_p0c4")
+}, {
+"duration": 10.98,
+"texture": SubResource("AtlasTexture_p0c5")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 60.0
+}]

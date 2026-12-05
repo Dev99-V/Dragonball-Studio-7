@@ -253,7 +253,7 @@ function renderCharMetricsAndWarnings() {
 
   const m = ch.map_sync_metrics;
   const s = ch.pixel_sharpness_metrics;
-  const fxBox = m.full_fx_bbox_px || m.full_aura_shock_bbox_px;
+  const fxBox = m.full_fx_bbox_px || m.full_aura_shock_bbox_px || m.body_only_bbox_px;
   const world = m.world_size_at_64ppu_m;
   const tiles = m.tile_32px_span;
   document.getElementById('metricsTable').innerHTML = `
@@ -735,12 +735,16 @@ function renderInspector() {
 
     if (state.showBBox) {
       const bb = m.body_only_bbox_px;
-      const fb = m.full_fx_bbox_px || m.full_aura_shock_bbox_px;
-      ctx.strokeStyle = 'rgba(34, 197, 94, 0.65)';
+      const fb = m.full_fx_bbox_px || m.full_aura_shock_bbox_px || bb;
       ctx.setLineDash([4, 3]);
-      ctx.strokeRect(bb.x * z, bb.y * z, bb.w * z, bb.h * z);
-      ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
-      ctx.strokeRect(fb.x * z, fb.y * z, fb.w * z, fb.h * z);
+      if (bb) {
+        ctx.strokeStyle = 'rgba(34, 197, 94, 0.65)';
+        ctx.strokeRect(bb.x * z, bb.y * z, bb.w * z, bb.h * z);
+      }
+      if (fb) {
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+        ctx.strokeRect(fb.x * z, fb.y * z, fb.w * z, fb.h * z);
+      }
       ctx.setLineDash([]);
 
       const ax = m.foot_anchor_px[0] * z;

@@ -77,7 +77,7 @@ static func build_sections_and_specs(
 			var dy := absf(by - ay)
 			var slope := dy / maxf(1.0, bx - ax)
 			sections.append({"left_x": ax, "right_x": bx, "ground_y": minf(ay, by)})
-			if dy >= 48.0 and slope > 0.65:
+			if (dy >= 48.0 and slope > 0.65) or (dy >= 24.0 and slope >= 1.25):
 				specs.append({"drop_x": ax, "wall_x": bx, "upper_y": ay, "lower_y": by})
 		if sections.is_empty():
 			sections.append({"left_x": map_left_x, "right_x": map_right_x, "ground_y": ground_y})

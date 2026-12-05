@@ -11,6 +11,9 @@ const BALANCE_JSON_PATH := "res://assets/config/character_balance.json"
 const WorldMapRegistryScript := preload("res://scenes/runtime/WorldMapRegistry.gd")
 const SNAPSHOT_INTERVAL_S := 0.05 # 20 Hz
 const MAX_ZONES_PER_MAP := 20
+const MAX_PLAYERS_PER_ZONE := 20
+const BUDOKAI_SPECTATOR_SIDE_CAP := 10
+const BUDOKAI_SPECTATOR_ZONE_CAP := 20
 const PLAYER_MAX_HP := 1500.0
 const PLAYER_MAX_MANA := 100.0
 const PLAYER_RESPAWN_S := 3.0
@@ -73,6 +76,10 @@ const DEFAULT_MONSTER_SLOTS := [
 
 var bind_host: String = "0.0.0.0"
 var bind_port: int = 8788
+var budokai_queue: Dictionary = {} # user_id -> { pid, user_id, display_name, deadline_ms }
+var budokai_match: Dictionary = {} # { zone_key, p1_id, p2_id, phase, unlock_ms }
+var budokai_spectator_zones: Dictionary = {} # zone_id -> { "left": Array[String], "right": Array[String] }
+var budokai_bracket: Dictionary = {}
 var hmac_secret: String = ""
 var supabase_url: String = ""
 var supabase_anon_key: String = ""
@@ -241,16 +248,195 @@ func _terrain_blocks_segment_for_map(map_id: String, from_pos: Vector2, to_pos: 
 
 
 func _zone_key(map_id: String, zone_id: int) -> String:
-	return "%s:%d" % [map_id, clampi(zone_id, 0, MAX_ZONES_PER_MAP - 1)]
+	var geo := _get_map_geo(map_id)
+	var zcnt := maxi(1, int(geo.get("zone_count", MAX_ZONES_PER_MAP)))
+	var zoned := bool(geo.get("zoned", true))
+	var zid := 0 if (not zoned or zcnt <= 1) else clampi(zone_id, 0, zcnt - 1)
+	return "%s:%d" % [map_id, zid]
+
+
+func _resolve_available_zone_id(map_id: String, requested_zone: int, exclude_uid: String = "") -> int:
+	var geo := _get_map_geo(map_id)
+	var zoned := bool(geo.get("zoned", true))
+	var zcnt := maxi(1, int(geo.get("zone_count", MAX_ZONES_PER_MAP)))
+	var cap := maxi(1, int(geo.get("max_players_per_zone", MAX_PLAYERS_PER_ZONE)))
+	if not zoned or zcnt <= 1:
+		return 0
+	var base_zid := clampi(requested_zone, 0, zcnt - 1)
+	for offset in range(zcnt):
+		var cand := (base_zid + offset) % zcnt
+		var key := "%s:%d" % [map_id, cand]
+		if not zones.has(key):
+			return cand
+		var z: Dictionary = zones[key]
+		var players_d: Dictionary = z.get("players", {})
+		var cnt := players_d.size()
+		if not exclude_uid.is_empty() and players_d.has(exclude_uid):
+			cnt -= 1
+		if cnt < cap:
+			return cand
+	return base_zid
+
+
+func _hibernate_zone_if_empty(zkey: String) -> void:
+	if zkey.is_empty() or not zones.has(zkey):
+		return
+	var z: Dictionary = zones[zkey]
+	if (z.get("peer_ids", []) as Array).is_empty() and (z.get("players", {}) as Dictionary).is_empty():
+		if not budokai_match.is_empty() and str(budokai_match.get("zone_key", "")) == zkey:
+			return
+		var zgeo := _get_map_geo(str(z.get("map_id", "rocky_plateau")))
+		if bool(zgeo.get("idle_zone_hibernation", true)):
+			zones.erase(zkey)
+
+
+func _ensure_budokai_bracket() -> Dictionary:
+	if not budokai_bracket.is_empty():
+		return budokai_bracket
+	budokai_bracket = {
+		"tournament_name": "Đại hội Võ thuật Thế giới",
+		"current_round_label": "Vòng Tứ Kết · Trực tiếp",
+		"spectator_count": _total_budokai_spectators(),
+		"spectator_zone_cap": BUDOKAI_SPECTATOR_ZONE_CAP,
+		"quarterfinals": [
+			{"id": "QF1", "branch": "Tứ Kết 1 · Nhánh Trái", "p1": "Chờ thí sinh", "p2": "Chờ thí sinh", "status": "pending", "winner": ""},
+			{"id": "QF2", "branch": "Tứ Kết 2 · Nhánh Trái", "p1": "Piccolo", "p2": "Krillin", "status": "completed", "winner": "Piccolo"},
+			{"id": "QF3", "branch": "Tứ Kết 3 · Nhánh Phải", "p1": "Tapion", "p2": "Tenshinhan", "status": "live", "winner": ""},
+			{"id": "QF4", "branch": "Tứ Kết 4 · Nhánh Phải", "p1": "Yamcha", "p2": "Drum", "status": "completed", "winner": "Drum"},
+		],
+		"semifinals": [
+			{"id": "SF1", "branch": "Bán Kết 1 · Nhánh Trái", "p1": "Thắng TK1", "p2": "Piccolo", "status": "pending", "winner": ""},
+			{"id": "SF2", "branch": "Bán Kết 2 · Nhánh Phải", "p1": "Thắng TK3", "p2": "Drum", "status": "pending", "winner": ""},
+		],
+		"final_match": {"id": "FIN", "branch": "Chung Kết", "p1": "Thắng BK1", "p2": "Thắng BK2", "status": "pending", "winner": ""},
+		"champion": "",
+	}
+	return budokai_bracket
+
+
+func _total_budokai_spectators() -> int:
+	var total := 0
+	for z_val in budokai_spectator_zones.values():
+		var zd := z_val as Dictionary
+		total += (zd.get("left", []) as Array).size() + (zd.get("right", []) as Array).size()
+	return total
+
+
+func _update_budokai_bracket_qf1(p1_name: String, p2_name: String, status_code: String, winner_name: String) -> void:
+	_ensure_budokai_bracket()
+	var qf: Array = budokai_bracket.get("quarterfinals", [])
+	var sf: Array = budokai_bracket.get("semifinals", [])
+	if qf.size() > 0 and qf[0] is Dictionary:
+		var m0 := qf[0] as Dictionary
+		if not p1_name.is_empty():
+			m0["p1"] = p1_name
+		if not p2_name.is_empty():
+			m0["p2"] = p2_name
+		m0["status"] = status_code
+		m0["winner"] = winner_name
+		qf[0] = m0
+	if sf.size() > 0 and sf[0] is Dictionary:
+		var s0 := sf[0] as Dictionary
+		s0["p1"] = winner_name if not winner_name.is_empty() else "Thắng TK1"
+		sf[0] = s0
+	budokai_bracket["quarterfinals"] = qf
+	budokai_bracket["semifinals"] = sf
+	budokai_bracket["spectator_count"] = _total_budokai_spectators()
+
+
+func _release_budokai_spectator(uid: String) -> void:
+	if uid.is_empty():
+		return
+	var empty_zids: Array = []
+	for zid_v in budokai_spectator_zones.keys():
+		var bucket: Dictionary = budokai_spectator_zones[zid_v]
+		var l_arr: Array = bucket.get("left", [])
+		var r_arr: Array = bucket.get("right", [])
+		l_arr.erase(uid)
+		r_arr.erase(uid)
+		if l_arr.is_empty() and r_arr.is_empty():
+			empty_zids.append(zid_v)
+	for ez in empty_zids:
+		budokai_spectator_zones.erase(ez)
+
+
+func _assign_budokai_spectator(pid: int, preferred_side: String = "", requested_zone: int = 0) -> Dictionary:
+	if not peers.has(pid):
+		return {}
+	var pinfo: Dictionary = peers[pid]
+	var uid := str(pinfo.get("user_id", ""))
+	_release_budokai_spectator(uid)
+	var geo := _get_map_geo("budokai_arena")
+	var max_spec_zones := maxi(1, int(geo.get("zone_count", 10)))
+	var base_zid := clampi(requested_zone, 0, max_spec_zones - 1)
+	var pref := preferred_side.strip_edges().to_lower()
+	var chosen_zid := base_zid
+	var chosen_side := "left"
+	var found := false
+	for offset in range(max_spec_zones):
+		var cand := (base_zid + offset) % max_spec_zones
+		var bucket: Dictionary = budokai_spectator_zones.get(cand, {"left": [], "right": []})
+		var l_arr: Array = bucket.get("left", [])
+		var r_arr: Array = bucket.get("right", [])
+		if l_arr.size() + r_arr.size() >= BUDOKAI_SPECTATOR_ZONE_CAP:
+			continue
+		if pref == "right" and r_arr.size() < BUDOKAI_SPECTATOR_SIDE_CAP:
+			chosen_zid = cand
+			chosen_side = "right"
+			found = true
+			break
+		if pref == "left" and l_arr.size() < BUDOKAI_SPECTATOR_SIDE_CAP:
+			chosen_zid = cand
+			chosen_side = "left"
+			found = true
+			break
+		if l_arr.size() < BUDOKAI_SPECTATOR_SIDE_CAP:
+			chosen_zid = cand
+			chosen_side = "left"
+			found = true
+			break
+		if r_arr.size() < BUDOKAI_SPECTATOR_SIDE_CAP:
+			chosen_zid = cand
+			chosen_side = "right"
+			found = true
+			break
+	if not found:
+		chosen_zid = base_zid
+		chosen_side = "left"
+	if not budokai_spectator_zones.has(chosen_zid):
+		budokai_spectator_zones[chosen_zid] = {"left": [], "right": []}
+	var final_b: Dictionary = budokai_spectator_zones[chosen_zid]
+	(final_b[chosen_side] as Array).append(uid)
+	_switch_peer_zone(pid, "budokai_arena", chosen_zid, true)
+	var zkey := _zone_key("budokai_arena", chosen_zid)
+	if zones.has(zkey) and zones[zkey]["players"].has(uid):
+		var pd: Dictionary = zones[zkey]["players"][uid]
+		pd["spectator_side"] = chosen_side
+		pd["x"] = 692.0 if chosen_side == "left" else 1708.0
+		pd["y"] = 506.0
+		pd["facing_left"] = (chosen_side == "right")
+		pd["pk_tan_sat"] = false
+		pd["act"] = "idle"
+		_emit_zone_snapshot(zones[zkey])
+	return {
+		"side": chosen_side,
+		"zone_id": chosen_zid,
+		"left_count": (final_b["left"] as Array).size(),
+		"right_count": (final_b["right"] as Array).size(),
+		"zone_cap": BUDOKAI_SPECTATOR_ZONE_CAP,
+		"side_cap": BUDOKAI_SPECTATOR_SIDE_CAP,
+	}
 
 
 func _get_or_create_zone(map_id: String, zone_id: int) -> Dictionary:
-	var zid := clampi(zone_id, 0, MAX_ZONES_PER_MAP - 1)
+	var geo := _get_map_geo(map_id)
+	var zcnt := maxi(1, int(geo.get("zone_count", MAX_ZONES_PER_MAP)))
+	var zoned := bool(geo.get("zoned", true))
+	var zid := 0 if (not zoned or zcnt <= 1) else clampi(zone_id, 0, zcnt - 1)
 	var key := _zone_key(map_id, zid)
 	if zones.has(key):
 		return zones[key]
 	var mons := {}
-	var geo := _get_map_geo(map_id)
 	var monsters_on := bool(geo.get("monsters_enabled", map_id == "rocky_plateau"))
 	if monsters_on:
 		for m in DEFAULT_MONSTER_SLOTS:
@@ -453,7 +639,7 @@ func _complete_peer_auth(pid: int, claims: Dictionary, req_map: String, req_zone
 	if cid.is_empty():
 		cid = "drum"
 	var map_id := req_map if not req_map.is_empty() else "rocky_plateau"
-	var zone_id := clampi(req_zone, 0, MAX_ZONES_PER_MAP - 1)
+	var zone_id := _resolve_available_zone_id(map_id, req_zone, uid)
 	var spawn_x := clampf(float(claims.get("spawn_x", 560.0)), _stage_left_x + 40.0, _stage_right_x - 40.0)
 
 	# Evict any older stale peer with the same user_id
@@ -563,6 +749,17 @@ func _handle_peer_packet(pid: int, pkt: Dictionary) -> void:
 		if not bool(pdata["alive"]):
 			return
 		var map_id_now := str(z.get("map_id", "rocky_plateau"))
+		var spec_side := str(pdata.get("spectator_side", ""))
+		if not spec_side.is_empty():
+			var bmin := 484.0 if spec_side == "left" else 1498.0
+			var bmax := 902.0 if spec_side == "left" else 1916.0
+			pdata["x"] = snappedf(clampf(float(pkt.get("x", pdata["x"])), bmin, bmax), 0.1)
+			pdata["y"] = 506.0
+			pdata["facing_left"] = bool(pkt.get("facing_left", pdata["facing_left"]))
+			pdata["pk_tan_sat"] = false
+			var sact := str(pkt.get("act", "idle")).strip_edges()
+			pdata["act"] = "walk" if sact == "walk" else "idle"
+			return
 		var geo_now := _get_map_geo(map_id_now)
 		var min_bx := float(geo_now.get("min_x", _stage_left_x + 24.0))
 		var max_bx := float(geo_now.get("max_x", _stage_right_x - 24.0))
@@ -589,15 +786,45 @@ func _handle_peer_packet(pid: int, pkt: Dictionary) -> void:
 				pdata["character_id"] = req_cid
 				pinfo["character_id"] = req_cid
 		if pkt.has("pk_tan_sat"):
-			pdata["pk_tan_sat"] = false if bool(geo_now.get("peaceful_zone", false)) else bool(pkt.get("pk_tan_sat", false))
+			pdata["pk_tan_sat"] = false if _is_zone_peaceful(z) else bool(pkt.get("pk_tan_sat", false))
 		var act := str(pkt.get("act", "idle")).strip_edges()
 		if not act.is_empty() and act.length() <= 36:
 			pdata["act"] = act
 		return
 
+	if op == "budokai_register" or op == "budokai_checkin":
+		budokai_queue[uid] = {
+			"pid": pid,
+			"user_id": uid,
+			"display_name": str(pinfo.get("display_name", "Player")),
+			"deadline_ms": Time.get_ticks_msec() + 10000,
+		}
+		_step_budokai_tournament()
+		return
+
+	if op == "budokai_get_bracket":
+		_ensure_budokai_bracket()
+		budokai_bracket["spectator_count"] = _total_budokai_spectators()
+		_send_to_peer(pid, {"op": "budokai_bracket", "bracket": budokai_bracket.duplicate(true)})
+		return
+
+	if op == "budokai_spectate":
+		var pref_s := str(pkt.get("preferred_side", ""))
+		var req_sz := int(pkt.get("zone_id", 0))
+		var assigned := _assign_budokai_spectator(pid, pref_s, req_sz)
+		if not assigned.is_empty():
+			assigned["op"] = "budokai_spectate_ok"
+			_send_to_peer(pid, assigned)
+		return
+
+	if op == "budokai_leave_spectate":
+		_release_budokai_spectator(uid)
+		pdata["spectator_side"] = ""
+		_switch_peer_zone(pid, "budokai_lobby", 0)
+		return
+
 	if op == "set_pk_mode":
-		var geo_pk := _get_map_geo(str(z.get("map_id", "rocky_plateau")))
-		pdata["pk_tan_sat"] = false if bool(geo_pk.get("peaceful_zone", false)) else bool(pkt.get("pk_tan_sat", false))
+		pdata["pk_tan_sat"] = false if _is_zone_peaceful(z) else bool(pkt.get("pk_tan_sat", false))
 		_emit_zone_snapshot(z)
 		return
 
@@ -622,14 +849,103 @@ func _handle_peer_packet(pid: int, pkt: Dictionary) -> void:
 		return
 
 
+func _is_zone_peaceful(z: Dictionary) -> bool:
+	var mid := str(z.get("map_id", "rocky_plateau"))
+	if mid == "budokai_arena" and bool(z.get("budokai_fight_unlocked", false)):
+		return false
+	var z_geo := _get_map_geo(mid)
+	return bool(z_geo.get("peaceful_zone", false))
+
+
+func _find_peer_id_by_user(uid: String) -> int:
+	for k in peers.keys():
+		if str(peers[k].get("user_id", "")) == uid:
+			return int(k)
+	return -1
+
+
+func _step_budokai_tournament() -> void:
+	var now_ms := Time.get_ticks_msec()
+	if not budokai_queue.is_empty():
+		var present: Array[Dictionary] = []
+		var absent_timed_out: Array[Dictionary] = []
+		for uid in budokai_queue.keys():
+			var entry: Dictionary = budokai_queue[uid]
+			var pid := _find_peer_id_by_user(str(uid))
+			if pid < 0 or not peers.has(pid):
+				budokai_queue.erase(uid)
+				continue
+			var pinfo: Dictionary = peers[pid]
+			if str(pinfo.get("map_id", "")) == "budokai_lobby":
+				present.append({"uid": str(uid), "pid": pid, "info": pinfo})
+			elif now_ms >= int(entry.get("deadline_ms", 0)):
+				absent_timed_out.append({"uid": str(uid), "pid": pid, "info": pinfo})
+		for ab in absent_timed_out:
+			budokai_queue.erase(ab["uid"])
+			_send_to_peer(int(ab["pid"]), {"op": "budokai_disqualified", "message": "Vắng mặt ở Sảnh chờ quá 10s — Bạn đã bị loại!"})
+			if not present.is_empty():
+				var win_c: Dictionary = present.pop_front()
+				budokai_queue.erase(win_c["uid"])
+				_send_to_peer(int(win_c["pid"]), {"op": "budokai_walkover_win", "message": "Đối thủ vắng mặt quá 10s — Bạn được xét THẮNG!"})
+		if budokai_match.is_empty() and present.size() >= 2:
+			var c1: Dictionary = present[0]
+			var c2: Dictionary = present[1]
+			budokai_queue.erase(c1["uid"])
+			budokai_queue.erase(c2["uid"])
+			var arena_z := _get_or_create_zone("budokai_arena", 0)
+			arena_z["budokai_fight_unlocked"] = false
+			arena_z["force_pvp_mode"] = false
+			_switch_peer_zone(int(c1["pid"]), "budokai_arena", 0)
+			_switch_peer_zone(int(c2["pid"]), "budokai_arena", 0)
+			if arena_z["players"].has(c1["uid"]):
+				arena_z["players"][c1["uid"]]["x"] = 920.0
+				arena_z["players"][c1["uid"]]["y"] = _terrain_surface_y_for_map("budokai_arena", 920.0)
+				arena_z["players"][c1["uid"]]["facing_left"] = false
+			if arena_z["players"].has(c2["uid"]):
+				arena_z["players"][c2["uid"]]["x"] = 1480.0
+				arena_z["players"][c2["uid"]]["y"] = _terrain_surface_y_for_map("budokai_arena", 1480.0)
+				arena_z["players"][c2["uid"]]["facing_left"] = true
+			budokai_match = {
+				"zone_key": _zone_key("budokai_arena", 0),
+				"p1_id": str(c1["uid"]),
+				"p2_id": str(c2["uid"]),
+				"p1_name": str(c1["info"].get("display_name", "P1")),
+				"p2_name": str(c2["info"].get("display_name", "P2")),
+				"phase": "arena_countdown_10s",
+				"unlock_ms": now_ms + 10000,
+			}
+			_update_budokai_bracket_qf1(str(budokai_match["p1_name"]), str(budokai_match["p2_name"]), "live", "")
+			_send_to_peer(int(c1["pid"]), {"op": "budokai_match_start", "opponent_name": str(c2["info"].get("display_name", "Đối thủ")), "countdown_s": 10.0, "spawn_x": 920.0, "facing_left": false})
+			_send_to_peer(int(c2["pid"]), {"op": "budokai_match_start", "opponent_name": str(c1["info"].get("display_name", "Đối thủ")), "countdown_s": 10.0, "spawn_x": 1480.0, "facing_left": true})
+			_emit_zone_snapshot(arena_z)
+
+	if not budokai_match.is_empty() and str(budokai_match.get("phase", "")) == "arena_countdown_10s":
+		var zkey := str(budokai_match.get("zone_key", ""))
+		var z: Dictionary = zones.get(zkey, {})
+		var p1_pid := _find_peer_id_by_user(str(budokai_match.get("p1_id", "")))
+		var p2_pid := _find_peer_id_by_user(str(budokai_match.get("p2_id", "")))
+		if z.is_empty() or p1_pid < 0 or p2_pid < 0 or str(peers[p1_pid].get("map_id", "")) != "budokai_arena" or str(peers[p2_pid].get("map_id", "")) != "budokai_arena":
+			if not z.is_empty():
+				z["budokai_fight_unlocked"] = false
+				z["force_pvp_mode"] = false
+			budokai_match.clear()
+		elif now_ms >= int(budokai_match.get("unlock_ms", 0)):
+			budokai_match["phase"] = "fighting"
+			z["budokai_fight_unlocked"] = true
+			z["force_pvp_mode"] = true
+			_send_to_peer(p1_pid, {"op": "budokai_fight_unlock"})
+			_send_to_peer(p2_pid, {"op": "budokai_fight_unlock"})
+
+
 func _handle_combat_action(z: Dictionary, attacker_id: String, pkt: Dictionary) -> void:
 	if not z["players"].has(attacker_id):
 		return
-	var z_geo := _get_map_geo(str(z.get("map_id", "rocky_plateau")))
-	if bool(z_geo.get("peaceful_zone", false)):
+	if _is_zone_peaceful(z):
 		return
 	var attacker: Dictionary = z["players"][attacker_id]
 	if not bool(attacker.get("alive", false)):
+		return
+	if not str(attacker.get("spectator_side", "")).is_empty():
 		return
 	var action := str(pkt.get("action", "attack_light"))
 	var attacker_cid := str(attacker.get("character_id", "songoku"))
@@ -712,6 +1028,8 @@ func _handle_combat_action(z: Dictionary, attacker_id: String, pkt: Dictionary) 
 		if not z["players"].has(target_id):
 			return
 		target = z["players"][target_id]
+		if not str(target.get("spectator_side", "")).is_empty():
+			return
 		var can_pvp := bool(attacker.get("pk_tan_sat", false)) or bool(target.get("pk_tan_sat", false)) or bool(z.get("force_pvp_mode", false))
 		if not can_pvp:
 			return
@@ -809,6 +1127,36 @@ func _handle_combat_action(z: Dictionary, attacker_id: String, pkt: Dictionary) 
 		target["respawn_timer_s"] = _player_respawn_s if target_kind == "player" else _monster_respawn_s
 		if target_kind == "player":
 			target["act"] = "ko"
+			if str(z.get("map_id", "")) == "budokai_arena" and not budokai_match.is_empty() and str(budokai_match.get("phase", "")) == "fighting":
+				z["budokai_fight_unlocked"] = false
+				z["force_pvp_mode"] = false
+				var loser_pid := _find_peer_id_by_user(target_id)
+				var winner_pid := _find_peer_id_by_user(attacker_id)
+				var win_name := str(attacker.get("display_name", "Người thắng"))
+				_update_budokai_bracket_qf1(str(budokai_match.get("p1_name", "")), str(budokai_match.get("p2_name", "")), "completed", win_name)
+				budokai_match.clear()
+				if winner_pid >= 0:
+					_send_to_peer(winner_pid, {"op": "budokai_match_end", "won": true, "message": "CHIẾN THẮNG! Tự động rời sàn về Sảnh chờ ghép trận tiếp theo..."})
+					_switch_peer_zone(winner_pid, "budokai_lobby", 0)
+					var win_lobby_z := _get_or_create_zone("budokai_lobby", 0)
+					if win_lobby_z["players"].has(attacker_id):
+						win_lobby_z["players"][attacker_id]["alive"] = true
+						win_lobby_z["players"][attacker_id]["hp"] = float(win_lobby_z["players"][attacker_id].get("max_hp", _player_max_hp))
+						win_lobby_z["players"][attacker_id]["respawn_timer_s"] = 0.0
+						win_lobby_z["players"][attacker_id]["act"] = "idle"
+						_emit_zone_snapshot(win_lobby_z)
+					_send_to_peer(winner_pid, {"op": "budokai_return_lobby", "keep_registered": true, "won": true})
+				if loser_pid >= 0:
+					_send_to_peer(loser_pid, {"op": "budokai_match_end", "won": false, "message": "Bạn đã thua trận! Tự động quay về Sảnh chờ..."})
+					_switch_peer_zone(loser_pid, "budokai_lobby", 0)
+					var lobby_z := _get_or_create_zone("budokai_lobby", 0)
+					if lobby_z["players"].has(target_id):
+						lobby_z["players"][target_id]["alive"] = true
+						lobby_z["players"][target_id]["hp"] = float(lobby_z["players"][target_id].get("max_hp", _player_max_hp))
+						lobby_z["players"][target_id]["respawn_timer_s"] = 0.0
+						lobby_z["players"][target_id]["act"] = "idle"
+						_emit_zone_snapshot(lobby_z)
+					_send_to_peer(loser_pid, {"op": "budokai_return_lobby", "keep_registered": false, "won": false})
 
 	_broadcast_zone(z, {
 		"op": "combat_event",
@@ -826,9 +1174,12 @@ func _handle_combat_action(z: Dictionary, attacker_id: String, pkt: Dictionary) 
 	_emit_zone_snapshot(z)
 
 
-func _switch_peer_zone(pid: int, target_map: String, target_zone: int) -> void:
+func _switch_peer_zone(pid: int, target_map: String, target_zone: int, keep_spectator: bool = false) -> void:
 	var pinfo: Dictionary = peers[pid]
 	var uid := str(pinfo["user_id"])
+	var eff_zone := _resolve_available_zone_id(target_map, target_zone, uid)
+	if not keep_spectator:
+		_release_budokai_spectator(uid)
 	var old_key := str(pinfo.get("zone_key", ""))
 	var old_map := ""
 	var preserved_player: Dictionary = {}
@@ -840,10 +1191,11 @@ func _switch_peer_zone(pid: int, target_map: String, target_zone: int) -> void:
 			old_z["players"].erase(uid)
 		old_z["peer_ids"].erase(pid)
 		_broadcast_zone(old_z, {"op": "zone_leave", "map_id": old_z["map_id"], "zone_id": old_z["zone_id"], "id": uid})
+		_hibernate_zone_if_empty(old_key)
 
-	var new_z := _get_or_create_zone(target_map, target_zone)
+	var new_z := _get_or_create_zone(target_map, eff_zone)
 	pinfo["map_id"] = target_map
-	pinfo["zone_id"] = target_zone
+	pinfo["zone_id"] = eff_zone
 	pinfo["zone_key"] = str(new_z["key"])
 	if not (pid in new_z["peer_ids"]):
 		new_z["peer_ids"].append(pid)
@@ -867,6 +1219,7 @@ func _switch_peer_zone(pid: int, target_map: String, target_zone: int) -> void:
 			"max_mana": PLAYER_MAX_MANA,
 			"alive": true,
 			"pk_tan_sat": false,
+			"spectator_side": "",
 			"respawn_timer_s": 0.0,
 			"kame_cast_paid_ms": 0,
 		}
@@ -874,10 +1227,12 @@ func _switch_peer_zone(pid: int, target_map: String, target_zone: int) -> void:
 		preserved_player["x"] = default_sx
 		preserved_player["y"] = default_sy
 		preserved_player["act"] = "idle"
+	if not keep_spectator:
+		preserved_player["spectator_side"] = ""
 	if bool(target_geo.get("peaceful_zone", false)):
 		preserved_player["pk_tan_sat"] = false
 	new_z["players"][uid] = preserved_player
-	_send_to_peer(pid, {"op": "zone_joined", "map_id": target_map, "zone_id": target_zone})
+	_send_to_peer(pid, {"op": "zone_joined", "map_id": target_map, "zone_id": eff_zone})
 	_emit_zone_snapshot(new_z)
 
 
@@ -887,16 +1242,19 @@ func _disconnect_peer(pid: int) -> void:
 	var pinfo: Dictionary = peers[pid]
 	var zkey := str(pinfo.get("zone_key", ""))
 	var uid := str(pinfo.get("user_id", ""))
+	_release_budokai_spectator(uid)
 	if zones.has(zkey):
 		var z: Dictionary = zones[zkey]
 		z["peer_ids"].erase(pid)
 		if not uid.is_empty() and z["players"].has(uid):
 			z["players"].erase(uid)
 			_broadcast_zone(z, {"op": "zone_leave", "map_id": z["map_id"], "zone_id": z["zone_id"], "id": uid})
+		_hibernate_zone_if_empty(zkey)
 	peers.erase(pid)
 
 
 func _step_active_zones(dt: float) -> void:
+	_step_budokai_tournament()
 	for z_val in zones.values():
 		var z: Dictionary = z_val
 		if (z["peer_ids"] as Array).is_empty():

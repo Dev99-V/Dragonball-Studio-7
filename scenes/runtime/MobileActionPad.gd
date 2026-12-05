@@ -10,6 +10,8 @@ signal target_cycle_requested()
 signal slot_binding_changed(slot_id: int, action_id: String)
 signal auto_battle_toggled(enabled: bool)
 
+const RpgUiKitScript = preload("res://scenes/runtime/RpgUiKit.gd")
+
 const ACTION_LABELS := {
 	"attack_light": "Đánh",
 	"jump": "Nhảy",
@@ -112,11 +114,14 @@ var _dirty_pending: bool = false
 var _is_mobile_touch: bool = false
 var _slot_state_cache: Dictionary = {}
 
-# Analog drag tracking
+# Dynamic Floating Analog drag tracking (1/6 bottom-left screen zone = 3 cols x 2 rows)
 var _analog_touch_idx: int = -1
 var _analog_mouse_down: bool = false
-var _analog_radius: float = 64.0
+var _analog_radius: float = 68.0
 var _knob_radius: float = 27.0
+var _analog_floating_active: bool = false
+var _analog_origin_local: Vector2 = Vector2.ZERO
+var _analog_has_custom_origin: bool = false
 
 
 func _ready() -> void:
@@ -158,20 +163,22 @@ func _build_ui() -> void:
 	_anchor_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	safe_root.add_child(_anchor_ctrl)
 
-	# Bottom-Left Virtual Analog Stick (Region #1 of c5ebb08600d4cf82deaf6312bac7905a.jpg)
+	# Bottom-Left 1/6 Screen Zone (3 cols x 2 rows = 6 equal regions) for Dynamic Floating Analog Stick:
+	# Touching & dragging ANYWHERE inside [0..W/3, H/2..H] snaps the analog origin right to the finger!
 	_analog_ctrl = _AnalogCanvas.new()
 	_analog_ctrl.name = "AnalogStick"
 	_analog_ctrl.anchor_left = 0.0
-	_analog_ctrl.anchor_right = 0.0
-	_analog_ctrl.anchor_top = 1.0
+	_analog_ctrl.anchor_right = 1.0 / 3.0
+	_analog_ctrl.anchor_top = 0.5
 	_analog_ctrl.anchor_bottom = 1.0
-	_analog_ctrl.offset_left = 44.0
-	_analog_ctrl.offset_top = -236.0
-	_analog_ctrl.offset_right = 248.0
-	_analog_ctrl.offset_bottom = -32.0
+	_analog_ctrl.offset_left = 0.0
+	_analog_ctrl.offset_top = 0.0
+	_analog_ctrl.offset_right = 0.0
+	_analog_ctrl.offset_bottom = 0.0
 	_analog_ctrl.mouse_filter = Control.MOUSE_FILTER_STOP
 	_analog_ctrl.set("pad_owner", self)
-	_anchor_ctrl.add_child(_analog_ctrl)
+	add_child(_analog_ctrl)
+	move_child(_analog_ctrl, 0)
 
 	# Bottom-Right Honeycomb Skill Cluster (1:1 proportions from Region #2 of c5ebb08600d4cf82deaf6312bac7905a.jpg)
 	_buttons_root = Control.new()
@@ -274,34 +281,46 @@ func _build_settings_modal() -> void:
 	_settings_panel.anchor_right = 0.5
 	_settings_panel.anchor_top = 0.5
 	_settings_panel.anchor_bottom = 0.5
-	_settings_panel.offset_left = -250.0
-	_settings_panel.offset_right = 250.0
-	_settings_panel.offset_top = -190.0
-	_settings_panel.offset_bottom = 190.0
+	_settings_panel.offset_left = -280.0
+	_settings_panel.offset_right = 280.0
+	_settings_panel.offset_top = -220.0
+	_settings_panel.offset_bottom = 220.0
 	_settings_panel.visible = false
 	_settings_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_settings_panel.add_theme_stylebox_override("panel", RpgUiKitScript.make_parchment_panel_style(24, 20))
 	add_child(_settings_panel)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 8)
+	vbox.add_theme_constant_override("separation", 10)
 	_settings_panel.add_child(vbox)
 
+	var hdr_bar := PanelContainer.new()
+	hdr_bar.add_theme_stylebox_override("panel", RpgUiKitScript.make_wood_panel_style(12, 6))
+	vbox.add_child(hdr_bar)
+
 	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override("separation", 8)
+	hdr_bar.add_child(hdr)
 	var title := Label.new()
-	title.text = "⚙️ Cài đặt gán nút chiêu (2..7)"
+	title.text = "Cài đặt gán nút chiêu (2..7)"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_size_override("font_size", 16)
+	title.add_theme_color_override("font_color", RpgUiKitScript.COL_GOLD_BRIGHT)
+	title.add_theme_color_override("font_outline_color", RpgUiKitScript.COL_INK)
+	title.add_theme_constant_override("outline_size", 3)
 	hdr.add_child(title)
-	var close_btn := Button.new()
-	close_btn.text = "✕"
+	var close_btn := RpgUiKitScript.make_close_x_button(36.0)
 	close_btn.pressed.connect(func() -> void:
 		_settings_panel.visible = false
 	)
 	hdr.add_child(close_btn)
-	vbox.add_child(hdr)
 
 	var lock_note := Label.new()
 	lock_note.text = "Nút 1 (Đánh/Nhặt) & Nút 8 (Xoay Trỏ) cố định; nút 2..7 tùy chỉnh:"
 	lock_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lock_note.add_theme_font_size_override("font_size", 13)
+	lock_note.add_theme_color_override("font_color", RpgUiKitScript.COL_INK)
+	lock_note.add_theme_constant_override("outline_size", 0)
 	vbox.add_child(lock_note)
 
 	_settings_rows = VBoxContainer.new()
@@ -321,10 +340,14 @@ func _rebuild_settings_rows() -> void:
 		var lbl := Label.new()
 		lbl.text = "Nút số %d:" % sid
 		lbl.custom_minimum_size = Vector2(110.0, 0.0)
+		lbl.add_theme_font_size_override("font_size", 14)
+		lbl.add_theme_color_override("font_color", RpgUiKitScript.COL_INK)
+		lbl.add_theme_constant_override("outline_size", 0)
 		row.add_child(lbl)
 
 		var opt := OptionButton.new()
 		opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		RpgUiKitScript.style_button(opt, "wood", "", 13, 10, 5)
 		var cur_act := str(_slot_bindings.get(sid, "empty"))
 		var sel_idx := 0
 		var idx := 0
@@ -745,23 +768,73 @@ func apply_safe_area(layout_info: Dictionary) -> void:
 	safe_root.add_theme_constant_override("margin_bottom", int(round(float(insets.get("bottom", 0.0)))))
 
 
+func get_analog_touch_zone_rect() -> Rect2:
+	## Exact bottom-left 1/6 zone when splitting the landscape viewport into 3 cols x 2 rows = 6 equal parts.
+	if _analog_ctrl != null and is_instance_valid(_analog_ctrl):
+		var gr := _analog_ctrl.get_global_rect()
+		if gr.size.x > 16.0 and gr.size.y > 16.0:
+			return gr
+	var vp := get_viewport_rect().size
+	return Rect2(0.0, vp.y * 0.5, vp.x / 3.0, vp.y * 0.5)
+
+
+func _get_analog_rest_center_local() -> Vector2:
+	if _analog_ctrl == null:
+		return Vector2(146.0, 146.0)
+	var sz := _analog_ctrl.size
+	var cx := clampf(146.0, _analog_radius + 16.0, maxf(_analog_radius + 16.0, sz.x - _analog_radius - 16.0))
+	var cy := clampf(sz.y - 134.0, _analog_radius + 16.0, maxf(_analog_radius + 16.0, sz.y - _analog_radius - 16.0))
+	return Vector2(cx, cy)
+
+
+func get_analog_center_screen() -> Vector2:
+	if _analog_ctrl == null:
+		return Vector2.ZERO
+	var orig := _analog_origin_local if _analog_has_custom_origin else _get_analog_rest_center_local()
+	return _analog_ctrl.get_global_position() + orig
+
+
+func is_analog_floating_active() -> bool:
+	return _analog_floating_active
+
+
+func _begin_analog_touch_at_local(local_pos: Vector2) -> void:
+	if _analog_ctrl == null:
+		return
+	var sz := _analog_ctrl.size
+	var pad := _analog_radius + 10.0
+	var clamped := Vector2(
+		clampf(local_pos.x, pad, maxf(pad, sz.x - pad)),
+		clampf(local_pos.y, pad, maxf(pad, sz.y - pad))
+	)
+	_analog_origin_local = clamped
+	_analog_has_custom_origin = true
+	_analog_floating_active = true
+	analog_vector = Vector2.ZERO
+	analog_dir_x = 0
+	analog_dir_y = 0
+	_analog_ctrl.queue_redraw()
+
+
 func _update_analog_from_local(local_pos: Vector2) -> void:
 	if _analog_ctrl == null:
 		return
-	var center := _analog_ctrl.size * 0.5
+	var center := _analog_origin_local if _analog_has_custom_origin else _get_analog_rest_center_local()
 	var delta := local_pos - center
-	var max_r := maxf(16.0, _analog_radius - _knob_radius * 0.4)
+	var max_r := maxf(18.0, _analog_radius - _knob_radius * 0.35)
 	if delta.length() > max_r:
 		delta = delta.normalized() * max_r
 	analog_vector = delta / max_r
-	analog_dir_x = -1 if analog_vector.x < -0.22 else (1 if analog_vector.x > 0.22 else 0)
-	analog_dir_y = -1 if analog_vector.y < -0.28 else (1 if analog_vector.y > 0.28 else 0)
+	analog_dir_x = -1 if analog_vector.x < -0.20 else (1 if analog_vector.x > 0.20 else 0)
+	analog_dir_y = -1 if analog_vector.y < -0.26 else (1 if analog_vector.y > 0.26 else 0)
 	_analog_ctrl.queue_redraw()
 
 
 func _reset_analog() -> void:
 	_analog_touch_idx = -1
 	_analog_mouse_down = false
+	_analog_floating_active = false
+	_analog_has_custom_origin = false
 	analog_vector = Vector2.ZERO
 	analog_dir_x = 0
 	analog_dir_y = 0
@@ -779,7 +852,7 @@ class _AnalogCanvas extends Control:
 			var st := event as InputEventScreenTouch
 			if st.pressed and pad_owner._analog_touch_idx == -1:
 				pad_owner._analog_touch_idx = st.index
-				pad_owner._update_analog_from_local(st.position)
+				pad_owner._begin_analog_touch_at_local(st.position)
 				accept_event()
 			elif not st.pressed and st.index == pad_owner._analog_touch_idx:
 				pad_owner._reset_analog()
@@ -797,7 +870,7 @@ class _AnalogCanvas extends Control:
 			if mb.button_index == MOUSE_BUTTON_LEFT:
 				if mb.pressed:
 					pad_owner._analog_mouse_down = true
-					pad_owner._update_analog_from_local(mb.position)
+					pad_owner._begin_analog_touch_at_local(mb.position)
 				else:
 					pad_owner._reset_analog()
 				accept_event()
@@ -811,27 +884,36 @@ class _AnalogCanvas extends Control:
 	func _draw() -> void:
 		if pad_owner == null:
 			return
-		var center := size * 0.5
-		var base_r := minf(size.x, size.y) * 0.45
-		pad_owner._analog_radius = base_r
-		var active_drag: bool = pad_owner.analog_vector.length() > 0.08 or pad_owner._analog_touch_idx != -1 or pad_owner._analog_mouse_down
-		# Frosted translucent glass joystick referencing green region #1 of c5ebb08600d4cf82deaf6312bac7905a.jpg
-		draw_circle(center, base_r, Color(0.86, 0.92, 0.98, 0.18 if active_drag else 0.12))
-		draw_circle(center, base_r * 0.82, Color(0.08, 0.12, 0.18, 0.24 if active_drag else 0.18))
-		draw_arc(center, base_r, 0.0, TAU, 32, Color(0.96, 0.98, 1.0, 0.68 if active_drag else 0.48), 2.0, false)
-		draw_arc(center, base_r * 0.82, 0.0, TAU, 28, Color(0.95, 0.98, 1.0, 0.26), 1.2, false)
-		# Subtle frosted glass specular highlight on top-left rim
-		draw_arc(center, base_r - 2.0, -PI * 0.82, -PI * 0.26, 12, Color(1.0, 1.0, 1.0, 0.34), 1.6, false)
-		var knob_pos: Vector2 = center + pad_owner.analog_vector * (base_r - pad_owner._knob_radius * 0.4)
-		var knob_r: float = pad_owner._knob_radius * (0.94 if active_drag else 0.86)
-		draw_circle(knob_pos, knob_r, Color(0.92, 0.97, 1.0, 0.36 if active_drag else 0.22))
-		draw_arc(knob_pos, knob_r, 0.0, TAU, 24, Color(0.45, 0.96, 1.0, 0.92) if active_drag else Color(0.96, 0.98, 1.0, 0.72), 2.2, false)
+		var base_r: float = pad_owner._analog_radius
+		var center: Vector2 = pad_owner._analog_origin_local if pad_owner._analog_has_custom_origin else pad_owner._get_analog_rest_center_local()
+		var active_drag: bool = pad_owner._analog_floating_active or pad_owner.analog_vector.length() > 0.08 or pad_owner._analog_touch_idx != -1 or pad_owner._analog_mouse_down
+		# Subtle dark frosted glass floating joystick (resting cleanly in bottom-left; snaps to finger anywhere in 1/6 zone)
+		draw_circle(center, base_r, Color(0.86, 0.92, 0.98, 0.22 if active_drag else 0.13))
+		draw_circle(center, base_r * 0.82, Color(0.08, 0.12, 0.18, 0.30 if active_drag else 0.20))
+		draw_arc(center, base_r, 0.0, TAU, 36, Color(0.96, 0.98, 1.0, 0.80 if active_drag else 0.50), 2.2 if active_drag else 1.8, true)
+		draw_arc(center, base_r * 0.82, 0.0, TAU, 28, Color(0.95, 0.98, 1.0, 0.30), 1.2, true)
+		draw_arc(center, base_r - 2.0, -PI * 0.82, -PI * 0.26, 12, Color(1.0, 1.0, 1.0, 0.38), 1.6, true)
+		if active_drag and (pad_owner.analog_vector as Vector2).length() > 0.18:
+			var ang: float = (pad_owner.analog_vector as Vector2).angle()
+			draw_arc(center, base_r + 4.0, ang - 0.55, ang + 0.55, 14, Color(0.42, 0.94, 1.0, 0.92), 3.0, true)
+		var knob_pos: Vector2 = center + pad_owner.analog_vector * (base_r - pad_owner._knob_radius * 0.35)
+		var knob_r: float = pad_owner._knob_radius * (0.96 if active_drag else 0.86)
+		draw_circle(knob_pos, knob_r, Color(0.92, 0.97, 1.0, 0.44 if active_drag else 0.24))
+		draw_arc(knob_pos, knob_r, 0.0, TAU, 24, Color(0.45, 0.96, 1.0, 0.96) if active_drag else Color(0.96, 0.98, 1.0, 0.74), 2.4, true)
 
 
 class _SkillButtonVisual extends Control:
 	var pad_owner = null
 	var owner_btn: Button = null
 	var slot_id: int = 1
+
+	func _draw_skill_glyph(char_id: String, action_id: String, c: Vector2, icon_d: float, tint: Color) -> bool:
+		var tex := RpgUiKitScript.get_skill_icon(char_id, action_id)
+		if tex == null:
+			return false
+		var r_rect := Rect2(c - Vector2(icon_d, icon_d) * 0.5, Vector2(icon_d, icon_d))
+		draw_texture_rect(tex, r_rect, false, tint)
+		return true
 
 	func _draw() -> void:
 		if pad_owner == null or owner_btn == null:
@@ -840,147 +922,132 @@ class _SkillButtonVisual extends Control:
 		var pressed_now := owner_btn.button_pressed
 		var hovered_now := owner_btn.is_hovered()
 		var disabled_now := owner_btn.disabled
-		# Tactile press scale feedback (shrinks subtly on touch/press, restores on release)
+		# Tactile press scale feedback (shrinks cleanly on touch/press, restores on release)
 		var r := minf(size.x, size.y) * (0.435 if pressed_now else 0.47)
-		var alpha_mul := 0.36 if disabled_now else 1.0
+		var alpha_mul := 0.42 if disabled_now else 1.0
 		var font := ThemeDB.fallback_font
+		var char_id := str(pad_owner._configured_char_id)
 
 		if slot_id == 9:
-			# Frosted glass AUTO / TAY toggle button
+			# Dark frosted circular disc + Monochrome `auto_battle` glyph (`image copy 13.png` concept)
 			var is_on: bool = bool(pad_owner._auto_battle_enabled)
-			var bg_c := Color(0.16, 0.46, 0.32, 0.52 if pressed_now else 0.42) if is_on else Color(0.10, 0.14, 0.22, 0.44 if pressed_now else 0.30)
-			var ring_c := Color(0.35, 0.98, 0.62, 0.95) if is_on else Color(0.94, 0.97, 1.0, 0.66)
-			draw_circle(center, r * 0.92, bg_c)
-			draw_arc(center, r * 0.92, -PI * 0.85, -PI * 0.22, 12, Color(1.0, 1.0, 1.0, 0.32), 1.4, false)
-			draw_arc(center, r * 0.92, 0.0, TAU, 24, ring_c, 2.6 if is_on else 1.8, false)
-			if is_on:
-				draw_arc(center, r * 0.72, -PI * 0.75, PI * 0.25, 12, Color(1.0, 0.90, 0.32, 0.92), 2.2, false)
-				draw_arc(center, r * 0.72, PI * 0.25, PI * 1.25, 12, Color(0.28, 0.98, 0.62, 0.92), 2.2, false)
+			var bg_c := Color(0.08, 0.24, 0.16, 0.80 if pressed_now else 0.72) if is_on else Color(0.06, 0.09, 0.14, 0.78 if pressed_now else 0.66)
+			var ring_c := Color(0.35, 0.98, 0.62, 0.96) if is_on else Color(0.94, 0.97, 1.0, 0.74)
+			draw_circle(center, r * 0.94, bg_c)
+			draw_arc(center, r * 0.94, 0.0, TAU, 28, ring_c, 2.6 if is_on else 1.8, true)
+			var glyph_col := Color(0.62, 1.0, 0.78, 1.0) if is_on else Color(1.0, 1.0, 1.0, 0.95)
+			_draw_skill_glyph("", "auto_battle", center + Vector2(0.0, -4.0), r * 1.18, glyph_col)
 			if font != null:
-				draw_string(font, Vector2(center.x - 24.0, center.y + 4.0), "AUTO", HORIZONTAL_ALIGNMENT_CENTER, 48.0, 12, Color(1.0, 0.97, 0.50, 1.0) if is_on else Color(0.95, 0.98, 1.0, 0.94))
-				draw_string(font, Vector2(center.x - 24.0, size.y - 6.0), "BẬT" if is_on else "TAY", HORIZONTAL_ALIGNMENT_CENTER, 48.0, 9, ring_c)
+				draw_string_outline(font, Vector2(center.x - 24.0, size.y - 6.0), "AUTO" if is_on else "TAY", HORIZONTAL_ALIGNMENT_CENTER, 48.0, 9, 3, Color(0.0, 0.0, 0.0, 0.92))
+				draw_string(font, Vector2(center.x - 24.0, size.y - 6.0), "AUTO" if is_on else "TAY", HORIZONTAL_ALIGNMENT_CENTER, 48.0, 9, Color(1.0, 0.96, 0.56, 1.0) if is_on else Color(0.96, 0.99, 1.0, 0.95))
 			return
 
 		if slot_id == 8:
-			# Frosted glass target reticle button
-			var col_g := Color(0.32, 0.98, 0.62, (0.98 if pressed_now else 0.92) * alpha_mul)
-			draw_circle(center, r * 0.90, Color(0.14, 0.20, 0.28, (0.50 if pressed_now else (0.38 if hovered_now else 0.28)) * alpha_mul))
-			draw_arc(center, r * 0.90, 0.0, TAU, 24, Color(0.94, 0.98, 1.0, 0.56 * alpha_mul), 1.6, false)
-			for q in range(4):
-				var a0 := float(q) * PI * 0.5 + 0.20
-				var a1 := float(q + 1) * PI * 0.5 - 0.20
-				draw_arc(center, r * 0.70, a0, a1, 8, col_g, 2.4, false)
-			for dir_v in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
-				draw_line(center + dir_v * (r * 0.46), center + dir_v * (r * 0.84), col_g, 2.2, false)
-			draw_circle(center, 3.0, col_g)
+			# Dark frosted circular disc + Monochrome `cycle_target` glyph (`image copy 13.png` concept)
+			var col_g := Color(0.54, 1.0, 0.74, (1.0 if pressed_now else 0.94) * alpha_mul)
+			draw_circle(center, r * 0.94, Color(0.06, 0.09, 0.14, (0.82 if pressed_now else (0.74 if hovered_now else 0.66)) * alpha_mul))
+			draw_arc(center, r * 0.94, 0.0, TAU, 28, Color(0.94, 0.98, 1.0, 0.72 * alpha_mul), 1.8, true)
+			if not _draw_skill_glyph("", "cycle_target", center + Vector2(0.0, -4.0), r * 1.18, col_g):
+				draw_circle(center, 3.0, col_g)
 			if font != null:
-				draw_string(font, Vector2(center.x - 16.0, size.y - 5.0), "TRỎ", HORIZONTAL_ALIGNMENT_CENTER, 32.0, 10, Color(0.96, 0.99, 1.0, alpha_mul))
+				draw_string_outline(font, Vector2(center.x - 18.0, size.y - 5.0), "TRỎ", HORIZONTAL_ALIGNMENT_CENTER, 36.0, 10, 3, Color(0.0, 0.0, 0.0, 0.92))
+				draw_string(font, Vector2(center.x - 18.0, size.y - 5.0), "TRỎ", HORIZONTAL_ALIGNMENT_CENTER, 36.0, 10, Color(0.96, 0.99, 1.0, alpha_mul))
 			return
 
 		var act := str(pad_owner._slot_bindings.get(slot_id, "empty"))
-		# Frosted translucent glass base disc (green region #2 style from c5ebb08600d4cf82deaf6312bac7905a.jpg)
-		var glass_bg := Color(0.86, 0.94, 1.0, 0.34) if pressed_now else (Color(0.22, 0.30, 0.42, 0.38) if hovered_now else Color(0.10, 0.14, 0.22, 0.30))
-		glass_bg.a *= alpha_mul
+		# Sleek dark frosted circular disc maximizing contrast for White-on-Black `image copy 13.png` skill glyphs!
+		var glass_bg := Color(0.24, 0.30, 0.38, 0.86) if pressed_now else (Color(0.11, 0.15, 0.22, 0.78) if hovered_now else Color(0.05, 0.08, 0.13, 0.70))
+		glass_bg.a *= (0.65 if disabled_now else 1.0)
 		draw_circle(center, r, glass_bg)
-		# Inner frosted sheen + crisp thin glass rim
-		draw_circle(center, r * 0.86, Color(0.94, 0.98, 1.0, (0.14 if pressed_now else 0.07) * alpha_mul))
-		draw_arc(center, r, 0.0, TAU, 28, Color(0.96, 0.98, 1.0, (0.94 if pressed_now else 0.68) * alpha_mul), 2.4 if pressed_now else 1.8, false)
-		draw_arc(center, r * 0.88, -PI * 0.84, -PI * 0.20, 12, Color(1.0, 1.0, 1.0, 0.40 * alpha_mul), 1.4, false)
+		draw_circle(center, r * 0.88, Color(0.95, 0.98, 1.0, (0.14 if pressed_now else 0.05) * alpha_mul))
+		draw_arc(center, r, 0.0, TAU, 32, Color(0.96, 0.98, 1.0, (0.96 if pressed_now else 0.74) * alpha_mul), 2.5 if pressed_now else 1.9, true)
+		draw_arc(center, r * 0.88, -PI * 0.84, -PI * 0.20, 12, Color(1.0, 1.0, 1.0, 0.34 * alpha_mul), 1.4, true)
 
 		if slot_id == 1:
-			# Primary large frosted glass attack/interact circle
-			var accent_main := Color(0.96, 0.98, 1.0, 0.96 * alpha_mul)
+			# Primary large combat/interact button with character-specific monochrome skill glyph (`image copy 13.png`)
+			var accent_main := Color(1.0, 1.0, 1.0, 0.98 * alpha_mul)
 			if pad_owner._pointer_kind == "item":
-				accent_main = Color(0.40, 0.92, 1.0, 0.96 * alpha_mul)
+				accent_main = Color(0.66, 0.96, 1.0, 0.98 * alpha_mul)
 			elif pad_owner._pointer_kind == "npc":
-				accent_main = Color(1.0, 0.88, 0.40, 0.96 * alpha_mul)
-			for q in range(4):
-				var a0 := float(q) * PI * 0.5 + 0.26
-				var a1 := float(q + 1) * PI * 0.5 - 0.26
-				draw_arc(center, r * 0.72, a0, a1, 10, Color(accent_main.r, accent_main.g, accent_main.b, 0.65 * alpha_mul), 2.2, false)
+				accent_main = Color(1.0, 0.92, 0.56, 0.98 * alpha_mul)
 			if pad_owner._pointer_kind == "item":
-				_draw_pickup_icon(center + Vector2(0.0, -5.0), r * 0.36, accent_main)
+				if not _draw_skill_glyph("", "pickup_items", center + Vector2(0.0, -5.0), r * 1.38, accent_main):
+					_draw_pickup_icon(center + Vector2(0.0, -5.0), r * 0.36, accent_main)
 				if font != null:
-					draw_string(font, Vector2(center.x - 28.0, center.y + r * 0.54), "NHẶT", HORIZONTAL_ALIGNMENT_CENTER, 56.0, 11, Color(0.96, 0.99, 1.0, 0.95))
+					draw_string_outline(font, Vector2(center.x - 30.0, center.y + r * 0.62), "NHẶT", HORIZONTAL_ALIGNMENT_CENTER, 60.0, 11, 3, Color(0.0, 0.0, 0.0, 0.94))
+					draw_string(font, Vector2(center.x - 30.0, center.y + r * 0.62), "NHẶT", HORIZONTAL_ALIGNMENT_CENTER, 60.0, 11, Color(0.96, 0.99, 1.0, 0.98))
 			elif pad_owner._pointer_kind == "npc":
-				_draw_talk_icon(center + Vector2(0.0, -5.0), r * 0.34, accent_main)
+				if not _draw_skill_glyph("", "talk", center + Vector2(0.0, -5.0), r * 1.38, accent_main):
+					_draw_talk_icon(center + Vector2(0.0, -5.0), r * 0.34, accent_main)
 				if font != null:
-					draw_string(font, Vector2(center.x - 32.0, center.y + r * 0.54), "N.CHUYỆN", HORIZONTAL_ALIGNMENT_CENTER, 64.0, 10, Color(0.96, 0.99, 1.0, 0.95))
+					draw_string_outline(font, Vector2(center.x - 34.0, center.y + r * 0.62), "N.CHUYỆN", HORIZONTAL_ALIGNMENT_CENTER, 68.0, 10, 3, Color(0.0, 0.0, 0.0, 0.94))
+					draw_string(font, Vector2(center.x - 34.0, center.y + r * 0.62), "N.CHUYỆN", HORIZONTAL_ALIGNMENT_CENTER, 68.0, 10, Color(0.96, 0.99, 1.0, 0.98))
 			else:
 				var locked_base: bool = bool(pad_owner._hero_is_songoku) and not bool(pad_owner._hero_can_attack)
-				var fist_col := Color(0.68, 0.72, 0.78, 0.58) if locked_base else accent_main
-				_draw_fist_icon(center + Vector2(0.0, -6.0), r * 0.34, fist_col)
+				var fist_col := Color(0.68, 0.72, 0.78, 0.45) if locked_base else accent_main
+				if not _draw_skill_glyph(char_id, "attack_light", center + Vector2(0.0, -6.0), r * 1.44, fist_col):
+					_draw_fist_icon(center + Vector2(0.0, -6.0), r * 0.34, fist_col)
 				var combo_max := 10 if bool(pad_owner._hero_is_tapion) else 7
 				if font != null:
 					var atk_txt := "KHÓA" if locked_base else ("ĐÁNH %d/%d" % [((int(pad_owner._hero_combo_step) % combo_max) + 1), combo_max] if bool(pad_owner._hero_is_songoku) else "ĐÁNH")
-					draw_string(font, Vector2(center.x - 34.0, center.y + r * 0.54), atk_txt, HORIZONTAL_ALIGNMENT_CENTER, 68.0, 11, Color(0.96, 0.99, 1.0, 0.95))
+					draw_string_outline(font, Vector2(center.x - 36.0, center.y + r * 0.62), atk_txt, HORIZONTAL_ALIGNMENT_CENTER, 72.0, 11, 3, Color(0.0, 0.0, 0.0, 0.94))
+					draw_string(font, Vector2(center.x - 36.0, center.y + r * 0.62), atk_txt, HORIZONTAL_ALIGNMENT_CENTER, 72.0, 11, Color(0.98, 0.99, 1.0, 0.98))
 			return
 
-		# Secondary skill buttons: crisp minimalist vector icons on frosted glass
-		var icon_col := Color(0.96, 0.99, 1.0, 0.96 * alpha_mul)
-		var accent_col := Color(0.36, 0.90, 1.0, 0.96 * alpha_mul)
+		# Secondary skill buttons: Monochrome White-on-Black Action Silhouette Glyphs (`image copy 13.png`) + Live Progress Rings!
+		var glyph_tint := Color(1.0, 1.0, 1.0, 0.98 * alpha_mul)
+		var glyph_action := act
 		var short_lbl := str(SHORT_LABELS.get(act, act.to_upper()))
+
 		if act == "jump":
 			if pad_owner._flight_mode:
 				short_lbl = "BAY"
-			_draw_jump_icon(center + Vector2(0.0, -6.0), r * 0.42, icon_col)
+				glyph_action = "fly_toggle"
 		elif act == "teleport":
 			if bool(pad_owner._hero_is_songoku):
 				var s_ratio: float = clampf(float(pad_owner._hero_stamina) / maxf(1.0, float(pad_owner._hero_max_stamina)), 0.0, 1.0)
-				draw_arc(center, r * 0.94, 0.0, TAU, 24, Color(0.20, 0.28, 0.36, 0.42), 3.0, false)
+				draw_arc(center, r * 0.94, 0.0, TAU, 28, Color(0.20, 0.28, 0.36, 0.42), 3.0, true)
 				if s_ratio > 0.005:
 					var s_col := Color(0.34, 0.98, 0.68, 0.95) if float(pad_owner._hero_stamina) >= 75.0 else (Color(0.36, 0.88, 1.0, 0.92) if float(pad_owner._hero_stamina) >= 25.0 else Color(1.0, 0.60, 0.24, 0.90))
-					draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * s_ratio, 24, s_col, 3.2, false)
+					draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * s_ratio, 28, s_col, 3.2, true)
 				short_lbl = "TL %d" % int(floor(float(pad_owner._hero_stamina)))
-			_draw_dash_icon(center + Vector2(0.0, -7.0), r * 0.40, icon_col, accent_col)
 		elif act == "transform_ssj":
-			var ssj_gold := Color(1.0, 0.88, 0.28, 0.98 * alpha_mul)
+			var ssj_gold := Color(1.0, 0.90, 0.36, 0.98 * alpha_mul)
 			if bool(pad_owner._hero_is_ssj):
-				draw_arc(center, r * 0.94, 0.0, TAU, 24, ssj_gold, 2.8, false)
+				draw_arc(center, r * 0.94, 0.0, TAU, 28, ssj_gold, 3.0, true)
+				glyph_tint = ssj_gold
 				short_lbl = "XẢ SSJ"
 			else:
 				short_lbl = "SSJ1"
-			_draw_ssj_bolt_icon(center + Vector2(0.0, -7.0), r * 0.42, ssj_gold)
 		elif act == "fly_toggle":
-			var fly_col := Color(1.0, 0.92, 0.36, 0.98 * alpha_mul) if bool(pad_owner._hero_fly_active) else icon_col
 			if bool(pad_owner._hero_fly_active):
-				draw_arc(center, r * 0.94, 0.0, TAU, 24, fly_col, 2.8, false)
+				var fly_col := Color(1.0, 0.92, 0.38, 0.98 * alpha_mul)
+				draw_arc(center, r * 0.94, 0.0, TAU, 28, fly_col, 3.0, true)
+				glyph_tint = fly_col
 				short_lbl = "HẠ"
 			else:
 				short_lbl = "BAY"
-			_draw_jump_icon(center + Vector2(0.0, -6.0), r * 0.42, fly_col)
 		elif act == "power_up":
 			var ratio: float = clampf(pad_owner._current_mana / maxf(1.0, pad_owner._max_mana), 0.0, 1.0)
 			if ratio > 0.01:
-				draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * ratio, 24, Color(0.28, 0.88, 1.0, 0.95 if ratio >= 1.0 else 0.68), 3.0, false)
-			_draw_ki_icon(center + Vector2(0.0, -8.0), r * 0.36, accent_col if ratio >= 1.0 else icon_col)
+				draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * ratio, 28, Color(0.34, 0.90, 1.0, 0.95 if ratio >= 1.0 else 0.68), 3.0, true)
 			short_lbl = "%d/%d" % [int(floor(pad_owner._current_mana)), int(round(pad_owner._max_mana))]
-		elif act == "attack_heavy":
-			_draw_heavy_icon(center + Vector2(0.0, -6.0), r * 0.40, Color(1.0, 0.82, 0.36, 0.96 * alpha_mul))
 		elif act == "atomic_blast":
 			var cd_a: float = float(pad_owner._hero_atomic_cd)
 			var ready_a: float = clampf(1.0 - cd_a / 12.0, 0.0, 1.0)
-			var gold_a := Color(1.0, 0.86, 0.20, 0.98 * alpha_mul)
-			draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * ready_a, 24, gold_a, 3.0, false)
-			_draw_atomic_orbs_icon(center + Vector2(0.0, -7.0), r * 0.42, gold_a)
-			short_lbl = ("%ds" % int(ceilf(cd_a))) if cd_a > 0.05 else "ANTOMIC"
+			draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * ready_a, 28, Color(1.0, 0.86, 0.26, 0.96 * alpha_mul), 3.0, true)
+			short_lbl = ("%ds" % int(ceilf(cd_a))) if cd_a > 0.05 else "ATOMIC"
 		elif act == "kamehameha":
 			var mp_ratio: float = clampf(pad_owner._current_mana / 80.0, 0.0, 1.0)
-			var blue_k := Color(0.18, 0.72, 1.0, 0.98 * alpha_mul)
-			draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * mp_ratio, 24, blue_k if mp_ratio >= 1.0 else Color(0.24, 0.66, 0.96, 0.62), 3.0, false)
-			# Dedicated blue Kamehameha beam icon on transparent frosted glass disc (Owner v10.6 HUD spec)
-			_draw_kame_beam_icon(center + Vector2(0.0, -7.0), r * 0.48, blue_k, alpha_mul)
+			var blue_k := Color(0.28, 0.82, 1.0, 0.98 * alpha_mul)
+			draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * mp_ratio, 28, blue_k if mp_ratio >= 1.0 else Color(0.24, 0.66, 0.96, 0.56), 3.0, true)
 			short_lbl = "KAME" if mp_ratio >= 1.0 else "%d/80" % int(floor(pad_owner._current_mana))
 		elif act == "genki":
 			var cd_g: float = float(pad_owner._hero_genki_cd)
 			var mp_g: float = clampf(pad_owner._current_mana / 100.0, 0.0, 1.0)
-			var cyan_g := Color(0.22, 0.88, 1.0, 0.98 * alpha_mul)
+			var cyan_g := Color(0.28, 0.90, 1.0, 0.98 * alpha_mul)
 			var ring_g: float = clampf(1.0 - cd_g / 15.0, 0.0, 1.0) if cd_g > 0.05 else mp_g
-			draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * ring_g, 24, cyan_g if (mp_g >= 1.0 and bool(pad_owner._hero_airborne_for_genki)) else Color(0.24, 0.66, 0.96, 0.52), 3.0, false)
-			draw_circle(center + Vector2(0.0, -7.0), r * 0.34, Color(0.14, 0.72, 1.0, 0.60 * alpha_mul))
-			draw_circle(center + Vector2(0.0, -7.0), r * 0.20, Color(0.92, 0.99, 1.0, 0.98 * alpha_mul))
-			draw_arc(center + Vector2(0.0, -7.0), r * 0.44, -PI * 0.75, PI * 0.15, 12, cyan_g, 2.0, false)
-			draw_arc(center + Vector2(0.0, -7.0), r * 0.44, PI * 0.25, PI * 1.15, 12, Color(0.84, 0.97, 1.0, 0.90 * alpha_mul), 1.8, false)
+			draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * ring_g, 28, cyan_g if (mp_g >= 1.0 and bool(pad_owner._hero_airborne_for_genki)) else Color(0.24, 0.66, 0.96, 0.52), 3.0, true)
 			if cd_g > 0.05:
 				short_lbl = "%ds" % int(ceilf(cd_g))
 			elif not bool(pad_owner._hero_airborne_for_genki):
@@ -992,56 +1059,48 @@ class _SkillButtonVisual extends Control:
 		elif act == "flurry_kick":
 			var cd_f: float = float(pad_owner._hero_flurry_cd)
 			var ready_f: float = clampf(1.0 - cd_f / 6.0, 0.0, 1.0)
-			var amber_f := Color(1.0, 0.74, 0.24, 0.98 * alpha_mul)
-			draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * ready_f, 24, amber_f, 2.8, false)
-			_draw_flurry_kick_icon(center + Vector2(0.0, -6.0), r * 0.42, amber_f)
+			draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * ready_f, 28, Color(1.0, 0.76, 0.28, 0.96 * alpha_mul), 2.8, true)
 			short_lbl = ("%ds" % int(ceilf(cd_f))) if cd_f > 0.05 else "ĐÁ LH"
 		elif act == "barrier":
 			var act_b: float = float(pad_owner._hero_barrier_active_s)
 			var cd_b: float = float(pad_owner._hero_barrier_cd)
-			var col_b := Color(1.0, 0.92, 0.34, 0.98 * alpha_mul) if act_b > 0.0 else Color(0.46, 0.92, 1.0, 0.95 * alpha_mul)
+			var col_b := Color(1.0, 0.92, 0.36, 0.98 * alpha_mul) if act_b > 0.0 else Color(0.46, 0.92, 1.0, 0.95 * alpha_mul)
 			var ring_r: float = clampf(act_b / 10.0, 0.0, 1.0) if act_b > 0.0 else clampf(1.0 - cd_b / 16.0, 0.0, 1.0)
-			draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * ring_r, 24, col_b, 2.8, false)
-			_draw_shield_icon(center + Vector2(0.0, -6.0), r * 0.40, col_b)
+			draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * ring_r, 28, col_b, 2.8, true)
+			if act_b > 0.05:
+				glyph_tint = col_b
 			short_lbl = ("%.0fs" % ceilf(act_b)) if act_b > 0.05 else (("%ds" % int(ceilf(cd_b))) if cd_b > 0.05 else "KHIÊN")
 		elif act == "energy_recover":
 			var cd_r: float = float(pad_owner._hero_recover_cd)
-			var green_r := Color(0.32, 0.98, 0.56, 0.98 * alpha_mul)
-			draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * clampf(1.0 - cd_r / 10.0, 0.0, 1.0), 24, green_r, 2.8, false)
-			_draw_recover_icon(center + Vector2(0.0, -7.0), r * 0.40, green_r)
+			draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * clampf(1.0 - cd_r / 10.0, 0.0, 1.0), 28, Color(0.36, 0.98, 0.60, 0.96 * alpha_mul), 2.8, true)
 			short_lbl = ("%ds" % int(ceilf(cd_r))) if cd_r > 0.05 else "HỒI 3S"
 		elif act == "kentaima":
 			var cd_kt: float = float(pad_owner._hero_kentaima_cd)
-			var cyan_kt := Color(0.24, 0.92, 1.0, 0.98 * alpha_mul)
-			draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * clampf(1.0 - cd_kt / 1.5, 0.0, 1.0), 24, cyan_kt, 2.8, false)
-			draw_arc(center + Vector2(-r * 0.08, -6.0), r * 0.36, -PI * 0.42, PI * 0.42, 12, cyan_kt, 3.4, false)
-			draw_arc(center + Vector2(-r * 0.02, -6.0), r * 0.30, -PI * 0.36, PI * 0.36, 12, Color(0.92, 0.99, 1.0, 0.95 * alpha_mul), 1.8, false)
+			draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * clampf(1.0 - cd_kt / 1.5, 0.0, 1.0), 28, Color(0.28, 0.92, 1.0, 0.96 * alpha_mul), 2.8, true)
 			short_lbl = ("%.0fs" % ceilf(cd_kt)) if cd_kt > 0.05 else "KENTAIMA"
 		elif act == "mahasenko":
 			var cd_mh: float = float(pad_owner._hero_mahasenko_cd)
-			var gold_mh := Color(1.0, 0.88, 0.24, 0.98 * alpha_mul)
-			draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * clampf(1.0 - cd_mh / 1.5, 0.0, 1.0), 24, gold_mh, 2.8, false)
-			_draw_kame_beam_icon(center + Vector2(0.0, -7.0), r * 0.46, gold_mh, alpha_mul)
+			draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * clampf(1.0 - cd_mh / 1.5, 0.0, 1.0), 28, Color(1.0, 0.88, 0.28, 0.96 * alpha_mul), 2.8, true)
 			short_lbl = ("%.0fs" % ceilf(cd_mh)) if cd_mh > 0.05 else "MAHASEN"
 		elif act == "antamina":
 			var cd_an: float = float(pad_owner._hero_antamina_cd)
 			var mp_an: float = clampf(pad_owner._current_mana / 100.0, 0.0, 1.0)
-			var gold_an := Color(1.0, 0.82, 0.18, 0.98 * alpha_mul)
 			var ring_an: float = clampf(1.0 - cd_an / 2.0, 0.0, 1.0) if cd_an > 0.05 else mp_an
-			draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * ring_an, 24, gold_an if mp_an >= 1.0 else Color(0.95, 0.72, 0.22, 0.55), 3.0, false)
-			_draw_ki_icon(center + Vector2(0.0, -7.0), r * 0.40, gold_an)
+			draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * ring_an, 28, Color(1.0, 0.84, 0.24, 0.96 * alpha_mul) if mp_an >= 1.0 else Color(0.95, 0.72, 0.22, 0.55), 3.0, true)
 			short_lbl = ("%.0fs" % ceilf(cd_an)) if cd_an > 0.05 else ("ANTAMINA" if mp_an >= 1.0 else "%d/100" % int(floor(pad_owner._current_mana)))
 		elif act == "bukadai":
 			var cd_bk: float = float(pad_owner._hero_bukadai_cd)
-			var yel_bk := Color(1.0, 0.94, 0.34, 0.98 * alpha_mul)
-			draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * clampf(1.0 - cd_bk / 1.8, 0.0, 1.0), 24, yel_bk, 2.8, false)
-			_draw_heavy_icon(center + Vector2(0.0, -6.0), r * 0.40, yel_bk)
+			draw_arc(center, r * 0.94, -PI * 0.5, -PI * 0.5 + TAU * clampf(1.0 - cd_bk / 1.8, 0.0, 1.0), 28, Color(1.0, 0.94, 0.36, 0.96 * alpha_mul), 2.8, true)
 			short_lbl = ("%.0fs" % ceilf(cd_bk)) if cd_bk > 0.05 else "BUKADAI"
-		elif act == "pickup_items":
-			_draw_pickup_icon(center + Vector2(0.0, -6.0), r * 0.40, accent_col)
+
+		# Draw canonical `image copy 13.png` Monochrome Action Silhouette Glyph!
+		var glyph_drawn := _draw_skill_glyph(char_id, glyph_action, center + Vector2(0.0, -5.0), r * 1.40, glyph_tint)
+		if not glyph_drawn:
+			_draw_ki_icon(center + Vector2(0.0, -6.0), r * 0.38, glyph_tint)
 
 		if font != null:
-			draw_string(font, Vector2(center.x - 30.0, center.y + r * 0.66), short_lbl, HORIZONTAL_ALIGNMENT_CENTER, 60.0, 10, Color(0.96, 0.99, 1.0, 0.95 * alpha_mul))
+			draw_string_outline(font, Vector2(center.x - 32.0, center.y + r * 0.68), short_lbl, HORIZONTAL_ALIGNMENT_CENTER, 64.0, 10, 3, Color(0.0, 0.0, 0.0, 0.94))
+			draw_string(font, Vector2(center.x - 32.0, center.y + r * 0.68), short_lbl, HORIZONTAL_ALIGNMENT_CENTER, 64.0, 10, Color(0.98, 0.99, 1.0, 0.96 * alpha_mul))
 
 	func _draw_kame_beam_icon(c: Vector2, s: float, col: Color, alpha_mul: float) -> void:
 		# Crisp transparent-background blue Kamehameha wave beam (origin orb + horizontal flaring blue energy stream + bright white core)

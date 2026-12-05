@@ -125,7 +125,7 @@ static func get_player_portal_distance_px(arena: Node2D, side: String, spec: Dic
 
 static func is_portal_header_visible(arena: Node2D, side: String, spec: Dictionary) -> bool:
 	var stage_cfg: Dictionary = arena.get("stage_config")
-	if bool(arena.get("_fixed_single_view_map")) or not bool(stage_cfg.get("has_transition_header", false)):
+	if not bool(stage_cfg.get("has_transition_header", false)):
 		return false
 	if spec.is_empty():
 		return false
@@ -136,7 +136,7 @@ static func is_portal_header_visible(arena: Node2D, side: String, spec: Dictiona
 static func get_visible_portal_header_sides(arena: Node2D) -> Array[String]:
 	var out: Array[String] = []
 	var stage_cfg: Dictionary = arena.get("stage_config")
-	if bool(arena.get("_fixed_single_view_map")) or not bool(stage_cfg.get("has_transition_header", false)):
+	if not bool(stage_cfg.get("has_transition_header", false)):
 		return out
 	var trans_cfg: Variant = stage_cfg.get("transitions", {})
 	if not (trans_cfg is Dictionary):
@@ -198,34 +198,36 @@ static func _draw_frosted_glass_header_card(arena: Node2D, canvas: CanvasItem, s
 	var rect := get_header_world_rect(arena, side, spec)
 	var is_branch := side.begins_with("entrance:")
 	var anim_t := float(arena.get("_portal_anim_time_s"))
+	var click_flash_s := float(arena.get("_portal_click_flash_s")) if str(arena.get("_portal_click_flash_side")) == side else 0.0
+	var click_k := clampf(click_flash_s / 0.28, 0.0, 1.0)
 	var pulse := 0.5 + 0.5 * sin(anim_t * 3.2)
 	var corner_r := 22.0
 
-	# 1. Soft translucent outer halo
-	var halo_rect := rect.grow(4.0)
+	# 1. Soft translucent outer halo (crisp frosted silver-cyan click flash pulse on tap!)
+	var halo_rect := rect.grow(4.0 + 3.0 * click_k)
 	var halo_pts := _make_rounded_rect_pts(halo_rect, corner_r + 3.0)
-	canvas.draw_colored_polygon(halo_pts, Color(0.76, 0.95, 1.0, 0.18 if is_touching else (0.10 + 0.03 * pulse)))
+	canvas.draw_colored_polygon(halo_pts, Color(0.76, 0.95, 1.0, (0.18 if is_touching else (0.10 + 0.03 * pulse)) + 0.22 * click_k))
 
-	# 2. See-through frosted glass plate (background scenery remains clearly visible underneath!)
+	# 2. Pure see-through frosted glass plate (background scenery remains clearly visible underneath!)
 	var main_pts := _make_rounded_rect_pts(rect, corner_r)
-	canvas.draw_colored_polygon(main_pts, Color(0.86, 0.96, 1.0, 0.32 if is_touching else (0.22 + 0.04 * pulse)))
+	canvas.draw_colored_polygon(main_pts, Color(0.86, 0.96, 1.0, (0.32 if is_touching else (0.22 + 0.04 * pulse)) + 0.16 * click_k))
 	canvas.draw_colored_polygon(main_pts, Color(0.06, 0.13, 0.24, 0.24 if is_touching else 0.18))
 
 	# 3. Upper frosted glass specular sheen band
 	var top_gloss := Rect2(rect.position.x + 5.0, rect.position.y + 4.0, rect.size.x - 10.0, rect.size.y * 0.40)
 	var gloss_pts := _make_rounded_rect_pts(top_gloss, 16.0)
-	canvas.draw_colored_polygon(gloss_pts, Color(1.0, 1.0, 1.0, 0.24 if is_touching else 0.18))
+	canvas.draw_colored_polygon(gloss_pts, Color(1.0, 1.0, 1.0, (0.24 if is_touching else 0.18) + 0.16 * click_k))
 
-	# 4. Crisp frosted silver-white outer border + subtle inner rim
+	# 4. Crisp frosted silver-white outer border + subtle inner rim (100% pure frosted glass per Owner!)
 	var border_loop := main_pts.duplicate()
 	border_loop.append(main_pts[0])
-	var border_col := Color(0.95, 1.0, 1.0, 0.98) if is_touching else Color(0.90, 0.97, 1.0, 0.86 + 0.08 * pulse)
-	canvas.draw_polyline(border_loop, border_col, 2.5, true)
+	var border_col := Color(0.95, 1.0, 1.0, 0.98) if (is_touching or click_k > 0.05) else Color(0.90, 0.97, 1.0, 0.86 + 0.08 * pulse)
+	canvas.draw_polyline(border_loop, border_col, 2.5 + 0.8 * click_k, true)
 
 	var inner_pts := _make_rounded_rect_pts(rect.grow(-3.0), corner_r - 3.0)
 	var inner_loop := inner_pts.duplicate()
 	inner_loop.append(inner_pts[0])
-	canvas.draw_polyline(inner_loop, Color(1.0, 1.0, 1.0, 0.30), 1.2, true)
+	canvas.draw_polyline(inner_loop, Color(1.0, 1.0, 1.0, 0.30 + 0.18 * click_k), 1.2, true)
 
 	# 5. Crisp custom vector arrow + pure Vietnamese title + action hint
 	var title_y := rect.position.y + rect.size.y * 0.50
@@ -247,7 +249,9 @@ static func _draw_frosted_glass_header_card(arena: Node2D, canvas: CanvasItem, s
 	var font := ThemeDB.fallback_font
 	if font != null:
 		var badge_txt := _format_header_title(side, spec)
-		var sub_txt := "Chạm / bấm bảng để sang map" if is_branch else "Chạm bảng hoặc đi hết mép"
+		var is_interaction := not str(spec.get("interaction_action", "")).strip_edges().is_empty()
+		var default_sub := "Chạm / bấm bảng để tương tác" if is_interaction else ("Chạm / bấm bảng để sang map" if is_branch else "Chạm bảng hoặc đi hết mép")
+		var sub_txt := str(spec.get("subtitle", default_sub))
 		canvas.draw_string_outline(font, Vector2(text_x, title_y), badge_txt, HORIZONTAL_ALIGNMENT_CENTER, text_w, 23, 6, Color(0.03, 0.08, 0.16, 0.92))
 		canvas.draw_string(font, Vector2(text_x, title_y), badge_txt, HORIZONTAL_ALIGNMENT_CENTER, text_w, 23, Color(0.98, 1.0, 1.0, 1.0))
 		canvas.draw_string_outline(font, Vector2(rect.position.x, sub_y), sub_txt, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 13, 4, Color(0.03, 0.08, 0.16, 0.88))
@@ -265,7 +269,7 @@ static func draw_entrance_portal(arena: Node2D, canvas: CanvasItem, spec: Dictio
 
 static func hit_test_portal_header(arena: Node2D, world_pos: Vector2) -> Dictionary:
 	var stage_cfg: Dictionary = arena.get("stage_config")
-	if bool(arena.get("_fixed_single_view_map")) or not bool(stage_cfg.get("has_transition_header", false)):
+	if not bool(stage_cfg.get("has_transition_header", false)):
 		return {}
 	var trans_cfg: Variant = stage_cfg.get("transitions", {})
 	if not (trans_cfg is Dictionary):
@@ -332,7 +336,7 @@ static func update_map_transition_header(arena: Node2D) -> void:
 	arena.call("_setup_world_portal_layer")
 	var stage_cfg: Dictionary = arena.get("stage_config")
 	var pnode := arena.get("player_node") as Node2D
-	if bool(arena.get("_fixed_single_view_map")) or not bool(stage_cfg.get("has_transition_header", false)) or pnode == null or not is_instance_valid(pnode):
+	if not bool(stage_cfg.get("has_transition_header", false)) or pnode == null or not is_instance_valid(pnode):
 		arena.set("_active_transition_side", "")
 		(arena.get("_active_transition_spec") as Dictionary).clear()
 		return

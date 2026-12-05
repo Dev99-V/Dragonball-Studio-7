@@ -1,0 +1,155 @@
+{
+  "schema": "dr7-studio.system_icons.v1",
+  "concept_id": "casual_adventure_34_painted_icon",
+  "reference": "docs/art-standards/ui-system-icon-reference.png",
+  "size_px": [
+    128,
+    128
+  ],
+  "icons": {
+    "bag": {
+      "label": "Balo",
+      "path": "res://assets/ui/icons/system/bag.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "fbee83deb194f84a3fead96bc608db3eda694a5b59789eedeb0e8a8122a97960"
+    },
+    "char_info": {
+      "label": "Thông tin nhân vật",
+      "path": "res://assets/ui/icons/system/char_info.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "c581fb5f5a88e6ff576075930d764c4e0a4b0de2426c63f8503c817843feac93"
+    },
+    "skills": {
+      "label": "Kỹ năng",
+      "path": "res://assets/ui/icons/system/skills.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "bf2f9216de4571bfd1dbacc9dcbc98714bf60b376799b86add07d9355449788a"
+    },
+    "events": {
+      "label": "Sự Kiện",
+      "path": "res://assets/ui/icons/system/events.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "1fa76b2c954cee0654b76fe2539436a514491e1d03805485a2518ab40431e315"
+    },
+    "checkin": {
+      "label": "Điểm danh",
+      "path": "res://assets/ui/icons/system/checkin.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "2c29462a35ebeb3736ca06807772dd64ff76b481e1b3d6fb7b82eecafe6e461d"
+    },
+    "leaderboard": {
+      "label": "BXH",
+      "path": "res://assets/ui/icons/system/leaderboard.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "958dee50007bdf3fa8e3dd8f84157b4e54342c3b5959784b787c545ef74c4b03"
+    },
+    "guild": {
+      "label": "Bang hội",
+      "path": "res://assets/ui/icons/system/guild.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "3c6a4c8b470466cfea16e95cbc707de6ff01874345e16294eae41c091db5e592"
+    },
+    "settings": {
+      "label": "Cài đặt",
+      "path": "res://assets/ui/icons/system/settings.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "d144f7ad4788b29a96578ecb459e2462bffb3edbd06e373a6fd7d339f92dbe88"
+    },
+    "shop": {
+      "label": "Cửa hàng",
+      "path": "res://assets/ui/icons/system/shop.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "8b183926f62320751c3aa45f188c91eaa37d151bfda37d9022da866805707470"
+    },
+    "char_manage": {
+      "label": "Quản lý nhân vật",
+      "path": "res://assets/ui/icons/system/char_manage.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "d00f3462792b1828704dc94ce672fb582755952baeecc1b6e2808dc926d0ed31"
+    },
+    "market": {
+      "label": "Chợ",
+      "path": "res://assets/ui/icons/system/market.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "e285e31e87acf87247639051cb7b38434ce280d0372ddff7c5ce90e05b0c3af7"
+    },
+    "auction": {
+      "label": "Đấu giá",
+      "path": "res://assets/ui/icons/system/auction.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "07f04257d3126fdb02bc19e2d9a11901621fb9ceee4cc20952f9f91752636d4c"
+    },
+    "collection": {
+      "label": "Bộ sưu tập",
+      "path": "res://assets/ui/icons/system/collection.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "cf48a2564839824495717073d702dae0ed8cec40d4ea76cd4c87218fe22e1f7c"
+    },
+    "map": {
+      "label": "Map",
+      "path": "res://assets/ui/icons/system/map.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "770acc40f572a7b85ff682e8b5019ae1bbdeaba37d83f08fa54f105977da0051"
+    },
+    "debugging": {
+      "label": "Debuging",
+      "path": "res://assets/ui/icons/system/debugging.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "5ec5c63d00709679074d588e942790f29deddeb47aff2fdb5fbb28f6e1f26894"
+    },
+    "open_menu": {
+      "label": "Open Menu",
+      "path": "res://assets/ui/icons/system/open_menu.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "841263ea3eb9105c3adcfbb4c6feceac8d64b015f593e2e5bc02b46ac5b8641a"
+    }
+  }
+}

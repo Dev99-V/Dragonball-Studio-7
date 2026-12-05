@@ -35,12 +35,25 @@
         "arrow_dir": "up",
         "portal_width_px": 240.0,
         "portal_height_px": 150.0,
-        "target_map_id": "",
+        "target_map_id": "budokai_lobby",
         "target_display_name": "Đại hội võ thuật",
-        "pending_next_map": true,
-        "pending_notice": "◆ Lối vào Đại hội võ thuật sắp mở!",
-        "spawn_x": 0.0,
+        "spawn_x": 1192.0,
         "facing_left": false
+      },
+      {
+        "id": "budokai_registration_npc",
+        "world_x": 3388.0,
+        "header_world_x": 3388.0,
+        "header_elev_px": 382.0,
+        "arrow_dir": "down",
+        "portal_width_px": 180.0,
+        "portal_height_px": 150.0,
+        "target_map_id": "",
+        "target_display_name": "Ghi danh Đại hội",
+        "subtitle": "Chạm bảng để đăng ký thi đấu",
+        "interaction_action": "open_budokai_registration_npc",
+        "click_only": true,
+        "reveal_distance_px": 20.0
       }
     ]
   },
@@ -308,6 +321,49 @@
           "z_index": -19,
           "placements": []
         }
+      },
+      "vip_booth": {
+        "enabled": true,
+        "window_rect_px": [
+          3304,
+          644,
+          168,
+          71
+        ],
+        "glass_mode": "open_ticket_counter",
+        "glass_overlay_path": "assets/maps/capsule_city_center/fx/registration_booth_overlay.png",
+        "glass_overlay_res_path": "res://assets/maps/capsule_city_center/fx/registration_booth_overlay.png",
+        "glass_overlay_web_path": "/assets/maps/capsule_city_center/fx/registration_booth_overlay.png",
+        "glass_overlay_sha256": "d3c77843fcaa0dbb7485f5b9af4e7f33ae14d89df0dd03ab47f10c94877873e5",
+        "glass_overlay_pos": [
+          3270.0,
+          626.0
+        ],
+        "glass_overlay_size": [
+          236,
+          138
+        ],
+        "glass_overlay_z_index": -15,
+        "npc_z_index": -16,
+        "npcs": [
+          {
+            "id": "npc_ghi_danh",
+            "display_name": "Ghi danh Đại hội",
+            "tres_res_path": "res://assets/maps/capsule_city_center/npcs/npc_ghi_danh/npc_ghi_danh.tres",
+            "clip": "idle",
+            "pos": [
+              3388.0,
+              742.0
+            ],
+            "scale": 0.94,
+            "anchor_px": [
+              80.0,
+              144.0
+            ],
+            "flip_h": false,
+            "z_index": -16
+          }
+        ]
       }
     }
   },

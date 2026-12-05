@@ -747,13 +747,14 @@ func _initialize() -> void:
 	var proj_clear_above2: bool = not bool(arena.call(&"terrain_blocks_segment", Vector2(400.0, 680.0), Vector2(600.0, 680.0)))
 	_check(blocked_up2 and knoll_walk_right_ok and knoll_walk_left_ok and crest_lip_ok and climbed_up0 and walked_slope_down and walked_slope_up and fell_first_frame and proj_blocked_wall2 and proj_clear_above2, "9.11b: Bờ sông Teinan hybrid organic slope + Knoll #1 red-line smooth walk + steep boulder collision (blocked_up=%s, knoll_r=%s, knoll_l=%s, lip=%s, jump_climb=%s, slope_dn=%s, slope_up=%s, first_frame_fall=%s, proj_block=%s, proj_clear=%s)" % [str(blocked_up2), str(knoll_walk_right_ok), str(knoll_walk_left_ok), str(crest_lip_ok), str(climbed_up0), str(walked_slope_down), str(walked_slope_up), str(fell_first_frame), str(proj_blocked_wall2), str(proj_clear_above2)])
 
-	# (f2) Quick MapSelectorDropdown exists, synced to 'teinan_riverbank', loaded dynamically from world_registry.json (>=5 maps) and covered by mobile HUD touch hit-test!
+	# (f2) Quick MapSelectorDropdown synced to 'teinan_riverbank' (now hosted cleanly via WorldMapModal), and visible Open Menu HUD button blocks touch passthrough!
 	var map_sel: OptionButton = arena.get("map_selector") as OptionButton
 	var sel_meta: String = str(map_sel.get_item_metadata(map_sel.selected)) if (map_sel != null and map_sel.selected >= 0) else ""
-	var sel_blocks_touch: bool = map_sel != null and bool(arena.call(&"_is_point_over_hud_controls", map_sel.get_global_rect().get_center()))
+	var om_btn: Control = arena.get("open_menu_button") as Control
+	var sel_blocks_touch: bool = om_btn != null and om_btn.visible and bool(arena.call(&"_is_point_over_hud_controls", om_btn.get_global_rect().get_center()))
 	var rb_stage_cfg: Dictionary = arena.get("stage_config")
 	var rb_approved: bool = bool(rb_stage_cfg.get("map", {}).get("extended_map", {}).get("approved_by_owner", false))
-	_check(map_sel != null and map_sel.item_count >= 5 and sel_meta == "teinan_riverbank" and sel_blocks_touch and rb_approved, "9.11c: MapSelectorDropdown synced to approved teinan_riverbank (%s, maps=%d, approved=%s) & blocks touch passthrough (%s)" % [sel_meta, map_sel.item_count if map_sel != null else 0, str(rb_approved), str(sel_blocks_touch)])
+	_check(map_sel != null and map_sel.item_count >= 5 and sel_meta == "teinan_riverbank" and sel_blocks_touch and rb_approved, "9.11c: MapSelectorDropdown synced to approved teinan_riverbank (%s, maps=%d, approved=%s) & OpenMenu HUD blocks touch passthrough (%s)" % [sel_meta, map_sel.item_count if map_sel != null else 0, str(rb_approved), str(sel_blocks_touch)])
 
 	# (f3) Bờ sông Teinan vertical camera smooth continuity (zero step jump when flying up/falling down)
 	arena.call(&"apply_device_profile", "redmi_k70e")
@@ -933,7 +934,7 @@ func _initialize() -> void:
 	var ccc_cars_ok: bool = ccc_cars0.size() == 7 and ccc_cars1.size() == 7 and (ccc_cars0[0]["pos"] as Vector2).distance_to(ccc_cars1[0]["pos"] as Vector2) > 40.0
 	_check(ccc_props_ok and ccc_portal_z > 80 and ccc_cars_ok, "9.14b: Trung tâm phía tây has 0 streetlamps (props=%d), portal layer z=%d > 80, and 7 flying hovercar lanes" % [ccc_props.size(), ccc_portal_z])
 
-	# 9.14c: Mid-map `Đại hội võ thuật` entrance centered at exact modern gate axis (wx=2870.0) enforces <=20px proximity, click-only (ignores horiz/jump/UP) & right `Bãi sau thành phố` pending notice!
+	# 9.14c: Mid-map `Đại hội võ thuật` entrance centered at exact modern gate axis (wx=2870.0) enforces <=20px proximity, click-only (ignores horiz/jump/UP), right `Bãi sau thành phố` pending notice, and clicking enters `budokai_lobby` LIVE!
 	var ccc_trans: Dictionary = (arena.get("stage_config") as Dictionary).get("transitions", {})
 	var ccc_ents: Array = ccc_trans.get("entrances", [])
 	var ccc_arena_spec: Dictionary = ccc_ents[0] if ccc_ents.size() >= 1 else {}
@@ -948,20 +949,297 @@ func _initialize() -> void:
 	arena.set("_wish_notice_timer_s", 0.0)
 	arena.set("_pending_portal_notice_shown", false)
 	arena.call(&"step_player_movement", 1.0 / 60.0, 1)
-	var ccc_ent_horiz_safe: bool = str(arena.get("current_map_id")) == "capsule_city_center" and float(arena.get("_wish_notice_timer_s")) <= 0.0
+	var ccc_ent_horiz_safe: bool = str(arena.get("current_map_id")) == "capsule_city_center"
 	arena.call(&"step_player_movement", 1.0 / 60.0, 0, -1, true, false, false, Vector2(0.0, -1.0))
 	await process_frame
-	var ccc_ent_jump_safe: bool = str(arena.get("current_map_id")) == "capsule_city_center" and float(arena.get("_wish_notice_timer_s")) <= 0.0
-	p_ccc.position = Vector2(2870.0, 889.0)
-	arena.call(&"_update_map_transition_header")
-	var ccc_ent_vis: Array = arena.call(&"get_visible_portal_header_sides")
-	var ccc_ent_click_ok: bool = ccc_ent_vis.size() == 1 and str(ccc_ent_vis[0]) == "entrance:budokai_arena_entrance" and bool(arena.call(&"try_click_portal_header_at_world_pos", ccc_arena_hdr.get_center())) and float(arena.get("_wish_notice_timer_s")) > 0.0
+	var ccc_ent_jump_safe: bool = str(arena.get("current_map_id")) == "capsule_city_center"
 	p_ccc.position = Vector2(float(arena.get("walkable_max_x")), 889.0)
 	arena.set("_wish_notice_timer_s", 0.0)
 	arena.set("_pending_portal_notice_shown", false)
 	arena.call(&"step_player_movement", 0.05, 1)
 	var ccc_right_pending_ok: bool = str(arena.get("current_map_id")) == "capsule_city_center" and float(arena.get("_wish_notice_timer_s")) > 0.0
-	_check(ccc_hdr_centered and ccc_far_hidden and ccc_ent_horiz_safe and ccc_ent_jump_safe and ccc_ent_click_ok and ccc_right_pending_ok, "9.14c: Trung tâm phía tây `Đại hội võ thuật` header centered @wx=2870 (ok=%s), hides >20px, ignores horiz/jump touch, fires ONLY on click; right edge `Bãi sau thành phố` shows pending notice" % str(ccc_hdr_centered))
+	p_ccc.position = Vector2(2870.0, 889.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"_update_map_transition_header")
+	var ccc_ent_vis: Array = arena.call(&"get_visible_portal_header_sides")
+	# Owner rule (2026-12-04/05): Unregistered player MUST be blocked from entering budokai_lobby via gate portal!
+	var bt_gate = arena.get("budokai_tournament")
+	var unreg_click_res: bool = bool(arena.call(&"try_click_portal_header_at_world_pos", ccc_arena_hdr.get_center()))
+	var unreg_blocked_ok: bool = (not unreg_click_res) and str(arena.get("current_map_id")) == "capsule_city_center"
+	# Verify Registration Booth NPC (`npc_ghi_danh` 6f @z=-16 behind counter overlay @z=-15) & interactive header @wx=3388!
+	var ccc_booth_st: Dictionary = arena.call(&"get_vip_booth_states")
+	var ccc_booth_npcs: Array = ccc_booth_st.get("npcs", [])
+	var ccc_npc_mounted_ok: bool = bool(ccc_booth_st.get("active", false)) and int(ccc_booth_st.get("npc_count", 0)) == 1 and bool(ccc_booth_st.get("has_glass_overlay", false)) and int(ccc_booth_st.get("glass_z_index", -99)) == -15 and ccc_booth_npcs.size() == 1 and str((ccc_booth_npcs[0] as Dictionary).get("id", "")) == "npc_ghi_danh" and int((ccc_booth_npcs[0] as Dictionary).get("frame_count", 0)) == 6 and bool((ccc_booth_npcs[0] as Dictionary).get("playing", false))
+	var ccc_reg_spec: Dictionary = ccc_ents[1] if ccc_ents.size() >= 2 else {}
+	var ccc_reg_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "entrance:budokai_registration_npc", ccc_reg_spec)
+	p_ccc.position = Vector2(3388.0, 889.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"_update_map_transition_header")
+	var ccc_reg_vis: Array = arena.call(&"get_visible_portal_header_sides")
+	var ccc_reg_click: bool = ccc_reg_vis.size() == 1 and str(ccc_reg_vis[0]) == "entrance:budokai_registration_npc" and bool(arena.call(&"try_click_portal_header_at_world_pos", ccc_reg_hdr.get_center())) and bool(bt_gate.call(&"is_registration_modal_open"))
+	# Register through the Registration Booth NPC flow -> close modal -> walk back to gate @wx=2870 & enter budokai_lobby!
+	bt_gate.call(&"register_for_tournament")
+	bt_gate.call(&"close_registration_modal")
+	p_ccc.position = Vector2(2870.0, 889.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"_update_map_transition_header")
+	var ccc_ent_click_ok: bool = ccc_ent_vis.size() == 1 and str(ccc_ent_vis[0]) == "entrance:budokai_arena_entrance" and unreg_blocked_ok and ccc_npc_mounted_ok and ccc_reg_click and bool(arena.call(&"try_click_portal_header_at_world_pos", ccc_arena_hdr.get_center()))
+	await process_frame
+	_check(ccc_hdr_centered and ccc_far_hidden and ccc_ent_horiz_safe and ccc_ent_jump_safe and ccc_ent_click_ok and ccc_right_pending_ok, "9.14c: Trung tâm phía tây `Đại hội võ thuật` header @wx=2870 (ok=%s), Registration NPC booth mounted 6f (%s) & clickable header/modal @wx=3388 (%s), BLOCKS unregistered entry (%s), enters budokai_lobby after registering; right pending notice OK" % [str(ccc_hdr_centered), str(ccc_npc_mounted_ok), str(ccc_reg_click), str(unreg_blocked_ok)])
+
+	# 9.15a: Verify Budokai Registration Lobby v4 (`budokai_lobby`: 2400x1350 zero-stitch seamless, flat wy=968 per Owner black line, Peaceful Zone 0 monsters, CENTER spawn x=1192, NO manual arena walk-in portal, 3 click-only entrances: center exit + Bracket Kiosk + Live TV)!
+	var p_bl: Node2D = arena.player_node
+	var bl_w: float = float(arena.get("_map_right_x")) - float(arena.get("_map_left_x"))
+	var bl_h: float = float(arena.get("_map_bottom_y")) - float(arena.get("_map_top_y"))
+	var bl_flat_ok: bool = true
+	for bl_x in [40.0, 480.0, 1192.0, 1800.0, 2360.0]:
+		if absf(float(arena.call(&"_ground_y_at", bl_x)) - 968.0) > 0.2:
+			bl_flat_ok = false
+	var bl_peaceful_ok: bool = bool(arena.call(&"is_peaceful_zone_active")) and (fm.get("slots") as Array).size() == 0 and (not bool(arena.get("pk_tan_sat_enabled")))
+	var bl_trans: Dictionary = (arena.get("stage_config") as Dictionary).get("transitions", {})
+	var bl_ents: Array = bl_trans.get("entrances", [])
+	var bl_has_manual_arena := false
+	for be_v in bl_ents:
+		if be_v is Dictionary and str((be_v as Dictionary).get("target_map_id", "")) == "budokai_arena":
+			bl_has_manual_arena = true
+	var bl_only_exit_ok: bool = bl_trans.get("left", null) == null and bl_trans.get("right", null) == null and bl_ents.size() == 3 and str((bl_ents[0] as Dictionary).get("id", "")) == "capsule_city_center_exit" and (not bl_has_manual_arena)
+	_check(str(arena.get("current_map_id")) == "budokai_lobby" and absf(bl_w - 2400.0) < 0.5 and absf(bl_h - 1350.0) < 0.5 and absf(p_bl.position.x - 1192.0) < 2.0 and absf(p_bl.position.y - 968.0) < 2.0 and bl_flat_ok and bl_peaceful_ok and bl_only_exit_ok, "9.15a: Budokai Lobby v4 entered at CENTER spawn x=1192 (2400x1350 zero-stitch, flat wy=968, peaceful 0 monsters, 3 click-only entrances: exit+kiosk+TV, 0 manual arena portal)")
+
+	# 9.15b: Budokai Tournament Lobby 10s Check-in Flow:
+	#   (1) Opponent absent 10s -> walkover_win!
+	#   (2) Self absent outside lobby 10s -> disqualified_absent!
+	#   (3) Both present in budokai_lobby -> AUTO transition to budokai_arena (10s ready countdown, peaceful locked)!
+	var bt = arena.get("budokai_tournament")
+	bt.call(&"start_checkin_window", false, true, "Đối thủ vắng")
+	for _t_ab in range(105):
+		arena.call(&"step_budokai_tournament", 0.1)
+	var st_walkover: Dictionary = arena.call(&"get_budokai_tournament_state")
+	var walkover_ok: bool = str(st_walkover.get("last_result_code", "")) == "walkover_win" and str(arena.get("current_map_id")) == "budokai_lobby"
+	# Test self absent 10s outside lobby:
+	bt.call(&"start_solo_self_absent_test")
+	await process_frame
+	for _t_self in range(105):
+		arena.call(&"step_budokai_tournament", 0.1)
+	var st_dq: Dictionary = arena.call(&"get_budokai_tournament_state")
+	var dq_ok: bool = str(st_dq.get("last_result_code", "")) == "disqualified_absent" and str(arena.get("current_map_id")) == "capsule_city_center"
+	# Return to lobby and auto-match both present -> automatically enters budokai_arena!
+	arena.call(&"switch_map", "budokai_lobby", 1192.0, false, true)
+	await process_frame
+	bt.call(&"start_checkin_window", true, true, "Đối thủ Đại hội")
+	await process_frame
+	var st_cd: Dictionary = arena.call(&"get_budokai_tournament_state")
+	var auto_enter_ok: bool = str(arena.get("current_map_id")) == "budokai_arena" and str(st_cd.get("phase", "")) == "arena_countdown_10s" and absf(float(st_cd.get("timer_s", 0.0)) - 10.0) < 0.2
+	_check(walkover_ok and dq_ok and auto_enter_ok, "9.15b: Budokai 10s lobby check-in: opp absent->walkover_win (%s), self absent->DQ (%s), both present->auto-enter budokai_arena countdown_10s (%s)" % [str(walkover_ok), str(dq_ok), str(auto_enter_ok)])
+
+	# 9.15c: Verify Budokai Arena v3:
+	#   - Open VIP Balcony (glassless railing at z=-15) with 2 live 6-frame NPCs (`npc_satan` & `npc_blv` at z=-16)!
+	#   - 100% real-backdrop stair-safe uniform AmbientCrowdLayer (>=120 groups, 30 cheer FX, 0 stair/struct overlap)!
+	#   - Peaceful during 10s countdown (combat locked, leave button locked) -> unlocks fighting after 10s -> defeat auto-returns to budokai_lobby!
+	var p_ba: Node2D = arena.player_node
+	var ba_fixed: bool = bool(arena.get("_fixed_single_view_map"))
+	var vip_st: Dictionary = arena.call(&"get_vip_booth_states")
+	var vip_npcs: Array = vip_st.get("npcs", [])
+	var blv_sf := ResourceLoader.load("res://assets/maps/budokai_arena/npcs/npc_blv/npc_blv.tres") as SpriteFrames
+	var blv_200ms_ok: bool = blv_sf != null and blv_sf.get_frame_count(&"idle") == 12 and absf(blv_sf.get_frame_duration(&"idle", 0) - 12.0) < 0.01
+	var vip_ok: bool = bool(vip_st.get("active", false)) and int(vip_st.get("npc_count", 0)) == 2 and bool(vip_st.get("has_glass_overlay", false)) and int(vip_st.get("glass_z_index", -99)) == -15 and vip_npcs.size() == 2 and int((vip_npcs[0] as Dictionary).get("frame_count", 0)) == 7 and int((vip_npcs[1] as Dictionary).get("frame_count", 0)) == 12 and blv_200ms_ok and bool((vip_npcs[0] as Dictionary).get("playing", false)) and bool((vip_npcs[1] as Dictionary).get("playing", false))
+	var rpg_tactile_ok: bool = arena.get("summon_button") != null and bool((arena.get("summon_button") as Node).get_meta(&"rpg_tactile_bound", false))
+	var crowd0: Dictionary = arena.call(&"get_ambient_crowd_states")
+	arena.call(&"step_ambient_crowd", 0.55)
+	var crowd1: Dictionary = arena.call(&"get_ambient_crowd_states")
+	var crowd_cfg: Dictionary = ((arena.get("stage_config") as Dictionary).get("map", {}) as Dictionary).get("ambient_crowd", {})
+	var ba_crowd_ok: bool = int(crowd0.get("group_count", 0)) >= 120 and int(crowd0.get("cheer_fx_count", 0)) == 30 and int(crowd1.get("cheering_group_count", 0)) > 0 and int(crowd_cfg.get("stair_overlap_px", -1)) == 0 and int(crowd_cfg.get("struct_overlap_px", -1)) == 0
+	# Halfway through 10s countdown (5s): MUST remain peaceful and block leaving!
+	for _t_cd1 in range(50):
+		arena.call(&"step_budokai_tournament", 0.1)
+	var cd_still_peaceful: bool = bool(arena.call(&"is_peaceful_zone_active")) and (not bool(bt.call(&"request_leave_arena_to_lobby")))
+	# Finish remaining 5.2s of countdown -> combat unlocks!
+	for _t_cd2 in range(52):
+		arena.call(&"step_budokai_tournament", 0.1)
+	var st_fight: Dictionary = arena.call(&"get_budokai_tournament_state")
+	var fight_unlocked_ok: bool = str(st_fight.get("phase", "")) == "fighting" and (not bool(arena.call(&"is_peaceful_zone_active"))) and bool(fm.get("pk_special_mode_override"))
+	_check(ba_fixed and vip_ok and rpg_tactile_ok and ba_crowd_ok and cd_still_peaceful and fight_unlocked_ok, "9.15c: Budokai Arena v5 open VIP rail+2 NPCs 1px 7f-Satan/12f-BLV@200ms (%s), RPG tactile buttons (%s), 14-bay real crowd %dg/30fx 0-bleed (%s), peaceful during 10s countdown (%s) -> unlocks combat at 0s (%s)" % [str(vip_ok), str(rpg_tactile_ok), int(crowd0.get("group_count", 0)), str(ba_crowd_ok), str(cd_still_peaceful), str(fight_unlocked_ok)])
+
+	# 9.15d: Exact 8-knot perspective trapezoid ring collider matching Owner `image copy 7.png` green outline:
+	#   - Outer floor=954, solid vertical red curbs (498->514 / 1886->1902, dy=32, slope=2.0), diagonal rim (514@922->698@856 & 1702@856->1886@922), flat ring=856 [698..1702]!
+	#   - Walking horizontally into left OR right red ring wall MUST stop cleanly OUTSIDE x=498 / x=1902 (0px clipping into x=509/1891 red slab!)
+	#   - Standing at x=1867 MUST follow the right diagonal rim (~915.2) instead of floating in mid-air at 856!
+	#   - Single-tap Hero jump climbs over the solid red curb onto the ring rim and walks smoothly up onto y=856; low LOS blocked!
+	#   - Defeat auto-returns to budokai_lobby @x=1192, y=968 (tearing down crowd & VIP booth)!
+	var ba_outer_l: float = float(arena.call(&"_ground_y_at", 300.0))
+	var ba_ring_c: float = float(arena.call(&"_ground_y_at", 1200.0))
+	var ba_ring_edge_1867: float = float(arena.call(&"_ground_y_at", 1867.0))
+	var ba_outer_r: float = float(arena.call(&"_ground_y_at", 2100.0))
+	var ba_profile_ok: bool = absf(ba_outer_l - 954.0) < 0.5 and absf(ba_ring_c - 856.0) < 0.5 and absf(ba_outer_r - 954.0) < 0.5 and ba_ring_edge_1867 > 910.0 and ba_ring_edge_1867 < 922.0
+	# Test walking right from left outer floor is BLOCKED cleanly outside left red ring wall (x < 498 -> boot/fist < 509):
+	p_ba.position = Vector2(400.0, 954.0)
+	arena.set("player_vy", 0.0)
+	for _wl in range(60):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	var blocked_left_wall: bool = p_ba.position.x < 498.0 and absf(p_ba.position.y - 954.0) < 2.0
+	# Test walking left from right outer floor is BLOCKED cleanly outside right red ring wall (x > 1902 -> boot/fist > 1891):
+	p_ba.position = Vector2(2000.0, 954.0)
+	arena.set("player_vy", 0.0)
+	for _wr in range(60):
+		arena.call(&"step_player_movement", 1.0 / 60.0, -1)
+	var blocked_right_wall: bool = p_ba.position.x > 1902.0 and absf(p_ba.position.y - 954.0) < 2.0
+	# Test single jump from left base clears solid red curb onto diagonal rim & walks cleanly onto raised ring y=856:
+	p_ba.position = Vector2(473.0, 954.0)
+	arena.set("player_vy", 0.0)
+	arena.call(&"step_player_movement", 1.0 / 60.0, 1, 0, true)
+	for _jm in range(90):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	var jump_climb_ok: bool = p_ba.position.x >= 698.0 and absf(p_ba.position.y - 856.0) < 2.5
+	# Test low projectile LOS blocked across both solid red curb (y=936) and diagonal ring body (y=900):
+	var wall_los_blocked: bool = bool(arena.call(&"terrain_blocks_segment", Vector2(440.0, 936.0), Vector2(600.0, 936.0))) and bool(arena.call(&"terrain_blocks_segment", Vector2(440.0, 900.0), Vector2(750.0, 900.0)))
+	# Trigger defeat -> re-locks Peaceful immediately & auto-returns to budokai_lobby @x=1192, y=968 after 2.2s with registered=false!
+	bt.call(&"trigger_player_forfeit_loss")
+	var loss_relocked_peaceful: bool = bool(arena.call(&"is_peaceful_zone_active"))
+	for _t_ret in range(26):
+		arena.call(&"step_budokai_tournament", 0.1)
+	await process_frame
+	p_bl = arena.player_node
+	var layers_torn_down: bool = (arena.call(&"get_ambient_crowd_states") as Dictionary).is_empty() and (arena.call(&"get_vip_booth_states") as Dictionary).is_empty()
+	var defeat_return_ok: bool = str(arena.get("current_map_id")) == "budokai_lobby" and absf(p_bl.position.x - 1192.0) < 2.0 and absf(p_bl.position.y - 968.0) < 2.0 and layers_torn_down and (not bool(bt.get("registered")))
+	# Owner rule (2026-12-05): Victory MUST ALSO auto-return to budokai_lobby @x=1192, y=968 while KEEPING registered=true (awaiting next match)!
+	bt.call(&"start_checkin_window", true, true, "Đối thủ Vòng 2")
+	await process_frame
+	for _t_vcd in range(102):
+		arena.call(&"step_budokai_tournament", 0.1)
+	bt.call(&"trigger_player_demo_victory")
+	var win_relocked_peaceful: bool = bool(arena.call(&"is_peaceful_zone_active"))
+	for _t_wret in range(26):
+		arena.call(&"step_budokai_tournament", 0.1)
+	await process_frame
+	p_bl = arena.player_node
+	var victory_return_ok: bool = win_relocked_peaceful and str(arena.get("current_map_id")) == "budokai_lobby" and absf(p_bl.position.x - 1192.0) < 2.0 and absf(p_bl.position.y - 968.0) < 2.0 and bool(bt.get("registered")) and str(bt.get("phase")) == "registered_waiting"
+	_check(ba_profile_ok and blocked_left_wall and blocked_right_wall and jump_climb_ok and wall_los_blocked and loss_relocked_peaceful and defeat_return_ok and victory_return_ok, "9.15d: 8-knot trapezoid ring (outer=954, rim 514..698/1702..1886, ring=856, y@1867=%.1f) blocks walk (L=%s R=%s) & LOS (%s), jump climbs onto 856 (%s), KO auto-returns unregistered (%s), VICTORY auto-returns registered_waiting (%s)" % [ba_ring_edge_1867, str(blocked_left_wall), str(blocked_right_wall), str(wall_los_blocked), str(jump_climb_ok), str(defeat_return_ok), str(victory_return_ok)])
+
+	# 9.15e: Interactive Lobby Bracket Kiosk (`image copy 4.png`) + Live TV (`image copy 5.png`) -> Special Spectator Balconies (`image copy 6.png`, 10+10=20/zone, Walk-only, Peaceful)!
+	var bl_kiosk_spec: Dictionary = bl_ents[1] if bl_ents.size() >= 2 else {}
+	var bl_tv_spec: Dictionary = bl_ents[2] if bl_ents.size() >= 3 else {}
+	var bl_kiosk_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "entrance:budokai_bracket_kiosk", bl_kiosk_spec)
+	var bl_tv_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "entrance:budokai_live_tv", bl_tv_spec)
+	p_bl.position = Vector2(430.0, 968.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"_update_map_transition_header")
+	var kiosk_clicked: bool = bool(arena.call(&"try_click_portal_header_at_world_pos", bl_kiosk_hdr.get_center()))
+	var bracket_open_ok: bool = kiosk_clicked and bool(bt.call(&"is_bracket_modal_open"))
+	var bsnap: Dictionary = bt.call(&"get_bracket_snapshot")
+	var qf0_st: String = str(((bsnap.get("quarterfinals", []) as Array)[0] as Dictionary).get("status", "")) if (bsnap.get("quarterfinals", []) as Array).size() > 0 else ""
+	var bracket_live_ok: bool = qf0_st == "completed"
+	bt.call(&"close_bracket_modal")
+	# Walk to Live TV (wx=1950) & click header -> enters budokai_arena in Spectator Mode on Left Balcony (walk-only, Peaceful, z=-16, scale=0.50)!
+	p_bl.position = Vector2(1950.0, 968.0)
+	arena.call(&"_update_map_transition_header")
+	var tv_clicked: bool = bool(arena.call(&"try_click_portal_header_at_world_pos", bl_tv_hdr.get_center()))
+	await process_frame
+	var p_sp: Node2D = arena.player_node
+	var sp_st: Dictionary = arena.call(&"get_budokai_tournament_state")
+	var sp_exp_y0: float = float(bt.call(&"get_spectator_floor_y_at", p_sp.position.x))
+	var sp_entered_ok: bool = tv_clicked and str(arena.get("current_map_id")) == "budokai_arena" and bool(sp_st.get("is_spectator_mode", false)) and str(sp_st.get("spectator_side", "")) == "left" and absf(p_sp.position.y - sp_exp_y0) < 0.5 and absf(absf(p_sp.scale.x) - 0.44) < 0.02 and int(p_sp.z_index) == -16 and (not bool(p_sp.z_as_relative)) and bool(arena.call(&"is_peaceful_zone_active")) and int(sp_st.get("exhibition_fighter_count", 0)) == 2
+	# Walk-only verification: walking right clamps strictly <= 900, jump/fly MUST NOT lift off sloped balcony floor!
+	for _sw in range(120):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1, -1, true, false, true, Vector2(1.0, -1.0))
+	var sp_exp_yw: float = float(bt.call(&"get_spectator_floor_y_at", p_sp.position.x))
+	var sp_walk_clamped_ok: bool = p_sp.position.x > 750.0 and p_sp.position.x <= 900.01 and absf(p_sp.position.y - sp_exp_yw) < 0.5
+	# Switch to Right Balcony [1500..1882] & verify clamp + leave back to Lobby!
+	bt.call(&"switch_spectator_balcony_side")
+	var sp_st_r: Dictionary = arena.call(&"get_budokai_tournament_state")
+	var sp_exp_yr: float = float(bt.call(&"get_spectator_floor_y_at", p_sp.position.x))
+	var sp_right_ok: bool = str(sp_st_r.get("spectator_side", "")) == "right" and p_sp.position.x >= 1500.0 and p_sp.position.x <= 1882.0 and absf(p_sp.position.y - sp_exp_yr) < 0.5
+	var sp_left_lobby_ok: bool = bool(bt.call(&"leave_spectator_mode"))
+	await process_frame
+	p_bl = arena.player_node
+	var sp_restored_ok: bool = sp_left_lobby_ok and str(arena.get("current_map_id")) == "budokai_lobby" and (not bool(bt.get("is_spectator_mode"))) and bool(p_bl.z_as_relative) and absf(p_bl.position.y - 968.0) < 2.0
+	# Click center exit door @wx=1192 to return to Trung tâm phía tây @wx=2870!
+	var bl_exit_spec: Dictionary = bl_ents[0] if bl_ents.size() >= 1 else {}
+	var bl_exit_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "entrance:capsule_city_center_exit", bl_exit_spec)
+	p_bl.position = Vector2(1192.0, 968.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"_update_map_transition_header")
+	var lobby_exit_click: bool = bool(arena.call(&"try_click_portal_header_at_world_pos", bl_exit_hdr.get_center()))
+	# 9.15f: Verify Canonical `[PIPE-UI]` Parchment & Timber UI Kit (`image copy 11`), 15-icon System Menu (`image copy 12`),
+	# 26 Skill Icons (`image copy 13`), Ultra-Minimal HUD, Map & Debuging Modals, Cutout Header Avatar, and 1/6 Floating Analog!
+	var expected_menu_labels: Array[String] = [
+		"Balo", "Thông tin nhân vật", "Kỹ năng", "Sự Kiện", "Điểm danh",
+		"BXH", "Bang hội", "Cài đặt", "Cửa hàng", "Quản lý nhân vật",
+		"Chợ", "Đấu giá", "Bộ sưu tập", "Map", "Debuging",
+	]
+	var open_menu_btn = arena.get("open_menu_button")
+	var menu_btn_ok: bool = open_menu_btn != null and (open_menu_btn as Control).visible and bool((open_menu_btn as Node).get_meta(&"rpg_tactile_bound", false))
+	# Ultra-minimal main gameplay HUD: clutter test/mod buttons MUST be hidden off the main screen!
+	var clutter_hidden_ok: bool = true
+	for cl_key in ["hud_label", "logout_button", "zone_selector", "hero_selector", "hero_avatar_panel", "pk_toggle_button", "map_switch_button", "map_selector", "infinite_mana_button", "immortal_button", "boss_spawn_button", "summon_button", "item_toggle_button", "pad_settings_button", "toggle_ui_button"]:
+		var cn = arena.get(cl_key)
+		if cn != null and (cn as Control).visible:
+			clutter_hidden_ok = false
+			break
+	var menu_opened: bool = bool(arena.call(&"toggle_main_menu")) and bool(arena.call(&"is_main_menu_open"))
+	var menu_entries: Array = arena.call(&"get_main_menu_entries")
+	var menu_order_ok: bool = menu_entries.size() == expected_menu_labels.size()
+	if menu_order_ok:
+		for mi in range(expected_menu_labels.size()):
+			if str((menu_entries[mi] as Dictionary).get("label", "")) != expected_menu_labels[mi]:
+				menu_order_ok = false
+				break
+	var mm_node: Node = arena.get("main_menu_modal") as Node
+	var cutout_av: TextureRect = mm_node.find_child("HeaderHeroCutoutAvatar", true, false) as TextureRect if mm_node != null else null
+	var cutout_av_ok: bool = cutout_av != null and cutout_av.texture != null
+	var sel_auc: Dictionary = arena.call(&"select_main_menu_entry", "auction")
+	var sel_dbg: Dictionary = arena.call(&"select_main_menu_entry", "debugging")
+	var sel_map: Dictionary = arena.call(&"select_main_menu_entry", "map")
+	var menu_select_ok: bool = str(sel_auc.get("label", "")) == "Đấu giá" and str(sel_dbg.get("label", "")) == "Debuging" and str(sel_map.get("label", "")) == "Map"
+	arena.call(&"open_debug_modal")
+	var dbg_open_ok: bool = bool(arena.call(&"is_debug_modal_open")) and not bool(arena.call(&"is_main_menu_open"))
+	# Verify non-softlock HUD hide (Open Menu stays clickable/visible translucent even when hud_ui_hidden=true!)
+	arena.call(&"set_hud_ui_hidden", true)
+	var no_softlock_ok: bool = (open_menu_btn as Control).visible and (open_menu_btn as Control).modulate.a < 0.5
+	arena.call(&"set_hud_ui_hidden", false)
+	var hud_restore_ok: bool = (open_menu_btn as Control).visible and (open_menu_btn as Control).modulate.a > 0.95
+	arena.call(&"open_world_map_modal")
+	var map_open_ok: bool = bool(arena.call(&"is_world_map_modal_open")) and not bool(arena.call(&"is_debug_modal_open"))
+	# Verify open_main_menu automatically closes overlapping sub-modals
+	arena.call(&"open_main_menu")
+	var modal_excl_ok: bool = bool(arena.call(&"is_main_menu_open")) and not bool(arena.call(&"is_world_map_modal_open"))
+	arena.call(&"close_main_menu")
+	var menu_closed_ok: bool = (not bool(arena.call(&"is_main_menu_open"))) and (not bool(arena.call(&"is_debug_modal_open"))) and (not bool(arena.call(&"is_world_map_modal_open"))) and no_softlock_ok and hud_restore_ok and modal_excl_ok
+	# Verify all 3 Concept Asset packs load cleanly via RpgUiKit
+	var ui_kit_cls = load("res://scenes/runtime/RpgUiKit.gd")
+	var kit_ok: bool = ui_kit_cls.get_ui_texture("panel_parchment") != null and ui_kit_cls.get_ui_texture("panel_wood") != null and ui_kit_cls.get_ui_texture("scroll_map") != null and ui_kit_cls.get_ui_texture("btn_close") != null and ui_kit_cls.get_ui_texture("wax_seal") != null
+	var sys_ic_ok: bool = ui_kit_cls.get_system_icon("bag") != null and ui_kit_cls.get_system_icon("map") != null and ui_kit_cls.get_system_icon("debugging") != null and ui_kit_cls.get_system_icon("open_menu") != null
+	var sk_ic_ok: bool = ui_kit_cls.get_skill_icon("songoku", "kamehameha") != null and ui_kit_cls.get_skill_icon("songoku", "genki") != null and ui_kit_cls.get_skill_icon("tapion", "kentaima") != null and ui_kit_cls.get_skill_icon("tapion", "antamina") != null and ui_kit_cls.get_skill_icon("", "auto_battle") != null
+	# Verify 1/6 Bottom-Left Dynamic Floating Analog Touch Zone & Follow-Hand behavior (works in both headless & windowed)
+	var mp = arena.get("mobile_pad")
+	var mp_temp: Control = null
+	if mp == null:
+		var mp_cls = load("res://scenes/runtime/MobileActionPad.gd")
+		mp_temp = mp_cls.new() as Control
+		arena.get_node("HUDLayer").add_child(mp_temp)
+		await process_frame
+		mp = mp_temp
+	var analog_ok: bool = false
+	if mp != null:
+		var zone_r: Rect2 = mp.call(&"get_analog_touch_zone_rect")
+		var vp_sz: Vector2 = arena.get_viewport_rect().size
+		var zone_geom_ok: bool = absf(zone_r.position.x) < 2.0 and absf(zone_r.position.y - vp_sz.y * 0.5) < 4.0 and absf(zone_r.size.x - vp_sz.x / 3.0) < 6.0 and absf(zone_r.size.y - vp_sz.y * 0.5) < 6.0
+		var touch_local := Vector2(zone_r.size.x * 0.65, zone_r.size.y * 0.40)
+		mp.call(&"_begin_analog_touch_at_local", touch_local)
+		var snapped_ok: bool = bool(mp.call(&"is_analog_floating_active")) and (mp.call(&"get_analog_center_screen") as Vector2).distance_to(zone_r.position + touch_local) < 24.0
+		mp.call(&"_update_analog_from_local", touch_local + Vector2(56.0, -34.0))
+		var drag_vec_ok: bool = int(mp.get("analog_dir_x")) == 1 and int(mp.get("analog_dir_y")) == -1 and (mp.get("analog_vector") as Vector2).length() > 0.7
+		mp.call(&"_reset_analog")
+		var reset_ok: bool = (not bool(mp.call(&"is_analog_floating_active"))) and int(mp.get("analog_dir_x")) == 0 and (mp.get("analog_vector") as Vector2).length() < 0.01
+		analog_ok = zone_geom_ok and snapped_ok and drag_vec_ok and reset_ok
+	if mp_temp != null:
+		mp_temp.queue_free()
+	# Also confirm npc_ghi_danh 6-frame continuous writing loop has uniform 11-tick (~183ms) loop timing
+	var ghi_sf_chk := ResourceLoader.load("res://assets/maps/capsule_city_center/npcs/npc_ghi_danh/npc_ghi_danh.tres") as SpriteFrames
+	var ghi_loop_ok: bool = ghi_sf_chk != null and ghi_sf_chk.get_frame_count(&"idle") == 6 and absf(ghi_sf_chk.get_frame_duration(&"idle", 5) - 11.0) < 0.05
+	_check(menu_btn_ok and clutter_hidden_ok and menu_opened and menu_order_ok and cutout_av_ok and menu_select_ok and dbg_open_ok and map_open_ok and menu_closed_ok and kit_ok and sys_ic_ok and sk_ic_ok and analog_ok and ghi_loop_ok, "9.15f: [PIPE-UI] Ultra-Minimal HUD (%s) + 15-icon Menu (%s) + Cutout Header Avatar (%s) + Debug/Map Modals (%s/%s) + Concept Assets (11=%s,12=%s,13=%s) + 1/6 Floating Analog (%s) + GhiDanh 6f Writing Loop (%s)" % [str(clutter_hidden_ok), str(menu_order_ok), str(cutout_av_ok), str(dbg_open_ok), str(map_open_ok), str(kit_ok), str(sys_ic_ok), str(sk_ic_ok), str(analog_ok), str(ghi_loop_ok)])
+	await process_frame
+	p_ccc = arena.player_node
+	var lobby_to_ccc_ok: bool = str(arena.get("current_map_id")) == "capsule_city_center" and absf(p_ccc.position.x - 2870.0) < 2.0 and (not bool(bt.get("registered")))
+	_check(bracket_open_ok and bracket_live_ok and sp_entered_ok and sp_walk_clamped_ok and sp_right_ok and sp_restored_ok and lobby_exit_click and lobby_to_ccc_ok, "9.15e: Lobby Bracket Kiosk modal live (%s/%s) + Live TV Spectator Balconies (L=%s walk-only=%s R=%s restore=%s) + Lobby exit to West Center (%s)" % [str(bracket_open_ok), str(bracket_live_ok), str(sp_entered_ok), str(sp_walk_clamped_ok), str(sp_right_ok), str(sp_restored_ok), str(lobby_to_ccc_ok)])
 
 	# 9.14d: Left edge of Trung tâm phía tây returns cleanly to Trung tâm thành phố Capsule @ x=6820 facing left & frees ForegroundPropsLayer!
 	p_ccc.position = Vector2(float(arena.get("walkable_min_x")), 889.0)

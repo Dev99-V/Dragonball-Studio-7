@@ -24,6 +24,10 @@ for (const [mid, rm] of Object.entries(regMaps)) {
   assert.equal(wm.defY, rm.default_ground_y, `worker.js WORLD_MAP_REGISTRY.${mid}.defY drifted`);
   assert.equal(wm.maxY, rm.max_ground_y, `worker.js WORLD_MAP_REGISTRY.${mid}.maxY drifted`);
   assert.equal(wm.monstersEnabled, rm.monsters_enabled, `worker.js WORLD_MAP_REGISTRY.${mid}.monstersEnabled drifted`);
+  assert.equal(wm.zoned, rm.zoned, `worker.js WORLD_MAP_REGISTRY.${mid}.zoned drifted`);
+  assert.equal(wm.zoneCount, rm.zone_count, `worker.js WORLD_MAP_REGISTRY.${mid}.zoneCount drifted`);
+  assert.equal(wm.maxPlayersPerZone, rm.max_players_per_zone, `worker.js WORLD_MAP_REGISTRY.${mid}.maxPlayersPerZone drifted`);
+  assert.equal(wm.idleZoneHibernation, rm.idle_zone_hibernation, `worker.js WORLD_MAP_REGISTRY.${mid}.idleZoneHibernation drifted`);
 }
 
 // 1. Verify worker.js ACTION_SPECS & DEFAULT_MONSTERS match character_balance.json 1:1
@@ -167,4 +171,119 @@ assert.equal(pTapCenter.pk_tan_sat, false, "capsule_city_center must keep pk_tan
 await room._handleMessage(wsTap, JSON.stringify({ op: "set_pk_mode", pk_tan_sat: true }));
 assert.equal(pTapCenter.pk_tan_sat, false, "set_pk_mode(true) MUST be rejected in peaceful capsule_city_center");
 
-console.log("[OK] Cloudflare worker.js ZoneRoomDO SSOT parity & anti-cheat tests PASSED!");
+// 2k. Peaceful Zone (budokai_lobby): 0 monsters, center spawn (1192, 968), blocks PK toggle!
+await room._handleMessage(wsTap, JSON.stringify({ op: "join_zone", map_id: "budokai_lobby", zone_id: 0 }));
+const zLobby = room.zones.get("budokai_lobby:0");
+assert.ok(zLobby, "budokai_lobby:0 zone must exist");
+assert.equal(zLobby.monsters.size, 0, "budokai_lobby must have 0 monsters");
+const pTapLobby = zLobby.players.get("u-tapion");
+assert.equal(pTapLobby.x, 1192, "budokai_lobby default spawn_x must be 1192 (center entrance)");
+assert.equal(pTapLobby.y, 968, "budokai_lobby default spawn_y must be 968 (Owner black line)");
+assert.equal(pTapLobby.pk_tan_sat, false, "budokai_lobby must keep pk_tan_sat=false");
+await room._handleMessage(wsTap, JSON.stringify({ op: "set_pk_mode", pk_tan_sat: true }));
+assert.equal(pTapLobby.pk_tan_sat, false, "set_pk_mode(true) MUST be rejected in peaceful budokai_lobby");
+
+// 2l. Peaceful-by-default budokai_arena: blocks PK toggle until Tournament 10s countdown unlocks fighting!
+await room._handleMessage(wsTap, JSON.stringify({ op: "join_zone", map_id: "budokai_arena", zone_id: 0 }));
+const zArena = room.zones.get("budokai_arena:0");
+assert.ok(zArena, "budokai_arena:0 zone must exist");
+assert.equal(zArena.monsters.size, 0, "budokai_arena must have 0 monsters");
+const pTapArena = zArena.players.get("u-tapion");
+assert.equal(pTapArena.x, 920, "budokai_arena default spawn_x must be 920");
+assert.equal(pTapArena.y, 856, "budokai_arena default spawn_y must be 856 (Owner black line raised ring)");
+await room._handleMessage(wsTap, JSON.stringify({ op: "set_pk_mode", pk_tan_sat: true }));
+assert.equal(pTapArena.pk_tan_sat, false, "budokai_arena MUST remain peaceful before tournament 10s countdown finishes");
+
+// 2m. Full 2-player Budokai Tournament Online Flow: both check in at budokai_lobby -> auto match into budokai_arena
+//     -> locked peaceful during 10s countdown -> unlock fighting after 10s -> KO auto-returns loser to budokai_lobby!
+await room._handleMessage(wsTap, JSON.stringify({ op: "join_zone", map_id: "budokai_lobby", zone_id: 0 }));
+await room._handleMessage(wsGoku, JSON.stringify({ op: "join_zone", map_id: "budokai_lobby", zone_id: 0 }));
+await room._handleMessage(wsTap, JSON.stringify({ op: "budokai_checkin" }));
+await room._handleMessage(wsGoku, JSON.stringify({ op: "budokai_checkin" }));
+assert.ok(room.budokaiMatch && room.budokaiMatch.phase === "arena_countdown_10s", "Both checked-in fighters must auto-enter budokai_arena countdown_10s");
+const zArenaLive = room.zones.get("budokai_arena:0");
+assert.equal(zArenaLive.budokai_fight_unlocked, false, "Combat MUST stay locked during 10s arena ready countdown");
+assert.ok(zArenaLive.players.has("u-tapion") && zArenaLive.players.has("u-goku"), "Both fighters must be moved onto budokai_arena");
+// Force countdown expiry -> unlock fighting!
+room.budokaiMatch.unlock_at = Date.now() - 50;
+room._stepBudokaiTournament();
+assert.equal(room.budokaiMatch.phase, "fighting", "Arena must unlock to fighting after 10s countdown");
+assert.equal(zArenaLive.budokai_fight_unlocked, true, "budokai_fight_unlocked must be true during fighting");
+// Deal lethal blow from Goku to Tapion -> BOTH Tapion (KO) and Goku (Winner awaiting next round) auto-returned to budokai_lobby & arena re-locked Peaceful!
+const pTapMatch = zArenaLive.players.get("u-tapion");
+const pGokuMatch = zArenaLive.players.get("u-goku");
+pTapMatch.x = 1000; pGokuMatch.x = 920; pTapMatch.hp = 50;
+await room._handleMessage(wsGoku, JSON.stringify({ op: "combat_action", action: "goku_heavy", target_id: "u-tapion", target_kind: "player" }));
+assert.equal(zArenaLive.budokai_fight_unlocked, false, "Arena MUST re-lock Peaceful immediately upon KO");
+assert.equal(room.budokaiMatch, null, "budokaiMatch must conclude upon KO");
+assert.ok(room.zones.get("budokai_lobby:0").players.has("u-tapion"), "Defeated fighter MUST be auto-returned to budokai_lobby");
+assert.ok(room.zones.get("budokai_lobby:0").players.has("u-goku"), "Winning fighter MUST ALSO be auto-returned to budokai_lobby to await next match");
+assert.equal(wsGoku.lastOp("budokai_return_lobby").keep_registered, true, "Winner return_lobby MUST keep_registered=true for next match");
+assert.equal(wsTap.lastOp("budokai_return_lobby").keep_registered, false, "Defeated return_lobby MUST clear keep_registered=false");
+assert.equal(room.zones.has("budokai_arena:0"), false, "Empty budokai_arena:0 MUST hibernate immediately after both fighters return to lobby");
+
+// 2n. Zoning (20/zone cap, Idle Zone Hibernation, non-zoned cell_arena), Live Bracket & Budokai 10+10=20 Spectator Sharding!
+// Empty intermediate zones visited earlier must already have hibernated (evicted from room.zones -> 0 idle CPU!)
+assert.equal(room.zones.has("city_outskirts:0"), false, "Empty city_outskirts:0 MUST hibernate (evicted when empty)");
+assert.equal(room.zones.has("capsule_city:0"), false, "Empty capsule_city:0 MUST hibernate (evicted when empty)");
+assert.equal(room.zones.has("capsule_city_center:0"), false, "Empty capsule_city_center:0 MUST hibernate (evicted when empty)");
+
+// Live bracket must reflect Vinh's QF1 victory!
+await room._handleMessage(wsTap, JSON.stringify({ op: "budokai_get_bracket" }));
+const brkMsg = wsTap.lastOp("budokai_bracket");
+assert.ok(brkMsg && brkMsg.bracket, "budokai_get_bracket must return live bracket");
+assert.equal(brkMsg.bracket.quarterfinals[0].winner, "Vinh", "QF1 winner must update live to Vinh");
+assert.equal(brkMsg.bracket.semifinals[0].p1, "Vinh", "SF1 p1 must advance live to Vinh");
+
+// Non-zoned map (`cell_arena`): requesting zone 5 MUST pin to zone 0!
+await room._handleMessage(wsTap, JSON.stringify({ op: "join_zone", map_id: "cell_arena", zone_id: 5 }));
+const cellJoined = wsTap.lastOp("zone_joined");
+assert.equal(cellJoined.map_id, "cell_arena");
+assert.equal(cellJoined.zone_id, 0, "Non-zoned cell_arena MUST stay on zone 0");
+
+// 20-player zone overflow + 10+10=20 Budokai Spectator Balcony Sharding!
+const specRoom = new ZoneRoomDO({ storage: {} }, {});
+specRoom._verifySupabaseJwt = async (tok) => ({
+  user_id: `u-${tok}`,
+  display_name: `Spec_${tok}`,
+  character_id: "songoku",
+  spawn_x: 1192,
+});
+const specSockets = [];
+for (let i = 0; i < 21; i++) {
+  const s = new MockSocket();
+  specRoom.peers.set(s, { authenticated: false, user_id: "", display_name: "", character_id: "songoku", map_id: "budokai_lobby", zone_id: 0, zone_key: "" });
+  await specRoom._handleMessage(s, JSON.stringify({ op: "auth", token: `s${i}`, map_id: "budokai_lobby", zone_id: 0 }));
+  specSockets.push(s);
+}
+// 20th player sits in budokai_lobby:0, 21st player MUST overflow to budokai_lobby:1!
+assert.equal(specSockets[19].lastOp("auth_ok").zone_id, 0, "20th player fits in zone 0 (cap=20)");
+assert.equal(specSockets[20].lastOp("auth_ok").zone_id, 1, "21st player MUST auto-overflow to zone 1 (cap=20)");
+assert.equal(specRoom.zones.get("budokai_lobby:0").players.size, 20);
+assert.equal(specRoom.zones.get("budokai_lobby:1").players.size, 1);
+
+// Move all 21 into Budokai Spectator Mode: 0..9 -> Zone 0 Left, 10..19 -> Zone 0 Right, 20 -> Zone 1 Left!
+for (let i = 0; i < 21; i++) {
+  await specRoom._handleMessage(specSockets[i], JSON.stringify({ op: "budokai_spectate" }));
+}
+assert.equal(specSockets[0].lastOp("budokai_spectate_ok").side, "left");
+assert.equal(specSockets[0].lastOp("budokai_spectate_ok").zone_id, 0);
+assert.equal(specSockets[9].lastOp("budokai_spectate_ok").side, "left");
+assert.equal(specSockets[9].lastOp("budokai_spectate_ok").zone_id, 0);
+assert.equal(specSockets[10].lastOp("budokai_spectate_ok").side, "right");
+assert.equal(specSockets[10].lastOp("budokai_spectate_ok").zone_id, 0);
+assert.equal(specSockets[19].lastOp("budokai_spectate_ok").side, "right");
+assert.equal(specSockets[19].lastOp("budokai_spectate_ok").zone_id, 0);
+assert.equal(specSockets[20].lastOp("budokai_spectate_ok").side, "left");
+assert.equal(specSockets[20].lastOp("budokai_spectate_ok").zone_id, 1, "21st spectator MUST roll to Spectator Zone 1 (10+10=20/zone)");
+// Lobby zones are now completely empty -> MUST hibernate immediately!
+assert.equal(specRoom.zones.has("budokai_lobby:0"), false, "Empty budokai_lobby:0 MUST hibernate");
+assert.equal(specRoom.zones.has("budokai_lobby:1"), false, "Empty budokai_lobby:1 MUST hibernate");
+// Spectator intent walk clamping & peaceful lock: trying to jump/fly out of balcony [484..902], y=506 MUST clamp strictly inside!
+await specRoom._handleMessage(specSockets[0], JSON.stringify({ op: "intent", x: 1200, y: 856, act: "fly" }));
+const sp0 = specRoom.zones.get("budokai_arena:0").players.get("u-s0");
+assert.equal(sp0.x, 902, "Left spectator MUST clamp x <= 902");
+assert.equal(sp0.y, 506, "Spectator MUST remain pinned to balcony floor y=506 (no flying)");
+assert.equal(sp0.act, "idle", "Spectator MUST only allow idle/walk (fly rejected)");
+
+console.log("[OK] Cloudflare worker.js ZoneRoomDO SSOT parity, 20-player zoning, hibernation, Budokai Bracket & 10+10 Spectator tests PASSED!");

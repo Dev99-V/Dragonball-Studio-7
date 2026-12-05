@@ -8,6 +8,8 @@ Toàn bộ **quy trình tác nghiệp chi tiết** đã được tách sang [pip
 | Tạo/tách nhân vật mới (`1a`), Sprite Sheet (`1b`), convert ảnh thường (`1c`), kiểm độ nét/motion | `[PIPE-ASSET]` |
 | Tạo/kiểm định Item game (`drop_physics`, `diagonal_body_sheen`, `pickup_physics`, icon balo) | `[PIPE-ITEM]` |
 | Tạo/nối Bản đồ 2D, địa hình mềm mại, bậc rắn, cây tiền cảnh, Shenron | `[PIPE-MAP]` |
+| Phân khu toàn hệ thống (`20` người/khu), ngủ đông khu trống, map không phân khu | `[PIPE-ZONING]` |
+| Thiết kế/thêm mới UI Table (`image copy 11`), System Icon (`12`), Skill Icon (`13`), HUD & Analog `1/6` | `[PIPE-UI]` |
 | Chạy kiểm thử, Human Test, Sân Tập Godot Web thật, Tab Chỉ Số, đối chiếu K70E | `[PIPE-TEST]` |
 | Xóa/dọn file di sản, script tạm, `/work`, `review/`, sau chốt version | `[PIPE-CLEANUP]` |
 | Chuyển từ giai đoạn Build/Test sang Beta / Thương mại hóa & Scale VPS | `[PIPE-PRE-BETA]` |
@@ -52,7 +54,7 @@ Chi tiết từng bước đọc tại **`pipelines.md` (`[PIPE-ASSET]`, `[PIPE-
 
 Chi tiết kỹ thuật chốt tại [docs/adr/0001-architecture-and-scale-roadmap.md](docs/adr/0001-architecture-and-scale-roadmap.md) và `[PIPE-PRE-BETA]` trong `pipelines.md`:
 
-- **Mục tiêu (`D8`, `D10`)**: Ngân sách dev/test hiện tại = **`0đ`**; nền tảng Mobile (**Android `.apk`/`.aab`** & **iOS `.ipa`**) khóa **60 FPS (`<= 16.67 ms/frame`)**; mục tiêu quy mô **`7×5 map × 20 khu = 700 khu × 50 thực thể = 35,000 thực thể`** (mỗi Client chỉ xử lý `1` khu `<= 50` thực thể, vẫn giữ năng lực benchmark `> 2,000` thực thể cho server/core).
+- **Mục tiêu (`D8`, `D10`) & Quy chuẩn Phân khu Hệ thống (Chốt Owner 2026-12-04, chi tiết tại `[PIPE-ZONING]` trong `pipelines.md`)**: Ngân sách dev/test hiện tại = **`0đ`**; nền tảng Mobile (**Android `.apk`/`.aab`** & **iOS `.ipa`**) khóa **60 FPS (`<= 16.67 ms/frame`)**. Toàn bộ map mặc định **phân khu độc lập, mỗi khu tối đa `20` người chơi (`max_players_per_zone = 20`)** (+ quái/NPC bản địa `<= 50` thực thể/khu trên Client; riêng khu khán đài xem `budokai_arena` chia **`10` cánh trái + `10` cánh phải = `20` người xem/khu**); số khu (`zone_count`) cấu hình linh hoạt theo tính chất từng map trong `assets/maps/world_registry.json`. **Khu không có người chơi bắt buộc ngủ đông hoàn toàn (`Idle Zone Hibernation`: `0` tick / `0` AI / `0 CPU`)** trên Server để giảm tải CCU (áp dụng từ Pha 1 tới Pipeline Pha 2 Rust Core VPS). Các map **không phân khu (`zoned: false`)** bắt buộc ghi chú riêng rõ ràng trong `world_registry.json` & `pipelines.md` `[PIPE-ZONING]`. Quy mô mở rộng giữ mục tiêu **`7×5 map × 20 khu = 700 khu` (`35,000` thực thể)** và năng lực benchmark `> 2,000` thực thể cho core.
 - **Kiến trúc 2 Pha (Cấm đánh tráo Pha)**:
   1. **Client Mobile/Web (Mọi Pha)**: **100% Godot Engine 4 + `GDScript`** (`GL Compatibility`, `canvas_items` + `expand` D1, `fractional` + công tắc `Pixel Perfect integer` D2, Safe Area + Touch). Client **không dùng `GDExtension`** và **không đóng binary Rust vào bản build game**.
   2. **Backend Giai Đoạn Build/Test (`0đ`)**: Dùng **Cloudflare Free Staging (`ZoneRoomDO`, `wss://` port 443 + R2)** để test nhiều client qua mạng + **`server/headless_zone_server.gd`** cho test tự động 2 client & dev local, đồng bộ chung 1 nguồn dữ liệu chỉ số `assets/config/character_balance.json`; **Supabase** chỉ dùng Auth JWT + PostgreSQL (cấm dùng Supabase Realtime cho combat 20Hz). Chính sách xác thực Gmail 100% và chặn GeoIP (`JP` chặn cứng 100%; `VN` chặn tìm kiếm/tải về, mở kết nối game) được **tạm hoãn trong giai đoạn Build/Test nội bộ** và bắt buộc bật trước khi mở Beta/Thương mại hóa.

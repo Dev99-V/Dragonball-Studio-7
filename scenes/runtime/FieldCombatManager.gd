@@ -2229,6 +2229,13 @@ func _step_slot(slot: Dictionary, delta: float) -> void:
 			_spawn_slot_monster(slot, next_cid)
 		return
 
+	if peaceful_zone:
+		if mnode != null and is_instance_valid(mnode):
+			var spr_p := mnode.get_node_or_null("Sprite") as AnimatedSprite2D
+			if spr_p != null and spr_p.sprite_frames != null and spr_p.sprite_frames.has_animation(&"idle") and String(spr_p.animation) != "idle":
+				spr_p.play(&"idle")
+		return
+
 	if mnode == null or not is_instance_valid(mnode):
 		return
 
@@ -3173,7 +3180,8 @@ func draw_overlays(canvas: CanvasItem) -> void:
 	var cam_min_x := cam_bounds.x
 	var cam_max_x := cam_bounds.y
 
-	var draw_p := player_spawned and not player_dead and arena.player_node != null
+	var is_budokai_spec := arena != null and arena.get("budokai_tournament") != null and bool(arena.get("budokai_tournament").get("is_spectator_mode"))
+	var draw_p := player_spawned and not player_dead and arena.player_node != null and not is_budokai_spec
 	var p_rect := Rect2()
 	var p_top := 0.0
 	var p_cx := 0.0

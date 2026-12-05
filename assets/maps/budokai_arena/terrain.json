@@ -1,0 +1,125 @@
+{
+  "schema": "dr7-studio.map_terrain.v2",
+  "map_id": "budokai_arena",
+  "display_name": "Sân đấu Đại hội",
+  "art_source": "modern_budokai_arena_demo_v3",
+  "approved_by_owner": false,
+  "demo_status": "pending_owner_human_test",
+  "fixed_single_view": true,
+  "has_transition_header": false,
+  "monsters_enabled": false,
+  "peaceful_zone": true,
+  "budokai_tournament_arena": true,
+  "backdrop": {
+    "mode": "fixed_1view_k70e",
+    "bg_path": "assets/maps/budokai_arena/budokai-arena-bg.png",
+    "bg_res_path": "res://assets/maps/budokai_arena/budokai-arena-bg.png",
+    "bg_web_path": "/assets/maps/budokai_arena/budokai-arena-bg.png",
+    "sha256": "e1ae871fea9bc8f84d77f3941efc6f90bf62f4988412df1d512aea7aa1a7774f",
+    "image_size_px": [
+      2400,
+      1080
+    ],
+    "world_bounds": {
+      "left_x": 0,
+      "right_x": 2400,
+      "top_y": 0,
+      "bottom_y": 1080
+    }
+  },
+  "viewport": {
+    "width": 2400,
+    "height": 1080,
+    "ppu_reference": 64,
+    "tile_px": 32
+  },
+  "ground": {
+    "ground_y": 856.0,
+    "surface_top_y": 840.0,
+    "render_scale": 2,
+    "floor_profile": [
+      {
+        "x": 0.0,
+        "y": 954.0
+      },
+      {
+        "x": 498.0,
+        "y": 954.0
+      },
+      {
+        "x": 514.0,
+        "y": 922.0
+      },
+      {
+        "x": 698.0,
+        "y": 856.0
+      },
+      {
+        "x": 1702.0,
+        "y": 856.0
+      },
+      {
+        "x": 1886.0,
+        "y": 922.0
+      },
+      {
+        "x": 1902.0,
+        "y": 954.0
+      },
+      {
+        "x": 2400.0,
+        "y": 954.0
+      }
+    ]
+  },
+  "tileset": {
+    "path": "assets/maps/budokai_arena/tiles/ground_tileset.png",
+    "res_path": "res://assets/maps/budokai_arena/tiles/ground_tileset.png",
+    "web_path": "/assets/maps/budokai_arena/tiles/ground_tileset.png",
+    "sha256": "8fc79519e3108bc2f052729846914afc7905794ed0290dcedb91785d174ada9b",
+    "tile_px": 32,
+    "columns": 4,
+    "rows": 1,
+    "image_size_px": [
+      128,
+      32
+    ],
+    "alpha_hardness_pct": 100.0
+  },
+  "ground_dust": {
+    "path": "assets/maps/budokai_arena/fx/ground_dust.png",
+    "res_path": "res://assets/maps/budokai_arena/fx/ground_dust.png",
+    "web_path": "/assets/maps/budokai_arena/fx/ground_dust.png",
+    "sha256": "a117c47bfa9f49b627bfa402a9afa09dd311eed998d769a6ec7a50c6c594a7ce",
+    "frame_size_1x_px": [
+      32,
+      20
+    ],
+    "frame_count": 6,
+    "tick_hz": 60,
+    "ticks_per_frame": 3,
+    "scale": 2.0,
+    "anchor_1x_px": [
+      16,
+      17
+    ]
+  },
+  "platforms": [],
+  "npc_slots": [
+    {
+      "id": "budokai_vip_announcer_box",
+      "label": "Khán đài VIP mở (chỉ lan can — Satan & BLV)",
+      "world_x": 1200.0,
+      "floor_y": 538.0,
+      "box_bounds_x": [
+        1004.0,
+        1396.0
+      ],
+      "assigned_npcs": [
+        "npc_satan",
+        "npc_blv"
+      ],
+      "status": "populated_human_test"
+    }
+  ]
+}

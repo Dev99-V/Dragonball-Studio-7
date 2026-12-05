@@ -154,7 +154,8 @@ function ensureBundleImagesLoaded(bundle) {
 function getCharBundle(ch = state.activeChar) {
   if (!ch || !ch.modes || !ch.modes.combined_1layer) return null;
   const cId = ch.modes.combined_1layer.bundle_id;
-  return cId ? state.bundlesById[cId] : null;
+  if (!cId) return null;
+  return state.bundlesById[cId] || state.bundlesById[`${cId}_review`] || null;
 }
 
 function startDeferredPreviewAssets() {
