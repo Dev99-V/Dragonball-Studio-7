@@ -231,6 +231,25 @@ assert.equal(pTapSub.x, 5100, "power_substation MUST allow walking to Kaisa appr
 await room._handleMessage(wsTap, JSON.stringify({ op: "set_pk_mode", pk_tan_sat: true }));
 assert.equal(pTapSub.pk_tan_sat, true, "power_substation is a combat map and MUST allow set_pk_mode(true)");
 
+// 2j6. Combat Map Demo (kaisa_town — Thị trấn Kaisa 4800x1350 Demo v2): 0 monsters, spawn (-100, 889), ALLOWS PK toggle & deep crater depth y=1072!
+await room._handleMessage(wsTap, JSON.stringify({ op: "join_zone", map_id: "kaisa_town", zone_id: 0 }));
+const zKaisa = room.zones.get("kaisa_town:0");
+assert.ok(zKaisa, "kaisa_town:0 zone must exist");
+assert.equal(zKaisa.monsters.size, 0, "kaisa_town demo must have 0 monsters");
+const pTapKaisa = zKaisa.players.get("u-tapion");
+assert.equal(pTapKaisa.x, -100, "kaisa_town default spawn_x must be -100");
+assert.equal(pTapKaisa.y, 889, "kaisa_town default spawn_y must be 889");
+for (let kx = 160; kx <= 2180; kx += 260) {
+  const tx = Math.min(2180, kx);
+  const ty = tx >= 1800 ? Math.min(1072, 889 + Math.round((tx - 1800) * 0.48)) : 889;
+  await room._handleMessage(wsTap, JSON.stringify({ op: "intent", x: tx, y: ty, act: "walk" }));
+}
+await room._handleMessage(wsTap, JSON.stringify({ op: "intent", x: 2180, y: 1072, act: "idle" }));
+assert.equal(pTapKaisa.x, 2180, "kaisa_town MUST allow walking into deep central crater center x=2180");
+assert.equal(pTapKaisa.y, 1072, "kaisa_town MUST allow standing inside deep crater floor y=1072 without anti-cheat clamp");
+await room._handleMessage(wsTap, JSON.stringify({ op: "set_pk_mode", pk_tan_sat: true }));
+assert.equal(pTapKaisa.pk_tan_sat, true, "kaisa_town is a combat map and MUST allow set_pk_mode(true)");
+
 // 2k. Peaceful Zone (budokai_lobby): 0 monsters, center spawn (1192, 968), blocks PK toggle!
 await room._handleMessage(wsTap, JSON.stringify({ op: "join_zone", map_id: "budokai_lobby", zone_id: 0 }));
 const zLobby = room.zones.get("budokai_lobby:0");
@@ -291,6 +310,7 @@ assert.equal(room.zones.has("city_back_alley:0"), false, "Empty city_back_alley:
 assert.equal(room.zones.has("west_junkyard:0"), false, "Empty west_junkyard:0 MUST hibernate (evicted when empty)");
 assert.equal(room.zones.has("lower_sewer:0"), false, "Empty lower_sewer:0 MUST hibernate (evicted when empty)");
 assert.equal(room.zones.has("power_substation:0"), false, "Empty power_substation:0 MUST hibernate (evicted when empty)");
+assert.equal(room.zones.has("kaisa_town:0"), false, "Empty kaisa_town:0 MUST hibernate (evicted when empty)");
 
 // Live bracket must reflect Vinh's QF1 victory!
 await room._handleMessage(wsTap, JSON.stringify({ op: "budokai_get_bracket" }));

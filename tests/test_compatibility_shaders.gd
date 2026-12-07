@@ -55,7 +55,97 @@ func run_test() -> void:
 		fail("ChilopodaGroundClip shader failed on gl_compatibility: above=%d below=%d" % [above_visible, below_visible])
 		return
 
-	# 2. Verify ZoneClientSync handles 50-entity zone snapshot cleanly
+	# 2. Verify AmbientFireShader.gdshader (volumetric additive flame + crater blast glow) on gl_compatibility
+	var fire_vp := SubViewport.new()
+	fire_vp.size = Vector2i(256, 256)
+	fire_vp.transparent_bg = false
+	fire_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(fire_vp)
+	var fire_bg := ColorRect.new()
+	fire_bg.size = Vector2(256, 256)
+	fire_bg.color = Color(0.06, 0.08, 0.14, 1.0)
+	fire_vp.add_child(fire_bg)
+	var fire_layer_script := load("res://scenes/runtime/AmbientFireLayer.gd")
+	var fire_layer: Node2D = fire_layer_script.new()
+	fire_vp.add_child(fire_layer)
+	fire_layer.call(&"configure", {
+		"enabled": true,
+		"z_index": 1,
+		"emitters": [
+			{"id": "t_fire", "pos": [128.0, 224.0], "width_px": 140.0, "height_px": 170.0, "intensity": 0.95, "max_alpha": 0.92, "phase": 0.2, "ember_count": 4}
+		],
+		"blast_zones": [],
+	})
+	fire_layer.call(&"step", 0.5)
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var fimg_a := fire_vp.get_texture().get_image()
+	fire_layer.call(&"step", 0.7)
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var fimg_b := fire_vp.get_texture().get_image()
+	fire_vp.free()
+	var fire_warm_px := 0
+	var fire_motion_px := 0
+	var fire_border_leak := 0
+	for fy in range(256):
+		for fx in range(256):
+			var ca := fimg_a.get_pixel(fx, fy)
+			var cb := fimg_b.get_pixel(fx, fy)
+			if ca.r - ca.b > 0.25:
+				fire_warm_px += 1
+				if fx <= 2 or fx >= 253 or fy <= 2 or fy >= 253:
+					fire_border_leak += 1
+			if absf(ca.r - cb.r) > 0.06:
+				fire_motion_px += 1
+	if fire_warm_px < 400 or fire_motion_px < 150 or fire_border_leak > 0:
+		fail("AmbientFireShader failed on gl_compatibility: warm=%d motion=%d border_leak=%d" % [fire_warm_px, fire_motion_px, fire_border_leak])
+		return
+
+	# 2b. Verify AmbientLightningShader.gdshader (volumetric dark-cloud sheet flash + forked bolt) on gl_compatibility
+	var lt_vp := SubViewport.new()
+	lt_vp.size = Vector2i(320, 192)
+	lt_vp.transparent_bg = false
+	lt_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(lt_vp)
+	var lt_bg := ColorRect.new()
+	lt_bg.size = Vector2(320, 192)
+	lt_bg.color = Color(0.05, 0.08, 0.22, 1.0)
+	lt_vp.add_child(lt_bg)
+	var lt_script := load("res://scenes/runtime/AmbientLightningLayer.gd")
+	var lt_layer: Node2D = lt_script.new()
+	lt_vp.add_child(lt_layer)
+	lt_layer.call(&"configure", {
+		"enabled": true,
+		"z_index": 1,
+		"cells": [
+			{"id": "t_storm", "pos": [160.0, 96.0], "width_px": 260.0, "height_px": 150.0, "period_s": 4.0, "phase": 0.0, "intensity": 0.96, "bolt_enabled": true}
+		],
+	})
+	lt_layer.call(&"step", 0.06)
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var limg_peak := lt_vp.get_texture().get_image()
+	lt_layer.call(&"step", 2.10)
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var limg_quiet := lt_vp.get_texture().get_image()
+	lt_vp.free()
+	var lt_bright_px := 0
+	var lt_quiet_bright_px := 0
+	for ly in range(192):
+		for lx in range(320):
+			var cp := limg_peak.get_pixel(lx, ly)
+			var cq := limg_quiet.get_pixel(lx, ly)
+			if cp.b > 0.42 and (cp.b - cp.r) >= 0.0:
+				lt_bright_px += 1
+			if cq.b > 0.42:
+				lt_quiet_bright_px += 1
+	if lt_bright_px < 400 or lt_quiet_bright_px > 0:
+		fail("AmbientLightningShader failed on gl_compatibility: peak_bright=%d quiet_bright=%d" % [lt_bright_px, lt_quiet_bright_px])
+		return
+
+	# 3. Verify ZoneClientSync handles 50-entity zone snapshot cleanly
 	var zsync := ZoneSyncScript.new()
 	var entities: Array = []
 	for i in range(50):
@@ -65,5 +155,5 @@ func run_test() -> void:
 		fail("ZoneClientSync failed 50-entity zone snapshot check")
 		return
 
-	print("COMPATIBILITY_SHADERS_OK chilopoda_above=%d chilopoda_below=%d zone_entities=%d" % [above_visible, below_visible, zsync.entities_by_id.size()])
+	print("COMPATIBILITY_SHADERS_OK chilopoda_above=%d chilopoda_below=%d fire_warm=%d fire_motion=%d lightning_peak=%d lightning_quiet=%d zone_entities=%d" % [above_visible, below_visible, fire_warm_px, fire_motion_px, lt_bright_px, lt_quiet_bright_px, zsync.entities_by_id.size()])
 	quit(0)

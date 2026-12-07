@@ -27,7 +27,12 @@ func configure(cfg: Dictionary, tex: Texture2D) -> void:
 
 	z_index = int(cfg.get("z_index", 80))
 	var filt := str(cfg.get("texture_filter", "linear")).strip_edges().to_lower()
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if filt == "nearest" else CanvasItem.TEXTURE_FILTER_LINEAR
+	if filt == "nearest":
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	elif filt == "linear_mipmap":
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	else:
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
 	var raw_sprites: Variant = cfg.get("sprites", {})
 	if raw_sprites is Dictionary:
@@ -180,11 +185,9 @@ func _get_camera_cull_range_x() -> Vector2:
 func _draw() -> void:
 	if not _active or _atlas_tex == null:
 		return
-	var cull_x := _get_camera_cull_range_x()
-	# Pass 1: Crisp architectural props (e.g. streetlamp poles/domes)
+	# Cache full 1-Draw-Call prop batch on GPU (LRN-183 safe: never statically camera-cull non-pulsing props!)
+	# Pass 1: Crisp architectural / environmental props
 	for pl in _placements:
-		if float(pl["cull_max_x"]) < cull_x.x or float(pl["cull_min_x"]) > cull_x.y:
-			continue
 		var dr: Rect2 = pl["draw_rect"] as Rect2
 		var reg: Rect2 = pl["region"] as Rect2
 		if bool(pl["flip_x"]):
@@ -196,8 +199,6 @@ func _draw() -> void:
 	# Pass 2: Subtle localized pale-yellow diffuser glows on the SAME atlas texture (still 1 Draw Call!)
 	for pl in _placements:
 		if not bool(pl["has_glow"]):
-			continue
-		if float(pl["cull_max_x"]) < cull_x.x or float(pl["cull_min_x"]) > cull_x.y:
 			continue
 		var base_a: float = pl["glow_alpha"]
 		var amp: float = pl["glow_pulse_amp"]

@@ -58,6 +58,8 @@ const AmbientCrowdLayerScript := preload("res://scenes/runtime/AmbientCrowdLayer
 const AmbientSmokeLayerScript := preload("res://scenes/runtime/AmbientSmokeLayer.gd")
 const AmbientRainLayerScript := preload("res://scenes/runtime/AmbientRainLayer.gd")
 const AmbientElectricArcLayerScript := preload("res://scenes/runtime/AmbientElectricArcLayer.gd")
+const AmbientFireLayerScript := preload("res://scenes/runtime/AmbientFireLayer.gd")
+const AmbientLightningLayerScript := preload("res://scenes/runtime/AmbientLightningLayer.gd")
 const FloatingDebrisLayerScript := preload("res://scenes/runtime/FloatingDebrisLayer.gd")
 const TiledWaterAnimLayerScript := preload("res://scenes/runtime/TiledWaterAnimLayer.gd")
 const ModularPlatformLayerScript := preload("res://scenes/runtime/ModularPlatformLayer.gd")
@@ -96,6 +98,10 @@ var _ambient_rain_cfg: Dictionary = {}
 var _ambient_rain_layer: Node2D = null
 var _ambient_electric_cfg: Dictionary = {}
 var _ambient_electric_layer: Node2D = null
+var _ambient_fire_cfg: Dictionary = {}
+var _ambient_fire_layer: Node2D = null
+var _ambient_lightning_cfg: Dictionary = {}
+var _ambient_lightning_layer: Node2D = null
 var _floating_debris_cfg: Dictionary = {}
 var _floating_debris_back_layer: Node2D = null
 var _floating_debris_front_layer: Node2D = null
@@ -754,6 +760,9 @@ func _step_songoku_teleport_midclip() -> void:
 				var dn_d := TerrainGeometryScript.resolve_solid_platforms_vertical_down(terrain_platforms, player_node.position.x, prev_dash_y, raw_ny, p_sc_d.x)
 				raw_ny = float(dn_d["foot_y"])
 			player_node.position.y = raw_ny
+			player_node.position.x = TerrainGeometryScript.clear_solid_polygon_overlap_x(
+				terrain_platforms, player_node.position.x, raw_ny, p_sc_d.x, p_sc_d.y, walkable_min_x, walkable_max_x
+			)
 			var dash_sup_y := get_nearest_support_y_below(player_node.position.x, raw_ny)
 			if raw_ny < dash_sup_y - 8.0 and bool(player_node.call(&"can_fly")):
 				player_node.set("flight_state", "hovering")
@@ -2400,6 +2409,8 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 	_teardown_ambient_smoke_layer()
 	_teardown_ambient_rain_layer()
 	_teardown_ambient_electric_layer()
+	_teardown_ambient_fire_layer()
+	_teardown_ambient_lightning_layer()
 	_teardown_floating_debris_layers()
 	_teardown_vip_booth_layer()
 	_teardown_foreground_props_layer()
@@ -2410,6 +2421,8 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 	_ambient_smoke_cfg.clear()
 	_ambient_rain_cfg.clear()
 	_ambient_electric_cfg.clear()
+	_ambient_fire_cfg.clear()
+	_ambient_lightning_cfg.clear()
 	_floating_debris_cfg.clear()
 	_vip_booth_cfg.clear()
 	_foreground_props_cfg.clear()
@@ -3151,6 +3164,8 @@ func _load_extended_map_config() -> void:
 	_ambient_smoke_cfg = {}
 	_ambient_rain_cfg = {}
 	_ambient_electric_cfg = {}
+	_ambient_fire_cfg = {}
+	_ambient_lightning_cfg = {}
 	_foreground_props_cfg = {}
 	_water_enabled = false
 
@@ -3206,6 +3221,12 @@ func _load_extended_map_config() -> void:
 		var ae_ext_val: Variant = ext.get("ambient_electric", {})
 		if ae_ext_val is Dictionary and bool((ae_ext_val as Dictionary).get("enabled", false)):
 			_ambient_electric_cfg = ae_ext_val as Dictionary
+		var af_ext_val: Variant = ext.get("ambient_fire", {})
+		if af_ext_val is Dictionary and bool((af_ext_val as Dictionary).get("enabled", false)):
+			_ambient_fire_cfg = af_ext_val as Dictionary
+		var al_ext_val: Variant = ext.get("ambient_lightning", {})
+		if al_ext_val is Dictionary and bool((al_ext_val as Dictionary).get("enabled", false)):
+			_ambient_lightning_cfg = al_ext_val as Dictionary
 		var fd_ext_val: Variant = ext.get("floating_debris", {})
 		if fd_ext_val is Dictionary and bool((fd_ext_val as Dictionary).get("enabled", false)):
 			_floating_debris_cfg = fd_ext_val as Dictionary
@@ -3334,6 +3355,8 @@ func _update_background_cover() -> void:
 			_setup_ambient_smoke_layer()
 			_setup_ambient_rain_layer()
 			_setup_ambient_electric_layer()
+			_setup_ambient_fire_layer()
+			_setup_ambient_lightning_layer()
 			_setup_floating_debris_layers()
 			_setup_vip_booth_layer()
 			_setup_foreground_props_layer()
@@ -3621,6 +3644,64 @@ func get_ambient_electric_states() -> Array:
 	if _ambient_electric_layer != null and is_instance_valid(_ambient_electric_layer):
 		return _ambient_electric_layer.call(&"get_active_arc_states") as Array
 	return []
+
+
+func _teardown_ambient_fire_layer() -> void:
+	if _ambient_fire_layer != null and is_instance_valid(_ambient_fire_layer):
+		_ambient_fire_layer.queue_free()
+	_ambient_fire_layer = null
+
+
+func _setup_ambient_fire_layer() -> void:
+	if _ambient_fire_cfg.is_empty() or not bool(_ambient_fire_cfg.get("enabled", false)):
+		_teardown_ambient_fire_layer()
+		return
+	var atlas_res := str(_ambient_fire_cfg.get("atlas_res_path", "")).strip_edges()
+	var tex: Texture2D = _load_texture_2d(atlas_res) if not atlas_res.is_empty() else null
+	if _ambient_fire_layer == null or not is_instance_valid(_ambient_fire_layer):
+		_ambient_fire_layer = AmbientFireLayerScript.new()
+		_ambient_fire_layer.name = "AmbientFireLayer"
+		add_child(_ambient_fire_layer)
+	_ambient_fire_layer.call(&"configure", _ambient_fire_cfg, tex)
+
+
+func step_ambient_fire(delta: float) -> void:
+	if _ambient_fire_layer != null and is_instance_valid(_ambient_fire_layer):
+		_ambient_fire_layer.call(&"step", delta)
+
+
+func get_ambient_fire_states() -> Dictionary:
+	if _ambient_fire_layer != null and is_instance_valid(_ambient_fire_layer):
+		return _ambient_fire_layer.call(&"get_active_fire_states") as Dictionary
+	return {}
+
+
+func _teardown_ambient_lightning_layer() -> void:
+	if _ambient_lightning_layer != null and is_instance_valid(_ambient_lightning_layer):
+		_ambient_lightning_layer.queue_free()
+	_ambient_lightning_layer = null
+
+
+func _setup_ambient_lightning_layer() -> void:
+	if _ambient_lightning_cfg.is_empty() or not bool(_ambient_lightning_cfg.get("enabled", false)):
+		_teardown_ambient_lightning_layer()
+		return
+	if _ambient_lightning_layer == null or not is_instance_valid(_ambient_lightning_layer):
+		_ambient_lightning_layer = AmbientLightningLayerScript.new()
+		_ambient_lightning_layer.name = "AmbientLightningLayer"
+		add_child(_ambient_lightning_layer)
+	_ambient_lightning_layer.call(&"configure", _ambient_lightning_cfg)
+
+
+func step_ambient_lightning(delta: float) -> void:
+	if _ambient_lightning_layer != null and is_instance_valid(_ambient_lightning_layer):
+		_ambient_lightning_layer.call(&"step", delta)
+
+
+func get_ambient_lightning_states() -> Dictionary:
+	if _ambient_lightning_layer != null and is_instance_valid(_ambient_lightning_layer):
+		return _ambient_lightning_layer.call(&"get_active_lightning_states") as Dictionary
+	return {}
 
 
 func _teardown_floating_debris_layers() -> void:
@@ -4405,7 +4486,12 @@ func _setup_terrain_layer() -> void:
 		var is_ow := bool(plat.get("one_way", true))
 		var plat_thick := 16.0 if is_ow else TerrainGeometryScript.get_platform_thickness(plat)
 		var walk_span := TerrainGeometryScript.get_platform_walk_span(plat)
-		if TerrainGeometryScript.is_sloped_platform(plat):
+		if TerrainGeometryScript.has_solid_polygon(plat):
+			var cpoly_full := CollisionPolygon2D.new()
+			cpoly_full.polygon = TerrainGeometryScript.get_solid_polygon(plat)
+			cpoly_full.one_way_collision = is_ow
+			body.add_child(cpoly_full)
+		elif TerrainGeometryScript.is_sloped_platform(plat):
 			var cpoly := CollisionPolygon2D.new()
 			var yl := float(plat.get("y_left", py))
 			var yr := float(plat.get("y_right", py))
@@ -4556,11 +4642,15 @@ func _integrate_player_vertical(delta: float, jumped: bool = false) -> Dictionar
 		player_vy += gravity_px_per_s2 * delta
 		_prev_player_on_ground = false
 
-	# Keep descending fighters clear of painted cliff faces instead of landing inside [drop_x..wall_x] (both downhill & uphill).
+	# Keep descending fighters clear of painted cliff faces and solid closed building polygons.
 	var post_y := player_node.position.y
 	if not jumped and player_vy >= 0.0:
 		player_node.position.x = TerrainGeometryScript.clear_descending_cliff_x(
 			_get_terrain_step_specs(), player_node.position.x, post_y, walkable_min_x, walkable_max_x
+		)
+	if not terrain_platforms.is_empty():
+		player_node.position.x = TerrainGeometryScript.clear_solid_polygon_overlap_x(
+			terrain_platforms, player_node.position.x, post_y, p_sdims.x, p_sdims.y, walkable_min_x, walkable_max_x
 		)
 
 	return {
@@ -5519,6 +5609,9 @@ func step_flight_vertical(fly_dir_y: float, delta: float) -> float:
 		elif next_y > prev_y:
 			var dn_f := TerrainGeometryScript.resolve_solid_platforms_vertical_down(terrain_platforms, player_node.position.x, prev_y, next_y, p_sdims.x)
 			next_y = float(dn_f["foot_y"])
+		player_node.position.x = TerrainGeometryScript.clear_solid_polygon_overlap_x(
+			terrain_platforms, player_node.position.x, next_y, p_sdims.x, p_sdims.y, walkable_min_x, walkable_max_x
+		)
 	player_node.position.y = next_y
 	player_vy = 0.0
 	return player_node.position.y
@@ -5814,6 +5907,9 @@ func step_player_movement(delta: float, move_dir: int, fly_dir_y: int = 0, jump_
 						hit_solid_floor = true
 						if _flight_vel.y > 0.0:
 							_flight_vel.y = 0.0
+				player_node.position.x = TerrainGeometryScript.clear_solid_polygon_overlap_x(
+					terrain_platforms, player_node.position.x, raw_fly_y, p_fdims.x, p_fdims.y, walkable_min_x, walkable_max_x
+				)
 			player_node.position.y = raw_fly_y
 			var touched_floor := (player_node.position.y >= max_fly_y - 1.5) or hit_solid_floor
 			if is_goku and touched_floor and (_flight_vel.y > 15.0 or eff_fly_dir_y > 0 or holding_down or hit_solid_floor):
@@ -5973,6 +6069,8 @@ func _physics_process(delta: float) -> void:
 			step_ambient_smoke(delta)
 			step_ambient_rain(delta)
 			step_ambient_electric(delta)
+			step_ambient_fire(delta)
+			step_ambient_lightning(delta)
 			step_floating_debris(delta)
 			step_foreground_props(delta)
 			_update_parallax_scroll()
@@ -6089,6 +6187,8 @@ func _physics_process(delta: float) -> void:
 	step_ambient_smoke(delta)
 	step_ambient_rain(delta)
 	step_ambient_electric(delta)
+	step_ambient_fire(delta)
+	step_ambient_lightning(delta)
 	step_floating_debris(delta)
 	step_budokai_tournament(delta)
 	step_foreground_props(delta)
@@ -6437,6 +6537,23 @@ func _draw() -> void:
 	for plat in terrain_platforms:
 		if plat is Dictionary:
 			var pd := plat as Dictionary
+			if TerrainGeometryScript.has_solid_polygon(pd) and not bool(pd.get("one_way", true)):
+				var spoly := TerrainGeometryScript.get_solid_polygon(pd)
+				if spoly.size() >= 3:
+					draw_colored_polygon(spoly, Color(0.22, 0.90, 0.55, 0.24))
+					var pn := spoly.size()
+					for pi in range(pn):
+						var va := spoly[pi]
+						var vb := spoly[(pi + 1) % pn]
+						var edx := vb.x - va.x
+						var edy := vb.y - va.y
+						if edx > 0.01 and absf(edy) / edx <= TerrainGeometryScript.MAX_SOLID_POLY_WALK_SLOPE:
+							draw_line(va, vb, Color(0.98, 0.92, 0.25, 0.95), 3.0)
+						elif edx < -0.01:
+							draw_line(va, vb, Color(0.98, 0.32, 0.28, 0.90), 2.5)
+						else:
+							draw_line(va, vb, Color(0.22, 0.95, 0.55, 0.92), 2.5)
+				continue
 			var span_g := TerrainGeometryScript.get_platform_walk_span(pd)
 			var yl := float(pd.get("y_left", pd.get("y", ground_y)))
 			var yr := float(pd.get("y_right", pd.get("y", yl)))

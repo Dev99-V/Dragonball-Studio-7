@@ -1,0 +1,293 @@
+{
+  "schema_version": "dr7.terrain.v1",
+  "map_id": "kaisa_town",
+  "display_name": "Thị trấn Kaisa",
+  "backdrop": {
+    "mode": "original_jpg",
+    "path": "assets/maps/kaisa_town/kaisa-town-bg.jpg",
+    "res_path": "res://assets/maps/kaisa_town/kaisa-town-bg.jpg",
+    "web_path": "/assets/maps/kaisa_town/kaisa-town-bg.jpg",
+    "sha256": "7fba638c7e8d062544166ec764a3252cf7ccef35178ab2068140763d0872c5d4"
+  },
+  "tileset": {
+    "path": "assets/maps/kaisa_town/tiles/ground_tileset.png",
+    "res_path": "res://assets/maps/kaisa_town/tiles/ground_tileset.png",
+    "web_path": "/assets/maps/kaisa_town/tiles/ground_tileset.png",
+    "sha256": "1b32c17694e50e9b324002f4890e93ca3c18c17c8b7d65fc47a6d53d62a99089",
+    "tile_px": 32,
+    "columns": 30,
+    "rows": 4,
+    "image_size_px": [
+      960,
+      128
+    ],
+    "alpha_hardness_pct": 100.0
+  },
+  "ground": {
+    "surface_y": 889.0,
+    "surface_top_y": 873.0,
+    "render_scale": 2.0,
+    "solid": true,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 889.0
+      },
+      {
+        "x": 305.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 375.0,
+        "y": 958.0,
+        "walkable": true
+      },
+      {
+        "x": 465.0,
+        "y": 1020.0,
+        "walkable": true
+      },
+      {
+        "x": 570.0,
+        "y": 1046.0,
+        "walkable": true
+      },
+      {
+        "x": 675.0,
+        "y": 1020.0,
+        "walkable": true
+      },
+      {
+        "x": 765.0,
+        "y": 958.0,
+        "walkable": true
+      },
+      {
+        "x": 835.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 1860.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 1915.0,
+        "y": 946.0,
+        "walkable": true
+      },
+      {
+        "x": 2010.0,
+        "y": 994.0,
+        "walkable": true
+      },
+      {
+        "x": 2105.0,
+        "y": 1046.0,
+        "walkable": true
+      },
+      {
+        "x": 2180.0,
+        "y": 1072.0,
+        "walkable": true
+      },
+      {
+        "x": 2335.0,
+        "y": 1045.0,
+        "walkable": true
+      },
+      {
+        "x": 2475.0,
+        "y": 975.0,
+        "walkable": true
+      },
+      {
+        "x": 2580.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 3380.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 3465.0,
+        "y": 962.0,
+        "walkable": true
+      },
+      {
+        "x": 3570.0,
+        "y": 1028.0,
+        "walkable": true
+      },
+      {
+        "x": 3680.0,
+        "y": 1052.0,
+        "walkable": true
+      },
+      {
+        "x": 3790.0,
+        "y": 1028.0,
+        "walkable": true
+      },
+      {
+        "x": 3895.0,
+        "y": 962.0,
+        "walkable": true
+      },
+      {
+        "x": 3980.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 4560.0,
+        "y": 889.0
+      }
+    ]
+  },
+  "platforms_sheet": {},
+  "platforms": [
+    {
+      "id": "kaisa_bldg1_solid_box",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 628.0,
+      "y": 356.0,
+      "w": 864.0,
+      "thickness_px": 549.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          628.0,
+          534.0
+        ],
+        [
+          986.0,
+          356.0
+        ],
+        [
+          1492.0,
+          886.0
+        ],
+        [
+          1492.0,
+          905.0
+        ],
+        [
+          824.0,
+          905.0
+        ]
+      ]
+    },
+    {
+      "id": "kaisa_bldg2_solid_box",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 2458.0,
+      "y": 596.0,
+      "w": 894.0,
+      "thickness_px": 374.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          2458.0,
+          596.0
+        ],
+        [
+          3352.0,
+          622.0
+        ],
+        [
+          3352.0,
+          910.0
+        ],
+        [
+          2458.0,
+          970.0
+        ]
+      ]
+    },
+    {
+      "id": "kaisa_bldg3_solid_box",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 3735.0,
+      "y": 696.0,
+      "w": 421.0,
+      "thickness_px": 339.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          3872.0,
+          696.0
+        ],
+        [
+          4156.0,
+          710.0
+        ],
+        [
+          4095.0,
+          905.0
+        ],
+        [
+          3735.0,
+          1035.0
+        ]
+      ]
+    }
+  ],
+  "dust_fx": {
+    "path": "assets/maps/kaisa_town/fx/ground_dust.png",
+    "res_path": "res://assets/maps/kaisa_town/fx/ground_dust.png",
+    "web_path": "/assets/maps/kaisa_town/fx/ground_dust.png",
+    "sha256": "a7688fd31e55dc700bd844c158d76ee999261bf06a117d2628ed06c098e55454",
+    "frame_size_1x_px": [
+      32,
+      20
+    ],
+    "frame_count": 6,
+    "tick_hz": 60,
+    "ticks_per_frame": 3,
+    "scale": 2.0,
+    "anchor_1x_px": [
+      16,
+      17
+    ]
+  },
+  "interactive_water": {
+    "enabled": false
+  },
+  "contact_shadow": {
+    "enabled": true,
+    "max_height_px": 320,
+    "min_half_w_px": 18,
+    "outer_rgba": [
+      14,
+      12,
+      20,
+      88
+    ],
+    "inner_rgba": [
+      8,
+      6,
+      14,
+      128
+    ]
+  }
+}

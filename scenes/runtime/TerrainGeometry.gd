@@ -315,7 +315,201 @@ static func clear_descending_cliff_x(specs: Array[Dictionary], pos_x: float, pos
 	return out_x
 
 
+const MAX_SOLID_POLY_WALK_SLOPE := 1.35
+
+
+static func has_solid_polygon(plat: Dictionary) -> bool:
+	if not plat.has("solid_polygon"):
+		return false
+	var raw: Variant = plat["solid_polygon"]
+	if raw is PackedVector2Array:
+		return (raw as PackedVector2Array).size() >= 3
+	if raw is Array:
+		return (raw as Array).size() >= 3
+	return false
+
+
+static func get_solid_polygon(plat: Dictionary) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if not plat.has("solid_polygon"):
+		return out
+	var raw: Variant = plat["solid_polygon"]
+	if raw is PackedVector2Array:
+		return raw as PackedVector2Array
+	if raw is Array:
+		for item in (raw as Array):
+			if item is Vector2:
+				out.append(item as Vector2)
+			elif item is Array and (item as Array).size() >= 2:
+				var pair := item as Array
+				out.append(Vector2(float(pair[0]), float(pair[1])))
+	return out
+
+
+static func get_solid_polygon_x_bounds(poly: PackedVector2Array) -> Vector2:
+	if poly.is_empty():
+		return Vector2(0.0, 0.0)
+	var min_x := 1e9
+	var max_x := -1e9
+	for v in poly:
+		if v.x < min_x:
+			min_x = v.x
+		if v.x > max_x:
+			max_x = v.x
+	return Vector2(min_x, max_x)
+
+
+static func get_solid_polygon_walk_span(poly: PackedVector2Array) -> Vector2:
+	var n := poly.size()
+	if n < 3:
+		return Vector2(0.0, 0.0)
+	var found := false
+	var min_x := 1e9
+	var max_x := -1e9
+	for i in range(n):
+		var a := poly[i]
+		var b := poly[(i + 1) % n]
+		var dx := b.x - a.x
+		if dx > 0.01:
+			var slope := absf(b.y - a.y) / dx
+			if slope <= MAX_SOLID_POLY_WALK_SLOPE:
+				found = true
+				min_x = minf(min_x, a.x)
+				max_x = maxf(max_x, b.x)
+	if not found:
+		return get_solid_polygon_x_bounds(poly)
+	return Vector2(min_x, max_x)
+
+
+static func get_solid_polygon_walk_top_y_at(poly: PackedVector2Array, world_x: float) -> float:
+	var n := poly.size()
+	if n < 3:
+		return 0.0
+	var best_y := 1e9
+	var found := false
+	var nearest_dist := 1e9
+	var nearest_y := poly[0].y
+	for i in range(n):
+		var a := poly[i]
+		var b := poly[(i + 1) % n]
+		var dx := b.x - a.x
+		if dx > 0.01:
+			var slope := absf(b.y - a.y) / dx
+			if slope <= MAX_SOLID_POLY_WALK_SLOPE:
+				if world_x >= a.x - 0.001 and world_x <= b.x + 0.001:
+					var t := clampf((world_x - a.x) / dx, 0.0, 1.0)
+					var y := lerpf(a.y, b.y, t)
+					if (not found) or y < best_y:
+						best_y = y
+						found = true
+				else:
+					var d_a := absf(world_x - a.x)
+					if d_a < nearest_dist:
+						nearest_dist = d_a
+						nearest_y = a.y
+					var d_b := absf(world_x - b.x)
+					if d_b < nearest_dist:
+						nearest_dist = d_b
+						nearest_y = b.y
+	return best_y if found else nearest_y
+
+
+static func get_solid_polygon_y_interval(poly: PackedVector2Array, world_x: float) -> Vector2:
+	var n := poly.size()
+	if n < 3:
+		return Vector2(1e9, -1e9)
+	var y_top := 1e9
+	var y_bot := -1e9
+	var found := false
+	for i in range(n):
+		var a := poly[i]
+		var b := poly[(i + 1) % n]
+		var lo_x := minf(a.x, b.x)
+		var hi_x := maxf(a.x, b.x)
+		if world_x < lo_x - 0.001 or world_x > hi_x + 0.001:
+			continue
+		var dx := b.x - a.x
+		if absf(dx) <= 0.001:
+			y_top = minf(y_top, minf(a.y, b.y))
+			y_bot = maxf(y_bot, maxf(a.y, b.y))
+			found = true
+		else:
+			var t := clampf((world_x - a.x) / dx, 0.0, 1.0)
+			var y := lerpf(a.y, b.y, t)
+			y_top = minf(y_top, y)
+			y_bot = maxf(y_bot, y)
+			found = true
+	if not found:
+		return Vector2(1e9, -1e9)
+	return Vector2(y_top, y_bot)
+
+
+static func get_solid_polygon_x_band(poly: PackedVector2Array, y_lo: float, y_hi: float) -> Vector2:
+	var n := poly.size()
+	if n < 3 or y_hi < y_lo:
+		return Vector2(1e9, -1e9)
+	var min_x := 1e9
+	var max_x := -1e9
+	var found := false
+	for v in poly:
+		if v.y >= y_lo and v.y <= y_hi:
+			min_x = minf(min_x, v.x)
+			max_x = maxf(max_x, v.x)
+			found = true
+	for i in range(n):
+		var a := poly[i]
+		var b := poly[(i + 1) % n]
+		var dy := b.y - a.y
+		if absf(dy) <= 0.0001:
+			continue
+		if (a.y - y_lo) * (b.y - y_lo) <= 0.0:
+			var tl := clampf((y_lo - a.y) / dy, 0.0, 1.0)
+			var xl := lerpf(a.x, b.x, tl)
+			min_x = minf(min_x, xl)
+			max_x = maxf(max_x, xl)
+			found = true
+		if (a.y - y_hi) * (b.y - y_hi) <= 0.0:
+			var th := clampf((y_hi - a.y) / dy, 0.0, 1.0)
+			var xh := lerpf(a.x, b.x, th)
+			min_x = minf(min_x, xh)
+			max_x = maxf(max_x, xh)
+			found = true
+	if not found:
+		return Vector2(1e9, -1e9)
+	return Vector2(min_x, max_x)
+
+
+static func segment_intersects_convex_polygon(p0: Vector2, p1: Vector2, poly: PackedVector2Array) -> bool:
+	var n := poly.size()
+	if n < 3:
+		return false
+	var d := p1 - p0
+	var t_enter := 0.0
+	var t_exit := 1.0
+	for i in range(n):
+		var a := poly[i]
+		var b := poly[(i + 1) % n]
+		# Clockwise winding in screen coords (+X right, +Y down): outward normal = (dy, -dx)
+		var normal := Vector2(b.y - a.y, -(b.x - a.x))
+		var num := normal.dot(p0 - a)
+		var den := normal.dot(d)
+		if absf(den) < 1e-6:
+			if num > 0.0:
+				return false
+		else:
+			var t := -num / den
+			if den < 0.0:
+				t_enter = maxf(t_enter, t)
+			else:
+				t_exit = minf(t_exit, t)
+			if t_enter > t_exit:
+				return false
+	return t_enter <= t_exit and t_exit >= 0.0 and t_enter <= 1.0
+
+
 static func get_platform_walk_span(plat: Dictionary) -> Vector2:
+	if has_solid_polygon(plat):
+		return get_solid_polygon_walk_span(get_solid_polygon(plat))
 	var px := float(plat.get("x", 0.0))
 	var pw := maxf(8.0, float(plat.get("w", 64.0)))
 	var inset_l := maxf(0.0, float(plat.get("solid_inset_left_px", 0.0)))
@@ -330,10 +524,22 @@ static func get_platform_thickness(plat: Dictionary) -> float:
 
 
 static func is_sloped_platform(plat: Dictionary) -> bool:
+	if has_solid_polygon(plat):
+		var poly := get_solid_polygon(plat)
+		var n := poly.size()
+		for i in range(n):
+			var a := poly[i]
+			var b := poly[(i + 1) % n]
+			var dx := b.x - a.x
+			if dx > 0.01 and absf(b.y - a.y) / dx <= MAX_SOLID_POLY_WALK_SLOPE and absf(b.y - a.y) > 0.5:
+				return true
+		return false
 	return plat.has("y_left") and plat.has("y_right") and not is_equal_approx(float(plat["y_left"]), float(plat["y_right"]))
 
 
 static func get_platform_top_y_at(plat: Dictionary, world_x: float) -> float:
+	if has_solid_polygon(plat):
+		return get_solid_polygon_walk_top_y_at(get_solid_polygon(plat), world_x)
 	var yl := float(plat.get("y_left", plat.get("y", 0.0)))
 	var yr := float(plat.get("y_right", plat.get("y", yl)))
 	if is_equal_approx(yl, yr):
@@ -344,12 +550,29 @@ static func get_platform_top_y_at(plat: Dictionary, world_x: float) -> float:
 
 
 static func get_platform_bot_y_at(plat: Dictionary, world_x: float) -> float:
+	if has_solid_polygon(plat):
+		var iv := get_solid_polygon_y_interval(get_solid_polygon(plat), world_x)
+		if iv.x <= iv.y:
+			return iv.y
+		return get_platform_top_y_at(plat, world_x) + get_platform_thickness(plat)
 	return get_platform_top_y_at(plat, world_x) + get_platform_thickness(plat)
 
 
 static func get_solid_platform_rect(plat: Dictionary) -> Rect2:
 	if bool(plat.get("one_way", true)):
 		return Rect2()
+	if has_solid_polygon(plat):
+		var poly := get_solid_polygon(plat)
+		var min_x := 1e9
+		var max_x := -1e9
+		var min_y := 1e9
+		var max_y := -1e9
+		for v in poly:
+			min_x = minf(min_x, v.x)
+			max_x = maxf(max_x, v.x)
+			min_y = minf(min_y, v.y)
+			max_y = maxf(max_y, v.y)
+		return Rect2(min_x, min_y, maxf(8.0, max_x - min_x), maxf(8.0, max_y - min_y))
 	var span := get_platform_walk_span(plat)
 	var yl := float(plat.get("y_left", plat.get("y", 0.0)))
 	var yr := float(plat.get("y_right", plat.get("y", yl)))
@@ -361,6 +584,8 @@ static func get_solid_platform_rect(plat: Dictionary) -> Rect2:
 static func segment_intersects_solid_platform(p0: Vector2, p1: Vector2, plat: Dictionary) -> bool:
 	if bool(plat.get("one_way", true)):
 		return false
+	if has_solid_polygon(plat):
+		return segment_intersects_convex_polygon(p0, p1, get_solid_polygon(plat))
 	var span := get_platform_walk_span(plat)
 	var w := span.y - span.x
 	if w <= 0.0:
@@ -415,6 +640,40 @@ static func resolve_solid_platforms_horizontal(
 			continue
 		var span := get_platform_walk_span(pd)
 		if span.y <= span.x:
+			continue
+		if has_solid_polygon(pd):
+			var poly := get_solid_polygon(pd)
+			var eff_hw_p := clampf(body_half_w * 0.65, 14.0, 22.0)
+			var clamped_from := clampf(from_x, span.x, span.y)
+			var clamped_to := clampf(target_x, span.x, span.y)
+			var wt_from := get_solid_polygon_walk_top_y_at(poly, clamped_from)
+			var wt_to := get_solid_polygon_walk_top_y_at(poly, clamped_to)
+			var near_walk_span := (from_x >= span.x - eff_hw_p - 6.0 and from_x <= span.y + eff_hw_p + 6.0) or (target_x >= span.x - eff_hw_p - 6.0 and target_x <= span.y + eff_hw_p + 6.0)
+			var standing_on_poly_top := near_walk_span and (foot_y <= wt_from + 22.0) and (foot_y <= wt_to + 22.0)
+			if standing_on_poly_top:
+				continue
+			var band := get_solid_polygon_x_band(poly, head_y + 3.0, foot_y - 3.0)
+			if band.x > band.y:
+				continue
+			var mid_x := (band.x + band.y) * 0.5
+			if target_x > from_x:
+				# NEVER block movement moving AWAY to the right when already on the right side of the obstacle!
+				if from_x >= mid_x:
+					continue
+				var stop_lp := band.x - eff_hw_p
+				if from_x <= stop_lp + 8.0 and target_x > stop_lp:
+					target_x = minf(target_x, stop_lp)
+				elif from_x > stop_lp + 8.0:
+					target_x = from_x
+			else:
+				# NEVER block movement moving AWAY to the left when already on the left side of the obstacle!
+				if from_x <= mid_x:
+					continue
+				var stop_rp := band.y + eff_hw_p
+				if from_x >= stop_rp - 8.0 and target_x < stop_rp:
+					target_x = maxf(target_x, stop_rp)
+				elif from_x < stop_rp - 8.0:
+					target_x = from_x
 			continue
 		var sloped := is_sloped_platform(pd)
 		var eff_hw := clampf(body_half_w * 0.65, 14.0, 22.0) if (sloped or bool(pd.get("elevated_beam", false))) else hw
@@ -501,6 +760,33 @@ static func resolve_solid_platforms_vertical_up(
 		var pd := plat as Dictionary
 		if bool(pd.get("one_way", true)):
 			continue
+		if has_solid_polygon(pd):
+			var poly := get_solid_polygon(pd)
+			var xb := get_solid_polygon_x_bounds(poly)
+			if xb.y <= xb.x:
+				continue
+			var eff_hw_p := clampf(body_half_w * 0.65, 10.0, 18.0)
+			if (pos_x + eff_hw_p) <= xb.x + 2.0 or (pos_x - eff_hw_p) >= xb.y - 2.0:
+				continue
+			var x_lo_p := clampf(pos_x - eff_hw_p, xb.x, xb.y)
+			var x_hi_p := clampf(pos_x + eff_hw_p, xb.x, xb.y)
+			var bot_p := -1e9
+			var got_bot := false
+			for sx in [x_lo_p, clampf(pos_x, xb.x, xb.y), x_hi_p]:
+				var iv := get_solid_polygon_y_interval(poly, sx)
+				if iv.x <= iv.y:
+					bot_p = maxf(bot_p, iv.y)
+					got_bot = true
+			for v in poly:
+				if v.x >= x_lo_p and v.x <= x_hi_p:
+					bot_p = maxf(bot_p, v.y)
+					got_bot = true
+			if got_bot and prev_head >= bot_p - 16.0 and next_head < bot_p:
+				var clamp_foot_p := bot_p + bh
+				if not hit or clamp_foot_p > out_y:
+					out_y = clamp_foot_p
+					hit = true
+			continue
 		var span := get_platform_walk_span(pd)
 		if span.y <= span.x:
 			continue
@@ -549,6 +835,46 @@ static func resolve_solid_platforms_vertical_down(
 				out_y = top_y
 				hit = true
 	return {"foot_y": out_y, "hit_floor": hit}
+
+
+static func clear_solid_polygon_overlap_x(
+	platforms: Array,
+	pos_x: float,
+	foot_y: float,
+	body_half_w: float,
+	body_h: float,
+	min_x: float,
+	max_x: float
+) -> float:
+	if platforms.is_empty():
+		return pos_x
+	var out_x := pos_x
+	var bh := clampf(body_h, 48.0, 260.0)
+	var head_y := foot_y - bh
+	var eff_hw := clampf(body_half_w * 0.65, 14.0, 22.0)
+	for plat in platforms:
+		if not (plat is Dictionary):
+			continue
+		var pd := plat as Dictionary
+		if bool(pd.get("one_way", true)) or not has_solid_polygon(pd):
+			continue
+		var poly := get_solid_polygon(pd)
+		var walk_span := get_solid_polygon_walk_span(poly)
+		if out_x >= walk_span.x - 4.0 and out_x <= walk_span.y + 4.0:
+			var wt := get_solid_polygon_walk_top_y_at(poly, clampf(out_x, walk_span.x, walk_span.y))
+			if foot_y <= wt + 18.0:
+				continue
+		var band := get_solid_polygon_x_band(poly, head_y + 3.0, foot_y - 3.0)
+		if band.x > band.y:
+			continue
+		var lim_l := band.x - eff_hw - 1.0
+		var lim_r := band.y + eff_hw + 1.0
+		if out_x > lim_l and out_x < lim_r:
+			if absf(out_x - lim_l) <= absf(lim_r - out_x):
+				out_x = maxf(min_x, lim_l)
+			else:
+				out_x = minf(max_x, lim_r)
+	return clampf(out_x, min_x, max_x)
 
 
 static func segment_intersects_rect(p0: Vector2, p1: Vector2, rect: Rect2) -> bool:

@@ -1163,10 +1163,9 @@ def main() -> None:
                 "facing_left": True,
             },
             "right": {
-                "target_map_id": "",
+                "target_map_id": "kaisa_town",
                 "target_display_name": "Thị trấn Kaisa",
-                "pending_next_map": True,
-                "pending_notice": "◆ Khu vực Thị trấn Kaisa sắp mở!",
+                "pending_next_map": False,
                 "portal_width_px": 26.0,
                 "portal_height_px": 208.0,
                 "portal_y": GROUND_Y,

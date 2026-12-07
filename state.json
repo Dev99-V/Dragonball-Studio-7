@@ -1,9 +1,9 @@
 {
   "schema": "dr7-studio.state.v1",
-  "updated_at": "2026-12-07T04:19:45Z",
+  "updated_at": "2026-12-07T10:26:39Z",
   "project": {
     "name": "DR7-Studio — Dragon Ball 2D",
-    "version": "0.28.0",
+    "version": "0.29.0",
     "version_history": [
       {
         "version": "0.1.0",
@@ -179,6 +179,11 @@
         "version": "0.28.0",
         "date": "2026-12-07T04:19:45Z",
         "summary": "Chốt chính thức Map chiến đấu Trạm biến áp (power_substation, 5400x1900 = 3600 khu Trạm biến áp + 1800 (+1/2) khu hố nổ & hoang tàn chiến tranh, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): 3 tấm Codex CLI ghép DP min-cut 0-seam (crater_seam_col_diff_mae=4.524, WebP Q=0.90), 5 rào sắt gãy SOLID 4 chiều kích thước biến thiên (0 magenta pockets/spill), 15 khối tile xà/mái nghiêng rắn 2 mặt không dư khối (9 đoạn phủ đủ 5 giàn/tháp Trạm biến áp + 6 đoạn phủ 4 mái/sân thượng bê tông khu hoang tàn Kaisa), hố vụ nổ bán kính 500px / sâu 500px (wx=3520..4610, wy=889->1389) đi bộ mượt 2 chiều qua walkable floor_profile, 14 luồng khói tro nhẹ hậu vụ nổ (6 sprite Codex CLI), 10 điểm sét điện cao áp (6 sprite Codex CLI), hệ mưa tuần hoàn chu kỳ hằng 1200x1080 đồng đều toàn map không bắn ngược (50 hạt/ô + 68 vòng nước bề mặt), nối 2 chiều LIVE với cổng trên-phải Bãi rác phía tây (@y=940) và cổng pending mép phải Thị trấn Kaisa; dọn sạch work/power_substation_demo/ & ảnh feedback root, ghi LRN-187/188, đồng bộ SemVer v0.28.0 toàn stack & 4 nền tảng."
+      },
+      {
+        "version": "0.29.0",
+        "date": "2026-12-07T10:26:39Z",
+        "summary": "Chốt chính thức Map chiến đấu Thị trấn Kaisa (kaisa_town, 4800x1350, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): 3 tấm Codex CLI + 3 bước phẫu thuật v6 ghép DP min-cut 0-seam (left_substation_lock_diff_px=0.0, seam MAEs 3.483/3.083/3.504, WebP Q=0.90), 3 tòa nhà cao tầng đổ rắn khép kín solid_polygon trong TerrainGeometry.gd (chặn đi bộ/bay/đạn Cyrus-Beck 0px dư khối, chống kẹt góc mọi chiều cho Tapion/Goku, mặt mái 2.5D khít giày: Tòa #1 chạm sàn y=889..905, Tòa #2 y=596..622, Tòa #3 y=696..710), 3 hố vụ nổ sâu đi bộ 2 chiều (157/183/163px, mép Hố #2 chuẩn x=1860), 10 vật trang trí cây cháy/xe lật (ForegroundPropsLayer linear_mipmap 100% bám nền phẳng, 0 bay/đè cột đèn/lan can/miệng hố), 12 điểm lửa shader FBM 60FPS + 3 hố cháy tàn dư (AmbientFireShader), 6 ổ sấm chớp mây đen 1 Draw Call (AmbientLightningShader), 16 luồng khói chiến trường (AmbientSmokeLayer), 0 mưa, nối 2 chiều LIVE với mép phải Trạm biến áp (@(4960,889) <-> @(-100,889)); dọn sạch work/kaisa_town_*, 9 ảnh feedback root + .import & 10 ảnh nguồn nháp v1/v2, ghi LRN-189..193, đồng bộ SemVer v0.29.0 toàn stack & 4 nền tảng."
       }
     ],
     "genre": "2D Dragon Ball Real-Time Mass Action / RPG",
@@ -236,17 +241,18 @@
     "version_file": "VERSION"
   },
   "current_focus": {
-    "active_task_id": "power-substation-v0.28.0",
+    "active_task_id": "v0.29.0-kaisa-town-release",
     "status": "completed",
-    "summary": "Owner approved & finalized v0.28.0 official combat map Tram bien ap (power_substation 5400x1900, 5 solid fences, 15 zero-excess sloped solid elevated beams, 500x500 walkable blast crater + 14 smoke plumes, uniform constant-period rain, 10 electric arcs, 2-way LIVE west_junkyard + pending Thi tran Kaisa), cleaned work/ & root feedback PNGs, synced SemVer & 4-platform builds",
+    "summary": "Chốt chính thức Map chiến đấu Thị trấn Kaisa (kaisa_town, 4800x1350, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): 3 tấm Codex CLI + 3 bước phẫu thuật v6 ghép DP min-cut 0-seam (left_substation_lock_diff_px=0.0, seam MAEs 3.483/3.083/3.504, WebP Q=0.90), 3 tòa nhà cao tầng đổ rắn khép kín solid_polygon trong TerrainGeometry.gd (chặn đi bộ/bay/đạn Cyrus-Beck 0px dư khối, chống kẹt góc mọi chiều cho Tapion/Goku, mặt mái 2.5D khít giày: Tòa #1 chạm sàn y=889..905, Tòa #2 y=596..622, Tòa #3 y=696..710), 3 hố vụ nổ sâu đi bộ 2 chiều (157/183/163px, mép Hố #2 chuẩn x=1860), 10 vật trang trí cây cháy/xe lật (ForegroundPropsLayer linear_mipmap 100% bám nền phẳng, 0 bay/đè cột đèn/lan can/miệng hố), 12 điểm lửa shader FBM 60FPS + 3 hố cháy tàn dư (AmbientFireShader), 6 ổ sấm chớp mây đen 1 Draw Call (AmbientLightningShader), 16 luồng khói chiến trường (AmbientSmokeLayer), 0 mưa, nối 2 chiều LIVE với mép phải Trạm biến áp (@(4960,889) <-> @(-100,889)); dọn sạch work/kaisa_town_*, 9 ảnh feedback root + .import & 10 ảnh nguồn nháp v1/v2, ghi LRN-189..193, đồng bộ SemVer v0.29.0 toàn stack & 4 nền tảng.",
     "next_steps_summary": [
-      "Sẵn sàng nhận yêu cầu map tiếp theo (VD: Thị trấn Kaisa nối từ mép phải Trạm biến áp @wx=5160, Nhà Son Goku / Map 7, hoặc tính năng trong 15 icon Danh mục hệ thống).",
+      "Sẵn sàng nhận yêu cầu map mới tiếp theo (VD: map nối tiếp sau Thị trấn Kaisa, Nhà Son Goku / Map 7, hoặc tính năng trong 15 icon Danh mục hệ thống).",
       "Ghi chú PENDING theo chốt Owner: cơ chế chia nhánh & lịch vận hành Đại hội chính thức chờ đợt test nhiều player; xác thực Gmail 100% & WAF GeoIP JP/VN chờ mốc Pre-Beta."
     ],
     "review_artifacts": [
-      "docs/releases/v0.28.0-release-finalization.json",
-      "assets/maps/power_substation/arena-stage.json",
-      "assets/maps/power_substation/terrain.json",
+      "docs/releases/v0.29.0-release-finalization.json",
+      "assets/maps/kaisa_town/arena-stage.json",
+      "assets/maps/kaisa_town/terrain.json",
+      "assets/maps/world_registry.json",
       "pipelines.md",
       "lerning.md"
     ],
@@ -1826,6 +1832,48 @@
       "timestamp": "2026-12-07T04:19:45Z",
       "status": "completed",
       "summary": "Chốt chính thức Map chiến đấu Trạm biến áp (power_substation, 5400x1900 = 3600 khu Trạm biến áp + 1800 (+1/2) khu hố nổ & hoang tàn chiến tranh, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): 3 tấm Codex CLI ghép DP min-cut 0-seam (crater_seam_col_diff_mae=4.524, WebP Q=0.90), 5 rào sắt gãy SOLID 4 chiều kích thước biến thiên (0 magenta pockets/spill), 15 khối tile xà/mái nghiêng rắn 2 mặt không dư khối (9 đoạn phủ đủ 5 giàn/tháp Trạm biến áp + 6 đoạn phủ 4 mái/sân thượng bê tông khu hoang tàn Kaisa), hố vụ nổ bán kính 500px / sâu 500px (wx=3520..4610, wy=889->1389) đi bộ mượt 2 chiều qua walkable floor_profile, 14 luồng khói tro nhẹ hậu vụ nổ (6 sprite Codex CLI), 10 điểm sét điện cao áp (6 sprite Codex CLI), hệ mưa tuần hoàn chu kỳ hằng 1200x1080 đồng đều toàn map không bắn ngược (50 hạt/ô + 68 vòng nước bề mặt), nối 2 chiều LIVE với cổng trên-phải Bãi rác phía tây (@y=940) và cổng pending mép phải Thị trấn Kaisa; dọn sạch work/power_substation_demo/ & ảnh feedback root, ghi LRN-187/188, đồng bộ SemVer v0.28.0 toàn stack & 4 nền tảng."
+    },
+    {
+      "id": "kaisa-town-demo-v1",
+      "timestamp": "2026-12-07T04:59:21Z",
+      "status": "ready_for_owner_review",
+      "summary": "Demo v1 Thị trấn Kaisa (kaisa_town, 4800x1350 bằng Trung tâm phía tây): nối LIVE 2 chiều từ Trạm biến áp, 0 mưa, 15 lửa cháy + 3 vùng hậu quả vụ nổ (AmbientFireLayer.gd) + 14 khói chiến tranh, 2 hố nổ đi bộ (y=954 & y=920), 5 tile đổ nát mặt đất + 10 tile nghiêng trên không/nhà đổ 2 mặt 0 dư khối, pass 100% test & live localhost:8080"
+    },
+    {
+      "id": "kaisa-town-demo-v2",
+      "timestamp": "2026-12-07T05:51:39Z",
+      "status": "ready_for_owner_review",
+      "summary": "Demo v2 Thị trấn Kaisa (4800x1350): dựng lại đúng concept chạng vạng bê tông đổ nát nửa cuối Trạm biến áp (không sao chép ảnh mẫu), 3 hố nổ sâu đi bộ 2 chiều (157/183/163px), 3 khối nhà cao tầng đổ nghiêng mở không ngõ cụt (0 dư khối) + 5 tile nhà đổ mặt đất đồng màu, shader lửa thể tích 60FPS mượt không ghép ảnh (AmbientFireShader.gdshader: 14 lửa + 3 vùng nứt nóng hố nổ) + 16 khói chiến tranh, 0 mưa, pass 100% test & live localhost:8080"
+    },
+    {
+      "id": "kaisa-town-demo-v3",
+      "timestamp": "2026-12-07T06:40:10Z",
+      "status": "ready_for_owner_review",
+      "summary": "Kaisa Town Demo v3 (4800x1350): removed all red-X obstacles/wedges, replaced strictly with 3 Owner green-wireframe collapsed skyscrapers (4 zero-excess 2-sided solid slabs, bot_y<=758 unobstructed road), thinned distant horizon while keeping approved sky/midground/3 deep craters/volumetric shader fire, added 6 war-torn burned trees & exploded/overturned Capsule cars (10 placements, ForegroundPropsLayer static-cull fixed + linear_mipmap), 12 strictly logical fires + 3 crater blasts + 16 smoke plumes, no rain; 6 OpenGL3 QA shots verified; web-export pck=83e8658e1647, loop.sh test, worker DO parity & frontend WASM E2E all PASS exit 0."
+    },
+    {
+      "id": "kaisa-town-demo-v4",
+      "timestamp": "2026-12-07T07:21:32Z",
+      "status": "ready_for_owner_review",
+      "summary": "Kaisa Town Demo v4 (4800x1350): upgraded all 3 Owner green-line collapsed skyscrapers to FULL CLOSED SOLID BOX POLYGONS (solid_polygon in TerrainGeometry.gd + ArenaSandbox.gd, blocking walk/fly/projectiles through building bodies with 0px excess hitbox, forcing players to climb/fly over), added 60FPS eerie dark-cloud storm lightning (AmbientLightningShader.gdshader + AmbientLightningLayer.gd, 6 staggered storm cells, volumetric in-cloud sheet glow + 3-branch forked bolts, z=-18); verified 6 OpenGL3 QA shots, test_compatibility_shaders.gd (lightning_peak=4015, quiet=0), 9.14h Demo v4, web-export, worker DO parity & frontend WASM E2E all PASS exit 0."
+    },
+    {
+      "id": "kaisa-town-demo-v5",
+      "timestamp": "2026-12-07T08:03:05Z",
+      "status": "completed",
+      "summary": "Kaisa Town Demo v5 (4800x1350): fixed solid_polygon corner-stuck bug in TerrainGeometry.gd (never block moving away from obstacle + synced [head_y+3, foot_y-3] band + 1px clearance), shifted Skyscraper #1 flush down +84px onto foreground red floor line via Codex CLI (bash.00, seam_12_dp_mae=3.314, left substation lock preserved) + realigned 2 bottom window fires, lowered Building #2 (y=596..622) & Building #3 (y=696..710) roof walk planes 1:1 to Owner's red lines in image copy 5.png (zero floating boots), aligned Crater #2 left rim to exact rocky lip x=1860 per image copy 6.png; verified 6 OpenGL3 QA shots, 9.14h Demo v5 (incl. Tapion & Goku anti-stuck corner-drop tests), Compatibility Shaders, Worker DO parity & Frontend WASM E2E all PASS exit 0."
+    },
+    {
+      "id": "kaisa-town-demo-v6",
+      "timestamp": "2026-12-07T10:13:33Z",
+      "status": "completed",
+      "summary": "Kaisa Town Demo v6 (4800x1350, sha 635f86b0dd9a): fixed all 5 Owner-boxed visual defects in image copy 7.png & image copy 8.png via 3 surgical local:codex-cli edits (bash.00, left_substation_lock_diff_px=0.0, seam MAEs 3.483/3.083/3.504) + re-grounded all 10 props & 12 fires: removed displaced Bldg #1 left lamppost & overhanging shelf, restored straight flat road curb (0% purple void, 0% upward dirt spill) & ruined Kaisa midground buildings behind mid burning tree, removed both roof-mounted lampposts on Bldg #2, eliminated broken double-horizon sky band, restored ruined Kaisa midground buildings right of Bldg #3 keeping east lamppost grounded on curb, and grounded all 10/10 trees & cars on solid flat ground with zero floating/crater overhang/lamppost/guardrail overlap; verified 6 OpenGL3 1920x1080 QA shots, ./loop.sh web-export, ./loop.sh test, test_worker_do_parity.mjs & test_frontend_wasm_e2e.mjs all PASS exit 0."
+    },
+    {
+      "id": "v0.29.0-kaisa-town-release",
+      "timestamp": "2026-12-07T10:26:39Z",
+      "status": "completed",
+      "summary": "Chốt chính thức Map chiến đấu Thị trấn Kaisa (kaisa_town, 4800x1350, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): 3 tấm Codex CLI + 3 bước phẫu thuật v6 ghép DP min-cut 0-seam (left_substation_lock_diff_px=0.0, seam MAEs 3.483/3.083/3.504, WebP Q=0.90), 3 tòa nhà cao tầng đổ rắn khép kín solid_polygon trong TerrainGeometry.gd (chặn đi bộ/bay/đạn Cyrus-Beck 0px dư khối, chống kẹt góc mọi chiều cho Tapion/Goku, mặt mái 2.5D khít giày: Tòa #1 chạm sàn y=889..905, Tòa #2 y=596..622, Tòa #3 y=696..710), 3 hố vụ nổ sâu đi bộ 2 chiều (157/183/163px, mép Hố #2 chuẩn x=1860), 10 vật trang trí cây cháy/xe lật (ForegroundPropsLayer linear_mipmap 100% bám nền phẳng, 0 bay/đè cột đèn/lan can/miệng hố), 12 điểm lửa shader FBM 60FPS + 3 hố cháy tàn dư (AmbientFireShader), 6 ổ sấm chớp mây đen 1 Draw Call (AmbientLightningShader), 16 luồng khói chiến trường (AmbientSmokeLayer), 0 mưa, nối 2 chiều LIVE với mép phải Trạm biến áp (@(4960,889) <-> @(-100,889)); dọn sạch work/kaisa_town_*, 9 ảnh feedback root + .import & 10 ảnh nguồn nháp v1/v2, ghi LRN-189..193, đồng bộ SemVer v0.29.0 toàn stack & 4 nền tảng."
     }
   ],
   "quick_resume_commands": [
@@ -2201,7 +2249,7 @@
     "owner_approved": true,
     "floating_camera_in_roster": true
   },
-  "last_updated_utc": "2026-12-07T04:19:45Z",
+  "last_updated_utc": "2026-12-07T10:26:39Z",
   "tasks": [
     {
       "id": "west-junkyard-v0.26.0",

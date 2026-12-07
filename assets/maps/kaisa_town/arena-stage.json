@@ -1,0 +1,1196 @@
+{
+  "schema_version": "dr7.arena_stage.v1",
+  "stage_id": "kaisa_town",
+  "display_name": "Thị trấn Kaisa",
+  "monsters_enabled": false,
+  "peaceful_zone": false,
+  "has_transition_header": true,
+  "transitions": {
+    "left": {
+      "target_map_id": "power_substation",
+      "target_display_name": "Trạm biến áp",
+      "portal_width_px": 26.0,
+      "portal_height_px": 208.0,
+      "header_elev_px": 315.0,
+      "spawn_x": 4960.0,
+      "spawn_y": 889.0,
+      "facing_left": true
+    },
+    "right": null,
+    "entrances": []
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "aspect_ratio": "16:9",
+    "orientation": "landscape",
+    "stretch_mode": "canvas_items",
+    "stretch_aspect": "expand",
+    "stretch_scale_mode": "fractional",
+    "pixel_perfect_toggle_supported": true,
+    "pixel_perfect_min_height_px": 1080,
+    "renderer": "gl_compatibility",
+    "device_profiles_path": "assets/maps/rocky_plateau/device-profiles.json",
+    "handheld_orientation_code": 0,
+    "ppu_reference": 64,
+    "tile_px": 32
+  },
+  "map": {
+    "background_path": "assets/maps/kaisa_town/kaisa-town-bg.jpg",
+    "background_res_path": "res://assets/maps/kaisa_town/kaisa-town-bg.jpg",
+    "background_web_path": "/assets/maps/kaisa_town/kaisa-town-bg.jpg",
+    "source_size_px": [
+      1920,
+      1080
+    ],
+    "sha256": "7fba638c7e8d062544166ec764a3252cf7ccef35178ab2068140763d0872c5d4",
+    "render_rect_px": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fit_mode": "cover_16_9",
+    "extended_map": {
+      "approved_by_owner": true,
+      "demo_status": "approved_official",
+      "art_source": "local:codex-cli",
+      "background_path": "assets/maps/kaisa_town/kaisa-town-extended.png",
+      "background_res_path": "res://assets/maps/kaisa_town/kaisa-town-extended.png",
+      "background_web_path": "/assets/maps/kaisa_town/kaisa-town-extended.png",
+      "sha256": "635f86b0dd9a1682ff0b8abc154b3d0e59f60dc2b1d8c1174962e2169749a174",
+      "image_size_px": [
+        4800,
+        1350
+      ],
+      "world_bounds": {
+        "left_x": -240,
+        "right_x": 4560,
+        "top_y": -210,
+        "bottom_y": 1140
+      },
+      "camera_vertical_follow": {
+        "enabled": true,
+        "player_y_offset_px": -338.0,
+        "min_cam_y": 330.0,
+        "max_cam_y": 600.0,
+        "sky_follow_ratio": 0.65,
+        "smooth_omega": 15.0
+      },
+      "steps": [],
+      "interactive_water": {
+        "enabled": false
+      },
+      "ambient_traffic": {
+        "enabled": false
+      },
+      "ambient_rain": {
+        "enabled": false
+      },
+      "ambient_electric": {
+        "enabled": false
+      },
+      "ambient_smoke": {
+        "enabled": true,
+        "atlas_path": "assets/maps/kaisa_town/fx/battle_smoke_atlas.png",
+        "atlas_res_path": "res://assets/maps/kaisa_town/fx/battle_smoke_atlas.png",
+        "atlas_web_path": "/assets/maps/kaisa_town/fx/battle_smoke_atlas.png",
+        "sha256": "2e95d29133255175acbb0c42369e6e6c148e737f02b30fd812416b2d8267da88",
+        "atlas_size_px": [
+          768,
+          512
+        ],
+        "texture_filter": "nearest",
+        "z_index": -12,
+        "sprites": {
+          "smoke_tall_wisp": [
+            12,
+            12,
+            64,
+            252
+          ],
+          "smoke_s_ribbon": [
+            88,
+            12,
+            146,
+            179
+          ],
+          "smoke_billow_puff": [
+            246,
+            12,
+            152,
+            188
+          ],
+          "smoke_twin_tendril": [
+            410,
+            12,
+            120,
+            185
+          ],
+          "smoke_wide_veil": [
+            542,
+            12,
+            210,
+            134
+          ],
+          "smoke_swirl_puff": [
+            12,
+            276,
+            130,
+            216
+          ]
+        },
+        "plumes": [
+          {
+            "id": "kaisa_smoke_car_w",
+            "sprite_id": "smoke_s_ribbon",
+            "origin_pos": [
+              140.0,
+              779.0
+            ],
+            "rise_height_px": 210.0,
+            "drift_x_px": 46.0,
+            "duration_s": 5.0,
+            "phase": 0.15,
+            "scale_start": 0.44,
+            "scale_end": 1.26,
+            "sway_amp_px": 12.0,
+            "sway_freq_hz": 0.3,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.36,
+            "max_alpha": 0.44,
+            "flip_x": false
+          },
+          {
+            "id": "kaisa_smoke_c1_l",
+            "sprite_id": "smoke_wide_veil",
+            "origin_pos": [
+              485.0,
+              995.0
+            ],
+            "rise_height_px": 250.0,
+            "drift_x_px": 46.0,
+            "duration_s": 5.6,
+            "phase": 0.1,
+            "scale_start": 0.56,
+            "scale_end": 1.5,
+            "sway_amp_px": 16.0,
+            "sway_freq_hz": 0.26,
+            "fade_in_frac": 0.22,
+            "fade_out_frac": 0.4,
+            "max_alpha": 0.44,
+            "flip_x": false
+          },
+          {
+            "id": "kaisa_smoke_c1_c",
+            "sprite_id": "smoke_tall_wisp",
+            "origin_pos": [
+              575.0,
+              1015.0
+            ],
+            "rise_height_px": 295.0,
+            "drift_x_px": 54.0,
+            "duration_s": 6.0,
+            "phase": 0.52,
+            "scale_start": 0.62,
+            "scale_end": 1.62,
+            "sway_amp_px": 15.0,
+            "sway_freq_hz": 0.24,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.48,
+            "flip_x": true
+          },
+          {
+            "id": "kaisa_smoke_b1_w",
+            "sprite_id": "smoke_billow_puff",
+            "origin_pos": [
+              1085.0,
+              668.0
+            ],
+            "rise_height_px": 255.0,
+            "drift_x_px": 54.0,
+            "duration_s": 5.5,
+            "phase": 0.33,
+            "scale_start": 0.52,
+            "scale_end": 1.44,
+            "sway_amp_px": 14.0,
+            "sway_freq_hz": 0.28,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.36,
+            "max_alpha": 0.45,
+            "flip_x": false
+          },
+          {
+            "id": "kaisa_smoke_car_m",
+            "sprite_id": "smoke_tall_wisp",
+            "origin_pos": [
+              1680.0,
+              792.0
+            ],
+            "rise_height_px": 240.0,
+            "drift_x_px": 58.0,
+            "duration_s": 5.3,
+            "phase": 0.72,
+            "scale_start": 0.48,
+            "scale_end": 1.4,
+            "sway_amp_px": 14.0,
+            "sway_freq_hz": 0.28,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.48,
+            "flip_x": true
+          },
+          {
+            "id": "kaisa_smoke_c2_l",
+            "sprite_id": "smoke_wide_veil",
+            "origin_pos": [
+              1985.0,
+              1010.0
+            ],
+            "rise_height_px": 270.0,
+            "drift_x_px": 48.0,
+            "duration_s": 5.8,
+            "phase": 0.14,
+            "scale_start": 0.6,
+            "scale_end": 1.56,
+            "sway_amp_px": 18.0,
+            "sway_freq_hz": 0.25,
+            "fade_in_frac": 0.22,
+            "fade_out_frac": 0.4,
+            "max_alpha": 0.46,
+            "flip_x": false
+          },
+          {
+            "id": "kaisa_smoke_c2_c1",
+            "sprite_id": "smoke_tall_wisp",
+            "origin_pos": [
+              2175.0,
+              1035.0
+            ],
+            "rise_height_px": 325.0,
+            "drift_x_px": 56.0,
+            "duration_s": 6.2,
+            "phase": 0.44,
+            "scale_start": 0.66,
+            "scale_end": 1.72,
+            "sway_amp_px": 16.0,
+            "sway_freq_hz": 0.24,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.5,
+            "flip_x": true
+          },
+          {
+            "id": "kaisa_smoke_c2_c2",
+            "sprite_id": "smoke_twin_tendril",
+            "origin_pos": [
+              2210.0,
+              1020.0
+            ],
+            "rise_height_px": 285.0,
+            "drift_x_px": 40.0,
+            "duration_s": 5.3,
+            "phase": 0.79,
+            "scale_start": 0.52,
+            "scale_end": 1.42,
+            "sway_amp_px": 15.0,
+            "sway_freq_hz": 0.3,
+            "fade_in_frac": 0.22,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.42,
+            "flip_x": false
+          },
+          {
+            "id": "kaisa_smoke_c2_r",
+            "sprite_id": "smoke_swirl_puff",
+            "origin_pos": [
+              2375.0,
+              1005.0
+            ],
+            "rise_height_px": 250.0,
+            "drift_x_px": 48.0,
+            "duration_s": 5.5,
+            "phase": 0.31,
+            "scale_start": 0.54,
+            "scale_end": 1.48,
+            "sway_amp_px": 16.0,
+            "sway_freq_hz": 0.28,
+            "fade_in_frac": 0.22,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.44,
+            "flip_x": true
+          },
+          {
+            "id": "kaisa_smoke_dome_m",
+            "sprite_id": "smoke_tall_wisp",
+            "origin_pos": [
+              2215.0,
+              568.0
+            ],
+            "rise_height_px": 270.0,
+            "drift_x_px": 62.0,
+            "duration_s": 5.9,
+            "phase": 0.62,
+            "scale_start": 0.58,
+            "scale_end": 1.56,
+            "sway_amp_px": 15.0,
+            "sway_freq_hz": 0.27,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.48,
+            "flip_x": false
+          },
+          {
+            "id": "kaisa_smoke_b2_l",
+            "sprite_id": "smoke_billow_puff",
+            "origin_pos": [
+              2515.0,
+              645.0
+            ],
+            "rise_height_px": 245.0,
+            "drift_x_px": 54.0,
+            "duration_s": 5.5,
+            "phase": 0.08,
+            "scale_start": 0.52,
+            "scale_end": 1.46,
+            "sway_amp_px": 14.0,
+            "sway_freq_hz": 0.28,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.46,
+            "flip_x": true
+          },
+          {
+            "id": "kaisa_smoke_car_b2",
+            "sprite_id": "smoke_s_ribbon",
+            "origin_pos": [
+              2988.0,
+              801.0
+            ],
+            "rise_height_px": 210.0,
+            "drift_x_px": 46.0,
+            "duration_s": 5.1,
+            "phase": 0.49,
+            "scale_start": 0.44,
+            "scale_end": 1.24,
+            "sway_amp_px": 12.0,
+            "sway_freq_hz": 0.3,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.36,
+            "max_alpha": 0.42,
+            "flip_x": false
+          },
+          {
+            "id": "kaisa_smoke_c3_l",
+            "sprite_id": "smoke_wide_veil",
+            "origin_pos": [
+              3575.0,
+              998.0
+            ],
+            "rise_height_px": 245.0,
+            "drift_x_px": 44.0,
+            "duration_s": 5.4,
+            "phase": 0.38,
+            "scale_start": 0.54,
+            "scale_end": 1.46,
+            "sway_amp_px": 16.0,
+            "sway_freq_hz": 0.27,
+            "fade_in_frac": 0.22,
+            "fade_out_frac": 0.4,
+            "max_alpha": 0.44,
+            "flip_x": false
+          },
+          {
+            "id": "kaisa_smoke_c3_c",
+            "sprite_id": "smoke_tall_wisp",
+            "origin_pos": [
+              3685.0,
+              1020.0
+            ],
+            "rise_height_px": 300.0,
+            "drift_x_px": 56.0,
+            "duration_s": 6.0,
+            "phase": 0.72,
+            "scale_start": 0.62,
+            "scale_end": 1.64,
+            "sway_amp_px": 16.0,
+            "sway_freq_hz": 0.25,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.48,
+            "flip_x": true
+          },
+          {
+            "id": "kaisa_smoke_dome_e",
+            "sprite_id": "smoke_twin_tendril",
+            "origin_pos": [
+              3908.0,
+              580.0
+            ],
+            "rise_height_px": 250.0,
+            "drift_x_px": 56.0,
+            "duration_s": 5.6,
+            "phase": 0.55,
+            "scale_start": 0.52,
+            "scale_end": 1.46,
+            "sway_amp_px": 15.0,
+            "sway_freq_hz": 0.27,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.46,
+            "flip_x": true
+          },
+          {
+            "id": "kaisa_smoke_car_e",
+            "sprite_id": "smoke_swirl_puff",
+            "origin_pos": [
+              4456.0,
+              796.0
+            ],
+            "rise_height_px": 215.0,
+            "drift_x_px": 48.0,
+            "duration_s": 5.2,
+            "phase": 0.88,
+            "scale_start": 0.46,
+            "scale_end": 1.3,
+            "sway_amp_px": 13.0,
+            "sway_freq_hz": 0.29,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.36,
+            "max_alpha": 0.44,
+            "flip_x": false
+          }
+        ]
+      },
+      "ambient_fire": {
+        "enabled": true,
+        "shader_mode": "volumetric_turbulent_fbm",
+        "atlas_path": "",
+        "atlas_res_path": "",
+        "atlas_web_path": "",
+        "z_index": -11,
+        "emitters": [
+          {
+            "id": "fire_car_west_engine",
+            "pos": [
+              134.0,
+              838.0
+            ],
+            "width_px": 74.0,
+            "height_px": 88.0,
+            "intensity": 0.94,
+            "max_alpha": 0.88,
+            "phase": 0.05,
+            "ember_count": 5,
+            "ember_rise_px": 120.0,
+            "wind_x_px": 16.0
+          },
+          {
+            "id": "fire_west_ruin_breach",
+            "pos": [
+              448.0,
+              712.0
+            ],
+            "width_px": 92.0,
+            "height_px": 102.0,
+            "intensity": 0.9,
+            "max_alpha": 0.85,
+            "phase": 0.19,
+            "ember_count": 5,
+            "ember_rise_px": 130.0,
+            "wind_x_px": 18.0
+          },
+          {
+            "id": "fire_bldg1_impact_win_l",
+            "pos": [
+              914.0,
+              856.0
+            ],
+            "width_px": 80.0,
+            "height_px": 92.0,
+            "intensity": 0.92,
+            "max_alpha": 0.86,
+            "phase": 0.34,
+            "ember_count": 6,
+            "ember_rise_px": 132.0,
+            "wind_x_px": 20.0
+          },
+          {
+            "id": "fire_bldg1_impact_win_r",
+            "pos": [
+              1090.0,
+              848.0
+            ],
+            "width_px": 84.0,
+            "height_px": 96.0,
+            "intensity": 0.93,
+            "max_alpha": 0.86,
+            "phase": 0.51,
+            "ember_count": 6,
+            "ember_rise_px": 135.0,
+            "wind_x_px": 22.0
+          },
+          {
+            "id": "fire_tree_mid_crown",
+            "pos": [
+              1570.0,
+              726.0
+            ],
+            "width_px": 68.0,
+            "height_px": 86.0,
+            "intensity": 0.92,
+            "max_alpha": 0.86,
+            "phase": 0.64,
+            "ember_count": 5,
+            "ember_rise_px": 125.0,
+            "wind_x_px": 20.0
+          },
+          {
+            "id": "fire_car_mid_overturned",
+            "pos": [
+              1696.0,
+              864.0
+            ],
+            "width_px": 92.0,
+            "height_px": 96.0,
+            "intensity": 0.95,
+            "max_alpha": 0.88,
+            "phase": 0.77,
+            "ember_count": 7,
+            "ember_rise_px": 135.0,
+            "wind_x_px": 18.0
+          },
+          {
+            "id": "fire_mid_dome_breach",
+            "pos": [
+              2212.0,
+              678.0
+            ],
+            "width_px": 118.0,
+            "height_px": 132.0,
+            "intensity": 0.94,
+            "max_alpha": 0.87,
+            "phase": 0.27,
+            "ember_count": 7,
+            "ember_rise_px": 155.0,
+            "wind_x_px": 22.0
+          },
+          {
+            "id": "fire_bldg2_torn_end",
+            "pos": [
+              2510.0,
+              742.0
+            ],
+            "width_px": 98.0,
+            "height_px": 110.0,
+            "intensity": 0.92,
+            "max_alpha": 0.86,
+            "phase": 0.42,
+            "ember_count": 6,
+            "ember_rise_px": 140.0,
+            "wind_x_px": 20.0
+          },
+          {
+            "id": "fire_car_bldg2_trunk",
+            "pos": [
+              2986.0,
+              862.0
+            ],
+            "width_px": 72.0,
+            "height_px": 84.0,
+            "intensity": 0.91,
+            "max_alpha": 0.86,
+            "phase": 0.58,
+            "ember_count": 5,
+            "ember_rise_px": 120.0,
+            "wind_x_px": 18.0
+          },
+          {
+            "id": "fire_east_dome_breach",
+            "pos": [
+              3918.0,
+              666.0
+            ],
+            "width_px": 94.0,
+            "height_px": 106.0,
+            "intensity": 0.92,
+            "max_alpha": 0.86,
+            "phase": 0.14,
+            "ember_count": 6,
+            "ember_rise_px": 138.0,
+            "wind_x_px": 20.0
+          },
+          {
+            "id": "fire_tree_east_crown",
+            "pos": [
+              4262.0,
+              728.0
+            ],
+            "width_px": 66.0,
+            "height_px": 84.0,
+            "intensity": 0.9,
+            "max_alpha": 0.85,
+            "phase": 0.83,
+            "ember_count": 5,
+            "ember_rise_px": 120.0,
+            "wind_x_px": 18.0
+          },
+          {
+            "id": "fire_car_east_engine",
+            "pos": [
+              4461.0,
+              855.0
+            ],
+            "width_px": 74.0,
+            "height_px": 88.0,
+            "intensity": 0.94,
+            "max_alpha": 0.88,
+            "phase": 0.93,
+            "ember_count": 5,
+            "ember_rise_px": 120.0,
+            "wind_x_px": 16.0
+          }
+        ],
+        "blast_zones": [
+          {
+            "id": "blast_zone_crater_west",
+            "pos": [
+              570.0,
+              1018.0
+            ],
+            "radius_x": 225.0,
+            "radius_y": 68.0,
+            "pulse_hz": 1.25,
+            "flare_cycle_s": 3.8,
+            "flare_burst_s": 0.72,
+            "spark_count": 14,
+            "phase": 0.12,
+            "intensity": 0.88
+          },
+          {
+            "id": "blast_zone_crater_center",
+            "pos": [
+              2180.0,
+              1042.0
+            ],
+            "radius_x": 340.0,
+            "radius_y": 82.0,
+            "pulse_hz": 1.15,
+            "flare_cycle_s": 3.2,
+            "flare_burst_s": 0.78,
+            "spark_count": 20,
+            "phase": 0.48,
+            "intensity": 0.94
+          },
+          {
+            "id": "blast_zone_crater_east",
+            "pos": [
+              3680.0,
+              1024.0
+            ],
+            "radius_x": 250.0,
+            "radius_y": 72.0,
+            "pulse_hz": 1.35,
+            "flare_cycle_s": 3.6,
+            "flare_burst_s": 0.7,
+            "spark_count": 15,
+            "phase": 0.79,
+            "intensity": 0.9
+          }
+        ]
+      },
+      "ambient_lightning": {
+        "enabled": true,
+        "shader_mode": "volumetric_cloud_lightning",
+        "z_index": -18,
+        "cells": [
+          {
+            "id": "storm_west_crater1",
+            "pos": [
+              340.0,
+              210.0
+            ],
+            "width_px": 880.0,
+            "height_px": 340.0,
+            "period_s": 4.1,
+            "phase": 0.08,
+            "intensity": 0.96,
+            "bolt_enabled": true
+          },
+          {
+            "id": "storm_bldg1_sky",
+            "pos": [
+              1120.0,
+              175.0
+            ],
+            "width_px": 840.0,
+            "height_px": 320.0,
+            "period_s": 4.9,
+            "phase": 0.42,
+            "intensity": 0.94,
+            "bolt_enabled": true
+          },
+          {
+            "id": "storm_crater2_center",
+            "pos": [
+              2080.0,
+              220.0
+            ],
+            "width_px": 980.0,
+            "height_px": 360.0,
+            "period_s": 3.8,
+            "phase": 0.71,
+            "intensity": 0.98,
+            "bolt_enabled": true
+          },
+          {
+            "id": "storm_bldg2_deck",
+            "pos": [
+              2940.0,
+              195.0
+            ],
+            "width_px": 900.0,
+            "height_px": 330.0,
+            "period_s": 5.3,
+            "phase": 0.25,
+            "intensity": 0.94,
+            "bolt_enabled": true
+          },
+          {
+            "id": "storm_crater3_east",
+            "pos": [
+              3740.0,
+              215.0
+            ],
+            "width_px": 920.0,
+            "height_px": 340.0,
+            "period_s": 4.3,
+            "phase": 0.56,
+            "intensity": 0.96,
+            "bolt_enabled": true
+          },
+          {
+            "id": "storm_far_east_edge",
+            "pos": [
+              4340.0,
+              185.0
+            ],
+            "width_px": 780.0,
+            "height_px": 310.0,
+            "period_s": 5.6,
+            "phase": 0.89,
+            "intensity": 0.92,
+            "bolt_enabled": true
+          }
+        ]
+      },
+      "foreground_props": {
+        "enabled": true,
+        "atlas_path": "assets/maps/kaisa_town/tiles/kaisa_props_atlas.png",
+        "atlas_res_path": "res://assets/maps/kaisa_town/tiles/kaisa_props_atlas.png",
+        "atlas_web_path": "/assets/maps/kaisa_town/tiles/kaisa_props_atlas.png",
+        "sha256": "6b60e536ed94a8696e143a9bec41d0ae0debdefbae7645fcfe9113c874d88934",
+        "atlas_size_px": [
+          1200,
+          720
+        ],
+        "z_index": -13,
+        "texture_filter": "linear_mipmap",
+        "sprites": {
+          "tree_charred_tall": [
+            16,
+            16,
+            360,
+            438
+          ],
+          "tree_burning_stump": [
+            392,
+            16,
+            300,
+            373
+          ],
+          "tree_charred_bent": [
+            708,
+            16,
+            340,
+            274
+          ],
+          "car_exploded_hood": [
+            16,
+            470,
+            360,
+            223
+          ],
+          "car_overturned_burn": [
+            392,
+            470,
+            380,
+            219
+          ],
+          "car_crushed_shell": [
+            788,
+            470,
+            360,
+            200
+          ]
+        },
+        "placements": [
+          {
+            "id": "prop_tree_west_charred",
+            "sprite_id": "tree_charred_tall",
+            "world_x": 545.0,
+            "world_y": 782.0,
+            "scale": [
+              0.38,
+              0.38
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              180.0,
+              434.0
+            ]
+          },
+          {
+            "id": "prop_car_west_exploded",
+            "sprite_id": "car_exploded_hood",
+            "world_x": 172.0,
+            "world_y": 876.0,
+            "scale": [
+              0.48,
+              0.48
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              180.0,
+              219.0
+            ]
+          },
+          {
+            "id": "prop_tree_mid_burning",
+            "sprite_id": "tree_burning_stump",
+            "world_x": 1558.0,
+            "world_y": 858.0,
+            "scale": [
+              0.46,
+              0.46
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              150.0,
+              369.0
+            ]
+          },
+          {
+            "id": "prop_car_mid_overturned",
+            "sprite_id": "car_overturned_burn",
+            "world_x": 1696.0,
+            "world_y": 890.0,
+            "scale": [
+              0.46,
+              0.46
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              190.0,
+              215.0
+            ]
+          },
+          {
+            "id": "prop_tree_crater2_bent",
+            "sprite_id": "tree_charred_bent",
+            "world_x": 2010.0,
+            "world_y": 742.0,
+            "scale": [
+              0.38,
+              0.38
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              170.0,
+              270.0
+            ]
+          },
+          {
+            "id": "prop_car_bldg2_shell",
+            "sprite_id": "car_crushed_shell",
+            "world_x": 2948.0,
+            "world_y": 898.0,
+            "scale": [
+              0.46,
+              0.46
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              180.0,
+              196.0
+            ]
+          },
+          {
+            "id": "prop_tree_bldg2_charred",
+            "sprite_id": "tree_charred_tall",
+            "world_x": 3530.0,
+            "world_y": 785.0,
+            "scale": [
+              0.42,
+              0.42
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              180.0,
+              434.0
+            ]
+          },
+          {
+            "id": "prop_tree_east_burning",
+            "sprite_id": "tree_burning_stump",
+            "world_x": 4274.0,
+            "world_y": 852.0,
+            "scale": [
+              0.44,
+              0.44
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              150.0,
+              369.0
+            ]
+          },
+          {
+            "id": "prop_car_east_exploded",
+            "sprite_id": "car_exploded_hood",
+            "world_x": 4425.0,
+            "world_y": 892.0,
+            "scale": [
+              0.46,
+              0.46
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              180.0,
+              219.0
+            ]
+          },
+          {
+            "id": "prop_tree_exit_bent",
+            "sprite_id": "tree_charred_bent",
+            "world_x": 3748.0,
+            "world_y": 786.0,
+            "scale": [
+              0.38,
+              0.38
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              170.0,
+              270.0
+            ]
+          }
+        ]
+      },
+      "foreground_trees": {
+        "path": "",
+        "res_path": "",
+        "web_path": "",
+        "z_index": -15,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "placements": [],
+        "auxiliary_props": {
+          "path": "",
+          "res_path": "",
+          "web_path": "",
+          "z_index": -19,
+          "placements": []
+        }
+      }
+    }
+  },
+  "gameplay": {
+    "ground_y": 889.0,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 889.0
+      },
+      {
+        "x": 305.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 375.0,
+        "y": 958.0,
+        "walkable": true
+      },
+      {
+        "x": 465.0,
+        "y": 1020.0,
+        "walkable": true
+      },
+      {
+        "x": 570.0,
+        "y": 1046.0,
+        "walkable": true
+      },
+      {
+        "x": 675.0,
+        "y": 1020.0,
+        "walkable": true
+      },
+      {
+        "x": 765.0,
+        "y": 958.0,
+        "walkable": true
+      },
+      {
+        "x": 835.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 1860.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 1915.0,
+        "y": 946.0,
+        "walkable": true
+      },
+      {
+        "x": 2010.0,
+        "y": 994.0,
+        "walkable": true
+      },
+      {
+        "x": 2105.0,
+        "y": 1046.0,
+        "walkable": true
+      },
+      {
+        "x": 2180.0,
+        "y": 1072.0,
+        "walkable": true
+      },
+      {
+        "x": 2335.0,
+        "y": 1045.0,
+        "walkable": true
+      },
+      {
+        "x": 2475.0,
+        "y": 975.0,
+        "walkable": true
+      },
+      {
+        "x": 2580.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 3380.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 3465.0,
+        "y": 962.0,
+        "walkable": true
+      },
+      {
+        "x": 3570.0,
+        "y": 1028.0,
+        "walkable": true
+      },
+      {
+        "x": 3680.0,
+        "y": 1052.0,
+        "walkable": true
+      },
+      {
+        "x": 3790.0,
+        "y": 1028.0,
+        "walkable": true
+      },
+      {
+        "x": 3895.0,
+        "y": 962.0,
+        "walkable": true
+      },
+      {
+        "x": 3980.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 4560.0,
+        "y": 889.0
+      }
+    ],
+    "walkable_bounds_x": [
+      -216,
+      4536
+    ],
+    "player_spawn_x": -100.0,
+    "player_spawn_y": 889.0,
+    "player_spawn_facing_left_x": 4360,
+    "dummy_spawn_x": 1120,
+    "character_scale_default": 2,
+    "character_scale_options": [
+      1,
+      2,
+      3
+    ],
+    "character_scale_min": 0.5,
+    "character_scale_max": 3.0,
+    "character_scale_step": 0.05,
+    "character_scale_presets": [
+      1,
+      1.25,
+      1.5,
+      1.75,
+      2,
+      2.5,
+      3
+    ],
+    "texture_filter": "nearest",
+    "screen_shake_enabled": false,
+    "ground_shadow_ellipse_enabled": false,
+    "burrow_dust_scale_default": 2.65,
+    "burrow_dust_scale_options": [
+      1,
+      1.5,
+      2.25,
+      2.65
+    ],
+    "flight": {
+      "min_y": -140,
+      "max_y": 1072,
+      "default_y": 420,
+      "screen_middle_y": 460,
+      "middle_offset_px": -260,
+      "vertical_speed_px_per_s": 240
+    },
+    "jump_velocity_px_per_s": -780,
+    "gravity_px_per_s2": 2000,
+    "utility_ai": {
+      "enabled_by_default": false,
+      "distance_metric": "body_edge_2d",
+      "close_edge_px": 50,
+      "mid_max_edge_px": 200,
+      "heavy_max_edge_px": 200,
+      "attack_cooldown_s": 1.0,
+      "light_hits_before_heavy": 2,
+      "zone_width_max_px": 500,
+      "zone_width_default_px": 480,
+      "monster_count_per_map": [
+        0,
+        0
+      ],
+      "monster_spacing_max_px": 500
+    }
+  }
+}

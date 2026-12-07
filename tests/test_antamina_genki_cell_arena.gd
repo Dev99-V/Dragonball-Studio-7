@@ -1272,7 +1272,7 @@ func _initialize() -> void:
 			if ae_v is Dictionary and bool((ae_v as Dictionary).get("visible", false)):
 				ps_arc_seen_visible = true
 	var ps_electric_ok: bool = ps_arc_count == 10 and ps_arc_seen_visible
-	# Right-edge pending portal Thị trấn Kaisa visible when <= 20px from right edge & click shows pending notice!
+	# Right-edge LIVE portal Thị trấn Kaisa visible when <= 20px from right edge & click transitions LIVE into `kaisa_town`!
 	var ps_trans: Dictionary = (arena.get("stage_config") as Dictionary).get("transitions", {})
 	var ps_right_spec: Dictionary = ps_trans.get("right", {})
 	var ps_right_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "right", ps_right_spec)
@@ -1281,7 +1281,132 @@ func _initialize() -> void:
 	arena.set("_wish_notice_timer_s", 0.0)
 	arena.call(&"_update_map_transition_header")
 	var ps_r_vis: Array = arena.call(&"get_visible_portal_header_sides")
-	var ps_kaisa_portal_ok: bool = ps_r_vis.size() == 1 and str(ps_r_vis[0]) == "right" and str(ps_right_spec.get("target_display_name", "")) == "Thị trấn Kaisa" and bool(arena.call(&"try_click_portal_header_at_world_pos", ps_right_hdr.get_center())) and float(arena.get("_wish_notice_timer_s")) > 0.0 and str(arena.get("current_map_id")) == "power_substation"
+	var ps_kaisa_portal_ok: bool = ps_r_vis.size() == 1 and str(ps_r_vis[0]) == "right" and str(ps_right_spec.get("target_display_name", "")) == "Thị trấn Kaisa" and (not bool(ps_right_spec.get("pending_next_map", true))) and bool(arena.call(&"try_click_portal_header_at_world_pos", ps_right_hdr.get_center()))
+	await process_frame
+
+	# 9.14h: Verify Thị trấn Kaisa (`kaisa_town` Demo v4 — exact capsule_city_center 4800x1350 dimensions,
+	#   twilight power_substation concept + refined far horizon, 0 rain, 12 logical volumetric shader fires + 3 deep crater blast zones
+	#   + 6 eerie dark-cloud storm lightning cells + 16 smoke plumes + 10 war-torn decorative props,
+	#   3 FULL CLOSED SOLID BOX TILES (`solid_polygon`) for Owner's 3 green-line collapsed skyscrapers blocking the road
+	#   (walk/fly/beam blocked through all 3 building bodies, 0 excess air hitbox, must climb/fly over), 3 deep craters, 2-way return + teardown):
+	var p_kt: Node2D = arena.player_node
+	var kt_w: float = float(arena.get("_map_right_x")) - float(arena.get("_map_left_x"))
+	var kt_h: float = float(arena.get("_map_bottom_y")) - float(arena.get("_map_top_y"))
+	var kt_plats: Array = arena.get("terrain_platforms")
+	var kt_obs_cnt: int = 0
+	var kt_box_cnt: int = 0
+	for kpi in kt_plats:
+		if kpi is Dictionary:
+			var kpd := kpi as Dictionary
+			if bool(kpd.get("one_way", true)):
+				kt_obs_cnt = -999
+			elif bool(kpd.get("solid_building_box", false)) and TerrainGeometry.has_solid_polygon(kpd):
+				kt_box_cnt += 1
+			else:
+				kt_obs_cnt += 1
+	var kt_props_cnt: int = (arena.call(&"get_foreground_props_states") as Array).size()
+	var kt_enter_ok: bool = str(arena.get("current_map_id")) == "kaisa_town" and absf(kt_w - 4800.0) < 0.5 and absf(kt_h - 1350.0) < 0.5 and (not bool(arena.call(&"is_peaceful_zone_active"))) and (fm.get("slots") as Array).size() == 0 and absf(p_kt.position.x - (-100.0)) < 2.0 and absf(p_kt.position.y - 889.0) < 2.0 and kt_obs_cnt == 0 and kt_box_cnt == 3 and kt_props_cnt == 10
+	# NO rain & NO electric arcs in Kaisa Town; active 12 logical volumetric shader fires + 3 deep crater blast zones + 6 storm lightning cells + 16 smoke plumes!
+	var kt_no_rain_ok: bool = (arena.call(&"get_ambient_rain_states") as Dictionary).is_empty() and (arena.call(&"get_ambient_electric_states") as Array).is_empty()
+	var kt_fire_seen_flare: bool = false
+	var kt_fire_em_cnt: int = 0
+	var kt_fire_bz_cnt: int = 0
+	var kt_fire_shader_mode: String = ""
+	for _kfi in range(36):
+		arena.call(&"step_ambient_fire", 0.12)
+		var f_st: Dictionary = arena.call(&"get_ambient_fire_states")
+		kt_fire_em_cnt = int(f_st.get("emitter_count", 0))
+		kt_fire_bz_cnt = int(f_st.get("blast_zone_count", 0))
+		kt_fire_shader_mode = str(f_st.get("shader_mode", ""))
+		for bz_v in (f_st.get("blast_zones", []) as Array):
+			if bz_v is Dictionary and bool((bz_v as Dictionary).get("flare_visible", false)):
+				kt_fire_seen_flare = true
+	var kt_fire_ok: bool = kt_fire_em_cnt == 12 and kt_fire_bz_cnt == 3 and kt_fire_seen_flare and kt_fire_shader_mode == "volumetric_additive_fbm"
+	var kt_lt_seen_flash: bool = false
+	var kt_lt_seen_bolt: bool = false
+	var kt_lt_cnt: int = 0
+	var kt_lt_mode: String = ""
+	for _kli in range(120):
+		arena.call(&"step_ambient_lightning", 0.05)
+		var l_st: Dictionary = arena.call(&"get_ambient_lightning_states")
+		kt_lt_cnt = int(l_st.get("cell_count", 0))
+		kt_lt_mode = str(l_st.get("shader_mode", ""))
+		if int(l_st.get("active_flash_count", 0)) >= 1:
+			kt_lt_seen_flash = true
+		for lc_v in (l_st.get("cells", []) as Array):
+			if lc_v is Dictionary and float((lc_v as Dictionary).get("bolt_env", 0.0)) >= 0.75:
+				kt_lt_seen_bolt = true
+	var kt_lightning_ok: bool = kt_lt_cnt == 6 and kt_lt_mode == "volumetric_cloud_lightning" and kt_lt_seen_flash and kt_lt_seen_bolt
+	arena.call(&"step_ambient_smoke", 0.5)
+	var kt_smoke_ok: bool = (arena.call(&"get_ambient_smoke_states") as Array).size() == 16
+	# 3 FULL CLOSED SOLID BUILDING BOX TILES blocking ground walk, flight & beams (MUST climb/fly over — ZERO pass-through, ZERO excess air, ZERO corner-stuck!):
+	var kt_fdims: Vector2 = arena.call(&"_get_fighter_solid_collision_dims", str(arena.get("active_character_id")), float(arena.get("char_scale")))
+	var kt_tap_dims: Vector2 = arena.call(&"_get_fighter_solid_collision_dims", "tapion", float(arena.get("char_scale")))
+	# (a) Seated Skyscraper #1 closed box (flush on y=889..905): left ground walk blocked, mid-air right collision blocked, overhang ceiling blocked, walkable roof/ramp smooth, empty air clear!
+	var kt_b1_blk_l: float = TerrainGeometry.resolve_solid_platforms_horizontal(kt_plats, 740.0, 1020.0, 889.0, kt_fdims.x, kt_fdims.y, -216.0, 4536.0)
+	var kt_b1_blk_r_air: float = TerrainGeometry.resolve_solid_platforms_horizontal(kt_plats, 1460.0, 1180.0, 760.0, kt_fdims.x, kt_fdims.y, -216.0, 4536.0)
+	var kt_b1_y0: float = float(arena.call(&"get_nearest_support_y_below", 680.0, 400.0))
+	p_kt.position = Vector2(680.0, kt_b1_y0)
+	p_kt.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _kb1 in range(84):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	var kt_b1_walk_ok: bool = kt_b1_y0 > 495.0 and kt_b1_y0 < 525.0 and p_kt.position.x > 940.0 and p_kt.position.y < kt_b1_y0 - 110.0
+	var kt_b1_overhang_chk: Dictionary = TerrainGeometry.resolve_solid_platforms_vertical_up(kt_plats, 700.0, 820.0, 680.0, kt_fdims.x, kt_fdims.y)
+	var kt_b1_beam_blk: bool = bool(arena.call(&"terrain_blocks_segment", Vector2(700.0, 740.0), Vector2(1300.0, 740.0)))
+	var kt_b1_ok: bool = kt_b1_blk_l < 810.0 and kt_b1_blk_r_air >= 1340.0 and kt_b1_walk_ok and bool(kt_b1_overhang_chk.get("hit_ceiling", false)) and kt_b1_beam_blk
+	# (b) Horizontal Skyscraper #2 closed box (2458..3352, roof lowered to exact Owner red line y=596..622): blocks walk left/right + beams + flush roof!
+	var kt_b2_blk_l: float = TerrainGeometry.resolve_solid_platforms_horizontal(kt_plats, 2390.0, 2700.0, 889.0, kt_fdims.x, kt_fdims.y, -216.0, 4536.0)
+	var kt_b2_blk_r: float = TerrainGeometry.resolve_solid_platforms_horizontal(kt_plats, 3410.0, 3100.0, 889.0, kt_fdims.x, kt_fdims.y, -216.0, 4536.0)
+	var kt_b2_sup: float = float(arena.call(&"get_nearest_support_y_below", 2900.0, 480.0))
+	var kt_b2_beam_blk: bool = bool(arena.call(&"terrain_blocks_segment", Vector2(2400.0, 760.0), Vector2(3400.0, 760.0)))
+	var kt_b2_ok: bool = kt_b2_blk_l <= 2448.0 and kt_b2_blk_r >= 3360.0 and kt_b2_sup > 602.0 and kt_b2_sup < 616.0 and kt_b2_beam_blk
+	# (c) Crater-slumped Building #3 closed box (3735..4156, roof lowered to exact Owner red line y=696..710): blocks walk from Crater #3 & east road + beams + flush roof + steep wall non-walkable!
+	var kt_b3_blk_l: float = TerrainGeometry.resolve_solid_platforms_horizontal(kt_plats, 3680.0, 3920.0, 1020.0, kt_fdims.x, kt_fdims.y, -216.0, 4536.0)
+	var kt_b3_blk_r: float = TerrainGeometry.resolve_solid_platforms_horizontal(kt_plats, 4200.0, 3980.0, 889.0, kt_fdims.x, kt_fdims.y, -216.0, 4536.0)
+	var kt_b3_sup: float = float(arena.call(&"get_nearest_support_y_below", 4010.0, 580.0))
+	var kt_b3_steep_no_stand: bool = float(arena.call(&"get_nearest_support_y_below", 3800.0, 740.0)) > 960.0
+	var kt_b3_beam_blk: bool = bool(arena.call(&"terrain_blocks_segment", Vector2(3700.0, 820.0), Vector2(4200.0, 820.0)))
+	var kt_b3_ok: bool = kt_b3_blk_l < 3760.0 and kt_b3_blk_r >= 4100.0 and kt_b3_sup > 696.0 and kt_b3_sup < 710.0 and kt_b3_steep_no_stand and kt_b3_beam_blk
+	# (d) Anti-stuck corner-drop regression (image copy 5 & 6): BOTH Tapion dims and Goku dropping right beside Bldg #1 tip (1494) & Bldg #3 right wall (4135) MUST ALWAYS move away freely!
+	var kt_tap_unstuck_b1: float = TerrainGeometry.resolve_solid_platforms_horizontal(kt_plats, 1495.0, 1525.0, 889.0, kt_tap_dims.x, kt_tap_dims.y, -216.0, 4536.0)
+	var kt_tap_unstuck_b3: float = TerrainGeometry.resolve_solid_platforms_horizontal(kt_plats, 4135.0, 4165.0, 889.0, kt_tap_dims.x, kt_tap_dims.y, -216.0, 4536.0)
+	p_kt.position = Vector2(4140.0, kt_b3_sup)
+	p_kt.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _kdrop3 in range(55):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	var kt_unstuck_ok: bool = absf(kt_tap_unstuck_b1 - 1525.0) < 0.5 and absf(kt_tap_unstuck_b3 - 4165.0) < 0.5 and p_kt.position.x > 4280.0 and absf(p_kt.position.y - 889.0) < 2.0
+	# Zero-excess air check above tilted Skyscraper #1 right slope & outside slanted walls!
+	var kt_no_excess_ok: bool = (not bool(arena.call(&"terrain_blocks_segment", Vector2(1260.0, 440.0), Vector2(1380.0, 440.0)))) and (not bool(arena.call(&"terrain_blocks_segment", Vector2(600.0, 680.0), Vector2(650.0, 680.0))))
+	var kt_boxes_ok: bool = kt_b1_ok and kt_b2_ok and kt_b3_ok and kt_unstuck_ok and kt_no_excess_ok
+	# 3 DEEP walkable battle craters (Crater #2 left lip aligned 1:1 to x=1860 per image copy 6.png!):
+	var kt_c1_y: float = float(arena.call(&"_ground_y_at", 570.0))
+	var kt_c2_lip_y: float = float(arena.call(&"_ground_y_at", 1860.0))
+	var kt_c2_y: float = float(arena.call(&"_ground_y_at", 2180.0))
+	var kt_c3_y: float = float(arena.call(&"_ground_y_at", 3680.0))
+	p_kt.position = Vector2(1740.0, 889.0)
+	p_kt.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	arena.set("_prev_player_on_ground", true)
+	var kt_c2_max_y: float = 0.0
+	for _kcr in range(260):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+		kt_c2_max_y = maxf(kt_c2_max_y, p_kt.position.y)
+	# Walking across Crater #2 descends from rocky lip x=1860 to deep floor (>=1068) and stops dead at fallen Skyscraper #2's solid left wall (x <= 2450)!
+	var kt_crater_walk_ok: bool = absf(kt_c2_lip_y - 889.0) < 0.5 and kt_c2_max_y >= 1068.0 and p_kt.position.x >= 2410.0 and p_kt.position.x <= 2452.0
+	var kt_craters_ok: bool = absf(kt_c1_y - 1046.0) < 1.5 and absf(kt_c2_y - 1072.0) < 1.5 and absf(kt_c3_y - 1052.0) < 1.5 and kt_crater_walk_ok
+	# Return via left edge of Thị trấn Kaisa (-216, 889) -> arrives LIVE back at Trạm biến áp (4960, 889) facing left & tears down fire, lightning & props!
+	p_kt.position = Vector2(float(arena.get("walkable_min_x")), 889.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"_update_map_transition_header")
+	var kt_l_vis: Array = arena.call(&"get_visible_portal_header_sides")
+	arena.call(&"step_player_movement", 0.05, -1)
+	await process_frame
+	p_ps = arena.player_node
+	var kt_return_ok: bool = kt_l_vis.size() == 1 and str(kt_l_vis[0]) == "left" and str(arena.get("current_map_id")) == "power_substation" and absf(p_ps.position.x - 4960.0) < 2.0 and absf(p_ps.position.y - 889.0) < 2.0 and bool(arena.get("player_facing_left")) and (arena.call(&"get_ambient_fire_states") as Dictionary).is_empty() and (arena.call(&"get_ambient_lightning_states") as Dictionary).is_empty() and (arena.call(&"get_foreground_props_states") as Array).is_empty()
+	_check(kt_enter_ok and kt_no_rain_ok and kt_fire_ok and kt_lightning_ok and kt_smoke_ok and kt_boxes_ok and kt_craters_ok and kt_return_ok, "9.14h: Thị trấn Kaisa Demo v5 (4800x1350, noRain=%s, 12logicFire+3blast=%s, 6stormLightning=%s, 16smoke=%s, 10props=%d, 3closedBoxes b1=%s/b2=%s/b3=%s/unstuck=%s/noEx=%s, 3deepCraters=%s, 2wayReturn=%s)" % [str(kt_no_rain_ok), str(kt_fire_ok), str(kt_lightning_ok), str(kt_smoke_ok), kt_props_cnt, str(kt_b1_ok), str(kt_b2_ok), str(kt_b3_ok), str(kt_unstuck_ok), str(kt_no_excess_ok), str(kt_craters_ok), str(kt_return_ok)])
+
 	# Return via left edge of Trạm biến áp (-216, 889) -> arrives LIVE back at Bãi rác phía tây upper catwalk (4420, 940) facing left & tears down rain/electric/smoke!
 	p_ps.position = Vector2(float(arena.get("walkable_min_x")), 889.0)
 	arena.set("_map_transition_cooldown_s", 0.0)

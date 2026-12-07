@@ -1,0 +1,97 @@
+{
+  "schema": "dr7-studio.release_finalization.v1",
+  "version": "0.29.0",
+  "approved_by_owner": true,
+  "finalized_at_utc": "2026-12-07T10:26:39Z",
+  "summary": "Chốt chính thức Map chiến đấu Thị trấn Kaisa (kaisa_town, 4800x1350, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): 3 tấm Codex CLI + 3 bước phẫu thuật v6 ghép DP min-cut 0-seam (left_substation_lock_diff_px=0.0, seam MAEs 3.483/3.083/3.504, WebP Q=0.90), 3 tòa nhà cao tầng đổ rắn khép kín solid_polygon trong TerrainGeometry.gd (chặn đi bộ/bay/đạn Cyrus-Beck 0px dư khối, chống kẹt góc mọi chiều cho Tapion/Goku, mặt mái 2.5D khít giày: Tòa #1 chạm sàn y=889..905, Tòa #2 y=596..622, Tòa #3 y=696..710), 3 hố vụ nổ sâu đi bộ 2 chiều (157/183/163px, mép Hố #2 chuẩn x=1860), 10 vật trang trí cây cháy/xe lật (ForegroundPropsLayer linear_mipmap 100% bám nền phẳng, 0 bay/đè cột đèn/lan can/miệng hố), 12 điểm lửa shader FBM 60FPS + 3 hố cháy tàn dư (AmbientFireShader), 6 ổ sấm chớp mây đen 1 Draw Call (AmbientLightningShader), 16 luồng khói chiến trường (AmbientSmokeLayer), 0 mưa, nối 2 chiều LIVE với mép phải Trạm biến áp (@(4960,889) <-> @(-100,889)); dọn sạch work/kaisa_town_*, 9 ảnh feedback root + .import & 10 ảnh nguồn nháp v1/v2, ghi LRN-189..193, đồng bộ SemVer v0.29.0 toàn stack & 4 nền tảng.",
+  "maps": {
+    "kaisa_town": {
+      "display_name": "Thị trấn Kaisa",
+      "approved_by_owner": true,
+      "demo_status": "approved_official",
+      "size_px": [
+        4800,
+        1350
+      ],
+      "peaceful_zone": false,
+      "monsters_enabled": false,
+      "zoned": true,
+      "zone_count": 20,
+      "max_players_per_zone": 20,
+      "idle_zone_hibernation": true,
+      "ground_y": 889.0,
+      "craters": [
+        {
+          "id": "crater_1_west",
+          "span_x": [
+            305.0,
+            835.0
+          ],
+          "floor_y": 1046.0,
+          "depth_px": 157.0
+        },
+        {
+          "id": "crater_2_center",
+          "span_x": [
+            1860.0,
+            2580.0
+          ],
+          "floor_y": 1072.0,
+          "depth_px": 183.0
+        },
+        {
+          "id": "crater_3_east",
+          "span_x": [
+            3380.0,
+            3980.0
+          ],
+          "floor_y": 1052.0,
+          "depth_px": 163.0
+        }
+      ],
+      "closed_solid_building_boxes_count": 3,
+      "war_props_placements_count": 10,
+      "logical_fire_emitters_count": 12,
+      "blast_zones_count": 3,
+      "storm_lightning_cells_count": 6,
+      "battle_smoke_plumes_count": 16,
+      "rain_enabled": false,
+      "left_portal": {
+        "target_map_id": "power_substation",
+        "target_display_name": "Trạm biến áp",
+        "spawn_x": 4960.0,
+        "spawn_y": 889.0,
+        "facing_left": true
+      },
+      "right_portal": null,
+      "extended_bg_sha256": "635f86b0dd9a1682ff0b8abc154b3d0e59f60dc2b1d8c1174962e2169749a174",
+      "bg_jpg_sha256": "7fba638c7e8d062544166ec764a3252cf7ccef35178ab2068140763d0872c5d4",
+      "stage_sha256": "dfd0a50dbc1e4b1ec079cc94200964d2384bd1a5e05dab9701a5a6e7ac58df14",
+      "terrain_sha256": "96df839ae70553721fef047817969be9afc4965f46b665e852fa5f0d8b86ba10",
+      "kaisa_props_atlas_sha256": "6b60e536ed94a8696e143a9bec41d0ae0debdefbae7645fcfe9113c874d88934",
+      "battle_smoke_atlas_sha256": "2e95d29133255175acbb0c42369e6e6c148e737f02b30fd812416b2d8267da88"
+    },
+    "power_substation": {
+      "stage_sha256": "4d2ded153a7ff44c4d097da133c6d1745d024cbd14f8b86bd6c28c066f289c90",
+      "right_portal_live_to": "kaisa_town"
+    }
+  },
+  "runtime_modules": {
+    "TerrainGeometry.gd": "b272a1d93b23853b99c8b358b1816eccbe1a0f43dc040fc5b8bb219d0f070bc6",
+    "AmbientFireLayer.gd": "55c10c18b4368c7dac3ef4c906fad662d5493a756eab453dcd9df48f3956e407",
+    "AmbientFireShader.gdshader": "dbbf707cc62cc2191b7fe505a646fe3e1f3bd90c3781db26975febfc7c615003",
+    "AmbientLightningLayer.gd": "a33e50cee6959cde3e6eba4a9f8b90745454e4e5bf7e26d910850d867a46b4a1",
+    "AmbientLightningShader.gdshader": "834666fb615f9e888ab195abdc769664e3617419ea80d9404d443ee7a72bf2ee",
+    "ForegroundPropsLayer.gd": "aa923f8e53c930c86142f60b06dd6d4eba84c1c7cc01ae47d3da66def73fa18d",
+    "WorldMapModal.gd": "b6d341d0defeb42200213d1eaccb47dd02b8e8761d3ae94b59b4f28ffa7d9221",
+    "ArenaSandbox.gd": "e63f45459abd399acd668d651abcad7aaf65216863b8168843f69ae1c77e625c",
+    "world_registry.json": "434f4fe09861d892631775e244389456e17e18ac4f680570e628da8ea29db3e5",
+    "worker.js": "b9112ddabff8eae19e72ad85a89f9a5541efe8ec18d9f2912f8e4f8f1c9f34dd",
+    "build_kaisa_town_map.py": "ec7a4f045d95ef383c2bed4418db2b007ca480ba16eb9ed0308b667248e8e628"
+  },
+  "cleanup_performed": [
+    "Removed temporary work/kaisa_town_demo/, work/kaisa_town_v2/, work/kaisa_town_v3/ and empty work/ after zero-reference audit (AGENTS.md Điều 2.4 / [PIPE-CLEANUP])",
+    "Removed 9 temporary root Owner feedback images (image.png, image copy.png, image copy 2..8.png) and their 9 .import sidecars",
+    "Removed 10 obsolete v1/v2 intermediate source PNG drafts from assets/maps/kaisa_town/source/, retaining exact 8 canonical Codex CLI source PNGs + .gdignore"
+  ]
+}
