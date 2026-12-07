@@ -1,0 +1,899 @@
+{
+  "schema_version": "dr7.arena_stage.v1",
+  "stage_id": "lower_sewer",
+  "display_name": "Hạ lưu cống ngầm",
+  "monsters_enabled": false,
+  "peaceful_zone": false,
+  "has_transition_header": true,
+  "transitions": {
+    "left": {
+      "target_map_id": "west_junkyard",
+      "target_display_name": "Bãi rác phía tây",
+      "portal_width_px": 26.0,
+      "portal_height_px": 208.0,
+      "header_elev_px": 315.0,
+      "spawn_x": 4420.0,
+      "spawn_y": 2220.0,
+      "facing_left": true
+    },
+    "right": null,
+    "entrances": []
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "aspect_ratio": "16:9",
+    "orientation": "landscape",
+    "stretch_mode": "canvas_items",
+    "stretch_aspect": "expand",
+    "stretch_scale_mode": "fractional",
+    "pixel_perfect_toggle_supported": true,
+    "pixel_perfect_min_height_px": 1080,
+    "renderer": "gl_compatibility",
+    "device_profiles_path": "assets/maps/rocky_plateau/device-profiles.json",
+    "handheld_orientation_code": 0,
+    "ppu_reference": 64,
+    "tile_px": 32
+  },
+  "map": {
+    "background_path": "assets/maps/lower_sewer/lower-sewer-bg.jpg",
+    "background_res_path": "res://assets/maps/lower_sewer/lower-sewer-bg.jpg",
+    "background_web_path": "/assets/maps/lower_sewer/lower-sewer-bg.jpg",
+    "source_size_px": [
+      1920,
+      1080
+    ],
+    "sha256": "8944fa74808bf9207138ea6e8d467f6d08108ce235f74d48479202bc3381123a",
+    "render_rect_px": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fit_mode": "cover_16_9",
+    "extended_map": {
+      "approved_by_owner": true,
+      "demo_status": "approved_official",
+      "art_source": "local:codex-cli",
+      "background_path": "assets/maps/lower_sewer/lower-sewer-extended.png",
+      "background_res_path": "res://assets/maps/lower_sewer/lower-sewer-extended.png",
+      "background_web_path": "/assets/maps/lower_sewer/lower-sewer-extended.png",
+      "sha256": "bc5a6d173e00fc4b3567e59be470f8144c6cc97bd5f8ee06557b1df9f3b4a15a",
+      "image_size_px": [
+        3600,
+        1350
+      ],
+      "world_bounds": {
+        "left_x": -240,
+        "right_x": 3360,
+        "top_y": -210,
+        "bottom_y": 1140
+      },
+      "camera_vertical_follow": {
+        "enabled": true,
+        "player_y_offset_px": -338.0,
+        "min_cam_y": 480.0,
+        "max_cam_y": 595.0,
+        "sky_follow_ratio": 0.65,
+        "smooth_omega": 15.0
+      },
+      "steps": [],
+      "interactive_water": {
+        "enabled": true,
+        "min_world_x": -240.0,
+        "max_world_x": 3360.0,
+        "width_px": 3600.0,
+        "bed_world_y": 889.0,
+        "wade_depth_px": 7.0,
+        "speed_multiplier": 1.0,
+        "waterfall_spray_min_x": 0.0,
+        "waterfall_spray_max_x": -1.0,
+        "ripple_foam_rgba": [
+          186,
+          184,
+          128,
+          224
+        ],
+        "ripple_ring_rgba": [
+          84,
+          92,
+          46,
+          200
+        ],
+        "river_surface_anim": {
+          "path": "assets/maps/lower_sewer/fx/sewer_water_surface.png",
+          "res_path": "res://assets/maps/lower_sewer/fx/sewer_water_surface.png",
+          "web_path": "/assets/maps/lower_sewer/fx/sewer_water_surface.png",
+          "sha256": "32cbaa71f56a542e01b05f4d8cdf2d786f781b4bd27a145d8aeb416716b72988",
+          "tiled_horizontal": true,
+          "span_width_px": 3600.0,
+          "frame_size_px": [
+            1200,
+            406
+          ],
+          "hframes": 2,
+          "vframes": 4,
+          "frame_count": 8,
+          "ticks_per_frame": 6.0,
+          "world_pos": [
+            -240.0,
+            734.0
+          ],
+          "z_index": -16
+        },
+        "ankle_rim_anim": {
+          "path": "assets/maps/lower_sewer/fx/sewer_water_ankle_rim.png",
+          "res_path": "res://assets/maps/lower_sewer/fx/sewer_water_ankle_rim.png",
+          "web_path": "/assets/maps/lower_sewer/fx/sewer_water_ankle_rim.png",
+          "sha256": "247310632445d6b49c4f518c5c933488f50d965f3b4df7ed821d0ab9f67f9abb",
+          "tiled_horizontal": true,
+          "span_width_px": 3600.0,
+          "frame_size_px": [
+            1200,
+            28
+          ],
+          "hframes": 2,
+          "vframes": 4,
+          "frame_count": 8,
+          "ticks_per_frame": 6.0,
+          "world_pos": [
+            -240.0,
+            881.0
+          ],
+          "z_index": 31
+        },
+        "splash_fx": {
+          "path": "assets/maps/lower_sewer/fx/dirty_water_splash.png",
+          "res_path": "res://assets/maps/lower_sewer/fx/dirty_water_splash.png",
+          "web_path": "/assets/maps/lower_sewer/fx/dirty_water_splash.png",
+          "sha256": "9b596c21ef227b435f61d27e9f6a1f82c3714592ab1d7cf371e6fd92ba53a41e",
+          "frame_size_1x_px": [
+            160,
+            80
+          ],
+          "frame_count": 13,
+          "tick_hz": 60,
+          "ticks_per_frame": 3,
+          "scale": 1.35,
+          "alpha_hardness_pct": 100.0,
+          "z_index": 25
+        }
+      },
+      "floating_debris": {
+        "enabled": true,
+        "atlas_path": "assets/maps/lower_sewer/fx/floating_debris_atlas.png",
+        "atlas_res_path": "res://assets/maps/lower_sewer/fx/floating_debris_atlas.png",
+        "atlas_web_path": "/assets/maps/lower_sewer/fx/floating_debris_atlas.png",
+        "sha256": "ed7cb0a32e10f58be2f3ff77f2d50058711edce2481f163ca5d88ef1af75b01d",
+        "atlas_size_px": [
+          1024,
+          192
+        ],
+        "alpha_hardness_pct": 100.0,
+        "texture_filter": "nearest",
+        "min_world_x": -240.0,
+        "max_world_x": 3360.0,
+        "z_index": -13,
+        "front_z_index": 32,
+        "waterline_ripple_rgba": [
+          164,
+          166,
+          110,
+          168
+        ],
+        "waterline_shadow_rgba": [
+          20,
+          24,
+          12,
+          165
+        ],
+        "sprites": {
+          "oil_drum": [
+            8,
+            8,
+            108,
+            46
+          ],
+          "trash_bag": [
+            124,
+            8,
+            88,
+            55
+          ],
+          "wood_raft": [
+            220,
+            8,
+            116,
+            43
+          ],
+          "car_tire": [
+            344,
+            8,
+            94,
+            47
+          ],
+          "bottles_cans": [
+            446,
+            8,
+            76,
+            38
+          ],
+          "capsule_scrap": [
+            530,
+            8,
+            118,
+            55
+          ],
+          "wet_cardboard": [
+            656,
+            8,
+            92,
+            43
+          ],
+          "algae_debris": [
+            756,
+            8,
+            98,
+            36
+          ]
+        },
+        "items": [
+          {
+            "id": "sewer_debris_back_00",
+            "sprite_id": "algae_debris",
+            "layer": "back",
+            "start_x": -40.0,
+            "base_y": 782.0,
+            "drift_speed_px_s": 12.0,
+            "bob_amp_px": 2.2,
+            "bob_freq_hz": 0.38,
+            "tilt_amp_deg": 1.8,
+            "phase": 0.06,
+            "scale": 0.88,
+            "flip_x": false,
+            "sink_px": 5.0
+          },
+          {
+            "id": "sewer_debris_back_01",
+            "sprite_id": "trash_bag",
+            "layer": "back",
+            "start_x": 240.0,
+            "base_y": 826.0,
+            "drift_speed_px_s": 16.5,
+            "bob_amp_px": 3.4,
+            "bob_freq_hz": 0.48,
+            "tilt_amp_deg": 3.2,
+            "phase": 0.21,
+            "scale": 0.86,
+            "flip_x": false,
+            "sink_px": 5.0
+          },
+          {
+            "id": "sewer_debris_back_02",
+            "sprite_id": "oil_drum",
+            "layer": "back",
+            "start_x": 540.0,
+            "base_y": 792.0,
+            "drift_speed_px_s": 13.5,
+            "bob_amp_px": 2.8,
+            "bob_freq_hz": 0.42,
+            "tilt_amp_deg": 2.6,
+            "phase": 0.37,
+            "scale": 0.9,
+            "flip_x": true,
+            "sink_px": 5.0
+          },
+          {
+            "id": "sewer_debris_back_03",
+            "sprite_id": "bottles_cans",
+            "layer": "back",
+            "start_x": 840.0,
+            "base_y": 840.0,
+            "drift_speed_px_s": 18.5,
+            "bob_amp_px": 3.8,
+            "bob_freq_hz": 0.54,
+            "tilt_amp_deg": 3.8,
+            "phase": 0.52,
+            "scale": 0.88,
+            "flip_x": false,
+            "sink_px": 5.0
+          },
+          {
+            "id": "sewer_debris_back_04",
+            "sprite_id": "wood_raft",
+            "layer": "back",
+            "start_x": 1160.0,
+            "base_y": 804.0,
+            "drift_speed_px_s": 14.5,
+            "bob_amp_px": 2.9,
+            "bob_freq_hz": 0.44,
+            "tilt_amp_deg": 2.5,
+            "phase": 0.68,
+            "scale": 0.9,
+            "flip_x": false,
+            "sink_px": 5.0
+          },
+          {
+            "id": "sewer_debris_back_05",
+            "sprite_id": "car_tire",
+            "layer": "back",
+            "start_x": 1480.0,
+            "base_y": 836.0,
+            "drift_speed_px_s": 13.0,
+            "bob_amp_px": 2.7,
+            "bob_freq_hz": 0.4,
+            "tilt_amp_deg": 2.3,
+            "phase": 0.84,
+            "scale": 0.88,
+            "flip_x": true,
+            "sink_px": 5.0
+          },
+          {
+            "id": "sewer_debris_back_06",
+            "sprite_id": "wet_cardboard",
+            "layer": "back",
+            "start_x": 1780.0,
+            "base_y": 786.0,
+            "drift_speed_px_s": 16.0,
+            "bob_amp_px": 3.2,
+            "bob_freq_hz": 0.47,
+            "tilt_amp_deg": 3.0,
+            "phase": 0.14,
+            "scale": 0.86,
+            "flip_x": false,
+            "sink_px": 5.0
+          },
+          {
+            "id": "sewer_debris_back_07",
+            "sprite_id": "capsule_scrap",
+            "layer": "back",
+            "start_x": 2080.0,
+            "base_y": 824.0,
+            "drift_speed_px_s": 11.8,
+            "bob_amp_px": 2.4,
+            "bob_freq_hz": 0.36,
+            "tilt_amp_deg": 2.0,
+            "phase": 0.31,
+            "scale": 0.92,
+            "flip_x": false,
+            "sink_px": 5.0
+          },
+          {
+            "id": "sewer_debris_back_08",
+            "sprite_id": "algae_debris",
+            "layer": "back",
+            "start_x": 2380.0,
+            "base_y": 796.0,
+            "drift_speed_px_s": 12.2,
+            "bob_amp_px": 2.3,
+            "bob_freq_hz": 0.39,
+            "tilt_amp_deg": 1.9,
+            "phase": 0.49,
+            "scale": 0.92,
+            "flip_x": true,
+            "sink_px": 5.0
+          },
+          {
+            "id": "sewer_debris_back_09",
+            "sprite_id": "trash_bag",
+            "layer": "back",
+            "start_x": 2680.0,
+            "base_y": 842.0,
+            "drift_speed_px_s": 17.0,
+            "bob_amp_px": 3.5,
+            "bob_freq_hz": 0.5,
+            "tilt_amp_deg": 3.4,
+            "phase": 0.66,
+            "scale": 0.88,
+            "flip_x": true,
+            "sink_px": 5.0
+          },
+          {
+            "id": "sewer_debris_back_10",
+            "sprite_id": "bottles_cans",
+            "layer": "back",
+            "start_x": 2960.0,
+            "base_y": 798.0,
+            "drift_speed_px_s": 19.0,
+            "bob_amp_px": 3.9,
+            "bob_freq_hz": 0.56,
+            "tilt_amp_deg": 4.0,
+            "phase": 0.82,
+            "scale": 0.9,
+            "flip_x": true,
+            "sink_px": 5.0
+          },
+          {
+            "id": "sewer_debris_back_11",
+            "sprite_id": "oil_drum",
+            "layer": "back",
+            "start_x": 3220.0,
+            "base_y": 830.0,
+            "drift_speed_px_s": 13.2,
+            "bob_amp_px": 2.9,
+            "bob_freq_hz": 0.41,
+            "tilt_amp_deg": 2.7,
+            "phase": 0.95,
+            "scale": 0.88,
+            "flip_x": false,
+            "sink_px": 5.0
+          },
+          {
+            "id": "sewer_debris_front_00",
+            "sprite_id": "bottles_cans",
+            "layer": "front",
+            "start_x": 120.0,
+            "base_y": 972.0,
+            "drift_speed_px_s": 21.0,
+            "bob_amp_px": 4.0,
+            "bob_freq_hz": 0.54,
+            "tilt_amp_deg": 3.8,
+            "phase": 0.11,
+            "scale": 1.02,
+            "flip_x": false,
+            "sink_px": 6.0
+          },
+          {
+            "id": "sewer_debris_front_01",
+            "sprite_id": "trash_bag",
+            "layer": "front",
+            "start_x": 560.0,
+            "base_y": 1038.0,
+            "drift_speed_px_s": 19.5,
+            "bob_amp_px": 3.7,
+            "bob_freq_hz": 0.48,
+            "tilt_amp_deg": 3.4,
+            "phase": 0.28,
+            "scale": 1.0,
+            "flip_x": true,
+            "sink_px": 6.0
+          },
+          {
+            "id": "sewer_debris_front_02",
+            "sprite_id": "wood_raft",
+            "layer": "front",
+            "start_x": 1020.0,
+            "base_y": 984.0,
+            "drift_speed_px_s": 18.0,
+            "bob_amp_px": 3.3,
+            "bob_freq_hz": 0.45,
+            "tilt_amp_deg": 2.7,
+            "phase": 0.44,
+            "scale": 1.04,
+            "flip_x": false,
+            "sink_px": 6.0
+          },
+          {
+            "id": "sewer_debris_front_03",
+            "sprite_id": "algae_debris",
+            "layer": "front",
+            "start_x": 1460.0,
+            "base_y": 1054.0,
+            "drift_speed_px_s": 15.5,
+            "bob_amp_px": 2.6,
+            "bob_freq_hz": 0.4,
+            "tilt_amp_deg": 2.0,
+            "phase": 0.6,
+            "scale": 1.04,
+            "flip_x": true,
+            "sink_px": 6.0
+          },
+          {
+            "id": "sewer_debris_front_04",
+            "sprite_id": "oil_drum",
+            "layer": "front",
+            "start_x": 1900.0,
+            "base_y": 992.0,
+            "drift_speed_px_s": 17.5,
+            "bob_amp_px": 3.4,
+            "bob_freq_hz": 0.43,
+            "tilt_amp_deg": 2.9,
+            "phase": 0.75,
+            "scale": 1.02,
+            "flip_x": true,
+            "sink_px": 6.0
+          },
+          {
+            "id": "sewer_debris_front_05",
+            "sprite_id": "car_tire",
+            "layer": "front",
+            "start_x": 2360.0,
+            "base_y": 1044.0,
+            "drift_speed_px_s": 17.0,
+            "bob_amp_px": 3.2,
+            "bob_freq_hz": 0.42,
+            "tilt_amp_deg": 2.8,
+            "phase": 0.9,
+            "scale": 1.0,
+            "flip_x": false,
+            "sink_px": 6.0
+          },
+          {
+            "id": "sewer_debris_front_06",
+            "sprite_id": "wet_cardboard",
+            "layer": "front",
+            "start_x": 2800.0,
+            "base_y": 978.0,
+            "drift_speed_px_s": 19.8,
+            "bob_amp_px": 3.8,
+            "bob_freq_hz": 0.49,
+            "tilt_amp_deg": 3.5,
+            "phase": 0.19,
+            "scale": 1.0,
+            "flip_x": false,
+            "sink_px": 6.0
+          },
+          {
+            "id": "sewer_debris_front_07",
+            "sprite_id": "capsule_scrap",
+            "layer": "front",
+            "start_x": 3180.0,
+            "base_y": 1048.0,
+            "drift_speed_px_s": 16.2,
+            "bob_amp_px": 3.0,
+            "bob_freq_hz": 0.38,
+            "tilt_amp_deg": 2.4,
+            "phase": 0.53,
+            "scale": 1.02,
+            "flip_x": true,
+            "sink_px": 6.0
+          }
+        ]
+      },
+      "ambient_traffic": {
+        "enabled": false
+      },
+      "ambient_smoke": {
+        "enabled": true,
+        "atlas_path": "assets/maps/lower_sewer/fx/sewer_smoke_atlas.png",
+        "atlas_res_path": "res://assets/maps/lower_sewer/fx/sewer_smoke_atlas.png",
+        "atlas_web_path": "/assets/maps/lower_sewer/fx/sewer_smoke_atlas.png",
+        "sha256": "a4b1afcdfedb7f5d45c144e7373034f9de72899e8c3969be9b66099cdf9cf479",
+        "atlas_size_px": [
+          432,
+          112
+        ],
+        "alpha_hardness_pct": 100.0,
+        "texture_filter": "nearest",
+        "z_index": -15,
+        "sprites": {
+          "smoke_small_curl": [
+            6,
+            24,
+            47,
+            64
+          ],
+          "smoke_billow_mid": [
+            59,
+            10,
+            83,
+            92
+          ],
+          "smoke_stink_wavy": [
+            148,
+            8,
+            41,
+            96
+          ],
+          "smoke_broad_plume": [
+            195,
+            9,
+            76,
+            94
+          ],
+          "smoke_disperse_top": [
+            277,
+            13,
+            89,
+            86
+          ],
+          "smoke_ribbon_wisp": [
+            372,
+            9,
+            46,
+            94
+          ]
+        },
+        "plumes": [
+          {
+            "id": "culvert_l1_wavy_0",
+            "sprite_id": "smoke_stink_wavy",
+            "origin_pos": [
+              650.0,
+              426.0
+            ],
+            "rise_height_px": 130.6,
+            "drift_x_px": 14.0,
+            "duration_s": 4.2,
+            "phase": 0.0,
+            "scale_start": 0.42,
+            "scale_end": 0.92,
+            "sway_amp_px": 9.0,
+            "sway_freq_hz": 0.44,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.56,
+            "flip_x": false
+          },
+          {
+            "id": "culvert_l1_wisp_1",
+            "sprite_id": "smoke_ribbon_wisp",
+            "origin_pos": [
+              674.0,
+              420.0
+            ],
+            "rise_height_px": 149.8,
+            "drift_x_px": -10.0,
+            "duration_s": 4.8,
+            "phase": 0.5,
+            "scale_start": 0.38,
+            "scale_end": 0.86,
+            "sway_amp_px": 11.0,
+            "sway_freq_hz": 0.38,
+            "fade_in_frac": 0.22,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.49,
+            "flip_x": true
+          },
+          {
+            "id": "culvert_m2_wavy_0",
+            "sprite_id": "smoke_small_curl",
+            "origin_pos": [
+              1378.0,
+              425.0
+            ],
+            "rise_height_px": 133.3,
+            "drift_x_px": -12.0,
+            "duration_s": 4.65,
+            "phase": 0.19,
+            "scale_start": 0.43,
+            "scale_end": 0.94,
+            "sway_amp_px": 9.0,
+            "sway_freq_hz": 0.44,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.56,
+            "flip_x": true
+          },
+          {
+            "id": "culvert_m2_wisp_1",
+            "sprite_id": "smoke_billow_mid",
+            "origin_pos": [
+              1402.0,
+              419.0
+            ],
+            "rise_height_px": 152.9,
+            "drift_x_px": 16.0,
+            "duration_s": 5.35,
+            "phase": 0.69,
+            "scale_start": 0.39,
+            "scale_end": 0.88,
+            "sway_amp_px": 11.0,
+            "sway_freq_hz": 0.38,
+            "fade_in_frac": 0.22,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.49,
+            "flip_x": false
+          },
+          {
+            "id": "culvert_r3_big_wavy_0",
+            "sprite_id": "smoke_stink_wavy",
+            "origin_pos": [
+              2204.0,
+              420.0
+            ],
+            "rise_height_px": 160.5,
+            "drift_x_px": 14.0,
+            "duration_s": 5.1000000000000005,
+            "phase": 0.38,
+            "scale_start": 0.52,
+            "scale_end": 1.13,
+            "sway_amp_px": 9.0,
+            "sway_freq_hz": 0.44,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.58,
+            "flip_x": false
+          },
+          {
+            "id": "culvert_r3_big_wisp_1",
+            "sprite_id": "smoke_ribbon_wisp",
+            "origin_pos": [
+              2228.0,
+              414.0
+            ],
+            "rise_height_px": 184.1,
+            "drift_x_px": -10.0,
+            "duration_s": 4.8,
+            "phase": 0.88,
+            "scale_start": 0.47,
+            "scale_end": 1.06,
+            "sway_amp_px": 11.0,
+            "sway_freq_hz": 0.38,
+            "fade_in_frac": 0.22,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.51,
+            "flip_x": true
+          },
+          {
+            "id": "sluice_mist_l_wavy_0",
+            "sprite_id": "smoke_small_curl",
+            "origin_pos": [
+              2768.0,
+              639.0
+            ],
+            "rise_height_px": 149.6,
+            "drift_x_px": -12.0,
+            "duration_s": 4.2,
+            "phase": 0.57,
+            "scale_start": 0.48,
+            "scale_end": 1.06,
+            "sway_amp_px": 9.0,
+            "sway_freq_hz": 0.44,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.42,
+            "flip_x": true
+          },
+          {
+            "id": "sluice_mist_l_wisp_1",
+            "sprite_id": "smoke_billow_mid",
+            "origin_pos": [
+              2792.0,
+              633.0
+            ],
+            "rise_height_px": 171.6,
+            "drift_x_px": 16.0,
+            "duration_s": 5.35,
+            "phase": 0.07,
+            "scale_start": 0.44,
+            "scale_end": 0.99,
+            "sway_amp_px": 11.0,
+            "sway_freq_hz": 0.38,
+            "fade_in_frac": 0.22,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.37,
+            "flip_x": false
+          },
+          {
+            "id": "sluice_mist_r_wavy_0",
+            "sprite_id": "smoke_stink_wavy",
+            "origin_pos": [
+              2998.0,
+              639.0
+            ],
+            "rise_height_px": 149.6,
+            "drift_x_px": 14.0,
+            "duration_s": 4.65,
+            "phase": 0.76,
+            "scale_start": 0.48,
+            "scale_end": 1.06,
+            "sway_amp_px": 9.0,
+            "sway_freq_hz": 0.44,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.42,
+            "flip_x": false
+          },
+          {
+            "id": "sluice_mist_r_wisp_1",
+            "sprite_id": "smoke_ribbon_wisp",
+            "origin_pos": [
+              3022.0,
+              633.0
+            ],
+            "rise_height_px": 171.6,
+            "drift_x_px": -10.0,
+            "duration_s": 4.8,
+            "phase": 0.26,
+            "scale_start": 0.44,
+            "scale_end": 0.99,
+            "sway_amp_px": 11.0,
+            "sway_freq_hz": 0.38,
+            "fade_in_frac": 0.22,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.37,
+            "flip_x": true
+          }
+        ]
+      },
+      "foreground_props": {
+        "enabled": false,
+        "placements": []
+      },
+      "foreground_trees": {
+        "path": "",
+        "res_path": "",
+        "web_path": "",
+        "z_index": -15,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "placements": [],
+        "auxiliary_props": {
+          "path": "",
+          "res_path": "",
+          "web_path": "",
+          "z_index": -19,
+          "placements": []
+        }
+      }
+    }
+  },
+  "gameplay": {
+    "ground_y": 889.0,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 889.0
+      },
+      {
+        "x": 3360.0,
+        "y": 889.0
+      }
+    ],
+    "walkable_bounds_x": [
+      -216,
+      3336
+    ],
+    "player_spawn_x": -100.0,
+    "player_spawn_y": 889.0,
+    "player_spawn_facing_left_x": 3180,
+    "dummy_spawn_x": 1560,
+    "character_scale_default": 2,
+    "character_scale_options": [
+      1,
+      2,
+      3
+    ],
+    "character_scale_min": 0.5,
+    "character_scale_max": 3.0,
+    "character_scale_step": 0.05,
+    "character_scale_presets": [
+      1,
+      1.25,
+      1.5,
+      1.75,
+      2,
+      2.5,
+      3
+    ],
+    "texture_filter": "nearest",
+    "screen_shake_enabled": false,
+    "ground_shadow_ellipse_enabled": false,
+    "burrow_dust_scale_default": 2.65,
+    "burrow_dust_scale_options": [
+      1,
+      1.5,
+      2.25,
+      2.65
+    ],
+    "flight": {
+      "min_y": -110,
+      "max_y": 889,
+      "default_y": 420,
+      "screen_middle_y": 460,
+      "middle_offset_px": -260,
+      "vertical_speed_px_per_s": 240
+    },
+    "jump_velocity_px_per_s": -780,
+    "gravity_px_per_s2": 2000,
+    "utility_ai": {
+      "enabled_by_default": false,
+      "distance_metric": "body_edge_2d",
+      "close_edge_px": 50,
+      "mid_max_edge_px": 200,
+      "heavy_max_edge_px": 200,
+      "attack_cooldown_s": 1.0,
+      "light_hits_before_heavy": 2,
+      "zone_width_max_px": 500,
+      "zone_width_default_px": 480,
+      "monster_count_per_map": [
+        0,
+        0
+      ],
+      "monster_spacing_max_px": 500
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "dr7-studio.release_finalization.v1",
+  "version": "0.27.0",
+  "approved_by_owner": true,
+  "finalized_at_utc": "2026-12-07T01:33:53Z",
+  "summary": "Chốt chính thức Map chiến đấu Hạ lưu cống ngầm (lower_sewer, 3600x1350 giống hệt Sau lưng thành phố, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): ghép 2 tấm Codex CLI 1536x1024 với overlap=342px (dy=0px, seam_col_diff_mae=5.752, WebP Q=0.90), lối vòm song sắt gãy mở từ đáy kênh Bãi rác phía tây vào lòng hầm cống ngầm mái vòm bê tông có 4 đèn bảo trì vàng cam, 3 họng cống nhánh & buồng cửa xả hạ lưu sâu có bánh răng tời xích; mặt nước cống tương tác (bed_y=889, waterline_y=734, TiledWaterAnimLayer 8f C∞ bán trong suốt 0.48..0.64 giữ phản chiếu đèn + ankle rim z=31 không gạch đứt + 13f bùn bắn + 20 rác trôi FloatingDebrisLayer 2 làn + 10 luồng khói cống AmbientSmokeLayer); nối 2 chiều LIVE với cổng dưới-phải đáy kênh Bãi rác phía tây (extra_edges:right_canal_lower @y=2220); dọn sạch work/lower_sewer_demo/, đồng bộ SemVer v0.27.0 toàn stack & 4 nền tảng.",
+  "maps": {
+    "lower_sewer": {
+      "display_name": "Hạ lưu cống ngầm",
+      "approved_by_owner": true,
+      "demo_status": "approved_official",
+      "size_px": [
+        3600,
+        1350
+      ],
+      "matches_dimensions_of": "city_back_alley",
+      "peaceful_zone": false,
+      "monsters_enabled": false,
+      "zoned": true,
+      "zone_count": 20,
+      "max_players_per_zone": 20,
+      "idle_zone_hibernation": true,
+      "waterline_world_y": 734.0,
+      "sewer_bed_y": 889.0,
+      "floating_debris_count": 20,
+      "sewer_smoke_plumes": 10,
+      "left_portal": {
+        "target_map_id": "west_junkyard",
+        "target_display_name": "Bãi rác phía tây",
+        "spawn_x": 4420.0,
+        "spawn_y": 2220.0,
+        "facing_left": true
+      },
+      "right_portal": null,
+      "extended_bg_sha256": "bc5a6d173e00fc4b3567e59be470f8144c6cc97bd5f8ee06557b1df9f3b4a15a",
+      "bg_jpg_sha256": "8944fa74808bf9207138ea6e8d467f6d08108ce235f74d48479202bc3381123a",
+      "stage_sha256": "385ec023163bb125d370c802162b1975cdf79bb9767a74516ec03bc7ddcf834f",
+      "terrain_sha256": "8480852cfbb72ccdc998918ad8fa663dc8e5c391592f229c76118a3be5804595",
+      "sewer_water_surface_sha256": "32cbaa71f56a542e01b05f4d8cdf2d786f781b4bd27a145d8aeb416716b72988",
+      "sewer_water_ankle_rim_sha256": "247310632445d6b49c4f518c5c933488f50d965f3b4df7ed821d0ab9f67f9abb",
+      "dirty_water_splash_sha256": "9b596c21ef227b435f61d27e9f6a1f82c3714592ab1d7cf371e6fd92ba53a41e",
+      "floating_debris_atlas_sha256": "ed7cb0a32e10f58be2f3ff77f2d50058711edce2481f163ca5d88ef1af75b01d",
+      "sewer_smoke_atlas_sha256": "a4b1afcdfedb7f5d45c144e7373034f9de72899e8c3969be9b66099cdf9cf479"
+    },
+    "west_junkyard": {
+      "stage_sha256": "e200a473f79ab37099da4a69af3b5b2d73c1d676c4602fe850683093eb9e4fab",
+      "right_canal_lower_live_to": "lower_sewer"
+    }
+  },
+  "runtime_modules": {
+    "WorldMapModal.gd": "01b6dc35d73d1ebc78a6abc01001e2273e71a9c2d8549fb2fad9eb5d90e6356b",
+    "world_registry.json": "cd8604cad4e0a6f55701d3803912aebc68a4ca7428f9492634bd464e55c7397a",
+    "worker.js": "b1b3c8f64c9c218a04f1eb3b7bf37c51591da0aa2fbf0befeff06c5d545675ca",
+    "build_lower_sewer_map.py": "b8129f0a66c1349bab86f334b64f6794a65ae48e6edd719657f3a5f6da5fdf77"
+  },
+  "cleanup_performed": [
+    "Removed temporary work/lower_sewer_demo/ after zero-reference audit (AGENTS.md Điều 2.4 / [PIPE-CLEANUP])"
+  ]
+}

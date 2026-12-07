@@ -1127,13 +1127,47 @@ func _initialize() -> void:
 	arena.call(&"_update_map_transition_header")
 	var wj_ur_vis: Array = arena.call(&"get_visible_portal_header_sides")
 	var wj_ur_ok: bool = wj_ur_vis.size() == 1 and str(wj_ur_vis[0]) == "right" and str(wj_right_upper_spec.get("target_display_name", "")) == "Vùng đá xanh" and (not bool(arena.call(&"try_click_portal_header_at_world_pos", wj_lower_r_hdr.get_center()))) and bool(arena.call(&"try_click_portal_header_at_world_pos", wj_upper_r_hdr.get_center())) and float(arena.get("_wish_notice_timer_s")) > 0.0
-	# (2) Lower canal water edge (x=4525, y=2220) -> ONLY `edge_extra:right_canal_lower` (`Hạ lưu cống ngầm`) visible & clickable!
+	# (2) Lower canal water edge (x=4525, y=2220) -> ONLY `edge_extra:right_canal_lower` (`Hạ lưu cống ngầm`) visible & clickable -> transitions LIVE into `lower_sewer`!
 	p_wj.position = Vector2(4525.0, 2220.0)
 	arena.set("_map_transition_cooldown_s", 0.0)
 	arena.set("_wish_notice_timer_s", 0.0)
 	arena.call(&"_update_map_transition_header")
 	var wj_lr_vis: Array = arena.call(&"get_visible_portal_header_sides")
-	var wj_lr_ok: bool = wj_lr_vis.size() == 1 and str(wj_lr_vis[0]) == "edge_extra:right_canal_lower" and str(wj_right_lower_spec.get("target_display_name", "")) == "Hạ lưu cống ngầm" and (not bool(arena.call(&"try_click_portal_header_at_world_pos", wj_upper_r_hdr.get_center()))) and bool(arena.call(&"try_click_portal_header_at_world_pos", wj_lower_r_hdr.get_center())) and float(arena.get("_wish_notice_timer_s")) > 0.0
+	var wj_lr_click_ok: bool = wj_lr_vis.size() == 1 and str(wj_lr_vis[0]) == "edge_extra:right_canal_lower" and str(wj_right_lower_spec.get("target_display_name", "")) == "Hạ lưu cống ngầm" and (not bool(arena.call(&"try_click_portal_header_at_world_pos", wj_upper_r_hdr.get_center()))) and bool(arena.call(&"try_click_portal_header_at_world_pos", wj_lower_r_hdr.get_center()))
+	await process_frame
+	# 9.14f: Verify Hạ lưu cống ngầm (`lower_sewer` approved_official — exact city_back_alley 3600x1350 dimensions, combat map 0 monsters, dirty underground sewer water + 20 debris + 10 smoke, 2-way return to west_junkyard canal bottom @y=2220):
+	var p_ls: Node2D = arena.player_node
+	var ls_w: float = float(arena.get("_map_right_x")) - float(arena.get("_map_left_x"))
+	var ls_h: float = float(arena.get("_map_bottom_y")) - float(arena.get("_map_top_y"))
+	var ls_ext_cfg: Dictionary = ((arena.get("stage_config") as Dictionary).get("map", {}) as Dictionary).get("extended_map", {})
+	var ls_approved: bool = bool(ls_ext_cfg.get("approved_by_owner", false)) and str(ls_ext_cfg.get("demo_status", "")) == "approved_official"
+	var ls_enter_ok: bool = str(arena.get("current_map_id")) == "lower_sewer" and ls_approved and absf(ls_w - 3600.0) < 0.5 and absf(ls_h - 1350.0) < 0.5 and (not bool(arena.call(&"is_peaceful_zone_active"))) and (fm.get("slots") as Array).size() == 0 and absf(p_ls.position.x - (-100.0)) < 2.0 and absf(p_ls.position.y - 889.0) < 2.0
+	# Drop briefly into sewer water (y=800 -> 889) to verify splash, ripple & 7px wade sink!
+	p_ls.position = Vector2(200.0, 800.0)
+	p_ls.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _lsw in range(36):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	arena.call(&"step_interactive_water", 0.10)
+	var ls_wm: Dictionary = arena.call(&"get_interactive_water_metrics")
+	var ls_wade_sink: float = float(arena.call(&"get_water_wade_sink_px", p_ls.position.x, p_ls.position.y))
+	var ls_water_ok: bool = bool(ls_wm.get("enabled", false)) and bool(ls_wm.get("river_surface_mounted", false)) and bool(ls_wm.get("ankle_rim_mounted", false)) and int(ls_wm.get("ankle_rim_z_index", 0)) >= 31 and absf(ls_wade_sink - 7.0) < 0.5 and int(ls_wm.get("active_ripple_count", 0)) >= 1
+	var ls_deb0: Array = arena.call(&"get_floating_debris_states")
+	arena.call(&"step_floating_debris", 1.0)
+	var ls_deb1: Array = arena.call(&"get_floating_debris_states")
+	var ls_debris_ok: bool = ls_deb0.size() == 20 and ls_deb1.size() == 20 and absf((ls_deb1[0]["pos"] as Vector2).x - (ls_deb0[0]["pos"] as Vector2).x) > 5.0
+	var ls_smoke_ok: bool = (arena.call(&"get_ambient_smoke_states") as Array).size() == 10
+	var ls_trans: Dictionary = (arena.get("stage_config") as Dictionary).get("transitions", {})
+	var ls_no_right_ok: bool = ls_trans.get("right", null) == null
+	# Return via left edge of Hạ lưu cống ngầm (-216, 889) -> arrives LIVE back at Bãi rác phía tây canal bottom (4420, 2220) facing left!
+	p_ls.position = Vector2(float(arena.get("walkable_min_x")), 889.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"step_player_movement", 0.05, -1)
+	await process_frame
+	p_wj = arena.player_node
+	var ls_return_ok: bool = str(arena.get("current_map_id")) == "west_junkyard" and absf(p_wj.position.x - 4420.0) < 2.0 and absf(p_wj.position.y - 2220.0) < 2.0 and bool(arena.get("player_facing_left"))
+	_check(ls_enter_ok and ls_water_ok and ls_debris_ok and ls_smoke_ok and ls_no_right_ok and ls_return_ok, "9.14f: Hạ lưu cống ngầm Demo v1 (3600x1350 exact city_back_alley size, combat map 0 monsters, sewer water wade=%s, 20 floating debris=%s, 10 smoke plumes=%s, 2-way return to west_junkyard canal @4420,2220=%s)" % [str(ls_water_ok), str(ls_debris_ok), str(ls_smoke_ok), str(ls_return_ok)])
+	var wj_lr_ok: bool = wj_lr_click_ok and ls_enter_ok and ls_return_ok
 	var wj_dual_right_ok: bool = wj_ur_ok and wj_lr_ok
 	# Canal bottom at far-left (-216, 2220) MUST NOT trigger upper-catwalk return portal (portal_y=940)!
 	p_wj.position = Vector2(float(arena.get("walkable_min_x")), 2220.0)

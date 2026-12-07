@@ -175,6 +175,8 @@ func _draw_world_trail() -> void:
 		"capsule_city": "TP Capsule",
 		"capsule_city_center": "TT Phía Tây",
 		"city_back_alley": "Sau TP",
+		"west_junkyard": "Bãi Rác",
+		"lower_sewer": "Cống Ngầm",
 		"budokai_lobby": "Sảnh ĐH",
 		"budokai_arena": "Võ Đài ĐH",
 		"cell_arena": "Sân Cell",

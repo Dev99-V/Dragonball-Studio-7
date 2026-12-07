@@ -1,0 +1,171 @@
+{
+  "schema_version": "dr7.terrain.v1",
+  "map_id": "lower_sewer",
+  "display_name": "Hạ lưu cống ngầm",
+  "backdrop": {
+    "mode": "original_jpg",
+    "path": "assets/maps/lower_sewer/lower-sewer-bg.jpg",
+    "res_path": "res://assets/maps/lower_sewer/lower-sewer-bg.jpg",
+    "web_path": "/assets/maps/lower_sewer/lower-sewer-bg.jpg",
+    "sha256": "8944fa74808bf9207138ea6e8d467f6d08108ce235f74d48479202bc3381123a"
+  },
+  "tileset": {
+    "path": "assets/maps/lower_sewer/tiles/ground_tileset.png",
+    "res_path": "res://assets/maps/lower_sewer/tiles/ground_tileset.png",
+    "web_path": "/assets/maps/lower_sewer/tiles/ground_tileset.png",
+    "sha256": "241ec33392e517792b084fc282776a7407c64079dcf5b56fd3534c2c5f484cb9",
+    "tile_px": 32,
+    "columns": 30,
+    "rows": 4,
+    "image_size_px": [
+      960,
+      128
+    ],
+    "alpha_hardness_pct": 100.0
+  },
+  "ground": {
+    "surface_y": 889.0,
+    "surface_top_y": 873.0,
+    "render_scale": 2.0,
+    "solid": true,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 889.0
+      },
+      {
+        "x": 3360.0,
+        "y": 889.0
+      }
+    ]
+  },
+  "platforms": [],
+  "dust_fx": {
+    "path": "assets/maps/lower_sewer/fx/ground_dust.png",
+    "res_path": "res://assets/maps/lower_sewer/fx/ground_dust.png",
+    "web_path": "/assets/maps/lower_sewer/fx/ground_dust.png",
+    "sha256": "a7688fd31e55dc700bd844c158d76ee999261bf06a117d2628ed06c098e55454",
+    "frame_size_1x_px": [
+      32,
+      20
+    ],
+    "frame_count": 6,
+    "tick_hz": 60,
+    "ticks_per_frame": 3,
+    "scale": 2.0,
+    "anchor_1x_px": [
+      16,
+      17
+    ]
+  },
+  "interactive_water": {
+    "enabled": true,
+    "min_world_x": -240.0,
+    "max_world_x": 3360.0,
+    "width_px": 3600.0,
+    "bed_world_y": 889.0,
+    "wade_depth_px": 7.0,
+    "speed_multiplier": 1.0,
+    "waterfall_spray_min_x": 0.0,
+    "waterfall_spray_max_x": -1.0,
+    "ripple_foam_rgba": [
+      186,
+      184,
+      128,
+      224
+    ],
+    "ripple_ring_rgba": [
+      84,
+      92,
+      46,
+      200
+    ],
+    "river_surface_anim": {
+      "path": "assets/maps/lower_sewer/fx/sewer_water_surface.png",
+      "res_path": "res://assets/maps/lower_sewer/fx/sewer_water_surface.png",
+      "web_path": "/assets/maps/lower_sewer/fx/sewer_water_surface.png",
+      "sha256": "32cbaa71f56a542e01b05f4d8cdf2d786f781b4bd27a145d8aeb416716b72988",
+      "tiled_horizontal": true,
+      "span_width_px": 3600.0,
+      "frame_size_px": [
+        1200,
+        406
+      ],
+      "hframes": 2,
+      "vframes": 4,
+      "frame_count": 8,
+      "ticks_per_frame": 6.0,
+      "world_pos": [
+        -240.0,
+        734.0
+      ],
+      "z_index": -16
+    },
+    "ankle_rim_anim": {
+      "path": "assets/maps/lower_sewer/fx/sewer_water_ankle_rim.png",
+      "res_path": "res://assets/maps/lower_sewer/fx/sewer_water_ankle_rim.png",
+      "web_path": "/assets/maps/lower_sewer/fx/sewer_water_ankle_rim.png",
+      "sha256": "247310632445d6b49c4f518c5c933488f50d965f3b4df7ed821d0ab9f67f9abb",
+      "tiled_horizontal": true,
+      "span_width_px": 3600.0,
+      "frame_size_px": [
+        1200,
+        28
+      ],
+      "hframes": 2,
+      "vframes": 4,
+      "frame_count": 8,
+      "ticks_per_frame": 6.0,
+      "world_pos": [
+        -240.0,
+        881.0
+      ],
+      "z_index": 31
+    },
+    "splash_fx": {
+      "path": "assets/maps/lower_sewer/fx/dirty_water_splash.png",
+      "res_path": "res://assets/maps/lower_sewer/fx/dirty_water_splash.png",
+      "web_path": "/assets/maps/lower_sewer/fx/dirty_water_splash.png",
+      "sha256": "9b596c21ef227b435f61d27e9f6a1f82c3714592ab1d7cf371e6fd92ba53a41e",
+      "frame_size_1x_px": [
+        160,
+        80
+      ],
+      "frame_count": 13,
+      "tick_hz": 60,
+      "ticks_per_frame": 3,
+      "scale": 1.35,
+      "alpha_hardness_pct": 100.0,
+      "z_index": 25
+    }
+  },
+  "contact_shadow": {
+    "enabled": true,
+    "max_height_px": 320,
+    "min_half_w_px": 18,
+    "outer_rgba": [
+      10,
+      12,
+      16,
+      86
+    ],
+    "inner_rgba": [
+      6,
+      8,
+      12,
+      124
+    ],
+    "water_outer_rgba": [
+      22,
+      26,
+      12,
+      88
+    ],
+    "water_inner_rgba": [
+      12,
+      16,
+      6,
+      128
+    ]
+  }
+}

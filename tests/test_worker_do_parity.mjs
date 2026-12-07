@@ -197,6 +197,17 @@ assert.equal(pTapJunk.y, 2220, "west_junkyard MUST accept canal bottom water wad
 await room._handleMessage(wsTap, JSON.stringify({ op: "set_pk_mode", pk_tan_sat: true }));
 assert.equal(pTapJunk.pk_tan_sat, true, "west_junkyard is a combat map and MUST allow set_pk_mode(true)");
 
+// 2j4. Combat Map Demo (lower_sewer — Hạ lưu cống ngầm, exact city_back_alley 3600x1350 size): 0 monsters, spawn (-100, 889), ALLOWS PK toggle!
+await room._handleMessage(wsTap, JSON.stringify({ op: "join_zone", map_id: "lower_sewer", zone_id: 0 }));
+const zSewer = room.zones.get("lower_sewer:0");
+assert.ok(zSewer, "lower_sewer:0 zone must exist");
+assert.equal(zSewer.monsters.size, 0, "lower_sewer demo must have 0 monsters");
+const pTapSewer = zSewer.players.get("u-tapion");
+assert.equal(pTapSewer.x, -100, "lower_sewer default spawn_x must be -100");
+assert.equal(pTapSewer.y, 889, "lower_sewer default spawn_y must be 889");
+await room._handleMessage(wsTap, JSON.stringify({ op: "set_pk_mode", pk_tan_sat: true }));
+assert.equal(pTapSewer.pk_tan_sat, true, "lower_sewer is a combat map and MUST allow set_pk_mode(true)");
+
 // 2k. Peaceful Zone (budokai_lobby): 0 monsters, center spawn (1192, 968), blocks PK toggle!
 await room._handleMessage(wsTap, JSON.stringify({ op: "join_zone", map_id: "budokai_lobby", zone_id: 0 }));
 const zLobby = room.zones.get("budokai_lobby:0");
@@ -255,6 +266,7 @@ assert.equal(room.zones.has("capsule_city:0"), false, "Empty capsule_city:0 MUST
 assert.equal(room.zones.has("capsule_city_center:0"), false, "Empty capsule_city_center:0 MUST hibernate (evicted when empty)");
 assert.equal(room.zones.has("city_back_alley:0"), false, "Empty city_back_alley:0 MUST hibernate (evicted when empty)");
 assert.equal(room.zones.has("west_junkyard:0"), false, "Empty west_junkyard:0 MUST hibernate (evicted when empty)");
+assert.equal(room.zones.has("lower_sewer:0"), false, "Empty lower_sewer:0 MUST hibernate (evicted when empty)");
 
 // Live bracket must reflect Vinh's QF1 victory!
 await room._handleMessage(wsTap, JSON.stringify({ op: "budokai_get_bracket" }));
