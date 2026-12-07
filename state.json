@@ -1,9 +1,9 @@
 {
   "schema": "dr7-studio.state.v1",
-  "updated_at": "2026-12-07T01:33:53Z",
+  "updated_at": "2026-12-07T04:19:45Z",
   "project": {
     "name": "DR7-Studio — Dragon Ball 2D",
-    "version": "0.27.0",
+    "version": "0.28.0",
     "version_history": [
       {
         "version": "0.1.0",
@@ -174,6 +174,11 @@
         "version": "0.27.0",
         "date": "2026-12-07T01:33:53Z",
         "summary": "Chốt chính thức Map chiến đấu Hạ lưu cống ngầm (lower_sewer, 3600x1350 giống hệt Sau lưng thành phố, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): ghép 2 tấm Codex CLI 1536x1024 với overlap=342px (dy=0px, seam_col_diff_mae=5.752, WebP Q=0.90), lối vòm song sắt gãy mở từ đáy kênh Bãi rác phía tây vào lòng hầm cống ngầm mái vòm bê tông có 4 đèn bảo trì vàng cam, 3 họng cống nhánh & buồng cửa xả hạ lưu sâu có bánh răng tời xích; mặt nước cống tương tác (bed_y=889, waterline_y=734, TiledWaterAnimLayer 8f C∞ bán trong suốt 0.48..0.64 giữ phản chiếu đèn + ankle rim z=31 không gạch đứt + 13f bùn bắn + 20 rác trôi FloatingDebrisLayer 2 làn + 10 luồng khói cống AmbientSmokeLayer); nối 2 chiều LIVE với cổng dưới-phải đáy kênh Bãi rác phía tây (extra_edges:right_canal_lower @y=2220); dọn sạch work/lower_sewer_demo/, đồng bộ SemVer v0.27.0 toàn stack & 4 nền tảng."
+      },
+      {
+        "version": "0.28.0",
+        "date": "2026-12-07T04:19:45Z",
+        "summary": "Chốt chính thức Map chiến đấu Trạm biến áp (power_substation, 5400x1900 = 3600 khu Trạm biến áp + 1800 (+1/2) khu hố nổ & hoang tàn chiến tranh, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): 3 tấm Codex CLI ghép DP min-cut 0-seam (crater_seam_col_diff_mae=4.524, WebP Q=0.90), 5 rào sắt gãy SOLID 4 chiều kích thước biến thiên (0 magenta pockets/spill), 15 khối tile xà/mái nghiêng rắn 2 mặt không dư khối (9 đoạn phủ đủ 5 giàn/tháp Trạm biến áp + 6 đoạn phủ 4 mái/sân thượng bê tông khu hoang tàn Kaisa), hố vụ nổ bán kính 500px / sâu 500px (wx=3520..4610, wy=889->1389) đi bộ mượt 2 chiều qua walkable floor_profile, 14 luồng khói tro nhẹ hậu vụ nổ (6 sprite Codex CLI), 10 điểm sét điện cao áp (6 sprite Codex CLI), hệ mưa tuần hoàn chu kỳ hằng 1200x1080 đồng đều toàn map không bắn ngược (50 hạt/ô + 68 vòng nước bề mặt), nối 2 chiều LIVE với cổng trên-phải Bãi rác phía tây (@y=940) và cổng pending mép phải Thị trấn Kaisa; dọn sạch work/power_substation_demo/ & ảnh feedback root, ghi LRN-187/188, đồng bộ SemVer v0.28.0 toàn stack & 4 nền tảng."
       }
     ],
     "genre": "2D Dragon Ball Real-Time Mass Action / RPG",
@@ -231,16 +236,17 @@
     "version_file": "VERSION"
   },
   "current_focus": {
-    "active_task_id": "lower-sewer-v0.27.0",
+    "active_task_id": "power-substation-v0.28.0",
     "status": "completed",
-    "summary": "Owner approved & finalized v0.27.0 official combat map Ha luu cong ngam (lower_sewer 3600x1350 matching city_back_alley), 2-way LIVE portal with west_junkyard canal bottom @y=2220, cleaned work/lower_sewer_demo/, synced SemVer & builds",
+    "summary": "Owner approved & finalized v0.28.0 official combat map Tram bien ap (power_substation 5400x1900, 5 solid fences, 15 zero-excess sloped solid elevated beams, 500x500 walkable blast crater + 14 smoke plumes, uniform constant-period rain, 10 electric arcs, 2-way LIVE west_junkyard + pending Thi tran Kaisa), cleaned work/ & root feedback PNGs, synced SemVer & 4-platform builds",
     "next_steps_summary": [
-      "Sẵn sàng nhận yêu cầu map tiếp theo (VD: Vùng đá xanh nối từ mép trên-phải Bãi rác phía tây @y=940, Nhà Son Goku / Map 7, hoặc tính năng trong 15 icon Danh mục hệ thống).",
+      "Sẵn sàng nhận yêu cầu map tiếp theo (VD: Thị trấn Kaisa nối từ mép phải Trạm biến áp @wx=5160, Nhà Son Goku / Map 7, hoặc tính năng trong 15 icon Danh mục hệ thống).",
       "Ghi chú PENDING theo chốt Owner: cơ chế chia nhánh & lịch vận hành Đại hội chính thức chờ đợt test nhiều player; xác thực Gmail 100% & WAF GeoIP JP/VN chờ mốc Pre-Beta."
     ],
     "review_artifacts": [
-      "docs/releases/v0.27.0-release-finalization.json",
-      "assets/maps/lower_sewer/arena-stage.json",
+      "docs/releases/v0.28.0-release-finalization.json",
+      "assets/maps/power_substation/arena-stage.json",
+      "assets/maps/power_substation/terrain.json",
       "pipelines.md",
       "lerning.md"
     ],
@@ -1802,6 +1808,24 @@
       "timestamp": "2026-12-07T01:33:53Z",
       "status": "completed",
       "summary": "Demo v1 Ha luu cong ngam (lower_sewer 3600x1350 giong het city_back_alley): 2-panel Codex CLI DP min-cut 0-seam (waterline iy=944/wy=734, bed_y=889), semi-translucent 8f C-inf sewer water preserving 4 warm lamp reflections, ankle rim z=31, 13f dirty splash, 20 floating debris 2 lanes, 10 culvert+sluice smoke plumes; 2-way LIVE portal with west_junkyard canal bottom @y=2220; OpenGL3 QA + ./loop.sh test + worker DO parity + Web export (pck e6141f2bd0c5) PASS"
+    },
+    {
+      "id": "power-substation-demo-v1",
+      "timestamp": "2026-12-07T02:02:42Z",
+      "status": "completed",
+      "summary": "Demo v1 Tram bien ap (power_substation 3600x1350 giong het lower_sewer, doi ten & noi 2 chieu LIVE cong tren-phai Bai rac phia tay @y=940): 2-panel Codex CLI 0-seam buoi chieu chuyen mua + nen dat da soi + 5 rao gay kich thuoc khong co dinh (SOLID 4-way, 0 magenta pockets/spill) + mua lac rac 136 giot/46 vong nuoc + 10 diem set dien cao ap (6 sprite Codex CLI); full tests + Web export PASS"
+    },
+    {
+      "id": "power-substation-demo-v2",
+      "timestamp": "2026-12-07T03:43:04Z",
+      "status": "completed",
+      "summary": "Demo v2 Tram bien ap (5400x1900 = 3600 + 1800 (+1/2)): noi 0-seam ho no ban kinh 500px/sau 500px (y=889->1389) di bo 2 chieu + 14 luong khoi tro nhe + mua bam day ho + khu hoang tan noi cong pending Thi tran Kaisa + 15 khoi tile xa/mai nghieng ran 2 mat khong du khoi (5 gian/thap Tram bien ap + 4 mai do nat Kaisa); full tests + OpenGL3 QA + Web export PASS"
+    },
+    {
+      "id": "power-substation-v0.28.0",
+      "timestamp": "2026-12-07T04:19:45Z",
+      "status": "completed",
+      "summary": "Chốt chính thức Map chiến đấu Trạm biến áp (power_substation, 5400x1900 = 3600 khu Trạm biến áp + 1800 (+1/2) khu hố nổ & hoang tàn chiến tranh, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): 3 tấm Codex CLI ghép DP min-cut 0-seam (crater_seam_col_diff_mae=4.524, WebP Q=0.90), 5 rào sắt gãy SOLID 4 chiều kích thước biến thiên (0 magenta pockets/spill), 15 khối tile xà/mái nghiêng rắn 2 mặt không dư khối (9 đoạn phủ đủ 5 giàn/tháp Trạm biến áp + 6 đoạn phủ 4 mái/sân thượng bê tông khu hoang tàn Kaisa), hố vụ nổ bán kính 500px / sâu 500px (wx=3520..4610, wy=889->1389) đi bộ mượt 2 chiều qua walkable floor_profile, 14 luồng khói tro nhẹ hậu vụ nổ (6 sprite Codex CLI), 10 điểm sét điện cao áp (6 sprite Codex CLI), hệ mưa tuần hoàn chu kỳ hằng 1200x1080 đồng đều toàn map không bắn ngược (50 hạt/ô + 68 vòng nước bề mặt), nối 2 chiều LIVE với cổng trên-phải Bãi rác phía tây (@y=940) và cổng pending mép phải Thị trấn Kaisa; dọn sạch work/power_substation_demo/ & ảnh feedback root, ghi LRN-187/188, đồng bộ SemVer v0.28.0 toàn stack & 4 nền tảng."
     }
   ],
   "quick_resume_commands": [
@@ -2173,11 +2197,11 @@
     "drum_clips": 11,
     "default_scale": 1.0,
     "arena_url": "http://localhost:8080",
-    "release_version": "0.27.0",
+    "release_version": "0.28.0",
     "owner_approved": true,
     "floating_camera_in_roster": true
   },
-  "last_updated_utc": "2026-12-07T01:33:53Z",
+  "last_updated_utc": "2026-12-07T04:19:45Z",
   "tasks": [
     {
       "id": "west-junkyard-v0.26.0",
@@ -2190,6 +2214,12 @@
       "status": "done",
       "notes": "Owner approved & finalized v0.27.0 official combat map Ha luu cong ngam (lower_sewer 3600x1350), cleaned work/lower_sewer_demo/, synced SemVer & 4-platform builds",
       "timestamp": "2026-12-07T01:33:53Z"
+    },
+    {
+      "id": "power-substation-v0.28.0",
+      "status": "done",
+      "notes": "Owner approved & finalized v0.28.0 official combat map Tram bien ap (power_substation 5400x1900, 15 sloped solid beams, 500x500 blast crater + uniform rain + 14 smoke + 10 electric arcs), cleaned work/ & temp root images, synced SemVer & 4-platform builds",
+      "timestamp": "2026-12-07T04:19:45Z"
     }
   ]
 }

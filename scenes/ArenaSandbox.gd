@@ -56,6 +56,8 @@ const MapPortalControllerScript := preload("res://scenes/runtime/MapPortalContro
 const AmbientTrafficLayerScript := preload("res://scenes/runtime/AmbientTrafficLayer.gd")
 const AmbientCrowdLayerScript := preload("res://scenes/runtime/AmbientCrowdLayer.gd")
 const AmbientSmokeLayerScript := preload("res://scenes/runtime/AmbientSmokeLayer.gd")
+const AmbientRainLayerScript := preload("res://scenes/runtime/AmbientRainLayer.gd")
+const AmbientElectricArcLayerScript := preload("res://scenes/runtime/AmbientElectricArcLayer.gd")
 const FloatingDebrisLayerScript := preload("res://scenes/runtime/FloatingDebrisLayer.gd")
 const TiledWaterAnimLayerScript := preload("res://scenes/runtime/TiledWaterAnimLayer.gd")
 const ModularPlatformLayerScript := preload("res://scenes/runtime/ModularPlatformLayer.gd")
@@ -90,6 +92,10 @@ var _ambient_crowd_cfg: Dictionary = {}
 var _ambient_crowd_layer: Node2D = null
 var _ambient_smoke_cfg: Dictionary = {}
 var _ambient_smoke_layer: Node2D = null
+var _ambient_rain_cfg: Dictionary = {}
+var _ambient_rain_layer: Node2D = null
+var _ambient_electric_cfg: Dictionary = {}
+var _ambient_electric_layer: Node2D = null
 var _floating_debris_cfg: Dictionary = {}
 var _floating_debris_back_layer: Node2D = null
 var _floating_debris_front_layer: Node2D = null
@@ -2341,7 +2347,10 @@ func _load_floor_profile_from_cfg(terrain_doc: Dictionary, stage_doc: Dictionary
 	if raw_prof is Array:
 		for item in raw_prof:
 			if item is Dictionary and item.has("x") and item.has("y"):
-				_active_floor_profile.append({"x": float(item["x"]), "y": float(item["y"])})
+				var knot := {"x": float(item["x"]), "y": float(item["y"])}
+				if bool(item.get("walkable", false)):
+					knot["walkable"] = true
+				_active_floor_profile.append(knot)
 		_active_floor_profile.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 			return float(a["x"]) < float(b["x"])
 		)
@@ -2389,6 +2398,8 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 	_teardown_ambient_traffic_layer()
 	_teardown_ambient_crowd_layer()
 	_teardown_ambient_smoke_layer()
+	_teardown_ambient_rain_layer()
+	_teardown_ambient_electric_layer()
 	_teardown_floating_debris_layers()
 	_teardown_vip_booth_layer()
 	_teardown_foreground_props_layer()
@@ -2397,6 +2408,8 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 	_ambient_traffic_cfg.clear()
 	_ambient_crowd_cfg.clear()
 	_ambient_smoke_cfg.clear()
+	_ambient_rain_cfg.clear()
+	_ambient_electric_cfg.clear()
 	_floating_debris_cfg.clear()
 	_vip_booth_cfg.clear()
 	_foreground_props_cfg.clear()
@@ -3136,6 +3149,8 @@ func _load_extended_map_config() -> void:
 	_ambient_traffic_cfg = {}
 	_ambient_crowd_cfg = {}
 	_ambient_smoke_cfg = {}
+	_ambient_rain_cfg = {}
+	_ambient_electric_cfg = {}
 	_foreground_props_cfg = {}
 	_water_enabled = false
 
@@ -3185,6 +3200,12 @@ func _load_extended_map_config() -> void:
 		var as_ext_val: Variant = ext.get("ambient_smoke", {})
 		if as_ext_val is Dictionary and bool((as_ext_val as Dictionary).get("enabled", false)):
 			_ambient_smoke_cfg = as_ext_val as Dictionary
+		var ar_ext_val: Variant = ext.get("ambient_rain", {})
+		if ar_ext_val is Dictionary and bool((ar_ext_val as Dictionary).get("enabled", false)):
+			_ambient_rain_cfg = ar_ext_val as Dictionary
+		var ae_ext_val: Variant = ext.get("ambient_electric", {})
+		if ae_ext_val is Dictionary and bool((ae_ext_val as Dictionary).get("enabled", false)):
+			_ambient_electric_cfg = ae_ext_val as Dictionary
 		var fd_ext_val: Variant = ext.get("floating_debris", {})
 		if fd_ext_val is Dictionary and bool((fd_ext_val as Dictionary).get("enabled", false)):
 			_floating_debris_cfg = fd_ext_val as Dictionary
@@ -3311,6 +3332,8 @@ func _update_background_cover() -> void:
 			_setup_ambient_traffic_layer()
 			_setup_ambient_crowd_layer()
 			_setup_ambient_smoke_layer()
+			_setup_ambient_rain_layer()
+			_setup_ambient_electric_layer()
 			_setup_floating_debris_layers()
 			_setup_vip_booth_layer()
 			_setup_foreground_props_layer()
@@ -3536,6 +3559,67 @@ func step_ambient_smoke(delta: float) -> void:
 func get_ambient_smoke_states() -> Array:
 	if _ambient_smoke_layer != null and is_instance_valid(_ambient_smoke_layer):
 		return _ambient_smoke_layer.call(&"get_active_plume_states") as Array
+	return []
+
+
+func _teardown_ambient_rain_layer() -> void:
+	if _ambient_rain_layer != null and is_instance_valid(_ambient_rain_layer):
+		_ambient_rain_layer.queue_free()
+	_ambient_rain_layer = null
+
+
+func _setup_ambient_rain_layer() -> void:
+	if _ambient_rain_cfg.is_empty() or not bool(_ambient_rain_cfg.get("enabled", false)):
+		_teardown_ambient_rain_layer()
+		return
+	if _ambient_rain_layer == null or not is_instance_valid(_ambient_rain_layer):
+		_ambient_rain_layer = AmbientRainLayerScript.new()
+		_ambient_rain_layer.name = "AmbientRainLayer"
+		add_child(_ambient_rain_layer)
+	_ambient_rain_layer.call(&"configure", _ambient_rain_cfg, _active_floor_profile)
+
+
+func step_ambient_rain(delta: float) -> void:
+	if _ambient_rain_layer != null and is_instance_valid(_ambient_rain_layer):
+		_ambient_rain_layer.call(&"step", delta)
+
+
+func get_ambient_rain_states() -> Dictionary:
+	if _ambient_rain_layer != null and is_instance_valid(_ambient_rain_layer):
+		return _ambient_rain_layer.call(&"get_active_rain_states") as Dictionary
+	return {}
+
+
+func _teardown_ambient_electric_layer() -> void:
+	if _ambient_electric_layer != null and is_instance_valid(_ambient_electric_layer):
+		_ambient_electric_layer.queue_free()
+	_ambient_electric_layer = null
+
+
+func _setup_ambient_electric_layer() -> void:
+	if _ambient_electric_cfg.is_empty() or not bool(_ambient_electric_cfg.get("enabled", false)):
+		_teardown_ambient_electric_layer()
+		return
+	var atlas_res := str(_ambient_electric_cfg.get("atlas_res_path", "")).strip_edges()
+	var tex := _load_texture_2d(atlas_res)
+	if tex == null:
+		_teardown_ambient_electric_layer()
+		return
+	if _ambient_electric_layer == null or not is_instance_valid(_ambient_electric_layer):
+		_ambient_electric_layer = AmbientElectricArcLayerScript.new()
+		_ambient_electric_layer.name = "AmbientElectricArcLayer"
+		add_child(_ambient_electric_layer)
+	_ambient_electric_layer.call(&"configure", _ambient_electric_cfg, tex)
+
+
+func step_ambient_electric(delta: float) -> void:
+	if _ambient_electric_layer != null and is_instance_valid(_ambient_electric_layer):
+		_ambient_electric_layer.call(&"step", delta)
+
+
+func get_ambient_electric_states() -> Array:
+	if _ambient_electric_layer != null and is_instance_valid(_ambient_electric_layer):
+		return _ambient_electric_layer.call(&"get_active_arc_states") as Array
 	return []
 
 
@@ -4318,17 +4402,30 @@ func _setup_terrain_layer() -> void:
 			_terrain_root.add_child(sp)
 		var body := StaticBody2D.new()
 		body.name = "PlatformBody_%s" % str(plat.get("id", pkey))
-		var cs := CollisionShape2D.new()
-		var rect_shape := RectangleShape2D.new()
 		var is_ow := bool(plat.get("one_way", true))
-		var plat_thick := 16.0 if is_ow else clampf(float(plat.get("thickness_px", 56.0)), 16.0, 240.0)
+		var plat_thick := 16.0 if is_ow else TerrainGeometryScript.get_platform_thickness(plat)
 		var walk_span := TerrainGeometryScript.get_platform_walk_span(plat)
-		var col_w := maxf(8.0, walk_span.y - walk_span.x)
-		rect_shape.size = Vector2(col_w, plat_thick)
-		cs.shape = rect_shape
-		cs.one_way_collision = is_ow
-		cs.position = Vector2(walk_span.x + col_w * 0.5, py + plat_thick * 0.5)
-		body.add_child(cs)
+		if TerrainGeometryScript.is_sloped_platform(plat):
+			var cpoly := CollisionPolygon2D.new()
+			var yl := float(plat.get("y_left", py))
+			var yr := float(plat.get("y_right", py))
+			cpoly.polygon = PackedVector2Array([
+				Vector2(walk_span.x, yl),
+				Vector2(walk_span.y, yr),
+				Vector2(walk_span.y, yr + plat_thick),
+				Vector2(walk_span.x, yl + plat_thick),
+			])
+			cpoly.one_way_collision = is_ow
+			body.add_child(cpoly)
+		else:
+			var cs := CollisionShape2D.new()
+			var rect_shape := RectangleShape2D.new()
+			var col_w := maxf(8.0, walk_span.y - walk_span.x)
+			rect_shape.size = Vector2(col_w, plat_thick)
+			cs.shape = rect_shape
+			cs.one_way_collision = is_ow
+			cs.position = Vector2(walk_span.x + col_w * 0.5, py + plat_thick * 0.5)
+			body.add_child(cs)
 		_terrain_root.add_child(body)
 
 	var dust_cfg: Dictionary = terrain_config.get("dust_fx", {})
@@ -4350,8 +4447,9 @@ func get_nearest_support_y_below(pos_x: float, pos_y: float) -> float:
 		var is_ow := bool(pd.get("one_way", true))
 		var pad_x := 10.0 if is_ow else 4.0
 		var span := TerrainGeometryScript.get_platform_walk_span(pd)
-		var py := float(pd.get("y", ground_y))
-		if pos_x >= span.x - pad_x and pos_x <= span.y + pad_x and pos_y <= py + 8.0 and py < best_y:
+		var py := TerrainGeometryScript.get_platform_top_y_at(pd, pos_x)
+		var tol_y := 18.0 if TerrainGeometryScript.is_sloped_platform(pd) else 8.0
+		if pos_x >= span.x - pad_x and pos_x <= span.y + pad_x and pos_y <= py + tol_y and py < best_y:
 			best_y = py
 	return best_y
 
@@ -4385,9 +4483,32 @@ func _integrate_player_vertical(delta: float, jumped: bool = false) -> Dictionar
 		_player_drop_timer_s = maxf(0.0, _player_drop_timer_s - delta)
 
 	var sup_y := _ground_y_at(px)
-	# Smoothly adhere to gentle downward ramps (slope <= 0.65, e.g. Cell Arena apron / organic riverbank shoulder) when walking without jumping;
-	# steep boulder cliff drop-offs (slope > 0.65) fall naturally by gravity on frame 1 (AGENTS.md Điều 7.8)!
-	if (not _active_floor_profile.is_empty()) and (not jumped) and _prev_player_on_ground and player_vy >= 0.0 and prev_y < sup_y and (sup_y - prev_y) <= 18.0 and _floor_profile_slope_at(px) <= 0.65:
+	# Smooth downhill foot adhesion on sloped/elevated solid beams when walking without jumping!
+	if (not terrain_platforms.is_empty()) and (not jumped) and _prev_player_on_ground and player_vy >= 0.0:
+		var best_beam_y := 1e9
+		for plat in terrain_platforms:
+			if not (plat is Dictionary):
+				continue
+			var pd := plat as Dictionary
+			if bool(pd.get("one_way", true)) and _player_drop_timer_s > 0.0:
+				continue
+			var span := TerrainGeometryScript.get_platform_walk_span(pd)
+			var pad_x := 10.0 if bool(pd.get("one_way", true)) else 4.0
+			if px >= span.x - pad_x and px <= span.y + pad_x:
+				var by := TerrainGeometryScript.get_platform_top_y_at(pd, px)
+				if prev_y <= by + 18.0 and (by - prev_y) >= -18.0 and (by - prev_y) <= 22.0 and by < best_beam_y:
+					best_beam_y = by
+		if best_beam_y < 1e8 and best_beam_y < sup_y:
+			player_node.position.y = best_beam_y
+			player_vy = 0.0
+			_prev_player_on_ground = true
+			return {"y": best_beam_y, "vy": 0.0, "support_y": best_beam_y, "on_ground": true, "landed": false, "jumped": false}
+	# Smoothly adhere to gentle downward ramps (slope <= 0.65) or explicitly walkable bowl contours (e.g. blast crater);
+	# steep boulder cliff drop-offs (slope > 0.65, non-walkable) fall naturally by gravity on frame 1 (AGENTS.md Điều 7.8)!
+	var is_walkable_slope := TerrainGeometryScript.is_floor_profile_walkable_at(_active_floor_profile, px)
+	var max_adhere_dy := 32.0 if is_walkable_slope else 18.0
+	var adhere_slope_ok := is_walkable_slope or (_floor_profile_slope_at(px) <= 0.65)
+	if (not _active_floor_profile.is_empty()) and (not jumped) and _prev_player_on_ground and player_vy >= 0.0 and prev_y < sup_y and (sup_y - prev_y) <= max_adhere_dy and adhere_slope_ok:
 		player_node.position.y = sup_y
 		player_vy = 0.0
 		_prev_player_on_ground = true
@@ -4417,9 +4538,10 @@ func _integrate_player_vertical(delta: float, jumped: bool = false) -> Dictionar
 			if is_ow and _player_drop_timer_s > 0.0:
 				continue
 			var span := TerrainGeometryScript.get_platform_walk_span(pd)
-			var plat_y := float(pd.get("y", ground_y))
+			var plat_y := TerrainGeometryScript.get_platform_top_y_at(pd, px)
 			var pad_x := 10.0 if is_ow else 4.0
-			if px >= span.x - pad_x and px <= span.y + pad_x and prev_y <= plat_y + 10.0 and next_y >= plat_y and plat_y < sup_y:
+			var prev_tol := 18.0 if TerrainGeometryScript.is_sloped_platform(pd) else 10.0
+			if px >= span.x - pad_x and px <= span.y + pad_x and prev_y <= plat_y + prev_tol and next_y >= plat_y and plat_y < sup_y:
 				sup_y = plat_y
 
 	if next_y >= sup_y:
@@ -5849,6 +5971,8 @@ func _physics_process(delta: float) -> void:
 			step_ambient_traffic(delta)
 			step_ambient_crowd(delta)
 			step_ambient_smoke(delta)
+			step_ambient_rain(delta)
+			step_ambient_electric(delta)
 			step_floating_debris(delta)
 			step_foreground_props(delta)
 			_update_parallax_scroll()
@@ -5963,6 +6087,8 @@ func _physics_process(delta: float) -> void:
 	step_ambient_traffic(delta)
 	step_ambient_crowd(delta)
 	step_ambient_smoke(delta)
+	step_ambient_rain(delta)
+	step_ambient_electric(delta)
 	step_floating_debris(delta)
 	step_budokai_tournament(delta)
 	step_foreground_props(delta)
@@ -6186,7 +6312,7 @@ func _draw_pixel_contact_shadow(pos_x: float, pos_y: float, body_w: float, scale
 		for plat in terrain_platforms:
 			if plat is Dictionary:
 				var span_p := TerrainGeometryScript.get_platform_walk_span(plat as Dictionary)
-				var py_p := float((plat as Dictionary).get("y", ground_y))
+				var py_p := TerrainGeometryScript.get_platform_top_y_at(plat as Dictionary, pos_x)
 				if absf(sy - py_p) <= 2.0 and pos_x >= span_p.x - 6.0 and pos_x <= span_p.y + 6.0:
 					sec_left = span_p.x
 					sec_right = span_p.y
@@ -6310,9 +6436,25 @@ func _draw() -> void:
 		return
 	for plat in terrain_platforms:
 		if plat is Dictionary:
-			var span_g := TerrainGeometryScript.get_platform_walk_span(plat as Dictionary)
-			var py := float((plat as Dictionary).get("y", ground_y))
-			draw_line(Vector2(span_g.x, py), Vector2(span_g.y, py), Color(0.22, 0.90, 0.55, 0.72), 2.0)
+			var pd := plat as Dictionary
+			var span_g := TerrainGeometryScript.get_platform_walk_span(pd)
+			var yl := float(pd.get("y_left", pd.get("y", ground_y)))
+			var yr := float(pd.get("y_right", pd.get("y", yl)))
+			if not bool(pd.get("one_way", true)):
+				var th := TerrainGeometryScript.get_platform_thickness(pd)
+				var poly := PackedVector2Array([
+					Vector2(span_g.x, yl),
+					Vector2(span_g.y, yr),
+					Vector2(span_g.y, yr + th),
+					Vector2(span_g.x, yl + th),
+				])
+				draw_colored_polygon(poly, Color(0.22, 0.90, 0.55, 0.22))
+				draw_line(Vector2(span_g.x, yl), Vector2(span_g.y, yr), Color(0.98, 0.92, 0.25, 0.92), 2.5)
+				draw_line(Vector2(span_g.x, yl + th), Vector2(span_g.y, yr + th), Color(0.98, 0.32, 0.28, 0.90), 2.0)
+				draw_line(Vector2(span_g.x, yl), Vector2(span_g.x, yl + th), Color(0.22, 0.90, 0.55, 0.85), 2.0)
+				draw_line(Vector2(span_g.y, yr), Vector2(span_g.y, yr + th), Color(0.22, 0.90, 0.55, 0.85), 2.0)
+			else:
+				draw_line(Vector2(span_g.x, yl), Vector2(span_g.y, yr), Color(0.22, 0.90, 0.55, 0.72), 2.0)
 	if utility_ai_enabled:
 		var zy := ground_y + 12.0
 		draw_line(Vector2(ai_controller.zone_min_x, zy), Vector2(ai_controller.zone_max_x, zy), Color(0.96, 0.62, 0.04, 0.90), 3.0)

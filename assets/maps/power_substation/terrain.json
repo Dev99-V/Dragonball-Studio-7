@@ -1,0 +1,530 @@
+{
+  "schema_version": "dr7.terrain.v1",
+  "map_id": "power_substation",
+  "display_name": "Trạm biến áp",
+  "backdrop": {
+    "mode": "original_jpg",
+    "path": "assets/maps/power_substation/power-substation-bg.jpg",
+    "res_path": "res://assets/maps/power_substation/power-substation-bg.jpg",
+    "web_path": "/assets/maps/power_substation/power-substation-bg.jpg",
+    "sha256": "d3fba77b2f5c6eb7a9c998ce8970ad5f7ed7e2c54b219540b2de198b94deb570"
+  },
+  "tileset": {
+    "path": "assets/maps/power_substation/tiles/ground_tileset.png",
+    "res_path": "res://assets/maps/power_substation/tiles/ground_tileset.png",
+    "web_path": "/assets/maps/power_substation/tiles/ground_tileset.png",
+    "sha256": "8fdd75672d0d8408ca3608e2c09659cc14a525ee2d29c6e3bdaa52eafb619ef0",
+    "tile_px": 32,
+    "columns": 30,
+    "rows": 4,
+    "image_size_px": [
+      960,
+      128
+    ],
+    "alpha_hardness_pct": 100.0
+  },
+  "ground": {
+    "surface_y": 889.0,
+    "surface_top_y": 873.0,
+    "render_scale": 2.0,
+    "solid": true,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 889.0
+      },
+      {
+        "x": 3520.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 3565.0,
+        "y": 912.0,
+        "walkable": true
+      },
+      {
+        "x": 3610.0,
+        "y": 968.0,
+        "walkable": true
+      },
+      {
+        "x": 3660.0,
+        "y": 1058.0,
+        "walkable": true
+      },
+      {
+        "x": 3710.0,
+        "y": 1152.0,
+        "walkable": true
+      },
+      {
+        "x": 3765.0,
+        "y": 1236.0,
+        "walkable": true
+      },
+      {
+        "x": 3825.0,
+        "y": 1304.0,
+        "walkable": true
+      },
+      {
+        "x": 3890.0,
+        "y": 1354.0,
+        "walkable": true
+      },
+      {
+        "x": 3965.0,
+        "y": 1382.0,
+        "walkable": true
+      },
+      {
+        "x": 4020.0,
+        "y": 1389.0,
+        "walkable": true
+      },
+      {
+        "x": 4100.0,
+        "y": 1389.0,
+        "walkable": true
+      },
+      {
+        "x": 4165.0,
+        "y": 1382.0,
+        "walkable": true
+      },
+      {
+        "x": 4235.0,
+        "y": 1354.0,
+        "walkable": true
+      },
+      {
+        "x": 4300.0,
+        "y": 1304.0,
+        "walkable": true
+      },
+      {
+        "x": 4360.0,
+        "y": 1236.0,
+        "walkable": true
+      },
+      {
+        "x": 4415.0,
+        "y": 1152.0,
+        "walkable": true
+      },
+      {
+        "x": 4470.0,
+        "y": 1058.0,
+        "walkable": true
+      },
+      {
+        "x": 4525.0,
+        "y": 968.0,
+        "walkable": true
+      },
+      {
+        "x": 4570.0,
+        "y": 912.0,
+        "walkable": true
+      },
+      {
+        "x": 4610.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 5160.0,
+        "y": 889.0
+      }
+    ]
+  },
+  "platforms_sheet": {
+    "mode": "modular_9slice_1x",
+    "texture_filter": "linear_mipmap",
+    "path": "assets/maps/power_substation/tiles/broken_fence_obstacles_atlas.png",
+    "res_path": "res://assets/maps/power_substation/tiles/broken_fence_obstacles_atlas.png",
+    "web_path": "/assets/maps/power_substation/tiles/broken_fence_obstacles_atlas.png",
+    "sha256": "5567bda25021d0e15ec03cdcae9825fa078f5d3a1003d9065f5b95c6733ecbef",
+    "image_size_px": [
+      1024,
+      256
+    ],
+    "scale": 1.0,
+    "z_index": -12,
+    "alpha_hardness_pct": 98.5,
+    "pieces": {
+      "fence_low_short": {
+        "rect_px": [
+          12,
+          12,
+          220,
+          84
+        ],
+        "surface_offset_y": 10.0
+      },
+      "fence_mid_bent": {
+        "rect_px": [
+          244,
+          12,
+          256,
+          114
+        ],
+        "surface_offset_y": 14.0
+      },
+      "fence_tall_narrow": {
+        "rect_px": [
+          512,
+          12,
+          132,
+          130
+        ],
+        "surface_offset_y": 16.0
+      },
+      "fence_wide_rubble": {
+        "rect_px": [
+          656,
+          12,
+          320,
+          104
+        ],
+        "surface_offset_y": 16.0
+      }
+    }
+  },
+  "platforms": [
+    {
+      "id": "fence_obs_1_low",
+      "piece_id": "fence_low_short",
+      "x": 260.0,
+      "y": 837.0,
+      "w": 176.0,
+      "draw_w": 176.0,
+      "draw_h": 68.0,
+      "thickness_px": 52.0,
+      "one_way": false,
+      "solid_inset_left_px": 14.0,
+      "solid_inset_right_px": 14.0,
+      "flip_x": false
+    },
+    {
+      "id": "fence_obs_2_bent",
+      "piece_id": "fence_mid_bent",
+      "x": 840.0,
+      "y": 815.0,
+      "w": 212.0,
+      "draw_w": 212.0,
+      "draw_h": 94.0,
+      "thickness_px": 74.0,
+      "one_way": false,
+      "solid_inset_left_px": 18.0,
+      "solid_inset_right_px": 18.0,
+      "flip_x": false
+    },
+    {
+      "id": "fence_obs_3_tall",
+      "piece_id": "fence_tall_narrow",
+      "x": 1520.0,
+      "y": 805.0,
+      "w": 108.0,
+      "draw_w": 108.0,
+      "draw_h": 106.0,
+      "thickness_px": 84.0,
+      "one_way": false,
+      "solid_inset_left_px": 10.0,
+      "solid_inset_right_px": 16.0,
+      "flip_x": false
+    },
+    {
+      "id": "fence_obs_4_wide",
+      "piece_id": "fence_wide_rubble",
+      "x": 2130.0,
+      "y": 823.0,
+      "w": 274.0,
+      "draw_w": 274.0,
+      "draw_h": 88.0,
+      "thickness_px": 66.0,
+      "one_way": false,
+      "solid_inset_left_px": 18.0,
+      "solid_inset_right_px": 18.0,
+      "flip_x": false
+    },
+    {
+      "id": "fence_obs_5_mid_flip",
+      "piece_id": "fence_mid_bent",
+      "x": 2780.0,
+      "y": 827.0,
+      "w": 188.0,
+      "draw_w": 188.0,
+      "draw_h": 82.0,
+      "thickness_px": 62.0,
+      "one_way": false,
+      "solid_inset_left_px": 16.0,
+      "solid_inset_right_px": 16.0,
+      "flip_x": true
+    },
+    {
+      "id": "beam_bay1_left",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "x": 55.0,
+      "y": 130.0,
+      "y_left": 156.0,
+      "y_right": 130.0,
+      "w": 125.0,
+      "thickness_px": 30.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0
+    },
+    {
+      "id": "beam_bay1_main",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "x": 180.0,
+      "y": 130.0,
+      "y_left": 130.0,
+      "y_right": 202.0,
+      "w": 355.0,
+      "thickness_px": 30.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0
+    },
+    {
+      "id": "beam_tower1_arm",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "x": 675.0,
+      "y": 44.0,
+      "y_left": 44.0,
+      "y_right": 180.0,
+      "w": 338.0,
+      "thickness_px": 26.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0
+    },
+    {
+      "id": "beam_bay2_left",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "x": 1035.0,
+      "y": 244.0,
+      "y_left": 252.0,
+      "y_right": 244.0,
+      "w": 90.0,
+      "thickness_px": 28.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0
+    },
+    {
+      "id": "beam_bay2_main",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "x": 1125.0,
+      "y": 244.0,
+      "y_left": 244.0,
+      "y_right": 290.0,
+      "w": 227.0,
+      "thickness_px": 28.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0
+    },
+    {
+      "id": "beam_main_left",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "x": 1820.0,
+      "y": 96.0,
+      "y_left": 130.0,
+      "y_right": 96.0,
+      "w": 105.0,
+      "thickness_px": 38.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0
+    },
+    {
+      "id": "beam_main_center",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "x": 1925.0,
+      "y": 96.0,
+      "y_left": 96.0,
+      "y_right": 156.0,
+      "w": 485.0,
+      "thickness_px": 38.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0
+    },
+    {
+      "id": "beam_main_right",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "x": 2410.0,
+      "y": 164.0,
+      "y_left": 164.0,
+      "y_right": 200.0,
+      "w": 262.0,
+      "thickness_px": 34.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0
+    },
+    {
+      "id": "beam_tower3_arm",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "x": 2748.0,
+      "y": 22.0,
+      "y_left": 22.0,
+      "y_right": 172.0,
+      "w": 290.0,
+      "thickness_px": 24.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0
+    },
+    {
+      "id": "kaisa_ruin_left_roof_l",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "x": 3370.0,
+      "y": 434.0,
+      "y_left": 466.0,
+      "y_right": 434.0,
+      "w": 112.0,
+      "thickness_px": 24.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0
+    },
+    {
+      "id": "kaisa_ruin_left_roof_r",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "x": 3482.0,
+      "y": 434.0,
+      "y_left": 434.0,
+      "y_right": 464.0,
+      "w": 94.0,
+      "thickness_px": 24.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0
+    },
+    {
+      "id": "kaisa_ruin_mid_roof_l",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "x": 4035.0,
+      "y": 404.0,
+      "y_left": 420.0,
+      "y_right": 404.0,
+      "w": 120.0,
+      "thickness_px": 24.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0
+    },
+    {
+      "id": "kaisa_ruin_mid_roof_r",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "x": 4155.0,
+      "y": 404.0,
+      "y_left": 404.0,
+      "y_right": 426.0,
+      "w": 80.0,
+      "thickness_px": 24.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0
+    },
+    {
+      "id": "kaisa_dome_terrace_r",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "x": 4560.0,
+      "y": 548.0,
+      "y_left": 548.0,
+      "y_right": 560.0,
+      "w": 260.0,
+      "thickness_px": 26.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0
+    },
+    {
+      "id": "kaisa_ruin_right_roof",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "x": 4965.0,
+      "y": 576.0,
+      "y_left": 576.0,
+      "y_right": 576.0,
+      "w": 190.0,
+      "thickness_px": 26.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0
+    }
+  ],
+  "dust_fx": {
+    "path": "assets/maps/power_substation/fx/ground_dust.png",
+    "res_path": "res://assets/maps/power_substation/fx/ground_dust.png",
+    "web_path": "/assets/maps/power_substation/fx/ground_dust.png",
+    "sha256": "a7688fd31e55dc700bd844c158d76ee999261bf06a117d2628ed06c098e55454",
+    "frame_size_1x_px": [
+      32,
+      20
+    ],
+    "frame_count": 6,
+    "tick_hz": 60,
+    "ticks_per_frame": 3,
+    "scale": 2.0,
+    "anchor_1x_px": [
+      16,
+      17
+    ]
+  },
+  "interactive_water": {
+    "enabled": false
+  },
+  "contact_shadow": {
+    "enabled": true,
+    "max_height_px": 320,
+    "min_half_w_px": 18,
+    "outer_rgba": [
+      12,
+      14,
+      22,
+      86
+    ],
+    "inner_rgba": [
+      6,
+      8,
+      14,
+      126
+    ]
+  }
+}

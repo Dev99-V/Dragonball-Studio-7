@@ -38,6 +38,19 @@ static func floor_profile_slope_at(floor_profile: Array, world_x: float) -> floa
 	return 0.0
 
 
+static func is_floor_profile_walkable_at(floor_profile: Array, world_x: float) -> bool:
+	if floor_profile.size() < 2:
+		return false
+	if world_x <= float(floor_profile[0]["x"]):
+		return bool(floor_profile[0].get("walkable", false))
+	for i in range(floor_profile.size() - 1):
+		var a: Dictionary = floor_profile[i]
+		var b: Dictionary = floor_profile[i + 1]
+		if world_x <= float(b["x"]):
+			return bool(a.get("walkable", false)) and bool(b.get("walkable", false))
+	return bool(floor_profile[floor_profile.size() - 1].get("walkable", false))
+
+
 static func compute_cache_key(
 	map_id: String,
 	has_ext: bool,
@@ -52,7 +65,7 @@ static func compute_cache_key(
 	for st_h in step_configs:
 		key = hash([key, float(st_h.get("drop_x", 0.0)), float(st_h.get("wall_x", 0.0)), float(st_h.get("drop_y", 0.0))])
 	for kn_h in floor_profile:
-		key = hash([key, float(kn_h.get("x", 0.0)), float(kn_h.get("y", 0.0))])
+		key = hash([key, float(kn_h.get("x", 0.0)), float(kn_h.get("y", 0.0)), bool(kn_h.get("walkable", false))])
 	return key
 
 
@@ -77,7 +90,8 @@ static func build_sections_and_specs(
 			var dy := absf(by - ay)
 			var slope := dy / maxf(1.0, bx - ax)
 			sections.append({"left_x": ax, "right_x": bx, "ground_y": minf(ay, by)})
-			if (dy >= 48.0 and slope > 0.65) or (dy >= 24.0 and slope >= 1.25):
+			var is_walkable_seg := bool(a.get("walkable", false)) and bool(b.get("walkable", false))
+			if (not is_walkable_seg) and ((dy >= 48.0 and slope > 0.65) or (dy >= 24.0 and slope >= 1.25)):
 				specs.append({"drop_x": ax, "wall_x": bx, "upper_y": ay, "lower_y": by})
 		if sections.is_empty():
 			sections.append({"left_x": map_left_x, "right_x": map_right_x, "ground_y": ground_y})
@@ -163,8 +177,7 @@ static func terrain_blocks_segment(
 	if not platforms.is_empty():
 		for plat in platforms:
 			if plat is Dictionary:
-				var prect := get_solid_platform_rect(plat as Dictionary)
-				if prect.size.x > 0.0 and segment_intersects_rect(from_pos, to_pos, prect):
+				if segment_intersects_solid_platform(from_pos, to_pos, plat as Dictionary):
 					return true
 	if from_pos.y > terrain_surface_y_at(from_pos.x, floor_profile, has_ext, step_configs, ground_y) + 0.001:
 		return true
@@ -312,13 +325,56 @@ static func get_platform_walk_span(plat: Dictionary) -> Vector2:
 	return Vector2(px, px + pw)
 
 
+static func get_platform_thickness(plat: Dictionary) -> float:
+	return clampf(float(plat.get("thickness_px", 56.0)), 12.0, 240.0)
+
+
+static func is_sloped_platform(plat: Dictionary) -> bool:
+	return plat.has("y_left") and plat.has("y_right") and not is_equal_approx(float(plat["y_left"]), float(plat["y_right"]))
+
+
+static func get_platform_top_y_at(plat: Dictionary, world_x: float) -> float:
+	var yl := float(plat.get("y_left", plat.get("y", 0.0)))
+	var yr := float(plat.get("y_right", plat.get("y", yl)))
+	if is_equal_approx(yl, yr):
+		return yl
+	var span := get_platform_walk_span(plat)
+	var t := clampf((world_x - span.x) / maxf(1.0, span.y - span.x), 0.0, 1.0)
+	return lerpf(yl, yr, t)
+
+
+static func get_platform_bot_y_at(plat: Dictionary, world_x: float) -> float:
+	return get_platform_top_y_at(plat, world_x) + get_platform_thickness(plat)
+
+
 static func get_solid_platform_rect(plat: Dictionary) -> Rect2:
 	if bool(plat.get("one_way", true)):
 		return Rect2()
 	var span := get_platform_walk_span(plat)
-	var py := float(plat.get("y", 0.0))
-	var ph := clampf(float(plat.get("thickness_px", 56.0)), 16.0, 240.0)
+	var yl := float(plat.get("y_left", plat.get("y", 0.0)))
+	var yr := float(plat.get("y_right", plat.get("y", yl)))
+	var py := minf(yl, yr)
+	var ph := get_platform_thickness(plat) + absf(yr - yl)
 	return Rect2(span.x, py, maxf(8.0, span.y - span.x), ph)
+
+
+static func segment_intersects_solid_platform(p0: Vector2, p1: Vector2, plat: Dictionary) -> bool:
+	if bool(plat.get("one_way", true)):
+		return false
+	var span := get_platform_walk_span(plat)
+	var w := span.y - span.x
+	if w <= 0.0:
+		return false
+	var th := get_platform_thickness(plat)
+	var yl := float(plat.get("y_left", plat.get("y", 0.0)))
+	var yr := float(plat.get("y_right", plat.get("y", yl)))
+	if is_equal_approx(yl, yr):
+		return segment_intersects_rect(p0, p1, Rect2(span.x, yl, w, th))
+	# Exact affine vertical shear maps the sloped parallelogram to an axis-aligned Rect2(span.x, 0, w, th)
+	var slope := (yr - yl) / w
+	var q0 := Vector2(p0.x, p0.y - (yl + slope * (p0.x - span.x)))
+	var q1 := Vector2(p1.x, p1.y - (yl + slope * (p1.x - span.x)))
+	return segment_intersects_rect(q0, q1, Rect2(span.x, 0.0, w, th))
 
 
 static func is_standing_on_one_way_platform(platforms: Array, pos_x: float, foot_y: float) -> bool:
@@ -329,7 +385,7 @@ static func is_standing_on_one_way_platform(platforms: Array, pos_x: float, foot
 		if not bool(pd.get("one_way", true)):
 			continue
 		var span := get_platform_walk_span(pd)
-		var py := float(pd.get("y", 0.0))
+		var py := get_platform_top_y_at(pd, pos_x)
 		if pos_x >= span.x - 10.0 and pos_x <= span.y + 10.0 and absf(foot_y - py) <= 6.0:
 			return true
 	return false
@@ -354,26 +410,72 @@ static func resolve_solid_platforms_horizontal(
 	for plat in platforms:
 		if not (plat is Dictionary):
 			continue
-		var r := get_solid_platform_rect(plat as Dictionary)
-		if r.size.x <= 0.0:
+		var pd := plat as Dictionary
+		if bool(pd.get("one_way", true)):
 			continue
-		# Only block horizontally when the actor's body vertically overlaps the solid slab thickness
-		if foot_y <= r.position.y + 3.0 or head_y >= r.end.y - 3.0:
+		var span := get_platform_walk_span(pd)
+		if span.y <= span.x:
 			continue
-		if target_x > from_x:
-			var stop_l := r.position.x - hw
-			if from_x <= stop_l + 6.0 and target_x > stop_l:
-				target_x = minf(target_x, stop_l)
-			elif from_x > stop_l + 6.0 and from_x <= r.position.x + 6.0:
-				# Just stepped off the left ledge while falling: block stepping right back into the slab side!
-				target_x = from_x
+		var sloped := is_sloped_platform(pd)
+		var eff_hw := clampf(body_half_w * 0.65, 14.0, 22.0) if (sloped or bool(pd.get("elevated_beam", false))) else hw
+		if not sloped:
+			var top_y := get_platform_top_y_at(pd, span.x)
+			var bot_y := top_y + get_platform_thickness(pd)
+			var top_grace := 14.0 if bool(pd.get("elevated_beam", false)) else 3.0
+			if foot_y <= top_y + top_grace or head_y >= bot_y - 3.0:
+				continue
+			if target_x > from_x:
+				var stop_l := span.x - eff_hw
+				if from_x <= stop_l + 6.0 and target_x > stop_l:
+					target_x = minf(target_x, stop_l)
+				elif from_x > stop_l + 6.0 and from_x <= span.x + 6.0:
+					target_x = from_x
+			else:
+				var stop_r := span.y + eff_hw
+				if from_x >= stop_r - 6.0 and target_x < stop_r:
+					target_x = maxf(target_x, stop_r)
+				elif from_x < stop_r - 6.0 and from_x >= span.y - 6.0:
+					target_x = from_x
 		else:
-			var stop_r := r.end.x + hw
-			if from_x >= stop_r - 6.0 and target_x < stop_r:
-				target_x = maxf(target_x, stop_r)
-			elif from_x < stop_r - 6.0 and from_x >= r.end.x - 6.0:
-				# Just stepped off the right ledge while falling: block stepping left back into the slab side!
-				target_x = from_x
+			# Exact sloped solid beam horizontal check (zero AABB excess air box!)
+			if target_x > from_x:
+				var lead_from := from_x + eff_hw
+				var lead_to := target_x + eff_hw
+				if lead_to <= span.x or (from_x - eff_hw) >= span.y:
+					continue
+				# Check entry into left end face
+				var yl := get_platform_top_y_at(pd, span.x)
+				var bl := yl + get_platform_thickness(pd)
+				if lead_from <= span.x + 6.0 and lead_to > span.x and foot_y > yl + 14.0 and head_y < bl - 3.0:
+					target_x = minf(target_x, span.x - eff_hw)
+					continue
+				# Check sideways penetration into sloped beam interior across fighter span
+				var probe_x := clampf(lead_to, span.x, span.y)
+				var pt := get_platform_top_y_at(pd, probe_x)
+				var pb := pt + get_platform_thickness(pd)
+				var center_t := get_platform_top_y_at(pd, clampf(target_x, span.x, span.y))
+				var standing_on_top := (foot_y <= pt + 18.0) or (foot_y <= center_t + 18.0)
+				if (not standing_on_top) and head_y < pb - 2.0 and foot_y > pt + 14.0:
+					target_x = from_x
+			else:
+				var lead_from_l := from_x - eff_hw
+				var lead_to_l := target_x - eff_hw
+				if lead_to_l >= span.y or (from_x + eff_hw) <= span.x:
+					continue
+				# Check entry into right end face
+				var yr := get_platform_top_y_at(pd, span.y)
+				var br := yr + get_platform_thickness(pd)
+				if lead_from_l >= span.y - 6.0 and lead_to_l < span.y and foot_y > yr + 14.0 and head_y < br - 3.0:
+					target_x = maxf(target_x, span.y + eff_hw)
+					continue
+				# Check sideways penetration into sloped beam interior across fighter span
+				var probe_xl := clampf(lead_to_l, span.x, span.y)
+				var ptl := get_platform_top_y_at(pd, probe_xl)
+				var pbl := ptl + get_platform_thickness(pd)
+				var center_tl := get_platform_top_y_at(pd, clampf(target_x, span.x, span.y))
+				var standing_on_top_l := (foot_y <= ptl + 18.0) or (foot_y <= center_tl + 18.0)
+				if (not standing_on_top_l) and head_y < pbl - 2.0 and foot_y > ptl + 14.0:
+					target_x = from_x
 	return clampf(target_x, min_bound, max_bound)
 
 
@@ -389,21 +491,28 @@ static func resolve_solid_platforms_vertical_up(
 	var hit := false
 	if platforms.is_empty() or next_foot_y >= prev_foot_y:
 		return {"foot_y": out_y, "hit_ceiling": false}
-	var hw := clampf(body_half_w, 12.0, 24.0)
+	var hw := clampf(body_half_w, 12.0, 22.0)
 	var bh := clampf(body_h, 48.0, 260.0)
 	var prev_head := prev_foot_y - bh
 	var next_head := next_foot_y - bh
 	for plat in platforms:
 		if not (plat is Dictionary):
 			continue
-		var r := get_solid_platform_rect(plat as Dictionary)
-		if r.size.x <= 0.0:
+		var pd := plat as Dictionary
+		if bool(pd.get("one_way", true)):
 			continue
-		if (pos_x + hw) <= r.position.x + 2.0 or (pos_x - hw) >= r.end.x - 2.0:
+		var span := get_platform_walk_span(pd)
+		if span.y <= span.x:
 			continue
+		var eff_hw := clampf(body_half_w * 0.65, 10.0, 18.0) if (is_sloped_platform(pd) or bool(pd.get("elevated_beam", false))) else hw
+		if (pos_x + eff_hw) <= span.x + 2.0 or (pos_x - eff_hw) >= span.y - 2.0:
+			continue
+		var x_lo := clampf(pos_x - eff_hw, span.x, span.y)
+		var x_hi := clampf(pos_x + eff_hw, span.x, span.y)
+		var bot_y := maxf(get_platform_bot_y_at(pd, x_lo), get_platform_bot_y_at(pd, x_hi))
 		# Head was below (or touching) slab underside and tried to move upward into/through slab
-		if prev_head >= r.end.y - 12.0 and next_head < r.end.y:
-			var clamp_foot := r.end.y + bh
+		if prev_head >= bot_y - 16.0 and next_head < bot_y:
+			var clamp_foot := bot_y + bh
 			if not hit or clamp_foot > out_y:
 				out_y = clamp_foot
 				hit = true
@@ -425,14 +534,19 @@ static func resolve_solid_platforms_vertical_down(
 	for plat in platforms:
 		if not (plat is Dictionary):
 			continue
-		var r := get_solid_platform_rect(plat as Dictionary)
-		if r.size.x <= 0.0:
+		var pd := plat as Dictionary
+		if bool(pd.get("one_way", true)):
 			continue
-		if pos_x < r.position.x - FOOT_EDGE_PAD or pos_x > r.end.x + FOOT_EDGE_PAD:
+		var span := get_platform_walk_span(pd)
+		if span.y <= span.x:
 			continue
-		if prev_foot_y <= r.position.y + 12.0 and next_foot_y >= r.position.y:
-			if not hit or r.position.y < out_y:
-				out_y = r.position.y
+		if pos_x < span.x - FOOT_EDGE_PAD or pos_x > span.y + FOOT_EDGE_PAD:
+			continue
+		var top_y := get_platform_top_y_at(pd, pos_x)
+		var prev_tol := 18.0 if is_sloped_platform(pd) else 12.0
+		if prev_foot_y <= top_y + prev_tol and next_foot_y >= top_y:
+			if not hit or top_y < out_y:
+				out_y = top_y
 				hit = true
 	return {"foot_y": out_y, "hit_floor": hit}
 

@@ -46,7 +46,7 @@ func configure(tex: Texture2D, sheet_cfg: Dictionary, platforms: Array) -> void:
 	for p in platforms:
 		if p is Dictionary:
 			_platforms.append(p as Dictionary)
-	_active = not _platforms.is_empty() and _pieces.has("mid_tile")
+	_active = not _platforms.is_empty() and not _pieces.is_empty()
 	visible = _active
 	queue_redraw()
 
@@ -80,9 +80,26 @@ func _draw() -> void:
 	var sc := _scale_factor
 
 	for plat in _platforms:
+		if not bool(plat.get("render", true)):
+			continue
 		var px := roundf(float(plat.get("x", 0.0)))
 		var py := roundf(float(plat.get("y", 0.0)))
-		var pw := roundf(maxf(64.0, float(plat.get("w", 256.0))))
+		var pw := roundf(maxf(32.0, float(plat.get("w", 256.0))))
+		var single_key := str(plat.get("piece_id", "")).strip_edges()
+		if not single_key.is_empty():
+			var r_single := _rect_from_piece(single_key)
+			if r_single.size.x > 1.0 and r_single.size.y > 1.0:
+				var off_y := _surf_off_from_piece(single_key)
+				var dw := roundf(float(plat.get("draw_w", pw)))
+				var dh := roundf(float(plat.get("draw_h", r_single.size.y * (dw / maxf(1.0, r_single.size.x)))))
+				var dy := roundf(py - off_y)
+				if bool(plat.get("flip_x", false)):
+					draw_set_transform(Vector2(px + dw, dy), 0.0, Vector2(-1.0, 1.0))
+					draw_texture_rect_region(_tex, Rect2(0.0, 0.0, dw, dh), r_single, Color.WHITE, false)
+					draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				else:
+					draw_texture_rect_region(_tex, Rect2(px, dy, dw, dh), r_single, Color.WHITE, false)
+			continue
 		var left_key := str(plat.get("left_piece", "left_cap"))
 		var right_key := str(plat.get("right_piece", "right_cap"))
 		var r_left := _rect_from_piece(left_key)

@@ -1,0 +1,76 @@
+{
+  "schema": "dr7-studio.release_finalization.v1",
+  "version": "0.28.0",
+  "approved_by_owner": true,
+  "finalized_at_utc": "2026-12-07T04:19:45Z",
+  "summary": "Chốt chính thức Map chiến đấu Trạm biến áp (power_substation, 5400x1900 = 3600 khu Trạm biến áp + 1800 (+1/2) khu hố nổ & hoang tàn chiến tranh, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): 3 tấm Codex CLI ghép DP min-cut 0-seam (crater_seam_col_diff_mae=4.524, WebP Q=0.90), 5 rào sắt gãy SOLID 4 chiều kích thước biến thiên (0 magenta pockets/spill), 15 khối tile xà/mái nghiêng rắn 2 mặt không dư khối (9 đoạn phủ đủ 5 giàn/tháp Trạm biến áp + 6 đoạn phủ 4 mái/sân thượng bê tông khu hoang tàn Kaisa), hố vụ nổ bán kính 500px / sâu 500px (wx=3520..4610, wy=889->1389) đi bộ mượt 2 chiều qua walkable floor_profile, 14 luồng khói tro nhẹ hậu vụ nổ (6 sprite Codex CLI), 10 điểm sét điện cao áp (6 sprite Codex CLI), hệ mưa tuần hoàn chu kỳ hằng 1200x1080 đồng đều toàn map không bắn ngược (50 hạt/ô + 68 vòng nước bề mặt), nối 2 chiều LIVE với cổng trên-phải Bãi rác phía tây (@y=940) và cổng pending mép phải Thị trấn Kaisa; dọn sạch work/power_substation_demo/ & ảnh feedback root, ghi LRN-187/188, đồng bộ SemVer v0.28.0 toàn stack & 4 nền tảng.",
+  "maps": {
+    "power_substation": {
+      "display_name": "Trạm biến áp",
+      "approved_by_owner": true,
+      "demo_status": "approved_official",
+      "size_px": [
+        5400,
+        1900
+      ],
+      "peaceful_zone": false,
+      "monsters_enabled": false,
+      "zoned": true,
+      "zone_count": 20,
+      "max_players_per_zone": 20,
+      "idle_zone_hibernation": true,
+      "ground_y": 889.0,
+      "crater": {
+        "center_x": 4060.0,
+        "radius_px": 500.0,
+        "depth_px": 500.0,
+        "floor_y": 1389.0,
+        "walkable_bidirectional": true
+      },
+      "broken_fence_obstacles_count": 5,
+      "elevated_sloped_solid_beams_count": 15,
+      "electric_arc_emitters_count": 10,
+      "crater_smoke_plumes_count": 14,
+      "uniform_rain_drops_per_tile": 50,
+      "rain_splash_count": 68,
+      "left_portal": {
+        "target_map_id": "west_junkyard",
+        "target_display_name": "Bãi rác phía tây",
+        "spawn_x": 4420.0,
+        "spawn_y": 940.0,
+        "facing_left": true
+      },
+      "right_portal": {
+        "target_map_id": "",
+        "target_display_name": "Thị trấn Kaisa",
+        "pending_next_map": true
+      },
+      "extended_bg_sha256": "9dca3cc9b0840f6b148b91210751c55227240173853583164aae2e7b5866accf",
+      "bg_jpg_sha256": "d3fba77b2f5c6eb7a9c998ce8970ad5f7ed7e2c54b219540b2de198b94deb570",
+      "stage_sha256": "b29a3fd05499475da91fdba98ccfbf7d24e6455684afd1d5128633270ee7dd6e",
+      "terrain_sha256": "e4f9cd746875ffaef37f2184eef8f0ec4c55a5ab368f0d1cbfae0c608dfe48ec",
+      "broken_fence_obstacles_atlas_sha256": "5567bda25021d0e15ec03cdcae9825fa078f5d3a1003d9065f5b95c6733ecbef",
+      "electric_arcs_atlas_sha256": "14bd86ffa33f0b9776c3f8bf68ce2627cb1dfbca0504873b0f7190cb9fabec60",
+      "crater_smoke_atlas_sha256": "25ac6ddd86fa56945f02e1dcb9f7eefee737802db5851ca66bc41692cda6071d"
+    },
+    "west_junkyard": {
+      "stage_sha256": "3592323bc839785807ab7fc2b071826e2613cd5194800e201bc08f97c866bf13",
+      "right_upper_catwalk_live_to": "power_substation"
+    }
+  },
+  "runtime_modules": {
+    "TerrainGeometry.gd": "87e0ff19af8e3e2a9a68eb451e6b8e14dff51583987d20eb00d0876135f98b80",
+    "AmbientRainLayer.gd": "32784a090c950cda4800a70f974faea9fd3ee89c6cced9748dc9bcd1bda91fdb",
+    "AmbientElectricArcLayer.gd": "f6eb1384896de41d34be9ffc45a38e741570cc9c2f36f71d50ed67a68e272647",
+    "ModularPlatformLayer.gd": "e519cffcc465c99065a6ad2ae099d5ed8b900e6268a1a9fdec617a24e2344961",
+    "WorldMapModal.gd": "f89b4c54a5a2e1aabee9e1d74db7521f847e2ec9626acf3e9643594f7393f41f",
+    "ArenaSandbox.gd": "a1490e1502b6963f41c5fae1986ce9a313301051a498ea112ff33d2656c04be4",
+    "world_registry.json": "0530a1218105a591af3f27a8bc21e15cfbd094e71108f964734f6af761daebb2",
+    "worker.js": "476fd14ea0351b99b8f01a66debe17a515b6b3975993b4dfac4868cb63acf321",
+    "build_power_substation_map.py": "69b853ccba2279436b72457583b915d87f69b0ea2824805c077aeacfa1f4cca0"
+  },
+  "cleanup_performed": [
+    "Removed temporary work/power_substation_demo/ after zero-reference audit (AGENTS.md Điều 2.4 / [PIPE-CLEANUP])",
+    "Removed temporary root Owner feedback images image.png, image copy.png and their .import sidecars"
+  ]
+}

@@ -1114,7 +1114,7 @@ func _initialize() -> void:
 	var wj_debris_ok: bool = deb0.size() == 30 and deb1.size() == 30 and absf((deb1[0]["pos"] as Vector2).x - (deb0[0]["pos"] as Vector2).x) > 5.0
 	var wj_smoke_ok: bool = (arena.call(&"get_ambient_smoke_states") as Array).size() == 12
 	# Dual right-edge portals gated strictly by height:
-	# (1) Upper wet bluestone edge (x=4525, y=940) -> ONLY `right` (`Vùng đá xanh`) visible & clickable!
+	# (1) Upper steel catwalk edge (x=4525, y=940) -> ONLY `right` (`Trạm biến áp`) visible & clickable -> transitions LIVE into `power_substation`!
 	var wj_trans: Dictionary = (arena.get("stage_config") as Dictionary).get("transitions", {})
 	var wj_right_upper_spec: Dictionary = wj_trans.get("right", {})
 	var wj_extra_edges: Array = wj_trans.get("extra_edges", [])
@@ -1126,7 +1126,172 @@ func _initialize() -> void:
 	arena.set("_wish_notice_timer_s", 0.0)
 	arena.call(&"_update_map_transition_header")
 	var wj_ur_vis: Array = arena.call(&"get_visible_portal_header_sides")
-	var wj_ur_ok: bool = wj_ur_vis.size() == 1 and str(wj_ur_vis[0]) == "right" and str(wj_right_upper_spec.get("target_display_name", "")) == "Vùng đá xanh" and (not bool(arena.call(&"try_click_portal_header_at_world_pos", wj_lower_r_hdr.get_center()))) and bool(arena.call(&"try_click_portal_header_at_world_pos", wj_upper_r_hdr.get_center())) and float(arena.get("_wish_notice_timer_s")) > 0.0
+	var wj_ur_click_ok: bool = wj_ur_vis.size() == 1 and str(wj_ur_vis[0]) == "right" and str(wj_right_upper_spec.get("target_display_name", "")) == "Trạm biến áp" and (not bool(arena.call(&"try_click_portal_header_at_world_pos", wj_lower_r_hdr.get_center()))) and bool(arena.call(&"try_click_portal_header_at_world_pos", wj_upper_r_hdr.get_center()))
+	await process_frame
+	# 9.14g: Verify Trạm biến áp (`power_substation` Demo v2 — 5400x1900 = 3600 substation + 1800 (+1/2) blast crater & Kaisa war-torn approach,
+	#   5 variable-size SOLID broken fences, walkable 500px-radius x 500px-deep explosion crater @y=1389 + 14 gentle post-blast smoke plumes,
+	#   drizzle rain conforming to crater + 10 electric arcs, pending right portal Thị trấn Kaisa, 2-way return to west_junkyard @(4420, 940)):
+	var p_ps: Node2D = arena.player_node
+	var ps_w: float = float(arena.get("_map_right_x")) - float(arena.get("_map_left_x"))
+	var ps_h: float = float(arena.get("_map_bottom_y")) - float(arena.get("_map_top_y"))
+	var ps_plats: Array = arena.get("terrain_platforms")
+	var ps_fence_cnt: int = 0
+	var ps_beam_cnt: int = 0
+	var ps_obs_sizes_varied: bool = true
+	var ps_uniq_dims: Dictionary = {}
+	for pp_v in ps_plats:
+		if not (pp_v is Dictionary) or bool((pp_v as Dictionary).get("one_way", true)):
+			ps_obs_sizes_varied = false
+		else:
+			var ppd := pp_v as Dictionary
+			if bool(ppd.get("elevated_beam", false)):
+				ps_beam_cnt += 1
+			else:
+				ps_fence_cnt += 1
+				ps_uniq_dims["%dx%d" % [int(ppd.get("w", 0)), int(ppd.get("thickness_px", 0))]] = true
+	ps_obs_sizes_varied = ps_obs_sizes_varied and ps_fence_cnt == 5 and ps_uniq_dims.size() == 5 and ps_beam_cnt == 15
+	var ps_enter_ok: bool = str(arena.get("current_map_id")) == "power_substation" and absf(ps_w - 5400.0) < 0.5 and absf(ps_h - 1900.0) < 0.5 and (not bool(arena.call(&"is_peaceful_zone_active"))) and (fm.get("slots") as Array).size() == 0 and absf(p_ps.position.x - (-100.0)) < 2.0 and absf(p_ps.position.y - 889.0) < 2.0 and ps_obs_sizes_varied
+	# Ground walk collision against fence_obs_1_low (x=260..436, inset_l=14 -> solid_l=274, y=837..889) MUST block walking right through!
+	var ps_fdims: Vector2 = arena.call(&"_get_fighter_solid_collision_dims", str(arena.get("active_character_id")), float(arena.get("char_scale")))
+	p_ps.position = Vector2(200.0, 889.0)
+	p_ps.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _psw in range(36):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	var ps_walk_blocked: bool = p_ps.position.x <= 274.0 - ps_fdims.x + 12.0
+	# Standing atop tallest broken fence fence_obs_3_tall (x=1520..1628, y=805.0) + stepping past right edge drops cleanly to ground 889!
+	p_ps.position = Vector2(1570.0, 790.0)
+	arena.set("player_vy", 0.0)
+	for _pst in range(20):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0)
+	var ps_stand_top_ok: bool = absf(p_ps.position.y - 805.0) < 2.0
+	var ps_los_blocked: bool = bool(arena.call(&"terrain_blocks_segment", Vector2(220.0, 865.0), Vector2(460.0, 865.0)))
+	# Elevated Sloped 2-Sided Solid Beams (5 substation girders + 4 Kaisa ruins roofs, ZERO excess AABB hitbox!):
+	# (a) Stand & walk downhill/uphill along sloped Tower 3 cross-arm (2748..3038, y=22..172 -> mid @2893 y=97.0)
+	p_ps.position = Vector2(2893.0, 86.0)
+	p_ps.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	arena.set("_prev_player_on_ground", false)
+	for _pt3 in range(18):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0)
+	var ps_t3_land_ok: bool = absf(p_ps.position.y - 97.0) < 2.5
+	var ps_t3_start_x: float = p_ps.position.x
+	for _pt3w in range(20):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	var ps_t3_expected_y: float = 22.0 + (172.0 - 22.0) * ((p_ps.position.x - 2748.0) / (3038.0 - 2748.0))
+	var ps_t3_walk_slope_ok: bool = p_ps.position.x > ps_t3_start_x + 35.0 and absf(p_ps.position.y - ps_t3_expected_y) < 3.0
+	# (b) Fly UP from below Tower 1 cross-arm (844, top=112, bot=138) & Kaisa Dome terrace (4690, top=554, bot=580) -> MUST NOT pierce underside!
+	p_ps.position = Vector2(844.0, 138.0 + ps_fdims.y + 18.0)
+	p_ps.set("flight_state", "flying")
+	arena.set("_flight_vel", Vector2(0.0, -320.0))
+	for _pfu in range(18):
+		arena.call(&"step_flight_vertical", -1.0, 1.0 / 60.0)
+	var ps_beam_bot_block_ok: bool = (p_ps.position.y - ps_fdims.y) >= 138.0 - 2.5
+	p_ps.position = Vector2(4690.0, 580.0 + ps_fdims.y + 18.0)
+	p_ps.set("flight_state", "flying")
+	for _pfk in range(18):
+		arena.call(&"step_flight_vertical", -1.0, 1.0 / 60.0)
+	var ps_kaisa_roof_bot_ok: bool = (p_ps.position.y - ps_fdims.y) >= 580.0 - 2.5
+	# (c) ZERO excess hitbox ("không dư khối") on sloped Tower 3 (2748..3038, y=22..172):
+	#     - Empty air ABOVE low right end (x=3000, top=152): flying/LOS at y=80 MUST NOT be blocked by an AABB top=22!
+	#     - Empty air BELOW high left end (x=2770, bot=57): LOS at y=130 MUST NOT be blocked by an AABB bot=196!
+	#     - True steel beam interior (2880, 104) -> (2910, 104) MUST block LOS!
+	var ps_no_excess_top_ok: bool = not bool(arena.call(&"terrain_blocks_segment", Vector2(2970.0, 75.0), Vector2(3030.0, 75.0)))
+	var ps_no_excess_bot_ok: bool = not bool(arena.call(&"terrain_blocks_segment", Vector2(2755.0, 135.0), Vector2(2815.0, 135.0)))
+	var ps_beam_true_los_ok: bool = bool(arena.call(&"terrain_blocks_segment", Vector2(2893.0, 80.0), Vector2(2893.0, 140.0)))
+	var ps_beams_ok: bool = ps_t3_land_ok and ps_t3_walk_slope_ok and ps_beam_bot_block_ok and ps_kaisa_roof_bot_ok and ps_no_excess_top_ok and ps_no_excess_bot_ok and ps_beam_true_los_ok
+	# Blast Crater (radius=500px -> 3560..4560, exact depth=500px -> y=1389.0): walkable smoothly DOWN & BACK UP on foot both ways + blocks underground LOS!
+	var ps_crater_depth_ok: bool = absf(float(arena.call(&"_ground_y_at", 4060.0)) - 1389.0) < 1.0 and absf(float(arena.call(&"_ground_y_at", 3520.0)) - 889.0) < 1.0 and absf(float(arena.call(&"_ground_y_at", 4610.0)) - 889.0) < 1.0
+	p_ps.position = Vector2(3500.0, 889.0)
+	p_ps.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	arena.set("_prev_player_on_ground", true)
+	var ps_max_crater_y: float = 0.0
+	for _pcw in range(420):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+		ps_max_crater_y = maxf(ps_max_crater_y, p_ps.position.y)
+		if p_ps.position.x >= 4640.0:
+			break
+	var ps_crater_walk_r_ok: bool = ps_max_crater_y >= 1387.0 and p_ps.position.x >= 4630.0 and absf(p_ps.position.y - 889.0) < 2.0
+	# Also walk back LEFT out of crater bottom (4060, 1389) up the western rim back to road (<= 3500, 889)!
+	p_ps.position = Vector2(4060.0, 1389.0)
+	p_ps.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	arena.set("_prev_player_on_ground", true)
+	for _pcl in range(180):
+		arena.call(&"step_player_movement", 1.0 / 60.0, -1)
+		if p_ps.position.x <= 3495.0:
+			break
+	var ps_crater_walk_l_ok: bool = p_ps.position.x <= 3505.0 and absf(p_ps.position.y - 889.0) < 2.0
+	var ps_crater_los_ok: bool = bool(arena.call(&"terrain_blocks_segment", Vector2(3500.0, 1180.0), Vector2(3900.0, 1180.0)))
+	# Light drizzling rain (uniform constant-period tiled rain across 5400px: ZERO upward reversal at t=45s inside crater, uniform density old vs crater, zero underground pierce!)
+	var ps_rain_layer: Node2D = arena.get("_ambient_rain_layer")
+	arena.call(&"step_ambient_rain", 45.0)
+	var ps_rain: Dictionary = arena.call(&"get_ambient_rain_states")
+	var ps_crater_rect := Rect2(3520.0, 420.0, 1100.0, 1000.0)
+	var ps_sub_rect := Rect2(400.0, -80.0, 1100.0, 960.0)
+	var ps_r0: Array = ps_rain_layer.call(&"eval_drops_in_rect", ps_crater_rect) if ps_rain_layer != null else []
+	var ps_r_sub: Array = ps_rain_layer.call(&"eval_drops_in_rect", ps_sub_rect) if ps_rain_layer != null else []
+	var ps_r0_map: Dictionary = {}
+	var ps_rain_no_underground: bool = true
+	for dr0 in ps_r0:
+		if dr0 is Dictionary:
+			var d0 := dr0 as Dictionary
+			ps_r0_map[str(d0["id"])] = d0["head"] as Vector2
+			if (d0["head"] as Vector2).y > float(d0["cut_y"]) + 0.5:
+				ps_rain_no_underground = false
+	arena.call(&"step_ambient_rain", 0.05)
+	var ps_r1: Array = ps_rain_layer.call(&"eval_drops_in_rect", ps_crater_rect) if ps_rain_layer != null else []
+	var ps_rain_pairs: int = 0
+	var ps_rain_upward_bugs: int = 0
+	for dr1 in ps_r1:
+		if dr1 is Dictionary:
+			var d1 := dr1 as Dictionary
+			var did := str(d1["id"])
+			if ps_r0_map.has(did):
+				var p0: Vector2 = ps_r0_map[did]
+				var p1: Vector2 = d1["head"] as Vector2
+				# Ignore exact TILE_H/TILE_W periodic wraps (> 400px jump)
+				if absf(p1.y - p0.y) < 200.0 and absf(p1.x - p0.x) < 200.0:
+					ps_rain_pairs += 1
+					if p1.y <= p0.y + 0.5:
+						ps_rain_upward_bugs += 1
+	var ps_rain_uniform_ok: bool = ps_r0.size() >= 18 and ps_r_sub.size() >= 18 and absf(float(ps_r0.size()) - float(ps_r_sub.size())) <= maxf(18.0, float(ps_r_sub.size()) * 0.45)
+	var ps_rain_ok: bool = bool(ps_rain.get("active", false)) and int(ps_rain.get("drop_count", 0)) == 204 and int(ps_rain.get("splash_count", 0)) == 68 and ps_rain_pairs >= 10 and ps_rain_upward_bugs == 0 and ps_rain_no_underground and ps_rain_uniform_ok
+	var ps_sm0: Array = arena.call(&"get_ambient_smoke_states")
+	arena.call(&"step_ambient_smoke", 0.45)
+	var ps_sm1: Array = arena.call(&"get_ambient_smoke_states")
+	var ps_smoke_ok: bool = ps_sm0.size() == 14 and ps_sm1.size() == 14 and (ps_sm1[0]["pos"] as Vector2).y != (ps_sm0[0]["pos"] as Vector2).y
+	var ps_arc_seen_visible: bool = false
+	var ps_arc_count: int = 0
+	for _aei in range(24):
+		arena.call(&"step_ambient_electric", 0.12)
+		var arcs_now: Array = arena.call(&"get_ambient_electric_states")
+		ps_arc_count = arcs_now.size()
+		for ae_v in arcs_now:
+			if ae_v is Dictionary and bool((ae_v as Dictionary).get("visible", false)):
+				ps_arc_seen_visible = true
+	var ps_electric_ok: bool = ps_arc_count == 10 and ps_arc_seen_visible
+	# Right-edge pending portal Thị trấn Kaisa visible when <= 20px from right edge & click shows pending notice!
+	var ps_trans: Dictionary = (arena.get("stage_config") as Dictionary).get("transitions", {})
+	var ps_right_spec: Dictionary = ps_trans.get("right", {})
+	var ps_right_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "right", ps_right_spec)
+	p_ps.position = Vector2(float(arena.get("walkable_max_x")) - 4.0, 889.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.set("_wish_notice_timer_s", 0.0)
+	arena.call(&"_update_map_transition_header")
+	var ps_r_vis: Array = arena.call(&"get_visible_portal_header_sides")
+	var ps_kaisa_portal_ok: bool = ps_r_vis.size() == 1 and str(ps_r_vis[0]) == "right" and str(ps_right_spec.get("target_display_name", "")) == "Thị trấn Kaisa" and bool(arena.call(&"try_click_portal_header_at_world_pos", ps_right_hdr.get_center())) and float(arena.get("_wish_notice_timer_s")) > 0.0 and str(arena.get("current_map_id")) == "power_substation"
+	# Return via left edge of Trạm biến áp (-216, 889) -> arrives LIVE back at Bãi rác phía tây upper catwalk (4420, 940) facing left & tears down rain/electric/smoke!
+	p_ps.position = Vector2(float(arena.get("walkable_min_x")), 889.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"step_player_movement", 0.05, -1)
+	await process_frame
+	p_wj = arena.player_node
+	var ps_teardown_ok: bool = (arena.call(&"get_ambient_rain_states") as Dictionary).is_empty() and (arena.call(&"get_ambient_electric_states") as Array).is_empty()
+	var ps_return_ok: bool = str(arena.get("current_map_id")) == "west_junkyard" and absf(p_wj.position.x - 4420.0) < 2.0 and absf(p_wj.position.y - 940.0) < 2.0 and bool(arena.get("player_facing_left")) and ps_teardown_ok
+	_check(ps_enter_ok and ps_walk_blocked and ps_stand_top_ok and ps_los_blocked and ps_beams_ok and ps_crater_depth_ok and ps_crater_walk_r_ok and ps_crater_walk_l_ok and ps_crater_los_ok and ps_rain_ok and ps_smoke_ok and ps_electric_ok and ps_kaisa_portal_ok and ps_return_ok, "9.14g: Trạm biến áp approved_official (5400x1900, 5 fences walkBlk=%s/top=%s/los=%s, 15 sloped beams t3=%s/walk=%s/bot=%s/kBot=%s/noEx=%s, 500x500 crater depth=%s/walkR=%s/walkL=%s/los=%s, rain=%s/14smoke=%s/10arcs=%s, KaisaPortal=%s, return=%s)" % [str(ps_walk_blocked), str(ps_stand_top_ok), str(ps_los_blocked), str(ps_t3_land_ok), str(ps_t3_walk_slope_ok), str(ps_beam_bot_block_ok), str(ps_kaisa_roof_bot_ok), str(ps_no_excess_top_ok and ps_no_excess_bot_ok and ps_beam_true_los_ok), str(ps_crater_depth_ok), str(ps_crater_walk_r_ok), str(ps_crater_walk_l_ok), str(ps_crater_los_ok), str(ps_rain_ok), str(ps_smoke_ok), str(ps_electric_ok), str(ps_kaisa_portal_ok), str(ps_return_ok)])
+	var wj_ur_ok: bool = wj_ur_click_ok and ps_enter_ok and ps_return_ok
 	# (2) Lower canal water edge (x=4525, y=2220) -> ONLY `edge_extra:right_canal_lower` (`Hạ lưu cống ngầm`) visible & clickable -> transitions LIVE into `lower_sewer`!
 	p_wj.position = Vector2(4525.0, 2220.0)
 	arena.set("_map_transition_cooldown_s", 0.0)

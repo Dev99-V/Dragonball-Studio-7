@@ -17,15 +17,15 @@
       "facing_left": true
     },
     "right": {
-      "target_map_id": "",
-      "target_display_name": "Vùng đá xanh",
-      "pending_next_map": true,
-      "pending_notice": "◆ Khu vực Vùng đá xanh (map mưa) sắp mở!",
+      "target_map_id": "power_substation",
+      "target_display_name": "Trạm biến áp",
+      "pending_next_map": false,
       "portal_width_px": 26.0,
       "portal_height_px": 208.0,
       "portal_y": 940.0,
       "header_elev_px": 240.0,
-      "spawn_x": -80.0,
+      "spawn_x": -100.0,
+      "spawn_y": 889.0,
       "facing_left": false
     },
     "extra_edges": [

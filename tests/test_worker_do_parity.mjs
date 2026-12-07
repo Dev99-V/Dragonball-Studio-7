@@ -208,6 +208,29 @@ assert.equal(pTapSewer.y, 889, "lower_sewer default spawn_y must be 889");
 await room._handleMessage(wsTap, JSON.stringify({ op: "set_pk_mode", pk_tan_sat: true }));
 assert.equal(pTapSewer.pk_tan_sat, true, "lower_sewer is a combat map and MUST allow set_pk_mode(true)");
 
+// 2j5. Combat Map Demo (power_substation — Trạm biến áp 5400x1900 with 500px-deep crater & Kaisa approach): 0 monsters, spawn (-100, 889), ALLOWS PK toggle & crater depth y=1389!
+await room._handleMessage(wsTap, JSON.stringify({ op: "join_zone", map_id: "power_substation", zone_id: 0 }));
+const zSub = room.zones.get("power_substation:0");
+assert.ok(zSub, "power_substation:0 zone must exist");
+assert.equal(zSub.monsters.size, 0, "power_substation demo must have 0 monsters");
+const pTapSub = zSub.players.get("u-tapion");
+assert.equal(pTapSub.x, -100, "power_substation default spawn_x must be -100");
+assert.equal(pTapSub.y, 889, "power_substation default spawn_y must be 889");
+for (let wxStep = 160; wxStep <= 4060; wxStep += 260) {
+  const tx = Math.min(4060, wxStep);
+  const ty = tx >= 3560 ? Math.min(1389, 889 + Math.round((tx - 3560) * 1.0)) : 889;
+  await room._handleMessage(wsTap, JSON.stringify({ op: "intent", x: tx, y: ty, act: "walk" }));
+}
+await room._handleMessage(wsTap, JSON.stringify({ op: "intent", x: 4060, y: 1389, act: "idle" }));
+assert.equal(pTapSub.x, 4060, "power_substation MUST allow walking into 500px-radius crater center x=4060");
+assert.equal(pTapSub.y, 1389, "power_substation MUST allow standing at 500px-deep crater floor y=1389 without anti-cheat clamp");
+for (const [tx, ty] of [[4300, 1280], [4520, 1020], [4720, 889], [4960, 889], [5100, 889]]) {
+  await room._handleMessage(wsTap, JSON.stringify({ op: "intent", x: tx, y: ty, act: "walk" }));
+}
+assert.equal(pTapSub.x, 5100, "power_substation MUST allow walking to Kaisa approach x=5100");
+await room._handleMessage(wsTap, JSON.stringify({ op: "set_pk_mode", pk_tan_sat: true }));
+assert.equal(pTapSub.pk_tan_sat, true, "power_substation is a combat map and MUST allow set_pk_mode(true)");
+
 // 2k. Peaceful Zone (budokai_lobby): 0 monsters, center spawn (1192, 968), blocks PK toggle!
 await room._handleMessage(wsTap, JSON.stringify({ op: "join_zone", map_id: "budokai_lobby", zone_id: 0 }));
 const zLobby = room.zones.get("budokai_lobby:0");
@@ -267,6 +290,7 @@ assert.equal(room.zones.has("capsule_city_center:0"), false, "Empty capsule_city
 assert.equal(room.zones.has("city_back_alley:0"), false, "Empty city_back_alley:0 MUST hibernate (evicted when empty)");
 assert.equal(room.zones.has("west_junkyard:0"), false, "Empty west_junkyard:0 MUST hibernate (evicted when empty)");
 assert.equal(room.zones.has("lower_sewer:0"), false, "Empty lower_sewer:0 MUST hibernate (evicted when empty)");
+assert.equal(room.zones.has("power_substation:0"), false, "Empty power_substation:0 MUST hibernate (evicted when empty)");
 
 // Live bracket must reflect Vinh's QF1 victory!
 await room._handleMessage(wsTap, JSON.stringify({ op: "budokai_get_bracket" }));
