@@ -29,13 +29,14 @@ for (const [mid, rm] of Object.entries(regMaps)) {
   assert.equal(wm.zoneCount, rm.zone_count, `worker.js WORLD_MAP_REGISTRY.${mid}.zoneCount drifted`);
   assert.equal(wm.maxPlayersPerZone, rm.max_players_per_zone, `worker.js WORLD_MAP_REGISTRY.${mid}.maxPlayersPerZone drifted`);
   assert.equal(wm.idleZoneHibernation, rm.idle_zone_hibernation, `worker.js WORLD_MAP_REGISTRY.${mid}.idleZoneHibernation drifted`);
+  assert.equal(Number(wm.accuracyDebuffPct || 0), Number(rm.accuracy_debuff_pct || 0), `worker.js WORLD_MAP_REGISTRY.${mid}.accuracyDebuffPct drifted`);
 }
 
 // 1b. Verify worker.js WORLD_MAP_TERRAIN_SOLIDS matches assets/maps/*/terrain.json 1:1
 const solidsMatch = workerSrc.match(/const WORLD_MAP_TERRAIN_SOLIDS = (\{[\s\S]*?\n\});/);
 assert.ok(solidsMatch, "WORLD_MAP_TERRAIN_SOLIDS block must exist in worker.js");
 const workerSolids = Function(`"use strict"; return (${solidsMatch[1]});`)();
-for (const mid of ["kaisa_town", "west_kaisa_town", "power_substation", "west_junkyard"]) {
+for (const mid of ["kaisa_town", "west_kaisa_town", "black_beach", "power_substation", "west_junkyard"]) {
   const tr = JSON.parse(fs.readFileSync(path.join(repoRoot, `assets/maps/${mid}/terrain.json`), "utf-8"));
   const expected = [];
   for (const p of (tr.platforms || [])) {
@@ -556,5 +557,32 @@ assert.equal(wkT.hp, 1500, "2q: Kamehameha through wk_bldg1_horiz_block solid_po
 wkG.y = 600; wkT.y = 600;
 await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "kamehameha", target_kind: "player", target_id: "u-t1" }));
 assert.equal(wkT.hp, 1140, "2q: Kamehameha in open air above wk_bldg1_horiz_block MUST hit cleanly!");
+
+// 2r. Map #16 (black_beach — Bờ biển đen 4320x1350 Demo v1): 20 zones x 20 cap, 0 monsters, spawn (-140, 889), LOS blocked through bb_rock2_mid_reef, and real 10% TRƯỢT (MISS) accuracy debuff!
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "join_zone", map_id: "black_beach", zone_id: 0 }));
+await b2Room._handleMessage(b2T1, JSON.stringify({ op: "join_zone", map_id: "black_beach", zone_id: 0 }));
+const bbZ = b2Room.zones.get("black_beach:0");
+assert.ok(bbZ && bbZ.monsters.size === 0, "2r: black_beach must have 0 native monsters");
+const bbG = bbZ.players.get("u-g1");
+const bbT = bbZ.players.get("u-t1");
+assert.equal(bbG.x, -140, "2r: black_beach default spawn_x must be -140");
+assert.equal(bbG.y, 889, "2r: black_beach default spawn_y must be 889");
+bbG.x = 2280; bbG.y = 760; bbG.mana = 100; bbG.action_cd_ms = {}; bbG.kame_cast_paid_ms = 0; bbG.kame_hit_targets = new Set();
+bbT.x = 2620; bbT.y = 760; bbT.hp = 1500; bbT.alive = true; bbT.barrier_until_ms = 0; bbT.invuln_until_ms = 0;
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "kamehameha_cast", target_kind: "self", target_id: "" }));
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "kamehameha", target_kind: "player", target_id: "u-t1" }));
+assert.equal(bbT.hp, 1500, "2r: Kamehameha through bb_rock2_mid_reef solid_polygon MUST be blocked by Worker DO LOS!");
+// Test real 10% accuracy debuff (roll=0.95 -> TRƯỢT / missed:true, 0 damage; roll=0.25 -> full damage!)
+bbG.x = 2280; bbT.x = 2360; bbG.y = 500; bbT.y = 500; bbG.action_cd_ms = {}; bbG.kame_cast_paid_ms = 0; bbG.kame_hit_targets = new Set(); bbG.mana = 100;
+b2G.sent.length = 0; b2T1.sent.length = 0;
+b2Room._testAccuracyRoll = 0.95;
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "attack_light", target_kind: "player", target_id: "u-t1" }));
+assert.equal(bbT.hp, 1500, "2r: 10% accuracy debuff miss (roll=0.95) MUST deal 0 damage!");
+assert.ok(b2G.sent.some((m) => m.op === "combat_event" && m.missed === true && m.damage === 0), "2r: Worker DO MUST broadcast combat_event with missed=true & damage=0!");
+b2Room._testAccuracyRoll = 0.25;
+bbG.action_cd_ms = {};
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "attack_light", target_kind: "player", target_id: "u-t1" }));
+assert.ok(bbT.hp < 1500, "2r: Accuracy hit (roll=0.25 < 0.90) MUST deal damage cleanly!");
+b2Room._testAccuracyRoll = -1;
 
 console.log("[OK] Cloudflare worker.js ZoneRoomDO SSOT parity, 20-player zoning, hibernation, Budokai Bracket & 10+10 Spectator tests PASSED!");

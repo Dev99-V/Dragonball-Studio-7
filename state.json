@@ -1,6 +1,6 @@
 {
   "schema": "dr7-studio.state.v1",
-  "updated_at": "2026-12-10T01:35:46Z",
+  "updated_at": "2026-12-10T02:21:10Z",
   "project": {
     "name": "DR7-Studio — Dragon Ball 2D",
     "version": "0.30.0",
@@ -246,9 +246,9 @@
     "version_file": "VERSION"
   },
   "current_focus": {
-    "active_task_id": "v0.30.0-west-kaisa-town-release",
-    "status": "completed",
-    "summary": "Chốt chính thức Map chiến đấu Phía tây thị trấn Kaisa (west_kaisa_town, 5760x1350, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống) & gói gia cố nền tảng Plan A + Batch 2: toàn cảnh 4 tấm Codex CLI 0đ ghép DP min-cut 0-seam (dy=0, seam MAEs 2.618/3.705/0.000, WebP Q=0.90) với chuyển cảnh tự nhiên Thành phố → Vịnh biển → Đường kè đá có bậc thang + nhịp cầu gãy → 6 trụ đá ngầm ~2× Goku ở biển Lớp 2; mặt sàn khớp <1px line đỏ (bờ tây wy=830, Hố #1 wy=904, Hố #2 wy=942, Hố #3 wy=974), bầu trời overcast trái hài hòa, 5 tòa nhà đổ rắn khép kín solid_polygon (wk_bldg1..5), 4 prop overcast bám cát phẳng, 6 cây dừa ven biển với 9 nguồn lửa GPU live 60FPS (0 lửa tĩnh) + 14 luồng khói than + hiệu ứng Gió cát -5% (AmbientSandstormLayer/Shader), nối 2 chiều LIVE với Thị trấn Kaisa (@(4505,889) <-> @(-140,830)); kèm vá nền tảng Plan A/Batch 2 (Budokai forfeit+hibernation, LOS solid_polygon/atomic mana, cap 20/khu, WorldMapModal scroll ngang 15-35 map, chống rò rỉ WEBGL_lose_context); dọn sạch work/ (v1..v8), 7 ảnh feedback root + .import & 26 ảnh nháp source/ sau audit 0 tham chiếu, ghi LRN-194..203, đồng bộ SemVer v0.30.0 toàn stack & 4 nền tảng.",
+    "active_task_id": "v0.30.0-map16-black-beach-demo-v1",
+    "status": "done",
+    "summary": "Dung Map #16 cuoi nhanh tay Bo bien den (black_beach, Demo v1, 4320x1350 = 3/4 west_kaisa_town, local:codex-cli 0d API, DP seam MAEs 4.359/2.044, SHA-256 dbd25bade51d): nua trai cat chuyen vang->cat den am + 7 prop bien (xuong vo, neo gi, luoi rach, xac ca, vo oc/so, phao/thung, 0 hoc hong 100% alpha); nua phai noi bien chuyen sac xanh nhat->xanh dam/den voi song danh bo ra vao 8f + ankle rim + toe nuoc 13f + 6 mom da ngam ran 4 chieu solid_polygon cao thap xen ke (94/241/349/149/301/193px); bau troi xam xit + mua nang hat thoang tam nhin (148 drops/tile, 165 vong nuoc) + co che giam chinh xac 10% TRUOT/MISS dong bo Client<->Server<->Worker DO; cong 2 chieu LIVE Phia tay Kaisa <-> Bo bien den (right=null map cuoi nhanh tay); 5 anh GL3 1920x1080 + web-export + ./loop.sh test (9.14l) + Worker DO (2r) + Frontend E2E PASS exit 0",
     "next_steps_summary": [
       "Sẵn sàng nhận yêu cầu map kế tiếp (VD: map biển đá ngầm nối tiếp sau Phía tây thị trấn Kaisa, Nhà Son Goku / Map 7, hoặc tính năng trong 15 icon Danh mục hệ thống).",
       "Ghi chú PENDING theo chốt Owner: cơ chế chia nhánh & lịch vận hành Đại hội chính thức chờ đợt test nhiều player; xác thực Gmail 100% & WAF GeoIP JP/VN chờ mốc Pre-Beta."
@@ -1945,6 +1945,12 @@
       "timestamp": "2026-12-10T01:35:46Z",
       "status": "completed",
       "summary": "Chốt chính thức Map chiến đấu Phía tây thị trấn Kaisa (west_kaisa_town, 5760x1350, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống) & gói gia cố nền tảng Plan A + Batch 2: toàn cảnh 4 tấm Codex CLI 0đ ghép DP min-cut 0-seam (dy=0, seam MAEs 2.618/3.705/0.000, WebP Q=0.90) với chuyển cảnh tự nhiên Thành phố → Vịnh biển → Đường kè đá có bậc thang + nhịp cầu gãy → 6 trụ đá ngầm ~2× Goku ở biển Lớp 2; mặt sàn khớp <1px line đỏ (bờ tây wy=830, Hố #1 wy=904, Hố #2 wy=942, Hố #3 wy=974), bầu trời overcast trái hài hòa, 5 tòa nhà đổ rắn khép kín solid_polygon (wk_bldg1..5), 4 prop overcast bám cát phẳng, 6 cây dừa ven biển với 9 nguồn lửa GPU live 60FPS (0 lửa tĩnh) + 14 luồng khói than + hiệu ứng Gió cát -5% (AmbientSandstormLayer/Shader), nối 2 chiều LIVE với Thị trấn Kaisa (@(4505,889) <-> @(-140,830)); kèm vá nền tảng Plan A/Batch 2 (Budokai forfeit+hibernation, LOS solid_polygon/atomic mana, cap 20/khu, WorldMapModal scroll ngang 15-35 map, chống rò rỉ WEBGL_lose_context); dọn sạch work/ (v1..v8), 7 ảnh feedback root + .import & 26 ảnh nháp source/ sau audit 0 tham chiếu, ghi LRN-194..203, đồng bộ SemVer v0.30.0 toàn stack & 4 nền tảng."
+    },
+    {
+      "id": "v0.30.0-map16-black-beach-demo-v1",
+      "timestamp": "2026-12-10T02:21:10Z",
+      "status": "done",
+      "summary": "Dung Map #16 cuoi nhanh tay Bo bien den (black_beach, Demo v1, 4320x1350 = 3/4 west_kaisa_town, local:codex-cli 0d API, DP seam MAEs 4.359/2.044, SHA-256 dbd25bade51d): nua trai cat chuyen vang->cat den am + 7 prop bien (xuong vo, neo gi, luoi rach, xac ca, vo oc/so, phao/thung, 0 hoc hong 100% alpha); nua phai noi bien chuyen sac xanh nhat->xanh dam/den voi song danh bo ra vao 8f + ankle rim + toe nuoc 13f + 6 mom da ngam ran 4 chieu solid_polygon cao thap xen ke (94/241/349/149/301/193px); bau troi xam xit + mua nang hat thoang tam nhin (148 drops/tile, 165 vong nuoc) + co che giam chinh xac 10% TRUOT/MISS dong bo Client<->Server<->Worker DO; cong 2 chieu LIVE Phia tay Kaisa <-> Bo bien den (right=null map cuoi nhanh tay); 5 anh GL3 1920x1080 + web-export + ./loop.sh test (9.14l) + Worker DO (2r) + Frontend E2E PASS exit 0"
     }
   ],
   "quick_resume_commands": [
@@ -2320,7 +2326,7 @@
     "owner_approved": true,
     "floating_camera_in_roster": true
   },
-  "last_updated_utc": "2026-12-10T01:35:46Z",
+  "last_updated_utc": "2026-12-10T02:21:10Z",
   "tasks": [
     {
       "id": "west-junkyard-v0.26.0",

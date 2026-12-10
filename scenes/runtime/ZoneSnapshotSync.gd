@@ -264,6 +264,7 @@ static func apply_network_combat_event(fm: Node, ev: Dictionary, local_uid: Stri
 	var target_id := str(ev.get("target_id", ""))
 	var target_kind := str(ev.get("target_kind", "player"))
 	var dmg := float(ev.get("damage", 0.0))
+	var missed := bool(ev.get("missed", false))
 	var hit_kind := "melee"
 	if action == "power_up":
 		hit_kind = "skill"
@@ -281,6 +282,16 @@ static func apply_network_combat_event(fm: Node, ev: Dictionary, local_uid: Stri
 		if float(fm.get("_local_mana_grace_s")) <= 0.0:
 			fm.set("player_mana", srv_mp)
 			fm.player_state_changed.emit()
+
+	if missed:
+		if target_kind == "player" and target_id == local_uid and bool(fm.get("player_spawned")) and arena.player_node != null:
+			fm.call("spawn_miss_popup", fm.call("_get_player_core_pos"))
+			return
+		var miss_remote: Dictionary = fm.get("remote_player_slots")
+		var miss_slot: Dictionary = miss_remote.get(target_id, {}) if target_kind == "player" else fm.call("_find_slot_by_id", target_id)
+		if not miss_slot.is_empty() and is_instance_valid(miss_slot.get("node")):
+			fm.call("spawn_miss_popup", fm.call("_get_slot_core_pos", miss_slot))
+		return
 
 	if target_kind == "player" and target_id == local_uid and bool(fm.get("player_spawned")) and arena.player_node != null:
 		var fx_pos: Vector2 = fm.call("_get_player_core_pos")

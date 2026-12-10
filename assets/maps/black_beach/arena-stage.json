@@ -1,0 +1,445 @@
+{
+  "schema_version": "dr7.arena_stage.v1",
+  "stage_id": "black_beach",
+  "display_name": "Bờ biển đen",
+  "monsters_enabled": false,
+  "peaceful_zone": false,
+  "has_transition_header": true,
+  "transitions": {
+    "left": {
+      "target_map_id": "west_kaisa_town",
+      "target_display_name": "Phía tây thị trấn Kaisa",
+      "portal_width_px": 26.0,
+      "portal_height_px": 208.0,
+      "header_elev_px": 315.0,
+      "spawn_x": 5360.0,
+      "spawn_y": 889.0,
+      "facing_left": true
+    },
+    "right": null,
+    "entrances": []
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "aspect_ratio": "16:9",
+    "orientation": "landscape",
+    "stretch_mode": "canvas_items",
+    "stretch_aspect": "expand",
+    "stretch_scale_mode": "fractional",
+    "pixel_perfect_toggle_supported": true,
+    "pixel_perfect_min_height_px": 1080,
+    "renderer": "gl_compatibility",
+    "device_profiles_path": "assets/maps/rocky_plateau/device-profiles.json",
+    "handheld_orientation_code": 0,
+    "ppu_reference": 64,
+    "tile_px": 32
+  },
+  "map": {
+    "background_path": "assets/maps/black_beach/black-beach-bg.jpg",
+    "background_res_path": "res://assets/maps/black_beach/black-beach-bg.jpg",
+    "background_web_path": "/assets/maps/black_beach/black-beach-bg.jpg",
+    "source_size_px": [
+      1920,
+      1080
+    ],
+    "sha256": "52832ef03a24ccb6cc06e6be4eaa6afedbe50e6ecc0b1bb5651832e71d20a057",
+    "render_rect_px": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fit_mode": "cover_16_9",
+    "extended_map": {
+      "approved_by_owner": false,
+      "demo_status": "demo_v1_pending_owner_review",
+      "art_source": "local:codex-cli",
+      "background_path": "assets/maps/black_beach/black-beach-extended.png",
+      "background_res_path": "res://assets/maps/black_beach/black-beach-extended.png",
+      "background_web_path": "/assets/maps/black_beach/black-beach-extended.png",
+      "sha256": "dbd25bade51dd7368fd0dc5a9d87c74cf73aee2547a42a4a544eb6a5d54751c1",
+      "image_size_px": [
+        4320,
+        1350
+      ],
+      "world_bounds": {
+        "left_x": -240,
+        "right_x": 4080,
+        "top_y": -210,
+        "bottom_y": 1140
+      },
+      "camera_vertical_follow": {
+        "enabled": true,
+        "player_y_offset_px": -338.0,
+        "min_cam_y": 330.0,
+        "max_cam_y": 600.0,
+        "sky_follow_ratio": 0.65,
+        "smooth_omega": 15.0
+      },
+      "steps": [],
+      "interactive_water": {
+        "enabled": true,
+        "min_world_x": 1755.0,
+        "max_world_x": 4080.0,
+        "bed_world_y": 889.0,
+        "wade_depth_px": 14.0,
+        "speed_multiplier": 0.94,
+        "waterfall_spray_min_x": 0.0,
+        "waterfall_spray_max_x": 0.0,
+        "river_surface_anim": {
+          "path": "assets/maps/black_beach/fx/sea_surface_anim.png",
+          "res_path": "res://assets/maps/black_beach/fx/sea_surface_anim.png",
+          "web_path": "/assets/maps/black_beach/fx/sea_surface_anim.png",
+          "sha256": "c503a79c2612d97bc0d22c2e3187852523c6ce1681240da87c4f575f9e274fb8",
+          "hframes": 1,
+          "vframes": 8,
+          "frame_count": 8,
+          "ticks_per_frame": 6.0,
+          "world_pos": [
+            1520.0,
+            790.0
+          ],
+          "z_index": -16,
+          "tiled_horizontal": false
+        },
+        "ankle_rim_anim": {
+          "path": "assets/maps/black_beach/fx/sea_ankle_rim.png",
+          "res_path": "res://assets/maps/black_beach/fx/sea_ankle_rim.png",
+          "web_path": "/assets/maps/black_beach/fx/sea_ankle_rim.png",
+          "sha256": "8ac2ea85511b661529f468b418f86e0b74b1ab378a6532d5294a910869fde772",
+          "hframes": 1,
+          "vframes": 8,
+          "frame_count": 8,
+          "ticks_per_frame": 6.0,
+          "world_pos": [
+            1755.0,
+            876.0
+          ],
+          "z_index": 31,
+          "tiled_horizontal": false
+        },
+        "splash_fx": {
+          "path": "assets/maps/black_beach/fx/sea_water_splash.png",
+          "res_path": "res://assets/maps/black_beach/fx/sea_water_splash.png",
+          "web_path": "/assets/maps/black_beach/fx/sea_water_splash.png",
+          "sha256": "40ed31bd34d5dd88d594348a352a7db0e92cf0948c8a7a57521d0882bf05fdc5",
+          "frame_count": 13,
+          "frame_size_1x_px": [
+            160,
+            80
+          ],
+          "ticks_per_frame": 3,
+          "scale": 1.38
+        }
+      },
+      "ambient_traffic": {
+        "enabled": false
+      },
+      "ambient_rain": {
+        "enabled": true,
+        "min_world_x": -240.0,
+        "max_world_x": 4080.0,
+        "top_y": -210.0,
+        "base_ground_y": 889.0,
+        "ground_y_min": 835.0,
+        "ground_y_max": 1110.0,
+        "drop_count": 540,
+        "drops_per_tile": 148,
+        "splash_count": 165,
+        "wind_dx_per_s": -210.0,
+        "fall_dy_per_s": 1180.0,
+        "streak_len_px": 42.0,
+        "drop_width_front": 2.35,
+        "drop_width_back": 1.45,
+        "color_back_rgba": [
+          175,
+          204,
+          232,
+          74
+        ],
+        "color_front_rgba": [
+          218,
+          238,
+          255,
+          130
+        ],
+        "splash_rgba": [
+          214,
+          238,
+          255,
+          126
+        ],
+        "z_index": 38,
+        "accuracy_debuff_pct": 10.0,
+        "debuff_label": "Mưa lớn · Chính xác -10%"
+      },
+      "ambient_electric": {
+        "enabled": false
+      },
+      "ambient_lightning": {
+        "enabled": false
+      },
+      "ambient_sandstorm": {
+        "enabled": false
+      },
+      "ambient_smoke": {
+        "enabled": false
+      },
+      "ambient_fire": {
+        "enabled": false
+      },
+      "foreground_props": {
+        "enabled": true,
+        "atlas_path": "assets/maps/black_beach/tiles/black_beach_props_atlas.png",
+        "atlas_res_path": "res://assets/maps/black_beach/tiles/black_beach_props_atlas.png",
+        "atlas_web_path": "/assets/maps/black_beach/tiles/black_beach_props_atlas.png",
+        "sha256": "39dd2304675ebd32a72e8338074040fbfb5da8a94669952b8163cba05fa1369f",
+        "atlas_size_px": [
+          1280,
+          560
+        ],
+        "z_index": -13,
+        "texture_filter": "linear_mipmap",
+        "sprites": {
+          "wrecked_rowboat": [
+            16,
+            16,
+            420,
+            226
+          ],
+          "rusty_anchor": [
+            452,
+            16,
+            340,
+            273
+          ],
+          "torn_fishing_net": [
+            808,
+            16,
+            360,
+            285
+          ],
+          "dead_fish_cluster": [
+            16,
+            317,
+            340,
+            188
+          ],
+          "conch_shells_cluster": [
+            372,
+            317,
+            320,
+            185
+          ],
+          "broken_buoy_crate": [
+            708,
+            317,
+            360,
+            216
+          ]
+        },
+        "placements": [
+          {
+            "id": "prop_bb_buoy_crate",
+            "sprite_id": "broken_buoy_crate",
+            "world_x": 185.0,
+            "world_y": 888.0,
+            "scale": [
+              0.34,
+              0.34
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              180.0,
+              212.0
+            ]
+          },
+          {
+            "id": "prop_bb_conch_west",
+            "sprite_id": "conch_shells_cluster",
+            "world_x": 465.0,
+            "world_y": 890.0,
+            "scale": [
+              0.27,
+              0.27
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              160.0,
+              181.0
+            ]
+          },
+          {
+            "id": "prop_bb_rowboat",
+            "sprite_id": "wrecked_rowboat",
+            "world_x": 765.0,
+            "world_y": 888.0,
+            "scale": [
+              0.44,
+              0.44
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              210.0,
+              222.0
+            ]
+          },
+          {
+            "id": "prop_bb_dead_fish",
+            "sprite_id": "dead_fish_cluster",
+            "world_x": 1045.0,
+            "world_y": 891.0,
+            "scale": [
+              0.26,
+              0.26
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              170.0,
+              184.0
+            ]
+          },
+          {
+            "id": "prop_bb_fishing_net",
+            "sprite_id": "torn_fishing_net",
+            "world_x": 1285.0,
+            "world_y": 886.0,
+            "scale": [
+              0.42,
+              0.42
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              180.0,
+              281.0
+            ]
+          },
+          {
+            "id": "prop_bb_anchor",
+            "sprite_id": "rusty_anchor",
+            "world_x": 1525.0,
+            "world_y": 888.0,
+            "scale": [
+              0.35,
+              0.35
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              170.0,
+              269.0
+            ]
+          },
+          {
+            "id": "prop_bb_conch_shore",
+            "sprite_id": "conch_shells_cluster",
+            "world_x": 1685.0,
+            "world_y": 890.0,
+            "scale": [
+              0.23,
+              0.23
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              160.0,
+              181.0
+            ]
+          }
+        ]
+      },
+      "foreground_trees": {
+        "path": "",
+        "res_path": "",
+        "web_path": "",
+        "z_index": -15,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "placements": [],
+        "auxiliary_props": {
+          "path": "",
+          "res_path": "",
+          "web_path": "",
+          "z_index": -19,
+          "placements": []
+        }
+      }
+    }
+  },
+  "gameplay": {
+    "ground_y": 889.0,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 889.0
+      },
+      {
+        "x": 4080.0,
+        "y": 889.0
+      }
+    ],
+    "walkable_bounds_x": [
+      -216,
+      4056
+    ],
+    "player_spawn_x": -140.0,
+    "player_spawn_y": 889.0,
+    "player_spawn_facing_left_x": 3980.0,
+    "dummy_spawn_x": 920,
+    "character_scale_default": 2,
+    "character_scale_options": [
+      1,
+      2,
+      3
+    ],
+    "character_scale_min": 0.5,
+    "character_scale_max": 3.0,
+    "character_scale_step": 0.05,
+    "character_scale_presets": [
+      1,
+      1.25,
+      1.5,
+      1.75,
+      2,
+      2.5,
+      3
+    ],
+    "texture_filter": "nearest",
+    "screen_shake_enabled": false,
+    "ground_shadow_ellipse_enabled": false,
+    "burrow_dust_scale_default": 2.65,
+    "burrow_dust_scale_options": [
+      1,
+      1.5,
+      2.25,
+      2.65
+    ],
+    "flight": {
+      "min_y": -140,
+      "max_y": 1060,
+      "default_y": 420,
+      "screen_middle_y": 460,
+      "middle_offset_px": -260,
+      "vertical_speed_px_per_s": 240
+    },
+    "jump_velocity_px_per_s": -780,
+    "gravity_px_per_s2": 2000,
+    "utility_ai": {
+      "enabled_by_default": false,
+      "distance_metric": "body_edge_2d",
+      "close_edge_px": 50,
+      "mid_max_edge_px": 200,
+      "heavy_max_edge_px": 200,
+      "attack_cooldown_s": 1.0,
+      "light_hits_before_heavy": 2,
+      "zone_width_max_px": 500,
+      "zone_width_default_px": 480,
+      "monster_count_per_map": [
+        0,
+        0
+      ],
+      "monster_spacing_max_px": 500
+    }
+  }
+}

@@ -1353,7 +1353,7 @@ func _apply_hud_safe_area() -> void:
 		env_debuff_badge.anchor_left = 0.0
 		env_debuff_badge.anchor_right = 0.0
 		env_debuff_badge.offset_left = 128.0 + ins_l
-		env_debuff_badge.offset_right = 304.0 + ins_l
+		env_debuff_badge.offset_right = 356.0 + ins_l
 		env_debuff_badge.offset_top = (70.0 + ins_t) if debug_hud_label_visible else (26.0 + ins_t)
 		env_debuff_badge.offset_bottom = (108.0 + ins_t) if debug_hud_label_visible else (64.0 + ins_t)
 	if pk_toggle_button != null and is_instance_valid(pk_toggle_button):
@@ -3709,6 +3709,7 @@ func _teardown_ambient_rain_layer() -> void:
 	if _ambient_rain_layer != null and is_instance_valid(_ambient_rain_layer):
 		_ambient_rain_layer.queue_free()
 	_ambient_rain_layer = null
+	_sync_env_debuff_hud_badge()
 
 
 func _setup_ambient_rain_layer() -> void:
@@ -3720,6 +3721,7 @@ func _setup_ambient_rain_layer() -> void:
 		_ambient_rain_layer.name = "AmbientRainLayer"
 		add_child(_ambient_rain_layer)
 	_ambient_rain_layer.call(&"configure", _ambient_rain_cfg, _active_floor_profile)
+	_sync_env_debuff_hud_badge()
 
 
 func step_ambient_rain(delta: float) -> void:
@@ -3828,10 +3830,29 @@ func _sync_env_debuff_hud_badge() -> void:
 	if env_debuff_badge == null or not is_instance_valid(env_debuff_badge):
 		return
 	var active_s := _ambient_sandstorm_layer != null and is_instance_valid(_ambient_sandstorm_layer) and bool(_ambient_sandstorm_layer.call(&"is_enabled"))
-	env_debuff_badge.visible = active_s and not hud_ui_hidden
-	if active_s and env_debuff_label != null and is_instance_valid(env_debuff_label):
-		var lbl := str(_ambient_sandstorm_layer.call(&"get_debuff_label"))
-		env_debuff_label.text = lbl if not lbl.is_empty() else "Gió cát -5%"
+	var rain_acc_pct := get_environment_accuracy_debuff_pct()
+	var active_r := rain_acc_pct > 0.0
+	var any_debuff := active_s or active_r
+	env_debuff_badge.visible = any_debuff and not hud_ui_hidden
+	if any_debuff and env_debuff_label != null and is_instance_valid(env_debuff_label):
+		var parts: Array[String] = []
+		if active_s:
+			var slbl := str(_ambient_sandstorm_layer.call(&"get_debuff_label"))
+			parts.append(slbl if not slbl.is_empty() else "Gió cát -5%")
+		if active_r:
+			var rlbl := str(_ambient_rain_layer.call(&"get_debuff_label")) if (_ambient_rain_layer != null and is_instance_valid(_ambient_rain_layer) and _ambient_rain_layer.has_method(&"get_debuff_label")) else ""
+			parts.append(rlbl if not rlbl.is_empty() else ("Mưa lớn · Chính xác -%d%%" % int(round(rain_acc_pct))))
+		env_debuff_label.text = " · ".join(parts)
+		var sb := env_debuff_badge.get_theme_stylebox("panel") as StyleBoxFlat
+		if sb != null:
+			if active_r and not active_s:
+				sb.bg_color = Color(0.06, 0.11, 0.18, 0.82)
+				sb.border_color = Color(0.45, 0.78, 0.98, 0.94)
+				env_debuff_label.add_theme_color_override("font_color", Color(0.84, 0.95, 1.0, 1.0))
+			else:
+				sb.bg_color = Color(0.16, 0.11, 0.05, 0.78)
+				sb.border_color = Color(0.92, 0.72, 0.32, 0.92)
+				env_debuff_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.66, 1.0))
 
 
 func _teardown_ambient_sandstorm_layer() -> void:
@@ -3870,6 +3891,18 @@ func get_ambient_sandstorm_states() -> Dictionary:
 func get_environment_speed_multiplier() -> float:
 	if _ambient_sandstorm_layer != null and is_instance_valid(_ambient_sandstorm_layer) and bool(_ambient_sandstorm_layer.call(&"is_enabled")):
 		return float(_ambient_sandstorm_layer.call(&"get_speed_multiplier"))
+	return 1.0
+
+
+func get_environment_accuracy_debuff_pct() -> float:
+	if _ambient_rain_layer != null and is_instance_valid(_ambient_rain_layer) and _ambient_rain_layer.has_method(&"get_accuracy_debuff_pct"):
+		return float(_ambient_rain_layer.call(&"get_accuracy_debuff_pct"))
+	return 0.0
+
+
+func get_environment_accuracy_multiplier() -> float:
+	if _ambient_rain_layer != null and is_instance_valid(_ambient_rain_layer) and _ambient_rain_layer.has_method(&"get_accuracy_multiplier"):
+		return float(_ambient_rain_layer.call(&"get_accuracy_multiplier"))
 	return 1.0
 
 
