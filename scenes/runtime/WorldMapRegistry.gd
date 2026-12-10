@@ -119,6 +119,9 @@ static func load_server_map_geometry(map_id: String) -> Dictionary:
 	var max_players_per_zone := maxi(1, int(entry.get("max_players_per_zone", 20)))
 	var idle_zone_hibernation := bool(entry.get("idle_zone_hibernation", true))
 	var non_zoned_reason := str(entry.get("non_zoned_reason", ""))
+	var rain_ext: Variant = ext_cfg.get("ambient_rain", {})
+	var stage_acc_debuff := float((rain_ext as Dictionary).get("accuracy_debuff_pct", 0.0)) if (rain_ext is Dictionary and bool((rain_ext as Dictionary).get("enabled", false))) else 0.0
+	var accuracy_debuff_pct := clampf(float(entry.get("accuracy_debuff_pct", stage_acc_debuff)), 0.0, 50.0)
 
 	var floor_profile: Array[Dictionary] = []
 	var raw_prof: Variant = null
@@ -181,6 +184,7 @@ static func load_server_map_geometry(map_id: String) -> Dictionary:
 		"max_players_per_zone": max_players_per_zone,
 		"idle_zone_hibernation": idle_zone_hibernation,
 		"non_zoned_reason": non_zoned_reason,
+		"accuracy_debuff_pct": accuracy_debuff_pct,
 		"has_ext": has_ext,
 		"floor_profile": floor_profile,
 		"step_configs": step_configs,

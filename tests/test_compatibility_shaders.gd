@@ -191,6 +191,64 @@ func run_test() -> void:
 		fail("AmbientSandstormShader failed on gl_compatibility: warm=%d motion=%d" % [sand_warm_px, sand_motion_px])
 		return
 
+	# 2d. Verify AmbientOceanShader.gdshader (v4 seamless texture-backed coastal ocean + waist-deep submersion pass) on gl_compatibility
+	var ocean_vp := SubViewport.new()
+	ocean_vp.size = Vector2i(320, 192)
+	ocean_vp.transparent_bg = false
+	ocean_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(ocean_vp)
+	var ocean_bg := ColorRect.new()
+	ocean_bg.size = Vector2(320, 192)
+	ocean_bg.color = Color(0.10, 0.08, 0.09, 1.0)
+	ocean_vp.add_child(ocean_bg)
+	var ocean_base_tex := load("res://assets/maps/black_beach/fx/sea_water_base.png") as Texture2D
+	var ocean_mask_tex := load("res://assets/maps/black_beach/fx/sea_ocean_mask.png") as Texture2D
+	var ocean_noise_tex := load("res://assets/maps/black_beach/fx/sea_noise_tile.png") as Texture2D
+	if ocean_base_tex == null or ocean_mask_tex == null or ocean_noise_tex == null:
+		fail("Failed to load black_beach ocean shader textures (base/mask/noise)")
+		return
+	var ocean_script := load("res://scenes/runtime/AmbientOceanLayer.gd")
+	var ocean_layer: Node2D = ocean_script.new()
+	ocean_vp.add_child(ocean_layer)
+	ocean_layer.call(&"configure", {
+		"enabled": true,
+		"world_origin": [0.0, 0.0],
+		"world_size": [320.0, 192.0],
+		"horizon_y": 2.0,
+		"wave_speed": 1.0,
+		"surf_intensity": 1.12,
+		"z_index": 2,
+		"submersion_enabled": true,
+		"waterline_y": 96.0,
+		"submersion_min_x": 120.0,
+		"submersion_z_index": 5,
+	}, ocean_base_tex, ocean_mask_tex, ocean_noise_tex)
+	ocean_layer.call(&"step", 0.25)
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var oimg_a := ocean_vp.get_texture().get_image()
+	ocean_layer.call(&"step", 1.35)
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var oimg_b := ocean_vp.get_texture().get_image()
+	ocean_vp.free()
+	var ocean_sea_px := 0
+	var ocean_motion_px := 0
+	var ocean_foam_px := 0
+	for oy in range(192):
+		for ox in range(320):
+			var oa := oimg_a.get_pixel(ox, oy)
+			var ob := oimg_b.get_pixel(ox, oy)
+			if oa.b > 0.22 and oa.b > oa.r + 0.04:
+				ocean_sea_px += 1
+			if oa.r > 0.72 and oa.g > 0.78 and oa.b > 0.80:
+				ocean_foam_px += 1
+			if absf(oa.r - ob.r) + absf(oa.g - ob.g) + absf(oa.b - ob.b) > 0.06:
+				ocean_motion_px += 1
+	if ocean_sea_px < 4000 or ocean_motion_px < 1500 or ocean_foam_px < 120:
+		fail("AmbientOceanShader failed on gl_compatibility: sea_px=%d motion_px=%d foam_px=%d" % [ocean_sea_px, ocean_motion_px, ocean_foam_px])
+		return
+
 	# 3. Verify ZoneClientSync handles 50-entity zone snapshot cleanly
 	var zsync := ZoneSyncScript.new()
 	var entities: Array = []
@@ -201,5 +259,5 @@ func run_test() -> void:
 		fail("ZoneClientSync failed 50-entity zone snapshot check")
 		return
 
-	print("COMPATIBILITY_SHADERS_OK chilopoda_above=%d chilopoda_below=%d fire_warm=%d fire_motion=%d lightning_peak=%d lightning_quiet=%d sand_warm=%d sand_motion=%d zone_entities=%d" % [above_visible, below_visible, fire_warm_px, fire_motion_px, lt_bright_px, lt_quiet_bright_px, sand_warm_px, sand_motion_px, zsync.entities_by_id.size()])
+	print("COMPATIBILITY_SHADERS_OK chilopoda_above=%d chilopoda_below=%d fire_warm=%d fire_motion=%d lightning_peak=%d lightning_quiet=%d sand_warm=%d sand_motion=%d ocean_sea=%d ocean_motion=%d zone_entities=%d" % [above_visible, below_visible, fire_warm_px, fire_motion_px, lt_bright_px, lt_quiet_bright_px, sand_warm_px, sand_motion_px, ocean_sea_px, ocean_motion_px, zsync.entities_by_id.size()])
 	quit(0)

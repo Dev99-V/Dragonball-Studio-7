@@ -93,6 +93,7 @@ var _last_usec: int = 0
 var _stage_left_x: float = -240.0
 var _stage_right_x: float = 6360.0
 var _stage_ground_y: float = 840.0
+var test_accuracy_roll: float = -1.0
 var _stage_steps: Array[Dictionary] = []
 var _maps_geo: Dictionary = {}
 var _action_specs: Dictionary = {}
@@ -1224,6 +1225,27 @@ func _handle_combat_action(z: Dictionary, attacker_id: String, pkt: Dictionary) 
 		attacker["action_cd_ms"] = cd_map
 	if action == "bukadai":
 		attacker["bukadai_teleport_until_ms"] = now_ms + 1500
+
+	var map_geo_acc: Dictionary = _get_map_geo(str(z.get("map_id", "rocky_plateau")))
+	var acc_debuff_pct := clampf(float(map_geo_acc.get("accuracy_debuff_pct", 0.0)), 0.0, 50.0)
+	if acc_debuff_pct > 0.0:
+		var acc_roll := test_accuracy_roll if test_accuracy_roll >= 0.0 else randf()
+		if acc_roll >= (1.0 - acc_debuff_pct / 100.0):
+			_broadcast_zone(z, {
+				"op": "combat_event",
+				"map_id": z["map_id"],
+				"zone_id": z["zone_id"],
+				"action": action,
+				"attacker_id": attacker_id,
+				"target_id": target_id,
+				"target_kind": target_kind,
+				"damage": 0.0,
+				"missed": true,
+				"target_hp": float(target["hp"]),
+				"target_alive": bool(target["alive"]),
+				"attacker_mana": float(attacker["mana"]),
+			})
+			return
 
 	var min_dmg := float(spec["min_dmg"])
 	var max_dmg := float(spec["max_dmg"])

@@ -42,6 +42,7 @@ const WORLD_MAP_REGISTRY = {
   power_substation: { minX: -216, maxX: 5136, defX: -100, defY: 889, minY: -140, maxY: 1460, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
   kaisa_town: { minX: -216, maxX: 4536, defX: -100, defY: 889, minY: -140, maxY: 1120, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
   west_kaisa_town: { minX: -216, maxX: 5496, defX: -140, defY: 830, minY: -140, maxY: 1060, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
+  black_beach: { minX: -216, maxX: 4056, defX: -140, defY: 889, minY: -140, maxY: 1060, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true, accuracyDebuffPct: 10 },
   budokai_lobby: { minX: 24, maxX: 2376, defX: 1192, defY: 968, minY: 120, maxY: 1060, monstersEnabled: false, peacefulZone: true, zoned: true, zoneCount: 10, maxPlayersPerZone: 20, idleZoneHibernation: true },
   budokai_arena: { minX: 24, maxX: 2376, defX: 920, defY: 856, minY: 140, maxY: 960, monstersEnabled: false, peacefulZone: true, zoned: true, zoneCount: 10, maxPlayersPerZone: 20, idleZoneHibernation: true, matchInstanceNonZoned: true, spectatorSideCap: 10, nonZonedReason: "Sàn thi đấu 1v1 giữa 2 thí sinh là 1 phiên riêng (non-zoned); khán đài đặc biệt xem trực tiếp phân khu tối đa 20 người/khu (10 Trái + 10 Phải)" },
   cell_arena: { minX: 24, maxX: 2376, defX: 1200, defY: 935.2, minY: 60, maxY: 982, monstersEnabled: false, peacefulZone: false, zoned: false, zoneCount: 1, maxPlayersPerZone: 20, idleZoneHibernation: true, nonZonedReason: "Map Đấu Trường Cell PvP nhanh dùng 1 phòng chung không phân khu" },
@@ -60,6 +61,14 @@ const WORLD_MAP_TERRAIN_SOLIDS = {
     [[1915, 889], [1915, 648], [2348, 648], [2348, 889]],
     [[2350, 889], [2350, 795], [2985, 795], [2985, 889]],
     [[3418, 889], [3275, 472], [3578, 382], [3818, 889]],
+  ],
+  black_beach: [
+    [[2022, 935], [2060, 795], [2224, 795], [2248, 935]],
+    [[2328, 935], [2376, 648], [2504, 648], [2530, 728], [2576, 935]],
+    [[2678, 935], [2716, 645], [2742, 540], [2876, 540], [2914, 935]],
+    [[3032, 935], [3082, 740], [3206, 740], [3254, 935]],
+    [[3384, 935], [3428, 588], [3566, 588], [3622, 935]],
+    [[3748, 935], [3802, 696], [3908, 696], [3982, 935]],
   ],
   power_substation: [
     [[274, 837], [422, 837], [422, 889], [274, 889]],
@@ -573,6 +582,7 @@ export class ZoneRoomDO {
     this.budokaiMatch = null; // { zone_key, p1_id, p2_id, phase, unlock_at }
     this.budokaiSpectatorZones = new Map(); // zoneId -> { left: Set<string>, right: Set<string> }
     this.budokaiBracket = this._createDefaultBracket();
+    this._testAccuracyRoll = -1;
   }
 
   _createDefaultBracket() {
@@ -1576,6 +1586,28 @@ export class ZoneRoomDO {
       }
       if (cdMs > 0) p.action_cd_ms[cdKey] = nowMs;
       if (action === "bukadai") p.bukadai_teleport_until_ms = nowMs + 1500;
+      const mbAcc = WORLD_MAP_REGISTRY[z.map_id] || WORLD_MAP_REGISTRY.rocky_plateau;
+      const accDebuffPct = Math.max(0, Math.min(50, Number(mbAcc.accuracyDebuffPct || 0)));
+      if (accDebuffPct > 0) {
+        const accRoll = this._testAccuracyRoll >= 0 ? this._testAccuracyRoll : Math.random();
+        if (accRoll >= 1.0 - accDebuffPct / 100.0) {
+          this._broadcastZone(z, {
+            op: "combat_event",
+            map_id: z.map_id,
+            zone_id: z.zone_id,
+            action,
+            attacker_id: info.user_id,
+            target_id: targetId,
+            target_kind: targetKind,
+            damage: 0,
+            missed: true,
+            target_hp: target.hp,
+            target_alive: target.alive,
+            attacker_mana: p.mana,
+          });
+          return;
+        }
+      }
       let dmg = spec.max_dmg;
       if (spec.max_dmg > spec.min_dmg) {
         const safeDmg = finiteNum(pkt.damage, spec.default_dmg);

@@ -233,6 +233,7 @@ var player_hit_flash_s: float = 0.0
 var player_hit_shake_s: float = 0.0
 var hit_impacts: Array[Dictionary] = []
 var floating_texts: Array[Dictionary] = []
+var accuracy_roll_override: float = -1.0
 var _deferred_web_spawn_queue: Array[Dictionary] = []
 var _explosion_nodes: Array[AnimatedSprite2D] = []
 var _fx_frames_cache: Dictionary = {}
@@ -240,6 +241,10 @@ var _fx_frames_cache: Dictionary = {}
 
 func setup(owner_arena: Node2D) -> void:
 	arena = owner_arena
+	# Pre-warm hero skill FX SpriteFrames once at startup so the very first Kamehameha/Atomic/Genki
+	# cast in a 20-player battle incurs 0ms synchronous disk hitch (previously ~44-92ms on cold load).
+	_get_songoku_fx_frames()
+	_get_genki_fx_frames()
 
 
 func _get_combat_slots() -> Array[Dictionary]:
@@ -1994,18 +1999,48 @@ func _trigger_slot_single_hit_anim(slot: Dictionary) -> void:
 	slot["hit_anim_timer_s"] = maxf(0.18, hit_dur)
 
 
+func get_environment_accuracy_multiplier() -> float:
+	if arena != null and arena.has_method(&"get_environment_accuracy_multiplier"):
+		return clampf(float(arena.call(&"get_environment_accuracy_multiplier")), 0.1, 1.0)
+	return 1.0
+
+
+func roll_environment_accuracy_hit() -> bool:
+	var acc := get_environment_accuracy_multiplier()
+	if acc >= 0.9999:
+		return true
+	var roll := accuracy_roll_override if accuracy_roll_override >= 0.0 else randf()
+	return roll < acc
+
+
+func spawn_miss_popup(world_pos: Vector2) -> void:
+	floating_texts.append({
+		"pos": world_pos + Vector2(0.0, -24.0),
+		"text": "TRƯỢT",
+		"color": Color(0.76, 0.88, 1.0, 1.0),
+		"elapsed_s": 0.0,
+		"duration_s": 0.65,
+	})
+
+
 func apply_damage_to_slot(slot: Dictionary, dmg: float, stamina_dmg: float = STAMINA_PER_HIT, hit_pos: Vector2 = Vector2(-99999.0, -99999.0), hit_kind: String = "melee", spawn_power_explosion: bool = false, impact_dir: Vector2 = Vector2.RIGHT, attacker_id: String = "local") -> void:
 	if slot.is_empty() or not bool(slot.get("alive", false)):
 		return
 	if bool(slot.get("is_remote_player", false)) and not is_remote_player_hostile(slot):
 		return
 	if network_authoritative and bool(slot.get("is_remote_player", false)):
+		if get_environment_accuracy_multiplier() < 0.9999:
+			return
 		var rfx_pos := hit_pos if hit_pos.x > -90000.0 else _get_slot_core_pos(slot)
 		slot["hit_flash_s"] = 0.16
 		slot["hit_shake_s"] = 0.10 * HIT_SHAKE_SCALE_MUL
 		if spawn_power_explosion:
 			_spawn_powerup_explosion(rfx_pos, DEFAULT_EXPLOSION_SCALE)
 		_spawn_hit_impact_fx(rfx_pos, hit_kind, "", Color(0.40, 0.94, 1.0, 1.0), impact_dir)
+		return
+	if not roll_environment_accuracy_hit():
+		var miss_pos := hit_pos if hit_pos.x > -90000.0 else _get_slot_core_pos(slot)
+		spawn_miss_popup(miss_pos)
 		return
 	var fx_pos := hit_pos if hit_pos.x > -90000.0 else _get_slot_core_pos(slot)
 	var dmg_lbl := "-%d%s" % [int(round(dmg)), "!" if hit_kind == "skill" else ""]
@@ -2076,6 +2111,10 @@ func apply_damage_to_player(dmg: float, hit_pos: Vector2 = Vector2(-99999.0, -99
 		})
 		return
 	if player_immortal:
+		return
+	if not network_authoritative and not roll_environment_accuracy_hit():
+		var miss_pos_p := hit_pos if hit_pos.x > -90000.0 else _get_player_core_pos()
+		spawn_miss_popup(miss_pos_p)
 		return
 	var fx_pos := hit_pos if hit_pos.x > -90000.0 else _get_player_core_pos()
 	var genki_cc_immune: bool = (arena != null and arena.player_node != null and arena.player_node.has_method(&"is_genki_cc_immune") and bool(arena.player_node.call(&"is_genki_cc_immune")))

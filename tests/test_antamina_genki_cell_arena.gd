@@ -1462,6 +1462,99 @@ func _initialize() -> void:
 	WmrClsWk.clear_cache()
 	var wk_srv_geo: Dictionary = WmrClsWk.load_server_map_geometry("west_kaisa_town")
 	var wk_srv_ok: bool = absf(float(wk_srv_geo.get("min_y", 0.0)) - (-140.0)) < 0.5 and (wk_srv_geo.get("platforms", []) as Array).size() == 5 and (wk_srv_geo.get("specs", []) as Array).is_empty() and bool(WmrClsWk.blocks_segment_for_geometry(wk_srv_geo, Vector2(280.0, 780.0), Vector2(1040.0, 780.0)))
+	# 9.14l: Verify Map #16 Bờ biển đen (`black_beach` Official v0.31.0 via Codex CLI — terminal westernmost sea map 4320x1350: seamless texture-backed 60FPS AmbientOceanShader v4 + rich shoreline/rock breaking foam + smooth cosine walkable waist-deep beach slope 889->933px with ZERO drop + z=31 submersion overlay + 6 anchored bobbing sea vessels + 7 coastal props + 13f sea splash + 6 varied-height solid 4-way sea-reef rocks + heavy non-obstructive rain + real 10% TRƯỢT accuracy debuff!)
+	p_wk.position = Vector2(float(arena.get("walkable_max_x")) - 6.0, 889.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"_update_map_transition_header")
+	var wk_r_vis: Array = arena.call(&"get_visible_portal_header_sides")
+	var wk_r_spec: Dictionary = ((arena.get("stage_config") as Dictionary).get("transitions", {}) as Dictionary).get("right", {})
+	var wk_r_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "right", wk_r_spec)
+	var wk_to_bb_click: bool = wk_r_vis.size() == 1 and str(wk_r_vis[0]) == "right" and str(wk_r_spec.get("target_map_id", "")) == "black_beach" and bool(arena.call(&"try_click_portal_header_at_world_pos", wk_r_hdr.get_center()))
+	await process_frame
+	var p_bb: Node2D = arena.player_node
+	var bb_w: float = float(arena.get("_map_right_x")) - float(arena.get("_map_left_x"))
+	var bb_h: float = float(arena.get("_map_bottom_y")) - float(arena.get("_map_top_y"))
+	var bb_plats_cnt: int = (arena.get("terrain_platforms") as Array).size()
+	var bb_props_cnt: int = (arena.call(&"get_foreground_props_states") as Array).size()
+	var bb_rain_st: Dictionary = arena.call(&"get_ambient_rain_states")
+	var bb_acc_mul: float = float(arena.call(&"get_environment_accuracy_multiplier"))
+	var bb_acc_pct: float = float(arena.call(&"get_environment_accuracy_debuff_pct"))
+	var bb_badge: Variant = arena.get("env_debuff_badge")
+	var bb_badge_lbl: Variant = arena.get("env_debuff_label")
+	var bb_right_null: bool = ((arena.get("stage_config") as Dictionary).get("transitions", {}) as Dictionary).get("right") == null
+	var bb_enter_ok: bool = wk_to_bb_click and str(arena.get("current_map_id")) == "black_beach" and absf(bb_w - 4320.0) < 0.5 and absf(bb_h - 1350.0) < 0.5 and bb_right_null and (not bool(arena.call(&"is_peaceful_zone_active"))) and (fm.get("slots") as Array).size() == 0 and absf(p_bb.position.x - (-140.0)) < 2.0 and absf(p_bb.position.y - 889.0) < 2.0
+	var bb_rain_ok: bool = bool(bb_rain_st.get("active", false)) and int(bb_rain_st.get("drops_per_tile", 0)) >= 80 and absf(bb_acc_pct - 10.0) < 0.01 and absf(bb_acc_mul - 0.90) < 0.001 and bb_badge is Control and bool((bb_badge as Control).visible) and bb_badge_lbl is Label and str((bb_badge_lbl as Label).text).contains("10%") and (arena.call(&"get_ambient_sandstorm_states") as Dictionary).is_empty()
+	var bb_ocean_st: Dictionary = arena.call(&"get_ambient_ocean_states")
+	var bb_vessels_cnt: int = (arena.call(&"get_floating_debris_states") as Array).size()
+	var bb_ocean_ok: bool = bool(bb_ocean_st.get("enabled", false)) and absf(float(bb_ocean_st.get("horizon_y", 0.0)) - 680.0) < 0.5 and bool(bb_ocean_st.get("submersion_enabled", false)) and int(bb_ocean_st.get("submersion_z_index", 0)) == 31 and bb_vessels_cnt == 6
+	# Verify smooth cosine beach-to-sea slope (`889.0 -> 933.0`, 44px waist depth) with ZERO falling/airborne drop when walking right into sea!
+	var bb_dry_y: float = float(arena.call(&"_ground_y_at", 1700.0))
+	var bb_mid_slope_y: float = float(arena.call(&"_ground_y_at", 1890.0))
+	var bb_deep_y: float = float(arena.call(&"_ground_y_at", 2290.0))
+	p_bb.position = Vector2(1720.0, 889.0)
+	p_bb.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	arena.set("_prev_player_on_ground", true)
+	var bb_slope_no_fall_ok: bool = true
+	var bb_prev_y_walk: float = p_bb.position.y
+	for _bbs in range(110):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+		var step_dy_w: float = p_bb.position.y - bb_prev_y_walk
+		if (not bool(arena.get("_prev_player_on_ground"))) or absf(float(arena.get("player_vy"))) > 0.1 or step_dy_w < -0.5 or step_dy_w > 3.0:
+			bb_slope_no_fall_ok = false
+			break
+		bb_prev_y_walk = p_bb.position.y
+	var bb_slope_ok: bool = absf(bb_dry_y - 889.0) < 0.5 and bb_mid_slope_y > 905.0 and bb_mid_slope_y < 918.0 and absf(bb_deep_y - 933.0) < 0.5 and bb_slope_no_fall_ok and p_bb.position.x > 1960.0 and p_bb.position.y > 922.0
+	var bb_water_ok: bool = (not bool(arena.call(&"is_point_in_interactive_water", 1000.0, 889.0))) and bool(arena.call(&"is_point_in_interactive_water", 2290.0, 933.0)) and (not bool(arena.call(&"is_point_in_interactive_water", 2140.0, 795.0))) and bb_slope_ok and bool(arena.call(&"spawn_water_splash", 1890.0, 889.0, 1.2, true))
+	# Verify single-jump onto low Rock #1 (wy=795) from waist-deep surf AND solid wall block on Rock #2 (wx=2328) at waist depth (wy=933)!
+	var bb_r1_start_y: float = float(arena.call(&"_ground_y_at", 2002.0))
+	p_bb.position = Vector2(2002.0, bb_r1_start_y)
+	p_bb.set("flight_state", "ground")
+	arena.set("player_vy", -780.0)
+	arena.set("_prev_player_on_ground", false)
+	for _bbj in range(58):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	var bb_r1_jump_ok: bool = p_bb.position.x > 2055.0 and absf(p_bb.position.y - 795.0) < 3.0
+	p_bb.position = Vector2(2290.0, 933.0)
+	p_bb.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	arena.set("_prev_player_on_ground", true)
+	for _bbw in range(28):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	var bb_wall_blk_ok: bool = p_bb.position.x <= 2328.0 and absf(p_bb.position.y - 933.0) < 2.0
+	var bb_r1_y: float = float(arena.call(&"get_nearest_support_y_below", 2140.0, 700.0))
+	var bb_r2_y: float = float(arena.call(&"get_nearest_support_y_below", 2440.0, 580.0))
+	var bb_r3_y: float = float(arena.call(&"get_nearest_support_y_below", 2800.0, 480.0))
+	var bb_r4_y: float = float(arena.call(&"get_nearest_support_y_below", 3140.0, 680.0))
+	var bb_r5_y: float = float(arena.call(&"get_nearest_support_y_below", 3495.0, 520.0))
+	var bb_r6_y: float = float(arena.call(&"get_nearest_support_y_below", 3855.0, 620.0))
+	var bb_los_ok: bool = bool(arena.call(&"terrain_blocks_segment", Vector2(2280.0, 760.0), Vector2(2620.0, 760.0))) and (not bool(arena.call(&"terrain_blocks_segment", Vector2(2280.0, 500.0), Vector2(2620.0, 500.0))))
+	# Verify real 10% TRƯỢT (MISS) combat mechanic deterministically via accuracy_roll_override!
+	var bb_mock_slot: Dictionary = _make_mock_remote(arena, "bb_miss_dummy", 2100.0, 889.0, true)
+	bb_mock_slot["is_remote_player"] = false
+	var bb_ft_before: int = (fm.get("floating_texts") as Array).size()
+	fm.set("accuracy_roll_override", 0.95)
+	fm.call(&"apply_damage_to_slot", bb_mock_slot, 120.0, 10.0, Vector2(2100.0, 850.0), "melee", false, Vector2.RIGHT, "local")
+	var bb_fts_after: Array = fm.get("floating_texts")
+	var bb_miss_txt_ok: bool = bb_fts_after.size() > bb_ft_before and str((bb_fts_after[bb_fts_after.size() - 1] as Dictionary).get("text", "")) == "TRƯỢT" and absf(float(bb_mock_slot["hp"]) - 1000.0) < 0.01
+	fm.set("accuracy_roll_override", 0.25)
+	fm.call(&"apply_damage_to_slot", bb_mock_slot, 120.0, 10.0, Vector2(2100.0, 850.0), "melee", false, Vector2.RIGHT, "local")
+	var bb_hit_ok: bool = absf(float(bb_mock_slot["hp"]) - 880.0) < 0.01
+	fm.set("accuracy_roll_override", -1.0)
+	if is_instance_valid(bb_mock_slot.get("node")):
+		(bb_mock_slot["node"] as Node).queue_free()
+	var bb_srv_geo: Dictionary = WmrClsWk.load_server_map_geometry("black_beach")
+	var bb_srv_ok: bool = (bb_srv_geo.get("platforms", []) as Array).size() == 6 and absf(float(bb_srv_geo.get("accuracy_debuff_pct", 0.0)) - 10.0) < 0.01 and bool(WmrClsWk.blocks_segment_for_geometry(bb_srv_geo, Vector2(2280.0, 760.0), Vector2(2620.0, 760.0)))
+	# 2-way return from black_beach left edge (-216, 889) -> back to west_kaisa_town (5360, 889) facing left & clears accuracy debuff!
+	p_bb.position = Vector2(float(arena.get("walkable_min_x")), 889.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"_update_map_transition_header")
+	var bb_l_vis: Array = arena.call(&"get_visible_portal_header_sides")
+	arena.call(&"step_player_movement", 0.05, -1)
+	await process_frame
+	p_wk = arena.player_node
+	var bb_ret_ok: bool = bb_l_vis.size() == 1 and str(bb_l_vis[0]) == "left" and str(arena.get("current_map_id")) == "west_kaisa_town" and absf(p_wk.position.x - 5360.0) < 2.0 and absf(p_wk.position.y - 889.0) < 2.0 and bool(arena.get("player_facing_left")) and absf(float(arena.call(&"get_environment_accuracy_multiplier")) - 1.0) < 0.001
+	_check(bb_enter_ok and bb_plats_cnt == 6 and bb_props_cnt == 7 and bb_ocean_ok and bb_rain_ok and bb_water_ok and bb_r1_jump_ok and bb_wall_blk_ok and absf(bb_r1_y - 795.0) < 4.0 and absf(bb_r2_y - 648.0) < 4.0 and absf(bb_r3_y - 540.0) < 4.0 and absf(bb_r4_y - 740.0) < 4.0 and absf(bb_r5_y - 588.0) < 4.0 and absf(bb_r6_y - 696.0) < 4.0 and bb_los_ok and bb_miss_txt_ok and bb_hit_ok and bb_srv_ok and bb_ret_ok, "9.14l: Bờ biển đen Official v0.31.0 Terminal Sea Map (4320x1350, enter=%s, 6rocks+7props+6vessels=%d/%d/%d, ocean60fps+sub31=%s, rain+acc10pct=%s, waistSlope44pxNoFall=%s, r1Jump=%s/wallBlk=%s, summits=%.0f/%.0f/%.0f/%.0f/%.0f/%.0f, los=%s, miss10pct=%s/hit=%s, srv=%s, 2wayReturn=%s)" % [str(bb_enter_ok), bb_plats_cnt, bb_props_cnt, bb_vessels_cnt, str(bb_ocean_ok), str(bb_rain_ok), str(bb_water_ok), str(bb_r1_jump_ok), str(bb_wall_blk_ok), bb_r1_y, bb_r2_y, bb_r3_y, bb_r4_y, bb_r5_y, bb_r6_y, str(bb_los_ok), str(bb_miss_txt_ok), str(bb_hit_ok), str(bb_srv_ok), str(bb_ret_ok)])
 	# 2-way return from west_kaisa_town left edge (-216, 830) -> back to kaisa_town (4420, 889) facing left & clears sandstorm debuff!
 	p_wk.position = Vector2(float(arena.get("walkable_min_x")), 830.0)
 	arena.set("_map_transition_cooldown_s", 0.0)

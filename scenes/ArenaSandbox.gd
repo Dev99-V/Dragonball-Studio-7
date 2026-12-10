@@ -62,6 +62,7 @@ const AmbientElectricArcLayerScript := preload("res://scenes/runtime/AmbientElec
 const AmbientFireLayerScript := preload("res://scenes/runtime/AmbientFireLayer.gd")
 const AmbientLightningLayerScript := preload("res://scenes/runtime/AmbientLightningLayer.gd")
 const AmbientSandstormLayerScript := preload("res://scenes/runtime/AmbientSandstormLayer.gd")
+const AmbientOceanLayerScript := preload("res://scenes/runtime/AmbientOceanLayer.gd")
 const FloatingDebrisLayerScript := preload("res://scenes/runtime/FloatingDebrisLayer.gd")
 const TiledWaterAnimLayerScript := preload("res://scenes/runtime/TiledWaterAnimLayer.gd")
 const ModularPlatformLayerScript := preload("res://scenes/runtime/ModularPlatformLayer.gd")
@@ -106,6 +107,8 @@ var _ambient_lightning_cfg: Dictionary = {}
 var _ambient_lightning_layer: Node2D = null
 var _ambient_sandstorm_cfg: Dictionary = {}
 var _ambient_sandstorm_layer: Node2D = null
+var _ambient_ocean_cfg: Dictionary = {}
+var _ambient_ocean_layer: Node2D = null
 var env_debuff_badge: PanelContainer = null
 var env_debuff_label: Label = null
 var _floating_debris_cfg: Dictionary = {}
@@ -130,6 +133,7 @@ var _water_min_x: float = 0.0
 var _water_max_x: float = 0.0
 var _water_bed_y: float = 820.0
 var _water_wade_depth_px: float = 6.0
+var _water_max_submerge_depth_px: float = 0.0
 var _water_spray_min_x: float = 0.0
 var _water_spray_max_x: float = 0.0
 var _waterfall_river_asset: AnimatedSprite2D = null
@@ -1353,7 +1357,7 @@ func _apply_hud_safe_area() -> void:
 		env_debuff_badge.anchor_left = 0.0
 		env_debuff_badge.anchor_right = 0.0
 		env_debuff_badge.offset_left = 128.0 + ins_l
-		env_debuff_badge.offset_right = 304.0 + ins_l
+		env_debuff_badge.offset_right = 356.0 + ins_l
 		env_debuff_badge.offset_top = (70.0 + ins_t) if debug_hud_label_visible else (26.0 + ins_t)
 		env_debuff_badge.offset_bottom = (108.0 + ins_t) if debug_hud_label_visible else (64.0 + ins_t)
 	if pk_toggle_button != null and is_instance_valid(pk_toggle_button):
@@ -2478,6 +2482,7 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 	_teardown_ambient_fire_layer()
 	_teardown_ambient_lightning_layer()
 	_teardown_ambient_sandstorm_layer()
+	_teardown_ambient_ocean_layer()
 	_teardown_floating_debris_layers()
 	_teardown_vip_booth_layer()
 	_teardown_foreground_props_layer()
@@ -2497,6 +2502,7 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 	_ambient_fire_cfg.clear()
 	_ambient_lightning_cfg.clear()
 	_ambient_sandstorm_cfg.clear()
+	_ambient_ocean_cfg.clear()
 	_floating_debris_cfg.clear()
 	_vip_booth_cfg.clear()
 	_foreground_props_cfg.clear()
@@ -3272,10 +3278,12 @@ func _load_extended_map_config() -> void:
 	_ambient_fire_cfg = {}
 	_ambient_lightning_cfg = {}
 	_ambient_sandstorm_cfg = {}
+	_ambient_ocean_cfg = {}
 	_floating_debris_cfg = {}
 	_vip_booth_cfg = {}
 	_foreground_props_cfg = {}
 	_water_enabled = false
+	_water_max_submerge_depth_px = 0.0
 
 	var map_cfg: Variant = stage_config.get("map", {})
 	var ext: Dictionary = map_cfg.get("extended_map", {}) if map_cfg is Dictionary else {}
@@ -3312,6 +3320,7 @@ func _load_extended_map_config() -> void:
 			_water_max_x = float(_interactive_water_cfg.get("max_world_x", 2720.0))
 			_water_bed_y = float(_interactive_water_cfg.get("bed_world_y", 820.0))
 			_water_wade_depth_px = float(_interactive_water_cfg.get("wade_depth_px", 6.0))
+			_water_max_submerge_depth_px = maxf(0.0, float(_interactive_water_cfg.get("max_submerge_depth_px", 0.0)))
 			_water_spray_min_x = float(_interactive_water_cfg.get("waterfall_spray_min_x", 2235.0))
 			_water_spray_max_x = float(_interactive_water_cfg.get("waterfall_spray_max_x", 2515.0))
 		var at_val: Variant = ext.get("ambient_traffic", {})
@@ -3338,6 +3347,9 @@ func _load_extended_map_config() -> void:
 		var sand_ext_val: Variant = ext.get("ambient_sandstorm", {})
 		if sand_ext_val is Dictionary and bool((sand_ext_val as Dictionary).get("enabled", false)):
 			_ambient_sandstorm_cfg = sand_ext_val as Dictionary
+		var ocean_ext_val: Variant = ext.get("ambient_ocean", {})
+		if ocean_ext_val is Dictionary and bool((ocean_ext_val as Dictionary).get("enabled", false)):
+			_ambient_ocean_cfg = ocean_ext_val as Dictionary
 		var fd_ext_val: Variant = ext.get("floating_debris", {})
 		if fd_ext_val is Dictionary and bool((fd_ext_val as Dictionary).get("enabled", false)):
 			_floating_debris_cfg = fd_ext_val as Dictionary
@@ -3469,6 +3481,7 @@ func _update_background_cover() -> void:
 			_setup_ambient_fire_layer()
 			_setup_ambient_lightning_layer()
 			_setup_ambient_sandstorm_layer()
+			_setup_ambient_ocean_layer()
 			_setup_floating_debris_layers()
 			_setup_vip_booth_layer()
 			_setup_foreground_props_layer()
@@ -3709,6 +3722,7 @@ func _teardown_ambient_rain_layer() -> void:
 	if _ambient_rain_layer != null and is_instance_valid(_ambient_rain_layer):
 		_ambient_rain_layer.queue_free()
 	_ambient_rain_layer = null
+	_sync_env_debuff_hud_badge()
 
 
 func _setup_ambient_rain_layer() -> void:
@@ -3720,6 +3734,7 @@ func _setup_ambient_rain_layer() -> void:
 		_ambient_rain_layer.name = "AmbientRainLayer"
 		add_child(_ambient_rain_layer)
 	_ambient_rain_layer.call(&"configure", _ambient_rain_cfg, _active_floor_profile)
+	_sync_env_debuff_hud_badge()
 
 
 func step_ambient_rain(delta: float) -> void:
@@ -3828,10 +3843,29 @@ func _sync_env_debuff_hud_badge() -> void:
 	if env_debuff_badge == null or not is_instance_valid(env_debuff_badge):
 		return
 	var active_s := _ambient_sandstorm_layer != null and is_instance_valid(_ambient_sandstorm_layer) and bool(_ambient_sandstorm_layer.call(&"is_enabled"))
-	env_debuff_badge.visible = active_s and not hud_ui_hidden
-	if active_s and env_debuff_label != null and is_instance_valid(env_debuff_label):
-		var lbl := str(_ambient_sandstorm_layer.call(&"get_debuff_label"))
-		env_debuff_label.text = lbl if not lbl.is_empty() else "Gió cát -5%"
+	var rain_acc_pct := get_environment_accuracy_debuff_pct()
+	var active_r := rain_acc_pct > 0.0
+	var any_debuff := active_s or active_r
+	env_debuff_badge.visible = any_debuff and not hud_ui_hidden
+	if any_debuff and env_debuff_label != null and is_instance_valid(env_debuff_label):
+		var parts: Array[String] = []
+		if active_s:
+			var slbl := str(_ambient_sandstorm_layer.call(&"get_debuff_label"))
+			parts.append(slbl if not slbl.is_empty() else "Gió cát -5%")
+		if active_r:
+			var rlbl := str(_ambient_rain_layer.call(&"get_debuff_label")) if (_ambient_rain_layer != null and is_instance_valid(_ambient_rain_layer) and _ambient_rain_layer.has_method(&"get_debuff_label")) else ""
+			parts.append(rlbl if not rlbl.is_empty() else ("Mưa lớn · Chính xác -%d%%" % int(round(rain_acc_pct))))
+		env_debuff_label.text = " · ".join(parts)
+		var sb := env_debuff_badge.get_theme_stylebox("panel") as StyleBoxFlat
+		if sb != null:
+			if active_r and not active_s:
+				sb.bg_color = Color(0.06, 0.11, 0.18, 0.82)
+				sb.border_color = Color(0.45, 0.78, 0.98, 0.94)
+				env_debuff_label.add_theme_color_override("font_color", Color(0.84, 0.95, 1.0, 1.0))
+			else:
+				sb.bg_color = Color(0.16, 0.11, 0.05, 0.78)
+				sb.border_color = Color(0.92, 0.72, 0.32, 0.92)
+				env_debuff_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.66, 1.0))
 
 
 func _teardown_ambient_sandstorm_layer() -> void:
@@ -3867,9 +3901,56 @@ func get_ambient_sandstorm_states() -> Dictionary:
 	return {}
 
 
+func _teardown_ambient_ocean_layer() -> void:
+	if _ambient_ocean_layer != null and is_instance_valid(_ambient_ocean_layer):
+		_ambient_ocean_layer.queue_free()
+	_ambient_ocean_layer = null
+
+
+func _setup_ambient_ocean_layer() -> void:
+	if _ambient_ocean_cfg.is_empty() or not bool(_ambient_ocean_cfg.get("enabled", false)):
+		_teardown_ambient_ocean_layer()
+		return
+	var base_tex := _load_texture_2d(str(_ambient_ocean_cfg.get("base_res_path", "")))
+	var mask_tex := _load_texture_2d(str(_ambient_ocean_cfg.get("mask_res_path", "")))
+	var noise_res := str(_ambient_ocean_cfg.get("noise_res_path", ""))
+	var noise_tex: Texture2D = _load_texture_2d(noise_res) if not noise_res.is_empty() else null
+	if base_tex == null or mask_tex == null:
+		_teardown_ambient_ocean_layer()
+		return
+	if _ambient_ocean_layer == null or not is_instance_valid(_ambient_ocean_layer):
+		_ambient_ocean_layer = AmbientOceanLayerScript.new()
+		_ambient_ocean_layer.name = "AmbientOceanLayer"
+		add_child(_ambient_ocean_layer)
+	_ambient_ocean_layer.call(&"configure", _ambient_ocean_cfg, base_tex, mask_tex, noise_tex)
+
+
+func step_ambient_ocean(delta: float) -> void:
+	if _ambient_ocean_layer != null and is_instance_valid(_ambient_ocean_layer):
+		_ambient_ocean_layer.call(&"step", delta)
+
+
+func get_ambient_ocean_states() -> Dictionary:
+	if _ambient_ocean_layer != null and is_instance_valid(_ambient_ocean_layer):
+		return _ambient_ocean_layer.call(&"get_ocean_states") as Dictionary
+	return {}
+
+
 func get_environment_speed_multiplier() -> float:
 	if _ambient_sandstorm_layer != null and is_instance_valid(_ambient_sandstorm_layer) and bool(_ambient_sandstorm_layer.call(&"is_enabled")):
 		return float(_ambient_sandstorm_layer.call(&"get_speed_multiplier"))
+	return 1.0
+
+
+func get_environment_accuracy_debuff_pct() -> float:
+	if _ambient_rain_layer != null and is_instance_valid(_ambient_rain_layer) and _ambient_rain_layer.has_method(&"get_accuracy_debuff_pct"):
+		return float(_ambient_rain_layer.call(&"get_accuracy_debuff_pct"))
+	return 0.0
+
+
+func get_environment_accuracy_multiplier() -> float:
+	if _ambient_rain_layer != null and is_instance_valid(_ambient_rain_layer) and _ambient_rain_layer.has_method(&"get_accuracy_multiplier"):
+		return float(_ambient_rain_layer.call(&"get_accuracy_multiplier"))
 	return 1.0
 
 
@@ -4137,7 +4218,10 @@ func is_x_in_interactive_water(world_x: float) -> bool:
 
 
 func is_point_in_interactive_water(world_x: float, world_y: float, y_tol_px: float = 24.0) -> bool:
-	return is_x_in_interactive_water(world_x) and absf(world_y - _water_bed_y) <= y_tol_px
+	if not is_x_in_interactive_water(world_x):
+		return false
+	var bot_tol := maxf(y_tol_px, _water_max_submerge_depth_px + 12.0)
+	return world_y >= (_water_bed_y - y_tol_px) and world_y <= (_water_bed_y + bot_tol)
 
 
 func get_water_wade_sink_px(world_x: float, world_y: float) -> float:
@@ -4199,6 +4283,12 @@ func spawn_water_splash(world_x: float, surface_y: float = -999999.0, scale_mult
 			"ticks_per_frame": tpf,
 			"kind": "water_splash",
 		})
+		while _active_dust_fx.size() > 24:
+			var old_d: Dictionary = _active_dust_fx[0]
+			var old_sp = old_d.get("sprite")
+			if old_sp != null and is_instance_valid(old_sp):
+				(old_sp as Node).queue_free()
+			_active_dust_fx.remove_at(0)
 	if add_ripple:
 		_active_water_ripples.append({
 			"x": clampf(world_x, _water_min_x + 12.0, _water_max_x - 12.0),
@@ -4280,16 +4370,20 @@ func step_interactive_water(delta: float) -> void:
 	var spray_wader_x := -999999.0
 	if player_node != null and is_instance_valid(player_node) and player_node.visible:
 		var psink := get_water_wade_sink_px(player_node.position.x, player_node.position.y)
-		if psink > 0.0:
+		var p_in_water := psink > 0.0 or is_point_in_interactive_water(player_node.position.x, player_node.position.y, 12.0)
+		var pspr := player_node.get_node_or_null("Sprite") as AnimatedSprite2D
+		if p_in_water:
 			any_wader = true
 			if player_node.position.x >= _water_spray_min_x and player_node.position.x <= _water_spray_max_x:
 				spray_wader_x = player_node.position.x
-			# Keep idle/action sprites sunk cleanly when not in Goku combat_move hover
-			var pspr := player_node.get_node_or_null("Sprite") as AnimatedSprite2D
+			# Keep idle/action sprites sunk cleanly (or level 0px when wade_depth_px == 0) when not in Goku combat_move hover
 			if pspr != null and String(pspr.animation) != "combat_move":
 				pspr.position.y = roundf(psink / maxf(0.1, char_scale))
+		elif pspr != null and String(pspr.animation) != "combat_move" and pspr.position.y != 0.0:
+			pspr.position.y = 0.0
 	if dummy_node != null and is_instance_valid(dummy_node) and dummy_node.visible:
-		if _apply_entity_water_wade_visual(dummy_node, enemy_scale) > 0.0:
+		var dsink := _apply_entity_water_wade_visual(dummy_node, enemy_scale)
+		if dsink > 0.0 or is_point_in_interactive_water(dummy_node.position.x, dummy_node.position.y, 12.0):
 			any_wader = true
 			if spray_wader_x < -900000.0 and dummy_node.position.x >= _water_spray_min_x and dummy_node.position.x <= _water_spray_max_x:
 				spray_wader_x = dummy_node.position.x
@@ -4298,7 +4392,8 @@ func step_interactive_water(delta: float) -> void:
 			if bool(slot.get("alive", false)) and not bool(slot.get("is_flying", false)):
 				var mnode := slot.get("node") as Node2D
 				if mnode != null and is_instance_valid(mnode) and mnode.visible:
-					if _apply_entity_water_wade_visual(mnode, float(slot.get("scale_val", 2.0))) > 0.0:
+					var msink := _apply_entity_water_wade_visual(mnode, float(slot.get("scale_val", 2.0)))
+					if msink > 0.0 or is_point_in_interactive_water(mnode.position.x, mnode.position.y, 12.0):
 						any_wader = true
 						if spray_wader_x < -900000.0 and mnode.position.x >= _water_spray_min_x and mnode.position.x <= _water_spray_max_x:
 							spray_wader_x = mnode.position.x
@@ -4341,41 +4436,45 @@ func _draw_single_ankle_ripple_ring(canvas: CanvasItem, wx: float, wy: float, hw
 func _draw_entity_water_simulation_ripple(canvas: CanvasItem, wx: float, wy: float, pulse: float) -> void:
 	var sp_cfg: Dictionary = _interactive_water_cfg.get("splash_fx", {}) if _interactive_water_cfg.get("splash_fx", {}) is Dictionary else {}
 	var fcount := int(sp_cfg.get("frame_count", 0))
-	if _water_splash_tex != null and fcount >= 13:
+	var use_ring_only := bool(_interactive_water_cfg.get("standing_ripple_ring_only", false))
+	if not use_ring_only and _water_splash_tex != null and fcount >= 13:
 		var fsz: Variant = sp_cfg.get("frame_size_1x_px", [160, 80])
 		var fw_1x := float(fsz[0]) if (fsz is Array and fsz.size() >= 2) else 160.0
 		var fh_1x := float(fsz[1]) if (fsz is Array and fsz.size() >= 2) else 80.0
 		var r_idx := 10 + (int(floor(_water_anim_elapsed_s * 10.0)) % 3)
 		var src_rect := Rect2(float(r_idx) * fw_1x, 0.0, fw_1x, fh_1x)
-		var dst_w := fw_1x * 1.15
-		var dst_h := fh_1x * 1.15
+		var r_scale := float(sp_cfg.get("standing_ripple_scale", 1.15))
+		var r_alpha := clampf(float(sp_cfg.get("standing_ripple_alpha", 0.88)), 0.1, 1.0)
+		var r_y_off := float(sp_cfg.get("standing_ripple_y_offset_px", 10.0))
+		var dst_w := fw_1x * r_scale
+		var dst_h := fh_1x * r_scale
 		canvas.draw_texture_rect_region(
 			_water_splash_tex,
-			Rect2(wx - dst_w * 0.5, wy - dst_h + 10.0, dst_w, dst_h),
+			Rect2(wx - dst_w * 0.5, wy - dst_h + r_y_off, dst_w, dst_h),
 			src_rect,
-			Color(1.0, 1.0, 1.0, 0.88)
+			Color(1.0, 1.0, 1.0, r_alpha)
 		)
 	else:
-		_draw_single_ankle_ripple_ring(canvas, wx, wy, lerpf(18.0, 36.0, pulse), (1.0 - pulse) * 0.68)
+		_draw_single_ankle_ripple_ring(canvas, wx, wy, lerpf(16.0, 34.0, pulse), (1.0 - pulse) * 0.62)
 
 
 func _on_water_ripple_overlay_draw() -> void:
 	if not _water_enabled or _water_ripple_overlay == null:
 		return
-	# 1. Ambient rhythmic 3-frame surface ripple simulation (frames 10..12 of image copy.png) around every grounded entity in water
+	# 1. Ambient rhythmic surface ripple simulation around every grounded entity in water (works even when wade_depth_px == 0!)
 	var pulse := fposmod(_water_anim_elapsed_s * 1.8, 1.0)
 	if player_node != null and is_instance_valid(player_node) and player_node.visible:
-		if get_water_wade_sink_px(player_node.position.x, player_node.position.y) > 0.0:
+		if get_water_wade_sink_px(player_node.position.x, player_node.position.y) > 0.0 or is_point_in_interactive_water(player_node.position.x, player_node.position.y, 12.0):
 			_draw_entity_water_simulation_ripple(_water_ripple_overlay, player_node.position.x, _water_bed_y + 2.0, pulse)
 	if dummy_node != null and is_instance_valid(dummy_node) and dummy_node.visible:
-		if get_water_wade_sink_px(dummy_node.position.x, dummy_node.position.y) > 0.0:
+		if get_water_wade_sink_px(dummy_node.position.x, dummy_node.position.y) > 0.0 or is_point_in_interactive_water(dummy_node.position.x, dummy_node.position.y, 12.0):
 			_draw_entity_water_simulation_ripple(_water_ripple_overlay, dummy_node.position.x, _water_bed_y + 2.0, pulse)
 	if field_mode_enabled and field_manager != null and field_manager.active:
 		for slot in field_manager._get_combat_slots():
 			if bool(slot.get("alive", false)) and not bool(slot.get("is_flying", false)):
 				var mnode := slot.get("node") as Node2D
 				if mnode != null and is_instance_valid(mnode) and mnode.visible:
-					if get_water_wade_sink_px(mnode.position.x, mnode.position.y) > 0.0:
+					if get_water_wade_sink_px(mnode.position.x, mnode.position.y) > 0.0 or is_point_in_interactive_water(mnode.position.x, mnode.position.y, 12.0):
 						_draw_entity_water_simulation_ripple(_water_ripple_overlay, mnode.position.x, _water_bed_y + 2.0, pulse)
 	# 2. Expanding impact/footstep/skill concentric pixel ripples
 	for rp in _active_water_ripples:
@@ -4958,6 +5057,9 @@ func compute_contact_shadow_params(pos_x: float, pos_y: float, base_half_w: floa
 	if not visible_flag:
 		return {"visible": false, "support_y": ground_y, "half_w": 0.0, "alpha": 0.0}
 	var sup_y := get_nearest_support_y_below(pos_x, pos_y)
+	# Suppress dry-ground dark shadow oval when entity stands submerged underwater on a sloped seabed
+	if _water_enabled and _water_max_submerge_depth_px > 0.5 and is_x_in_interactive_water(pos_x) and sup_y > _water_bed_y + 4.0 and pos_y >= _water_bed_y - 4.0:
+		return {"visible": false, "support_y": sup_y, "half_w": 0.0, "alpha": 0.0}
 	var h := maxf(0.0, sup_y - pos_y)
 	var max_h := float(terrain_config.get("contact_shadow", {}).get("max_height_px", 320.0))
 	var ratio := clampf(1.0 - (h / maxf(1.0, max_h)), 0.25, 1.0)
@@ -6302,6 +6404,7 @@ func _physics_process(delta: float) -> void:
 			step_ambient_fire(delta)
 			step_ambient_lightning(delta)
 			step_ambient_sandstorm(delta)
+			step_ambient_ocean(delta)
 			step_floating_debris(delta)
 			step_foreground_props(delta)
 			_update_parallax_scroll()
@@ -6428,6 +6531,7 @@ func _physics_process(delta: float) -> void:
 	step_ambient_fire(delta)
 	step_ambient_lightning(delta)
 	step_ambient_sandstorm(delta)
+	step_ambient_ocean(delta)
 	step_floating_debris(delta)
 	step_budokai_tournament(delta)
 	step_foreground_props(delta)

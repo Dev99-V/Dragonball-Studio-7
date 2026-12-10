@@ -26,6 +26,10 @@ var _tile_drops: Array[Dictionary] = []
 var _splashes: Array[Dictionary] = []
 var _floor_profile: Array = []
 var _configured_drop_count: int = 0
+var _accuracy_debuff_pct: float = 0.0
+var _debuff_label: String = ""
+var _drop_width_front: float = 1.55
+var _drop_width_back: float = 1.10
 
 
 static func _sample_local_ground_y(floor_profile: Array, world_x: float, fallback_y: float) -> float:
@@ -57,6 +61,10 @@ func configure(cfg: Dictionary, floor_profile: Array = []) -> void:
 	_elapsed_s = 0.0
 	_active = false
 	_configured_drop_count = 0
+	_accuracy_debuff_pct = 0.0
+	_debuff_label = ""
+	_drop_width_front = 1.55
+	_drop_width_back = 1.10
 	if cfg.is_empty() or not bool(cfg.get("enabled", false)):
 		visible = false
 		queue_redraw()
@@ -71,6 +79,10 @@ func configure(cfg: Dictionary, floor_profile: Array = []) -> void:
 	_wind_dx_per_s = float(cfg.get("wind_dx_per_s", -95.0))
 	_fall_dy_per_s = maxf(200.0, float(cfg.get("fall_dy_per_s", 690.0)))
 	_streak_len_px = clampf(float(cfg.get("streak_len_px", 22.0)), 8.0, 64.0)
+	_drop_width_front = clampf(float(cfg.get("drop_width_front", 1.55)), 1.0, 3.2)
+	_drop_width_back = clampf(float(cfg.get("drop_width_back", 1.10)), 0.8, 2.4)
+	_accuracy_debuff_pct = clampf(float(cfg.get("accuracy_debuff_pct", 0.0)), 0.0, 50.0)
+	_debuff_label = str(cfg.get("debuff_label", "Mưa lớn · Chính xác -%d%%" % int(round(_accuracy_debuff_pct)) if _accuracy_debuff_pct > 0.0 else ""))
 	z_index = int(cfg.get("z_index", 36))
 
 	var bc: Variant = cfg.get("color_back_rgba", [])
@@ -84,12 +96,12 @@ func configure(cfg: Dictionary, floor_profile: Array = []) -> void:
 		_splash_col = Color(float(sc[0]) / 255.0, float(sc[1]) / 255.0, float(sc[2]) / 255.0, float(sc[3]) / 255.0)
 
 	# Compute uniform per-tile drop density from configured map-wide drop_count (or explicit drops_per_tile)
-	var raw_drop_count := clampi(int(cfg.get("drop_count", 140)), 12, 420)
+	var raw_drop_count := clampi(int(cfg.get("drop_count", 140)), 12, 800)
 	_configured_drop_count = raw_drop_count
 	var map_w := maxf(TILE_W, _max_x - _min_x)
 	var default_per_tile := int(round(float(raw_drop_count) * (TILE_W / map_w)))
-	var drops_per_tile := clampi(int(cfg.get("drops_per_tile", default_per_tile)), 16, 96)
-	var splash_count := clampi(int(cfg.get("splash_count", 48)), 0, 140)
+	var drops_per_tile := clampi(int(cfg.get("drops_per_tile", default_per_tile)), 16, 220)
+	var splash_count := clampi(int(cfg.get("splash_count", 48)), 0, 240)
 
 	# R2 low-discrepancy quasi-random scatter inside ONE constant 960x1080 tile -> 100% uniform everywhere!
 	const R2_A1 := 0.7548776662466927
@@ -111,7 +123,7 @@ func configure(cfg: Dictionary, floor_profile: Array = []) -> void:
 			"speed_mul": speed_mul,
 			"len_mul": len_mul,
 			"front": is_front,
-			"width": 1.55 if is_front else 1.1,
+			"width": _drop_width_front if is_front else _drop_width_back,
 		})
 
 	# Stratified uniform splash distribution across the entire map width (zero gap or cluster at old/new join!)
@@ -147,8 +159,28 @@ func clear_rain() -> void:
 	_elapsed_s = 0.0
 	_active = false
 	_configured_drop_count = 0
+	_accuracy_debuff_pct = 0.0
+	_debuff_label = ""
 	visible = false
 	queue_redraw()
+
+
+func is_enabled() -> bool:
+	return _active
+
+
+func get_accuracy_debuff_pct() -> float:
+	return _accuracy_debuff_pct if _active else 0.0
+
+
+func get_accuracy_multiplier() -> float:
+	if not _active or _accuracy_debuff_pct <= 0.0:
+		return 1.0
+	return clampf(1.0 - (_accuracy_debuff_pct / 100.0), 0.5, 1.0)
+
+
+func get_debuff_label() -> String:
+	return _debuff_label if _active else ""
 
 
 func step(delta: float) -> void:
@@ -166,6 +198,9 @@ func get_active_rain_states() -> Dictionary:
 		"splash_count": _splashes.size(),
 		"elapsed_s": _elapsed_s,
 		"z_index": z_index,
+		"accuracy_debuff_pct": get_accuracy_debuff_pct(),
+		"accuracy_multiplier": get_accuracy_multiplier(),
+		"debuff_label": get_debuff_label(),
 	}
 
 

@@ -1,0 +1,98 @@
+{
+  "schema": "dr7-studio.release_finalization.v1",
+  "version": "0.31.0",
+  "approved_by_owner": true,
+  "finalized_at_utc": "2026-12-10T05:07:28Z",
+  "summary": "Chốt chính thức Map #16 cuối nhánh tây Bờ biển đen (black_beach, 4320x1350, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống, right_portal=null, nối 2 chiều LIVE với Phía tây thị trấn Kaisa): toàn cảnh 3 tấm Codex CLI 0đ ghép DP min-cut 0-seam (dy=0, MAEs 4.359/2.044, WebP Q=0.90), 7 prop ven bờ overcast bám cát phẳng, 6 khối đá ngầm rắn 4 chiều solid_polygon chân cắm đáy biển wy=935, mưa lớn non-obstructive 148 giọt/tile kèm cơ chế bất lợi Chính xác -10% (TRƯỢT/MISS đồng bộ Client <-> Headless Server <-> Worker DO), đội 6 tàu/thuyền/ghe Codex CLI nhấp nhô theo sóng (4 thiết kế, 0 hốc hồng, alpha 100%); nâng cấp AmbientOceanShader v4 60FPS liền mạch tuyệt đối trên WebGL2/Mobile (thay 100% hash21/noise2d/floor bằng texture tuần hoàn 256x256 Worley+FBM + 2048x256 lossless fix_alpha_border=false, chỉ +2 draw calls/primitives), tăng bọt trắng sóng đánh bờ cong & chân 6 mỏm đá, dốc cosin C1 walkable mượt ngập thắt lưng 44px (889->933px, 0 rơi hụt) + lớp dìm nước z=31; kiểm chứng benchmark 20 Goku SSJ1 đồng thời dùng skill (0.344ms CPU / 0.896ms GL3) kèm pre-warm skill FX (triệt khựng 44-92ms -> 0.010ms) và trần 24 bọt nước đồng thời; dọn sạch work/ & 2 ảnh feedback root sau audit 0 tham chiếu, ghi LRN-204..206, đồng bộ SemVer v0.31.0 toàn stack.",
+  "maps": {
+    "black_beach": {
+      "display_name": "Bờ biển đen",
+      "approved_by_owner": true,
+      "demo_status": "approved_official",
+      "size_px": [
+        4320,
+        1350
+      ],
+      "peaceful_zone": false,
+      "monsters_enabled": false,
+      "zoned": true,
+      "zone_count": 20,
+      "max_players_per_zone": 20,
+      "idle_zone_hibernation": true,
+      "ground_y": 889.0,
+      "waterline_y": 889.0,
+      "seabed_y": 933.0,
+      "waist_submerge_depth_px": 44.0,
+      "default_spawn_x": -140.0,
+      "default_spawn_y": 889.0,
+      "solid_sea_reefs_count": 6,
+      "coastal_props_placements_count": 7,
+      "anchored_sea_vessels_count": 6,
+      "ambient_ocean_shader_version": "v4_texture_backed_seamless_highp",
+      "ambient_ocean_submersion_z_index": 31,
+      "heavy_rain_drops_per_tile": 148,
+      "accuracy_debuff_pct": 10.0,
+      "dp_seam_maes": [
+        4.359,
+        2.044
+      ],
+      "left_portal": {
+        "target_map_id": "west_kaisa_town",
+        "target_display_name": "Phía tây thị trấn Kaisa",
+        "spawn_x": 5360.0,
+        "spawn_y": 889.0,
+        "facing_left": true
+      },
+      "right_portal": null,
+      "extended_bg_sha256": "594641d23de94b985d7f217c4446742c95d7513510113166b4fc2dd4bb6603b8",
+      "bg_jpg_sha256": "1d1204fba5ff488037b5277aa8248522ad31743eaf5961a515ca83af23fe7ac9",
+      "stage_sha256": "35b0c2610a8d74f8351dc7c54a830daf2a6927b66718315449865d86dee09491",
+      "terrain_sha256": "d0fa0ea8ba1c8102abec6dbc36709a397b4eeda21a7634b3175e2a46ec194ff7",
+      "props_atlas_sha256": "39dd2304675ebd32a72e8338074040fbfb5da8a94669952b8163cba05fa1369f",
+      "sea_vessels_atlas_sha256": "79ead46d54c43e93f8cf608e978b111a9d5cab4559858a8b3faf09e0a821a72c",
+      "sea_water_base_sha256": "ce1d52e0d597c45d274711e35b654d2beec2e95fe590c2d6eed9ccc24b1a4dcf",
+      "sea_ocean_mask_sha256": "bf0ddb4dfbb4c5b55806ce1d0be852ad3ab5518c8aa85df1601ebc8212942013",
+      "sea_noise_tile_sha256": "f1505da6298a63172f7540846e5120a121244d6a75703b848ae2fac7dd56a6b8",
+      "sea_water_splash_sha256": "8c4162f5d9ea7bcfae13d9ec1455a0eb40d02af625701a55ecfb66e99211635b"
+    },
+    "west_kaisa_town": {
+      "stage_sha256": "d069b1bc0289e32570a0a2d83b44afae805c7256a4ea07ed97ed8440e2c99c5d",
+      "right_portal_live_to": "black_beach",
+      "right_portal_spawn_y": 889.0
+    }
+  },
+  "mobile_20_goku_benchmark": {
+    "ocean_layer_draw_calls": 2,
+    "ocean_layer_primitives": 2,
+    "headless_cpu_avg_ms": 0.344,
+    "headless_cpu_p99_ms": 0.872,
+    "headless_cpu_max_ms": 0.912,
+    "cold_fx_first_load_after_prewarm_ms": 0.01,
+    "opengl3_cpu_avg_ms": 0.896,
+    "opengl3_cpu_p99_ms": 2.759,
+    "opengl3_peak_draw_calls": 400,
+    "opengl3_peak_primitives": 13060,
+    "opengl3_static_memory_mb": 59.58,
+    "water_splash_sprite_cap": 24
+  },
+  "runtime_modules": {
+    "AmbientOceanLayer.gd": "3a1fb3e4ca8f8bd6a2800087540eb3bd68b53f4e179424a447d6bc49f16a7fcd",
+    "AmbientOceanShader.gdshader": "242b6e0258107a4caddc48eab3e821a331d39c62d0e38aa862e7d38e7a1e38e0",
+    "FloatingDebrisLayer.gd": "0eef224ee53bacb4254820e96e806ce27201c77de5d7850f2143b5527b6f9d12",
+    "AmbientRainLayer.gd": "a472815e9faa10593f1008ddcc7fbe99426fe0b1c88619b5a88e3d85c7a11897",
+    "FieldCombatManager.gd": "232afb4ac4a745573638dda1ed2db881105c22d2f372ff856baec0eaccc10529",
+    "WorldMapRegistry.gd": "2ee00312dd81bc525e0bf3424aa91ec67d9b3952badbd1a526e4b04f7e36d80e",
+    "ZoneSnapshotSync.gd": "9fe670ed4aae0a8df712a5507b89c7a476595a98928d804145ee1fc80e49f97a",
+    "ArenaSandbox.gd": "2707f07e09772c19daf60cd1a434a63f314b39a38d4445b2ee9c2d8940f3a1fc",
+    "headless_zone_server.gd": "b65d533d5175f8e2003603335ce472c392c084af7d81963de8f6ba8247e2ca57",
+    "world_registry.json": "7187446b0d5eee08ac868c4aa480ccf6f9004ca6304f261734a4a79bf7bcdcbf",
+    "worker.js": "5ecd8d937d7e34770bf91d1158928dda2c8cc60b80a1207f5113f5a9b8e5064b",
+    "build_black_beach_map.py": "859714f713d7af371cce77005e85c87b8e4b22a2a8e955f6d2c77d4efe068d5e"
+  },
+  "cleanup_performed": [
+    "Removed temporary work/ directory (work/black_beach_v2/ and .gdignore) after zero-reference audit (AGENTS.md Điều 2.4 / [PIPE-CLEANUP])",
+    "Removed 2 temporary root Owner feedback images (Screenshot 2026-12-10 111247.png, image.png) and their .import sidecars",
+    "Removed superseded v1 raster ocean strips (sea_surface_anim.png 9.1MB & sea_ankle_rim.png 665KB + .import), replaced by 468KB lossless GPU shader textures",
+    "Retained exact 5 canonical Codex CLI source PNGs + .gdignore in assets/maps/black_beach/source/"
+  ]
+}
