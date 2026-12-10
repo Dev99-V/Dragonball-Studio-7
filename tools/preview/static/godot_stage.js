@@ -214,6 +214,18 @@ function renderArenaStageMetrics(prof, dm) {
   `;
 }
 
+function releaseGodotFrameWebGL(godotFrame) {
+  if (!godotFrame) return;
+  try {
+    const cw = godotFrame.contentWindow;
+    if (cw && typeof cw.__dr7ReleaseWebGL === 'function') {
+      cw.__dr7ReleaseWebGL();
+    }
+  } catch (_) {
+    // Ignore cross-origin or unloaded iframe errors
+  }
+}
+
 function updateArenaFrameLayout(forceLoadGodotFrame = false) {
   const frame = document.getElementById('arenaPhoneFrame');
   const slot = document.getElementById('arenaScreenSlot');
@@ -253,6 +265,7 @@ function updateArenaFrameLayout(forceLoadGodotFrame = false) {
       godotFrame.style.display = 'block';
       const shouldLoadFrame = forceLoadGodotFrame || state.activeTab === 'tab-arena';
       if (shouldLoadFrame && (!godotFrame.src || !godotFrame.src.includes('/godot-web/index.html') || godotFrame._loadedPckVersion !== String(godotStage.godotWebVersion || ''))) {
+        if (godotFrame.src) releaseGodotFrameWebGL(godotFrame);
         godotFrame._loadedPckVersion = String(godotStage.godotWebVersion || '');
         godotFrame.src = targetGodotSrc;
       }
@@ -329,6 +342,7 @@ function updateArenaFrameLayout(forceLoadGodotFrame = false) {
 function reloadGodotWebFrame() {
   const godotFrame = document.getElementById('godotWebFrame');
   if (!godotFrame || !godotStage.godotWebReady) return;
+  releaseGodotFrameWebGL(godotFrame);
   const verQ = godotStage.godotWebVersion ? '&v=' + encodeURIComponent(godotStage.godotWebVersion) : '';
   const ts = Date.now();
   godotFrame.src = `/godot-web/index.html?dev_sandbox=1${verQ}&reload=${ts}`;

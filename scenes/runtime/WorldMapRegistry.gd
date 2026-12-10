@@ -109,6 +109,8 @@ static func load_server_map_geometry(map_id: String) -> Dictionary:
 	var spawn_x := float(entry.get("default_spawn_x", gp.get("player_spawn_x", 560.0)))
 	var has_spawn_y := entry.has("default_spawn_y") or gp.has("player_spawn_y")
 	var spawn_y := float(entry.get("default_spawn_y", gp.get("player_spawn_y", ground_y))) if has_spawn_y else -999999.0
+	var flight_cfg: Dictionary = gp.get("flight", {}) if gp.get("flight", {}) is Dictionary else {}
+	var min_y := float(entry.get("min_flight_y", flight_cfg.get("min_y", 40.0)))
 	var max_y := float(entry.get("max_ground_y", 1060.0))
 	var monsters_enabled := bool(entry.get("monsters_enabled", stage_doc.get("monsters_enabled", false)))
 	var peaceful_zone := bool(entry.get("peaceful_zone", stage_doc.get("peaceful_zone", false)))
@@ -128,10 +130,20 @@ static func load_server_map_geometry(map_id: String) -> Dictionary:
 	if raw_prof is Array:
 		for kn in raw_prof:
 			if kn is Dictionary and kn.has("x") and kn.has("y"):
-				floor_profile.append({"x": float(kn["x"]), "y": float(kn["y"])})
+				var knot_d := {"x": float(kn["x"]), "y": float(kn["y"])}
+				if bool(kn.get("walkable", false)):
+					knot_d["walkable"] = true
+				floor_profile.append(knot_d)
 		floor_profile.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 			return float(a["x"]) < float(b["x"])
 		)
+
+	var platforms: Array = []
+	var raw_plats: Variant = terrain_doc.get("platforms", [])
+	if raw_plats is Array:
+		for pl in raw_plats:
+			if pl is Dictionary:
+				platforms.append((pl as Dictionary).duplicate(true))
 
 	var step_configs: Array[Dictionary] = []
 	var raw_steps: Variant = ext_cfg.get("steps", [])
@@ -160,6 +172,7 @@ static func load_server_map_geometry(map_id: String) -> Dictionary:
 		"spawn_x": spawn_x,
 		"spawn_y": spawn_y,
 		"ground_y": ground_y,
+		"min_y": min_y,
 		"max_y": max_y,
 		"monsters_enabled": monsters_enabled,
 		"peaceful_zone": peaceful_zone,
@@ -172,6 +185,7 @@ static func load_server_map_geometry(map_id: String) -> Dictionary:
 		"floor_profile": floor_profile,
 		"step_configs": step_configs,
 		"specs": specs,
+		"platforms": platforms,
 	}
 
 
@@ -212,5 +226,6 @@ static func blocks_segment_for_geometry(geo: Dictionary, from_pos: Vector2, to_p
 		specs_typed,
 		bool(geo.get("has_ext", false)),
 		geo.get("step_configs", []),
-		float(geo.get("ground_y", 840.0))
+		float(geo.get("ground_y", 840.0)),
+		geo.get("platforms", [])
 	)

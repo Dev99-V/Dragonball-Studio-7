@@ -66,7 +66,7 @@ func _on_transport_disconnected(_reason: String) -> void:
 	last_snapshot_tick = -1
 
 
-func request_zone_switch(map_id: String, zone_id: int) -> Error:
+func request_zone_switch(map_id: String, zone_id: int, spawn_x: float = -999999.0, spawn_y: float = -999999.0, facing_left: bool = false, has_facing: bool = false) -> Error:
 	var target_map := map_id.strip_edges()
 	var target_zone := clampi(zone_id, 0, 19)
 	if target_map.is_empty():
@@ -76,11 +76,18 @@ func request_zone_switch(map_id: String, zone_id: int) -> Error:
 	# Never commit current_map_id / current_zone_id before server confirmation!
 	pending_map_id = target_map
 	pending_zone_id = target_zone
-	return transport.send_packet({
+	var pkt := {
 		"op": "join_zone",
 		"map_id": target_map,
 		"zone_id": target_zone,
-	})
+	}
+	if spawn_x > -900000.0:
+		pkt["spawn_x"] = snappedf(spawn_x, 0.1)
+	if spawn_y > -900000.0:
+		pkt["spawn_y"] = snappedf(spawn_y, 0.1)
+	if has_facing:
+		pkt["facing_left"] = facing_left
+	return transport.send_packet(pkt)
 
 
 func send_player_intent(pos: Vector2, dir_x: int, action: String = "", facing_left: bool = false, extra: Dictionary = {}) -> Error:
@@ -145,6 +152,32 @@ func send_pk_mode(enabled: bool) -> Error:
 	})
 
 
+func send_defense_state(barrier_active: bool, invuln_active: bool) -> Error:
+	if transport == null or not transport.is_connected_state or not session_authenticated or not zone_confirmed:
+		return ERR_UNAVAILABLE
+	return transport.send_packet({
+		"op": "defense_state",
+		"map_id": current_map_id,
+		"zone_id": current_zone_id,
+		"barrier_active": barrier_active,
+		"invuln_active": invuln_active,
+	})
+
+
+func send_recover_heal(amount: float) -> Error:
+	if transport == null or not transport.is_connected_state or not session_authenticated or not zone_confirmed:
+		return ERR_UNAVAILABLE
+	var amt := snappedf(maxf(0.0, amount), 0.1)
+	if amt <= 0.0:
+		return OK
+	return transport.send_packet({
+		"op": "recover_heal",
+		"map_id": current_map_id,
+		"zone_id": current_zone_id,
+		"amount": amt,
+	})
+
+
 func send_budokai_action(op: String, extra: Dictionary = {}) -> Error:
 	if transport == null or not transport.is_connected_state or not session_authenticated:
 		return ERR_UNAVAILABLE
@@ -189,6 +222,10 @@ func _on_packet(payload: Dictionary) -> void:
 		session_authenticated = false
 		zone_confirmed = false
 		session_rejected.emit(str(payload.get("reason", "auth_rejected")))
+		return
+	if op == "zone_full":
+		pending_map_id = ""
+		pending_zone_id = -1
 		return
 	if op == "zone_joined":
 		if not session_authenticated:

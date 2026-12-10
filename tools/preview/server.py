@@ -83,6 +83,7 @@ def is_godot_web_built(web_dir: Path | None = None) -> bool:
 _WASM_HASH_CACHE: dict[str, tuple[int, int, str]] = {}
 _GZ_BUILD_LOCK = threading.Lock()
 _BUNDLES_RESP_LOCK = threading.Lock()
+_BUNDLES_BUILD_LOCK = threading.Lock()
 _BUNDLES_RESP_CACHE: tuple[tuple, bytes] | None = None
 
 
@@ -119,6 +120,13 @@ def _bundles_cache_fingerprint() -> tuple:
                 rel = str(m_entry.get(k, "")).replace("res://", "")
                 if rel:
                     map_sigs.append(_path_sig(REPO_ROOT / rel))
+    bundle_sigs = [
+        _path_sig(p)
+        for p in sorted(ASSETS_DIR.glob("*/godot_bundle/engine-export.json"))
+    ]
+    bundle_sigs.extend(_path_sig(p) for p in sorted(ASSETS_DIR.glob("*/godot_bundle/godot/*.tres")))
+    bundle_sigs.extend(_path_sig(p) for p in sorted(ASSETS_DIR.glob("*/godot_bundle/godot/*-atlas-*.png")))
+    bundle_sigs.extend(_path_sig(p) for p in sorted(ASSETS_DIR.glob("*/owner_approval.json")))
     return (
         _path_sig(ROSTER_JSON),
         _path_sig(REVIEW_ROOT / "review-roster.json"),
@@ -126,6 +134,7 @@ def _bundles_cache_fingerprint() -> tuple:
         _path_sig(rocky_dir / "terrain.json"),
         _path_sig(rocky_dir / "device-profiles.json"),
         tuple(map_sigs),
+        tuple(bundle_sigs),
         _path_sig(ASSETS_DIR / "rituals" / "shenron_summon" / "sequence.json"),
         _path_sig(ANDROID_APK_PATH),
         _path_sig(IOS_IPA_PATH),
@@ -1485,55 +1494,64 @@ class PreviewHandler(BaseHTTPRequestHandler):
             if cached_data is not None:
                 self._send_bytes(200, "application/json; charset=utf-8", cached_data, compress=True)
                 return
-            bundles = discover_bundles()
-            roster = load_finalized_roster(bundles)
-            parity = verify_engine_localhost_parity(bundles)
-            godot_bootstrap = get_godot_web_bootstrap_status()
-            try:
-                rituals = load_rituals()
-            except Exception as exc:
-                rituals = {}
-                parity["ok"] = False
-                parity["errors"].append(f"load_rituals error: {exc}")
-            try:
-                items = load_items()
-            except Exception as exc:
-                items = {"items": []}
-                parity["ok"] = False
-                parity["errors"].append(f"load_items error: {exc}")
-            try:
-                motion_q = verify_motion_quality()
-            except Exception as exc:
-                motion_q = {"ok_for_human_test": False, "release_approved": False, "characters": {}, "errors": [str(exc)]}
-                parity["ok"] = False
-                parity["errors"].append(f"verify_motion_quality error: {exc}")
-            try:
-                review_content = load_review_content()
-            except Exception as exc:
-                review_content = {"roster": {"schema": "dr7-studio.review_roster.v1", "characters": []}, "bundles": []}
-                parity["ok"] = False
-                parity["errors"].append(f"load_review_content error: {exc}")
-            payload = {
-                "project_name": "DR7-Studio — Engine Parity & Human Test Workbench",
-                "bundles": bundles,
-                "roster": roster,
-                "setups": build_setups(bundles, roster),
-                "arena_stage": load_arena_stage(),
-                "terrain": load_map_terrain(),
-                "device_profiles": load_device_profiles(),
-                "godot_web_ready": bool(godot_bootstrap["godot_web_ready"]),
-                "godot_web_bootstrap": godot_bootstrap,
-                "android_apk": get_android_apk_info(),
-                "ios_ipa": get_ios_ipa_info(),
-                "rituals": rituals,
-                "items": items,
-                "parity": parity,
-                "motion_quality": motion_q,
-                "review": review_content,
-            }
-            data = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
-            with _BUNDLES_RESP_LOCK:
-                _BUNDLES_RESP_CACHE = (fp, data)
+            # Single-flight build lock prevents cold-disk cache stampede when concurrent/rapid clients hit /api/bundles.
+            with _BUNDLES_BUILD_LOCK:
+                fp = _bundles_cache_fingerprint()
+                with _BUNDLES_RESP_LOCK:
+                    if _BUNDLES_RESP_CACHE is not None and _BUNDLES_RESP_CACHE[0] == fp:
+                        cached_data = _BUNDLES_RESP_CACHE[1]
+                if cached_data is not None:
+                    self._send_bytes(200, "application/json; charset=utf-8", cached_data, compress=True)
+                    return
+                bundles = discover_bundles()
+                roster = load_finalized_roster(bundles)
+                parity = verify_engine_localhost_parity(bundles)
+                godot_bootstrap = get_godot_web_bootstrap_status()
+                try:
+                    rituals = load_rituals()
+                except Exception as exc:
+                    rituals = {}
+                    parity["ok"] = False
+                    parity["errors"].append(f"load_rituals error: {exc}")
+                try:
+                    items = load_items()
+                except Exception as exc:
+                    items = {"items": []}
+                    parity["ok"] = False
+                    parity["errors"].append(f"load_items error: {exc}")
+                try:
+                    motion_q = verify_motion_quality()
+                except Exception as exc:
+                    motion_q = {"ok_for_human_test": False, "release_approved": False, "characters": {}, "errors": [str(exc)]}
+                    parity["ok"] = False
+                    parity["errors"].append(f"verify_motion_quality error: {exc}")
+                try:
+                    review_content = load_review_content()
+                except Exception as exc:
+                    review_content = {"roster": {"schema": "dr7-studio.review_roster.v1", "characters": []}, "bundles": []}
+                    parity["ok"] = False
+                    parity["errors"].append(f"load_review_content error: {exc}")
+                payload = {
+                    "project_name": "DR7-Studio — Engine Parity & Human Test Workbench",
+                    "bundles": bundles,
+                    "roster": roster,
+                    "setups": build_setups(bundles, roster),
+                    "arena_stage": load_arena_stage(),
+                    "terrain": load_map_terrain(),
+                    "device_profiles": load_device_profiles(),
+                    "godot_web_ready": bool(godot_bootstrap["godot_web_ready"]),
+                    "godot_web_bootstrap": godot_bootstrap,
+                    "android_apk": get_android_apk_info(),
+                    "ios_ipa": get_ios_ipa_info(),
+                    "rituals": rituals,
+                    "items": items,
+                    "parity": parity,
+                    "motion_quality": motion_q,
+                    "review": review_content,
+                }
+                data = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
+                with _BUNDLES_RESP_LOCK:
+                    _BUNDLES_RESP_CACHE = (fp, data)
             self._send_bytes(200, "application/json; charset=utf-8", data, compress=True)
             return
 
@@ -1598,6 +1616,23 @@ class PreviewHandler(BaseHTTPRequestHandler):
                         "function setHint(t){try{var st=document.getElementById('status');if(!st)return;var el=document.getElementById('dr7-boot-hint');if(!el){el=document.createElement('div');el.id='dr7-boot-hint';el.style.cssText='position:absolute;bottom:4%;left:0;right:0;text-align:center;font:600 13px/1.4 system-ui,sans-serif;color:#b8d4ff;text-shadow:0 1px 4px #000;';st.appendChild(el);}el.textContent=t;}catch(_e){}}"
                         "function setBar(done,tot){try{var p=document.getElementById('status-progress');if(p&&tot>0){p.style.display='block';p.max=tot;p.value=Math.min(done,tot);}}catch(_e){}}"
                         "window.addEventListener('unhandledrejection',function(ev){setHint('Lỗi tải Godot Web: '+String((ev&&ev.reason&&ev.reason.message)||ev.reason||'unknown'));});"
+                        "var _dr7Gl=null;"
+                        "try{var _origGC=HTMLCanvasElement.prototype.getContext;"
+                        "if(typeof _origGC==='function'){HTMLCanvasElement.prototype.getContext=function(type,attrs){"
+                        "var ctx=_origGC.apply(this,arguments);"
+                        "if(ctx&&this&&this.id==='canvas'&&(type==='webgl2'||type==='webgl')){_dr7Gl=ctx;}"
+                        "return ctx;};}}catch(_ge){}"
+                        "window.__dr7ReleaseWebGL=function(){try{if(_dr7Gl){var ext=_dr7Gl.getExtension('WEBGL_lose_context');if(ext&&ext.loseContext)ext.loseContext();_dr7Gl=null;}}catch(_re){}};"
+                        "window.addEventListener('pagehide',function(){window.__dr7ReleaseWebGL();});"
+                        "window.addEventListener('beforeunload',function(){window.__dr7ReleaseWebGL();});"
+                        "window.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{"
+                        "var n=document.getElementById('status-notice');"
+                        "if(!n||n.style.display==='none'||String(n.textContent||'').indexOf('WebGL2')===-1)return;"
+                        "var reason='';try{var pc=document.createElement('canvas');pc.addEventListener('webglcontextcreationerror',function(e){reason=String((e&&e.statusMessage)||'');});var g2=pc.getContext('webgl2');if(g2){var ex=g2.getExtension('WEBGL_lose_context');if(ex)ex.loseContext();}else{var g1=pc.getContext('webgl');if(g1){reason=(reason?reason+' | ':'')+'chỉ có WebGL1';var ex1=g1.getExtension('WEBGL_lose_context');if(ex1)ex1.loseContext();}}}catch(_pe){reason=String(_pe||'');}"
+                        "var box=document.createElement('div');box.style.cssText='margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.25);text-align:left;font-size:13px;line-height:1.5;color:#fde68a;';"
+                        "box.innerHTML='<b>Chẩn đoán nhanh (Trình duyệt chưa cấp ngữ cảnh WebGL2):</b>'+(reason?'<br>Chi tiết GPU: <code>'+reason.replace(/</g,'&lt;')+'</code>':'')+'<br>1. Đóng <b>toàn bộ cửa sổ</b> Chrome/Edge rồi mở lại (khởi động lại GPU process sau khi tải nhiều bản demo liên tiếp).<br>2. Kiểm tra <code>chrome://settings/system</code> (hoặc <code>edge://settings/system</code>) → bật <b>Use graphics acceleration when available</b> (Dùng tăng tốc đồ họa).<br>3. Mở bằng trình duyệt thật (Chrome/Edge/Firefox), tránh VS Code Simple Browser.<br><button id=\"dr7RetryWebGL\" style=\"margin-top:8px;padding:6px 14px;border-radius:6px;border:1px solid #93c5fd;background:#1d4ed8;color:#fff;font-weight:700;cursor:pointer;\">↻ Thử lại ngay</button>';"
+                        "n.appendChild(box);var rb=document.getElementById('dr7RetryWebGL');if(rb)rb.onclick=function(){location.reload();};"
+                        "}catch(_de){}},180);});"
                         "var _origFetch=window.fetch;"
                         "function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}"
                         "function fetchBufRetry(url,opts,maxTry,label){"

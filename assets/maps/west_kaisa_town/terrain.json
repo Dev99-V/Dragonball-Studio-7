@@ -1,0 +1,328 @@
+{
+  "schema_version": "dr7.terrain.v1",
+  "map_id": "west_kaisa_town",
+  "display_name": "Phía tây thị trấn Kaisa",
+  "backdrop": {
+    "mode": "original_jpg",
+    "path": "assets/maps/west_kaisa_town/west-kaisa-town-bg.jpg",
+    "res_path": "res://assets/maps/west_kaisa_town/west-kaisa-town-bg.jpg",
+    "web_path": "/assets/maps/west_kaisa_town/west-kaisa-town-bg.jpg",
+    "sha256": "18fe065463902ce6987d934a2b414c214b01c90f6fbefade287eb466d9127702"
+  },
+  "tileset": {
+    "path": "assets/maps/west_kaisa_town/tiles/ground_tileset.png",
+    "res_path": "res://assets/maps/west_kaisa_town/tiles/ground_tileset.png",
+    "web_path": "/assets/maps/west_kaisa_town/tiles/ground_tileset.png",
+    "sha256": "e237b47c20383b30cb1cf0e8bd251d56432d36646f8bab34872f65f5e47de4df",
+    "tile_px": 32,
+    "columns": 30,
+    "rows": 4,
+    "image_size_px": [
+      960,
+      128
+    ],
+    "alpha_hardness_pct": 100.0
+  },
+  "ground": {
+    "surface_y": 889.0,
+    "surface_top_y": 873.0,
+    "render_scale": 2.0,
+    "solid": true,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 830.0
+      },
+      {
+        "x": 58.0,
+        "y": 830.0,
+        "walkable": true
+      },
+      {
+        "x": 95.0,
+        "y": 853.0,
+        "walkable": true
+      },
+      {
+        "x": 145.0,
+        "y": 885.0,
+        "walkable": true
+      },
+      {
+        "x": 215.0,
+        "y": 904.0,
+        "walkable": true
+      },
+      {
+        "x": 305.0,
+        "y": 904.0,
+        "walkable": true
+      },
+      {
+        "x": 355.0,
+        "y": 880.0,
+        "walkable": true
+      },
+      {
+        "x": 375.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 1455.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 1555.0,
+        "y": 928.0,
+        "walkable": true
+      },
+      {
+        "x": 1665.0,
+        "y": 942.0,
+        "walkable": true
+      },
+      {
+        "x": 1775.0,
+        "y": 926.0,
+        "walkable": true
+      },
+      {
+        "x": 1895.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 2995.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 3095.0,
+        "y": 945.0,
+        "walkable": true
+      },
+      {
+        "x": 3205.0,
+        "y": 974.0,
+        "walkable": true
+      },
+      {
+        "x": 3315.0,
+        "y": 945.0,
+        "walkable": true
+      },
+      {
+        "x": 3410.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 5520.0,
+        "y": 889.0
+      }
+    ]
+  },
+  "platforms_sheet": {},
+  "platforms": [
+    {
+      "id": "wk_bldg1_horiz_block",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 360.0,
+      "y": 682.0,
+      "w": 608.0,
+      "thickness_px": 207.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          360.0,
+          889.0
+        ],
+        [
+          360.0,
+          682.0
+        ],
+        [
+          968.0,
+          686.0
+        ],
+        [
+          968.0,
+          889.0
+        ]
+      ]
+    },
+    {
+      "id": "wk_bldg2_tilted_right",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 1095.0,
+      "y": 504.0,
+      "w": 393.0,
+      "thickness_px": 385.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          1095.0,
+          889.0
+        ],
+        [
+          1315.0,
+          504.0
+        ],
+        [
+          1488.0,
+          622.0
+        ],
+        [
+          1355.0,
+          889.0
+        ]
+      ]
+    },
+    {
+      "id": "wk_bldg3_upright_storefront",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 1915.0,
+      "y": 648.0,
+      "w": 433.0,
+      "thickness_px": 241.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          1915.0,
+          889.0
+        ],
+        [
+          1915.0,
+          648.0
+        ],
+        [
+          2348.0,
+          648.0
+        ],
+        [
+          2348.0,
+          889.0
+        ]
+      ]
+    },
+    {
+      "id": "wk_bldg4_buried_rooftop",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 2350.0,
+      "y": 795.0,
+      "w": 635.0,
+      "thickness_px": 94.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          2350.0,
+          889.0
+        ],
+        [
+          2350.0,
+          795.0
+        ],
+        [
+          2985.0,
+          795.0
+        ],
+        [
+          2985.0,
+          889.0
+        ]
+      ]
+    },
+    {
+      "id": "wk_bldg5_tilted_left",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 3275.0,
+      "y": 382.0,
+      "w": 543.0,
+      "thickness_px": 507.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          3418.0,
+          889.0
+        ],
+        [
+          3275.0,
+          472.0
+        ],
+        [
+          3578.0,
+          382.0
+        ],
+        [
+          3818.0,
+          889.0
+        ]
+      ]
+    }
+  ],
+  "dust_fx": {
+    "path": "assets/maps/west_kaisa_town/fx/ground_dust.png",
+    "res_path": "res://assets/maps/west_kaisa_town/fx/ground_dust.png",
+    "web_path": "/assets/maps/west_kaisa_town/fx/ground_dust.png",
+    "sha256": "a7688fd31e55dc700bd844c158d76ee999261bf06a117d2628ed06c098e55454",
+    "frame_size_1x_px": [
+      32,
+      20
+    ],
+    "frame_count": 6,
+    "tick_hz": 60,
+    "ticks_per_frame": 3,
+    "scale": 2.0,
+    "anchor_1x_px": [
+      16,
+      17
+    ]
+  },
+  "interactive_water": {
+    "enabled": false
+  },
+  "contact_shadow": {
+    "enabled": true,
+    "max_height_px": 320,
+    "min_half_w_px": 18,
+    "outer_rgba": [
+      44,
+      30,
+      14,
+      72
+    ],
+    "inner_rgba": [
+      26,
+      18,
+      8,
+      108
+    ]
+  }
+}

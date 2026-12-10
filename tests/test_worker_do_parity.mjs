@@ -21,13 +21,37 @@ for (const [mid, rm] of Object.entries(regMaps)) {
   assert.equal(wm.minX, rm.walkable_bounds_x[0], `worker.js WORLD_MAP_REGISTRY.${mid}.minX drifted`);
   assert.equal(wm.maxX, rm.walkable_bounds_x[1], `worker.js WORLD_MAP_REGISTRY.${mid}.maxX drifted`);
   assert.equal(wm.defX, rm.default_spawn_x, `worker.js WORLD_MAP_REGISTRY.${mid}.defX drifted`);
-  assert.equal(wm.defY, rm.default_ground_y, `worker.js WORLD_MAP_REGISTRY.${mid}.defY drifted`);
+  assert.equal(wm.defY, rm.default_spawn_y ?? rm.default_ground_y, `worker.js WORLD_MAP_REGISTRY.${mid}.defY drifted`);
+  assert.equal(wm.minY, rm.min_flight_y, `worker.js WORLD_MAP_REGISTRY.${mid}.minY drifted`);
   assert.equal(wm.maxY, rm.max_ground_y, `worker.js WORLD_MAP_REGISTRY.${mid}.maxY drifted`);
   assert.equal(wm.monstersEnabled, rm.monsters_enabled, `worker.js WORLD_MAP_REGISTRY.${mid}.monstersEnabled drifted`);
   assert.equal(wm.zoned, rm.zoned, `worker.js WORLD_MAP_REGISTRY.${mid}.zoned drifted`);
   assert.equal(wm.zoneCount, rm.zone_count, `worker.js WORLD_MAP_REGISTRY.${mid}.zoneCount drifted`);
   assert.equal(wm.maxPlayersPerZone, rm.max_players_per_zone, `worker.js WORLD_MAP_REGISTRY.${mid}.maxPlayersPerZone drifted`);
   assert.equal(wm.idleZoneHibernation, rm.idle_zone_hibernation, `worker.js WORLD_MAP_REGISTRY.${mid}.idleZoneHibernation drifted`);
+}
+
+// 1b. Verify worker.js WORLD_MAP_TERRAIN_SOLIDS matches assets/maps/*/terrain.json 1:1
+const solidsMatch = workerSrc.match(/const WORLD_MAP_TERRAIN_SOLIDS = (\{[\s\S]*?\n\});/);
+assert.ok(solidsMatch, "WORLD_MAP_TERRAIN_SOLIDS block must exist in worker.js");
+const workerSolids = Function(`"use strict"; return (${solidsMatch[1]});`)();
+for (const mid of ["kaisa_town", "west_kaisa_town", "power_substation", "west_junkyard"]) {
+  const tr = JSON.parse(fs.readFileSync(path.join(repoRoot, `assets/maps/${mid}/terrain.json`), "utf-8"));
+  const expected = [];
+  for (const p of (tr.platforms || [])) {
+    if (p.one_way !== false) continue;
+    if (Array.isArray(p.solid_polygon) && p.solid_polygon.length >= 3) {
+      expected.push(p.solid_polygon);
+    } else {
+      const x0 = Number(p.x) + Number(p.solid_inset_left_px || 0);
+      const x1 = Number(p.x) + Number(p.w) - Number(p.solid_inset_right_px || 0);
+      const yl = Number(p.y_left ?? p.y);
+      const yr = Number(p.y_right ?? p.y);
+      const th = Number(p.thickness_px ?? 60);
+      expected.push([[x0, yl], [x1, yr], [x1, yr + th], [x0, yl + th]]);
+    }
+  }
+  assert.deepEqual(workerSolids[mid], expected, `worker.js WORLD_MAP_TERRAIN_SOLIDS.${mid} drifted from terrain.json`);
 }
 
 // 1. Verify worker.js ACTION_SPECS & DEFAULT_MONSTERS match character_balance.json 1:1
@@ -369,5 +393,168 @@ const sp0 = specRoom.zones.get("budokai_arena:0").players.get("u-s0");
 assert.equal(sp0.x, 902, "Left spectator MUST clamp x <= 902");
 assert.equal(sp0.y, 506, "Spectator MUST remain pinned to balcony floor y=506 (no flying)");
 assert.equal(sp0.act, "idle", "Spectator MUST only allow idle/walk (fly rejected)");
+
+// 2o. Regression tests for v0.29.0 Audit Plan A fixes (C1, H1, H2, H3, H6, H8):
+// H3: player_pve_state MUST NOT allow arbitrary self-KO (dmg=0.1, alive=false) or damage in peaceful / 0-monster / spectator zones
+const guardRoom = new ZoneRoomDO({ storage: {} }, {});
+guardRoom._verifySupabaseJwt = async (tok) => ({
+  user_id: `u-${tok}`,
+  display_name: tok,
+  character_id: tok === "tap2" ? "tapion" : "songoku",
+  spawn_x: 560,
+});
+const wsA = new MockSocket();
+const wsB = new MockSocket();
+guardRoom.peers.set(wsA, { authenticated: false, user_id: "", display_name: "", character_id: "songoku", map_id: "rocky_plateau", zone_id: 0, zone_key: "" });
+guardRoom.peers.set(wsB, { authenticated: false, user_id: "", display_name: "", character_id: "tapion", map_id: "rocky_plateau", zone_id: 0, zone_key: "" });
+await guardRoom._handleMessage(wsA, JSON.stringify({ op: "auth", token: "goku2", map_id: "rocky_plateau", zone_id: 0 }));
+await guardRoom._handleMessage(wsB, JSON.stringify({ op: "auth", token: "tap2", map_id: "rocky_plateau", zone_id: 0 }));
+const pA0 = guardRoom.zones.get("rocky_plateau:0").players.get("u-goku2");
+await guardRoom._handleMessage(wsA, JSON.stringify({ op: "player_pve_state", damage: 0.1, alive: false }));
+assert.equal(pA0.alive, true, "H3: small PvE dmg with alive=false MUST NOT self-KO from high HP");
+assert.ok(pA0.hp > 1499, "H3: HP should only deduct 0.1");
+
+// H6 + H8: Portal spawn_x/spawn_y on join_zone + minY=-140 on power_substation (beam_tower3_arm y=22 & sky flight)
+await guardRoom._handleMessage(wsA, JSON.stringify({ op: "join_zone", map_id: "power_substation", zone_id: 0, spawn_x: 4960, spawn_y: 889, facing_left: true }));
+const pSubA = guardRoom.zones.get("power_substation:0").players.get("u-goku2");
+assert.equal(pSubA.x, 4960, "H6: join_zone portal spawn_x=4960 must land directly without default_spawn rubber-band");
+assert.equal(pSubA.y, 889, "H6: join_zone portal spawn_y=889 must land directly");
+assert.equal(pSubA.facing_left, true, "H6: join_zone facing_left must be preserved");
+await guardRoom._handleMessage(wsA, JSON.stringify({ op: "player_pve_state", damage: 250, alive: false }));
+assert.equal(pSubA.hp, pA0.hp, "H3: player_pve_state MUST be rejected on 0-monster maps");
+pSubA.x = 2800; pSubA.y = 200;
+await guardRoom._handleMessage(wsA, JSON.stringify({ op: "intent", x: 2800, y: 22, act: "idle" }));
+assert.equal(pSubA.y, 22, "H8: power_substation beam_tower3_arm y=22 MUST NOT clip to 40");
+await guardRoom._handleMessage(wsA, JSON.stringify({ op: "intent", x: 2800, y: -120, act: "fly" }));
+assert.equal(pSubA.y, -120, "H8: power_substation sky flight y=-120 MUST NOT clip to 40");
+
+// H1: Cloudflare Worker DO LOS MUST block ranged PvP skills through kaisa_town Building #1 solid_polygon!
+await guardRoom._handleMessage(wsA, JSON.stringify({ op: "join_zone", map_id: "kaisa_town", zone_id: 0, spawn_x: 700, spawn_y: 889 }));
+await guardRoom._handleMessage(wsB, JSON.stringify({ op: "join_zone", map_id: "kaisa_town", zone_id: 0, spawn_x: 1560, spawn_y: 889 }));
+await guardRoom._handleMessage(wsA, JSON.stringify({ op: "set_pk_mode", pk_tan_sat: true }));
+await guardRoom._handleMessage(wsA, JSON.stringify({ op: "combat_action", action: "kamehameha_cast", target_kind: "self", target_id: "" }));
+await guardRoom._handleMessage(wsA, JSON.stringify({ op: "combat_action", action: "kamehameha", target_kind: "player", target_id: "u-tap2" }));
+const pKaisaB = guardRoom.zones.get("kaisa_town:0").players.get("u-tap2");
+assert.equal(pKaisaB.hp, 1500, "H1: Kamehameha through kaisa_bldg1_solid_box MUST be blocked by Worker DO LOS!");
+// Move above roof clear LOS (y=300) -> MUST hit!
+const pKaisaA = guardRoom.zones.get("kaisa_town:0").players.get("u-goku2");
+pKaisaA.y = 300; pKaisaB.y = 300;
+await guardRoom._handleMessage(wsA, JSON.stringify({ op: "combat_action", action: "kamehameha", target_kind: "player", target_id: "u-tap2" }));
+assert.equal(pKaisaB.hp, 1140, "H1: Kamehameha in open air above Building #1 MUST hit cleanly!");
+
+// C1: Budokai fighting-phase disconnect MUST award walkover win, clear budokaiMatch & hibernate budokai_arena:0!
+await guardRoom._handleMessage(wsA, JSON.stringify({ op: "join_zone", map_id: "budokai_lobby", zone_id: 0 }));
+await guardRoom._handleMessage(wsB, JSON.stringify({ op: "join_zone", map_id: "budokai_lobby", zone_id: 0 }));
+await guardRoom._handleMessage(wsA, JSON.stringify({ op: "budokai_checkin" }));
+await guardRoom._handleMessage(wsB, JSON.stringify({ op: "budokai_checkin" }));
+guardRoom.budokaiMatch.unlock_at = Date.now() - 50;
+guardRoom._stepBudokaiTournament();
+assert.equal(guardRoom.budokaiMatch.phase, "fighting");
+guardRoom._removePeer(wsB); // Fighter B disconnects mid-fight!
+assert.equal(guardRoom.budokaiMatch, null, "C1: Disconnect during fighting MUST clear budokaiMatch (no permanent soft-lock!)");
+assert.equal(guardRoom.zones.has("budokai_arena:0"), false, "C1: Empty budokai_arena:0 MUST hibernate immediately after disconnect forfeit");
+assert.ok(guardRoom.zones.get("budokai_lobby:0").players.has("u-goku2"), "C1: Remaining fighter MUST return to budokai_lobby with walkover win");
+assert.equal(wsA.lastOp("budokai_return_lobby").won, true);
+
+// H2: Hard 20-player cap on non-zoned cell_arena (21st player rejected with zone_full!)
+const capRoom = new ZoneRoomDO({ storage: {} }, {});
+capRoom._verifySupabaseJwt = async (tok) => ({ user_id: `u-${tok}`, display_name: tok, character_id: "songoku", spawn_x: 1200 });
+for (let i = 0; i < 20; i++) {
+  const s = new MockSocket();
+  capRoom.peers.set(s, { authenticated: false, user_id: "", display_name: "", character_id: "songoku", map_id: "cell_arena", zone_id: 0, zone_key: "" });
+  await capRoom._handleMessage(s, JSON.stringify({ op: "auth", token: `c${i}`, map_id: "cell_arena", zone_id: 0 }));
+  assert.ok(s.lastOp("auth_ok"), `H2: Player ${i} must enter cell_arena`);
+}
+const s21 = new MockSocket();
+capRoom.peers.set(s21, { authenticated: false, user_id: "", display_name: "", character_id: "songoku", map_id: "cell_arena", zone_id: 0, zone_key: "" });
+await capRoom._handleMessage(s21, JSON.stringify({ op: "auth", token: "c20", map_id: "cell_arena", zone_id: 0 }));
+assert.equal(s21.lastOp("auth_error")?.reason, "zone_full", "H2: 21st player on non-zoned cell_arena MUST be rejected with zone_full");
+
+// 2p. Batch 2 regressions: H4 (multi-target same-frame AoE), H5 (barrier/recover_heal), M1 (dead cross-map revive), M2 (Budokai lethal combat_event before lobby move)
+const b2Room = new ZoneRoomDO({ storage: {} }, {});
+b2Room._verifySupabaseJwt = async (tok) => {
+  if (tok === "g1") return { user_id: "u-g1", display_name: "Goku1", character_id: "songoku", spawn_x: 1200 };
+  if (tok === "t1") return { user_id: "u-t1", display_name: "Tap1", character_id: "tapion", spawn_x: 1240 };
+  if (tok === "t2") return { user_id: "u-t2", display_name: "Tap2", character_id: "tapion", spawn_x: 1260 };
+  return null;
+};
+const b2G = new MockSocket(), b2T1 = new MockSocket(), b2T2 = new MockSocket();
+for (const [sock, tok] of [[b2G, "g1"], [b2T1, "t1"], [b2T2, "t2"]]) {
+  b2Room.peers.set(sock, { authenticated: false, user_id: "", display_name: "", character_id: "songoku", map_id: "cell_arena", zone_id: 0, zone_key: "" });
+  await b2Room._handleMessage(sock, JSON.stringify({ op: "auth", token: tok, map_id: "cell_arena", zone_id: 0 }));
+}
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "set_pk_mode", pk_tan_sat: true }));
+const b2Z = b2Room.zones.get("cell_arena:0");
+const b2P1 = b2Z.players.get("u-t1");
+const b2P2 = b2Z.players.get("u-t2");
+// H4: Same-millisecond flurry_kick hits BOTH u-t1 AND u-t2, while immediate spam on u-t1 is blocked!
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "flurry_kick", target_kind: "player", target_id: "u-t1" }));
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "flurry_kick", target_kind: "player", target_id: "u-t2" }));
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "flurry_kick", target_kind: "player", target_id: "u-t1" }));
+assert.equal(b2P1.hp, 1470, "H4: flurry_kick MUST hit target 1 once (1500->1470) and block <50ms spam on same target");
+assert.equal(b2P2.hp, 1470, "H4: flurry_kick MUST also hit target 2 in the exact same millisecond (1500->1470)!");
+
+// H5: defense_state barrier blocks PvP damage; turning barrier OFF restores damage; recover_heal heals within anti-cheat cap!
+await b2Room._handleMessage(b2T1, JSON.stringify({ op: "defense_state", barrier_active: true, invuln_active: false }));
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "goku_heavy", target_kind: "player", target_id: "u-t1" }));
+assert.equal(b2P1.hp, 1470, "H5: Active server-authoritative barrier MUST block incoming PvP damage");
+await b2Room._handleMessage(b2T1, JSON.stringify({ op: "defense_state", barrier_active: false, invuln_active: false }));
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "goku_heavy", target_kind: "player", target_id: "u-t1" }));
+assert.equal(b2P1.hp, 1420, "H5: Disabling barrier MUST immediately allow incoming PvP damage (1470->1420)");
+b2P1.hp = 1000;
+await b2Room._handleMessage(b2T1, JSON.stringify({ op: "recover_heal", amount: 52.5 }));
+assert.ok(Math.abs(b2P1.hp - 1052.5) < 0.01, "H5: Legitimate recover_heal tick (+52.5) MUST sync to server HP");
+for (let k = 0; k < 10; k++) {
+  await b2Room._handleMessage(b2T1, JSON.stringify({ op: "recover_heal", amount: 120 }));
+}
+assert.ok(b2P1.hp <= 1140, `H5: Rapid spam recover_heal burst MUST be rate-capped by server (got hp=${b2P1.hp})`);
+
+// M1: Dead player switching maps via join_zone MUST revive cleanly at full HP!
+b2P2.alive = false; b2P2.hp = 0; b2P2.respawn_at = Date.now() + 3000;
+await b2Room._handleMessage(b2T2, JSON.stringify({ op: "join_zone", map_id: "capsule_city", zone_id: 0 }));
+const revivedP2 = b2Room.zones.get("capsule_city:0").players.get("u-t2");
+assert.equal(revivedP2.alive, true, "M1: Cross-map join_zone while dead MUST revive player");
+assert.equal(revivedP2.hp, 1500, "M1: Cross-map revive MUST restore full max HP");
+assert.equal(revivedP2.respawn_at, 0, "M1: Cross-map revive MUST clear respawn_at");
+
+// M2: Budokai lethal KO MUST deliver combat_event to BOTH winner and loser BEFORE relocating to budokai_lobby!
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "join_zone", map_id: "budokai_lobby", zone_id: 0 }));
+await b2Room._handleMessage(b2T1, JSON.stringify({ op: "join_zone", map_id: "budokai_lobby", zone_id: 0 }));
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "budokai_checkin" }));
+await b2Room._handleMessage(b2T1, JSON.stringify({ op: "budokai_checkin" }));
+b2Room.budokaiMatch.unlock_at = Date.now() - 50;
+b2Room._stepBudokaiTournament();
+const arenaZ2 = b2Room.zones.get("budokai_arena:0");
+arenaZ2.players.get("u-g1").x = 1100;
+arenaZ2.players.get("u-t1").x = 1160;
+arenaZ2.players.get("u-t1").hp = 40;
+b2G.sent.length = 0; b2T1.sent.length = 0;
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "goku_heavy", target_kind: "player", target_id: "u-t1" }));
+const gKoIdx = b2G.sent.findIndex((m) => m.op === "combat_event" && m.target_alive === false);
+const gEndIdx = b2G.sent.findIndex((m) => m.op === "budokai_match_end");
+const tKoIdx = b2T1.sent.findIndex((m) => m.op === "combat_event" && m.target_alive === false);
+const tEndIdx = b2T1.sent.findIndex((m) => m.op === "budokai_match_end");
+assert.ok(gKoIdx >= 0 && gEndIdx > gKoIdx, `M2: Winner MUST receive lethal combat_event BEFORE budokai_match_end (ko=${gKoIdx}, end=${gEndIdx})`);
+assert.ok(tKoIdx >= 0 && tEndIdx > tKoIdx, `M2: Loser MUST receive lethal combat_event BEFORE budokai_match_end (ko=${tKoIdx}, end=${tEndIdx})`);
+assert.equal(b2Room.zones.has("budokai_arena:0"), false, "M2: Empty budokai_arena:0 MUST hibernate immediately after KO finish");
+
+// 2q. Map #15 (west_kaisa_town — Phía tây thị trấn Kaisa 5760x1350 Official v0.30.0): 20 zones x 20 cap, 0 monsters, spawn (-140, 830), maxX=5496, minY=-140, LOS blocked through wk_bldg1_horiz_block!
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "join_zone", map_id: "west_kaisa_town", zone_id: 0 }));
+await b2Room._handleMessage(b2T1, JSON.stringify({ op: "join_zone", map_id: "west_kaisa_town", zone_id: 0 }));
+const wkZ = b2Room.zones.get("west_kaisa_town:0");
+assert.ok(wkZ && wkZ.monsters.size === 0, "2q: west_kaisa_town must have 0 native monsters");
+const wkG = wkZ.players.get("u-g1");
+const wkT = wkZ.players.get("u-t1");
+assert.equal(wkG.x, -140, "2q: west_kaisa_town default spawn_x must be -140");
+assert.equal(wkG.y, 830, "2q: west_kaisa_town default spawn_y must be 830");
+wkG.x = 280; wkG.y = 780; wkG.mana = 100; wkG.action_cd_ms = {}; wkG.kame_cast_paid_ms = 0; wkG.kame_hit_targets = new Set();
+wkT.x = 1040; wkT.y = 780; wkT.hp = 1500; wkT.alive = true; wkT.barrier_until_ms = 0; wkT.invuln_until_ms = 0;
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "set_pk_mode", pk_tan_sat: true }));
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "kamehameha_cast", target_kind: "self", target_id: "" }));
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "kamehameha", target_kind: "player", target_id: "u-t1" }));
+assert.equal(wkT.hp, 1500, "2q: Kamehameha through wk_bldg1_horiz_block solid_polygon MUST be blocked by Worker DO LOS!");
+wkG.y = 600; wkT.y = 600;
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "kamehameha", target_kind: "player", target_id: "u-t1" }));
+assert.equal(wkT.hp, 1140, "2q: Kamehameha in open air above wk_bldg1_horiz_block MUST hit cleanly!");
 
 console.log("[OK] Cloudflare worker.js ZoneRoomDO SSOT parity, 20-player zoning, hibernation, Budokai Bracket & 10+10 Spectator tests PASSED!");

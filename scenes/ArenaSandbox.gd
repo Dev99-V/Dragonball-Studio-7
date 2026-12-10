@@ -43,6 +43,7 @@ const DisplayPolicyScript := preload("res://scenes/runtime/DisplayPolicy.gd")
 const I18nManagerScript := preload("res://scenes/runtime/I18nManager.gd")
 const PixelRulerModalScript := preload("res://scenes/runtime/PixelRulerModal.gd")
 const ArenaThemeScript := preload("res://scenes/runtime/ArenaTheme.gd")
+const CombatBalanceRegistryScript := preload("res://scenes/runtime/CombatBalanceRegistry.gd")
 const RpgUiKitScript := preload("res://scenes/runtime/RpgUiKit.gd")
 const GameMainMenuModalScript := preload("res://scenes/runtime/GameMainMenuModal.gd")
 const DebugModModalScript := preload("res://scenes/runtime/DebugModModal.gd")
@@ -60,6 +61,7 @@ const AmbientRainLayerScript := preload("res://scenes/runtime/AmbientRainLayer.g
 const AmbientElectricArcLayerScript := preload("res://scenes/runtime/AmbientElectricArcLayer.gd")
 const AmbientFireLayerScript := preload("res://scenes/runtime/AmbientFireLayer.gd")
 const AmbientLightningLayerScript := preload("res://scenes/runtime/AmbientLightningLayer.gd")
+const AmbientSandstormLayerScript := preload("res://scenes/runtime/AmbientSandstormLayer.gd")
 const FloatingDebrisLayerScript := preload("res://scenes/runtime/FloatingDebrisLayer.gd")
 const TiledWaterAnimLayerScript := preload("res://scenes/runtime/TiledWaterAnimLayer.gd")
 const ModularPlatformLayerScript := preload("res://scenes/runtime/ModularPlatformLayer.gd")
@@ -102,6 +104,10 @@ var _ambient_fire_cfg: Dictionary = {}
 var _ambient_fire_layer: Node2D = null
 var _ambient_lightning_cfg: Dictionary = {}
 var _ambient_lightning_layer: Node2D = null
+var _ambient_sandstorm_cfg: Dictionary = {}
+var _ambient_sandstorm_layer: Node2D = null
+var env_debuff_badge: PanelContainer = null
+var env_debuff_label: Label = null
 var _floating_debris_cfg: Dictionary = {}
 var _floating_debris_back_layer: Node2D = null
 var _floating_debris_front_layer: Node2D = null
@@ -715,10 +721,15 @@ func _step_songoku_teleport_midclip() -> void:
 			if bool(tinfo.get("valid", false)):
 				var tpos: Vector2 = tinfo.get("pos", player_node.position)
 				var side := -1.0 if player_node.position.x <= tpos.x else 1.0
-				var dest_x := clampf(tpos.x + side * 62.0, walkable_min_x, walkable_max_x)
-				var dest_y := _ground_y_at(dest_x)
-				if tpos.y < dest_y - 36.0 and bool(player_node.call(&"can_fly")):
-					dest_y = clampf(tpos.y, fly_min_y, dest_y)
+				var raw_dest_x := clampf(tpos.x + side * 62.0, walkable_min_x, walkable_max_x)
+				var p_dims_tele := _get_fighter_solid_collision_dims(active_character_id, char_scale)
+				var tele_res := resolve_safe_teleport_pos(
+					raw_dest_x, tpos.y, p_dims_tele.x, p_dims_tele.y,
+					walkable_min_x, walkable_max_x, bool(player_node.call(&"can_fly")), 36.0
+				)
+				var dest_x := float(tele_res["x"])
+				var dest_y := float(tele_res["y"])
+				if bool(tele_res["hover"]):
 					player_node.set("flight_state", "hovering")
 					player_node.set("hover_timer_s", 3.0)
 				else:
@@ -728,7 +739,7 @@ func _step_songoku_teleport_midclip() -> void:
 				player_node.position = Vector2(dest_x, dest_y)
 				player_facing_left = tpos.x < dest_x
 				player_node.scale = Vector2(-char_scale if player_facing_left else char_scale, char_scale)
-				_spawn_ground_dust(dest_x, _ground_y_at(dest_x), 0.85)
+				_spawn_ground_dust(dest_x, float(tele_res["support_y"]), 0.85)
 				relocated = true
 		if not relocated:
 			var fallback_dir := -1.0 if player_facing_left else 1.0
@@ -1338,6 +1349,13 @@ func _apply_hud_safe_area() -> void:
 		open_menu_button.offset_right = 114.0 + ins_l
 		open_menu_button.offset_top = (62.0 + ins_t) if debug_hud_label_visible else (18.0 + ins_t)
 		open_menu_button.offset_bottom = (162.0 + ins_t) if debug_hud_label_visible else (118.0 + ins_t)
+	if env_debuff_badge != null and is_instance_valid(env_debuff_badge):
+		env_debuff_badge.anchor_left = 0.0
+		env_debuff_badge.anchor_right = 0.0
+		env_debuff_badge.offset_left = 128.0 + ins_l
+		env_debuff_badge.offset_right = 304.0 + ins_l
+		env_debuff_badge.offset_top = (70.0 + ins_t) if debug_hud_label_visible else (26.0 + ins_t)
+		env_debuff_badge.offset_bottom = (108.0 + ins_t) if debug_hud_label_visible else (64.0 + ins_t)
 	if pk_toggle_button != null and is_instance_valid(pk_toggle_button):
 		pk_toggle_button.anchor_left = 0.0
 		pk_toggle_button.anchor_right = 0.0
@@ -1772,6 +1790,7 @@ func _apply_minimal_gameplay_hud() -> void:
 		open_menu_button.modulate = Color(1.0, 1.0, 1.0, 0.36) if hud_ui_hidden else Color.WHITE
 	if mobile_pad != null and is_instance_valid(mobile_pad) and field_manager != null and bool(field_manager.player_spawned):
 		mobile_pad.visible = not hud_ui_hidden
+	_sync_env_debuff_hud_badge()
 	if budokai_tournament != null and budokai_tournament.has_method(&"on_map_changed"):
 		var bt_hud: Variant = budokai_tournament.get("_hud_panel")
 		if bt_hud is Control and is_instance_valid(bt_hud):
@@ -1834,6 +1853,34 @@ func _setup_open_menu_control(hud_layer: Node) -> void:
 			art.queue_redraw()
 		)
 		hud_layer.add_child(open_menu_button)
+
+	if env_debuff_badge == null or not is_instance_valid(env_debuff_badge):
+		env_debuff_badge = PanelContainer.new()
+		env_debuff_badge.name = "EnvDebuffBadge"
+		env_debuff_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		env_debuff_badge.visible = false
+		var sb_deb := StyleBoxFlat.new()
+		sb_deb.bg_color = Color(0.16, 0.11, 0.05, 0.78)
+		sb_deb.border_color = Color(0.92, 0.72, 0.32, 0.92)
+		sb_deb.set_border_width_all(2)
+		sb_deb.set_corner_radius_all(10)
+		sb_deb.content_margin_left = 12
+		sb_deb.content_margin_right = 12
+		sb_deb.content_margin_top = 5
+		sb_deb.content_margin_bottom = 5
+		env_debuff_badge.add_theme_stylebox_override("panel", sb_deb)
+		env_debuff_label = Label.new()
+		env_debuff_label.name = "EnvDebuffLabel"
+		env_debuff_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		env_debuff_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		env_debuff_label.add_theme_font_size_override("font_size", 14)
+		env_debuff_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.56, 1.0))
+		env_debuff_label.add_theme_color_override("font_outline_color", Color(0.12, 0.07, 0.02, 0.95))
+		env_debuff_label.add_theme_constant_override("outline_size", 3)
+		env_debuff_label.text = "Gió cát -5%"
+		env_debuff_badge.add_child(env_debuff_label)
+		hud_layer.add_child(env_debuff_badge)
+		_sync_env_debuff_hud_badge()
 
 	if main_menu_modal == null or not is_instance_valid(main_menu_modal):
 		main_menu_modal = GameMainMenuModalScript.new()
@@ -1900,8 +1947,7 @@ func _on_main_menu_quick_action(action_id: String) -> void:
 
 
 func open_debug_modal() -> void:
-	close_main_menu()
-	close_world_map_modal()
+	_close_all_overlay_modals_except("debug")
 	if debug_mod_modal != null and is_instance_valid(debug_mod_modal):
 		debug_mod_modal.call(&"open_modal")
 
@@ -1916,8 +1962,7 @@ func is_debug_modal_open() -> bool:
 
 
 func open_world_map_modal() -> void:
-	close_main_menu()
-	close_debug_modal()
+	_close_all_overlay_modals_except("world_map")
 	if world_map_modal != null and is_instance_valid(world_map_modal):
 		world_map_modal.call(&"open_modal")
 
@@ -1938,6 +1983,8 @@ func _close_all_overlay_modals_except(keep_modal: String = "") -> void:
 		close_debug_modal()
 	if keep_modal != "world_map":
 		close_world_map_modal()
+	if keep_modal != "ruler" and ruler_modal_visible:
+		set_ruler_modal_visible(false)
 	if keep_modal != "budokai" and budokai_tournament != null:
 		if budokai_tournament.has_method(&"close_registration_modal"):
 			budokai_tournament.call(&"close_registration_modal")
@@ -1947,6 +1994,25 @@ func _close_all_overlay_modals_except(keep_modal: String = "") -> void:
 		var sp: Variant = mobile_pad.get("_settings_panel")
 		if sp is Control and is_instance_valid(sp):
 			(sp as Control).visible = false
+
+
+func is_any_blocking_modal_open() -> bool:
+	if is_main_menu_open() or is_debug_modal_open() or is_world_map_modal_open():
+		return true
+	if ruler_modal != null and is_instance_valid(ruler_modal) and ruler_modal.visible:
+		return true
+	if wish_panel != null and is_instance_valid(wish_panel) and wish_panel.visible:
+		return true
+	if budokai_tournament != null:
+		if budokai_tournament.has_method(&"is_registration_modal_open") and bool(budokai_tournament.call(&"is_registration_modal_open")):
+			return true
+		if budokai_tournament.has_method(&"is_bracket_modal_open") and bool(budokai_tournament.call(&"is_bracket_modal_open")):
+			return true
+	if mobile_pad != null and is_instance_valid(mobile_pad):
+		var sp: Variant = mobile_pad.get("_settings_panel")
+		if sp is Control and is_instance_valid(sp) and (sp as Control).visible:
+			return true
+	return false
 
 
 func open_main_menu() -> void:
@@ -2411,9 +2477,16 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 	_teardown_ambient_electric_layer()
 	_teardown_ambient_fire_layer()
 	_teardown_ambient_lightning_layer()
+	_teardown_ambient_sandstorm_layer()
 	_teardown_floating_debris_layers()
 	_teardown_vip_booth_layer()
 	_teardown_foreground_props_layer()
+	for dust_item in _active_dust_fx:
+		if dust_item is Dictionary:
+			var sp_dust: Variant = (dust_item as Dictionary).get("sprite", null)
+			if sp_dust is Node and is_instance_valid(sp_dust):
+				(sp_dust as Node).queue_free()
+	_active_dust_fx.clear()
 	_camera_vertical_follow_cfg.clear()
 	_interactive_water_cfg.clear()
 	_ambient_traffic_cfg.clear()
@@ -2423,6 +2496,7 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 	_ambient_electric_cfg.clear()
 	_ambient_fire_cfg.clear()
 	_ambient_lightning_cfg.clear()
+	_ambient_sandstorm_cfg.clear()
 	_floating_debris_cfg.clear()
 	_vip_booth_cfg.clear()
 	_foreground_props_cfg.clear()
@@ -2431,6 +2505,16 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 	_map_transition_cooldown_s = 0.45
 
 	var reg_map_entry: Dictionary = WorldMapRegistryScript.get_map_entry(current_map_id)
+	var is_reg_zoned := bool(reg_map_entry.get("zoned", true))
+	var reg_zone_cnt := maxi(1, int(reg_map_entry.get("zone_count", 20)))
+	if not is_reg_zoned:
+		current_zone_index = 0
+	else:
+		current_zone_index = clampi(current_zone_index, 0, reg_zone_cnt - 1)
+	if zone_selector != null and is_instance_valid(zone_selector):
+		_zone_selector_syncing = true
+		zone_selector.select(clampi(current_zone_index, 0, maxi(0, zone_selector.item_count - 1)))
+		_zone_selector_syncing = false
 	current_map_peaceful_zone = bool(stage_config.get("peaceful_zone", reg_map_entry.get("peaceful_zone", false)))
 	if current_map_peaceful_zone:
 		if hero_auto_battle_enabled:
@@ -2540,7 +2624,9 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 		budokai_tournament.on_map_changed(current_map_id)
 	var sync_target_map := zone_sync.pending_map_id if (zone_sync != null and not zone_sync.pending_map_id.is_empty()) else (zone_sync.current_map_id if zone_sync != null else "")
 	if alpha_session_active and zone_sync != null and sync_target_map != current_map_id:
-		zone_sync.request_zone_switch(current_map_id, zone_sync.current_zone_id)
+		var net_sx := player_node.position.x if (player_node != null and is_instance_valid(player_node)) else (override_spawn_x if override_spawn_x > -900000.0 else player_spawn_x)
+		var net_sy := player_node.position.y if (player_node != null and is_instance_valid(player_node)) else (override_spawn_y if override_spawn_y > -900000.0 else (player_spawn_y if player_spawn_y > -900000.0 else _ground_y_at(net_sx)))
+		zone_sync.request_zone_switch(current_map_id, current_zone_index, net_sx, net_sy, player_facing_left, has_facing_override)
 
 	_update_follow_camera()
 	_update_map_transition_header()
@@ -2687,7 +2773,7 @@ func set_field_hero_visible(visible_flag: bool, hero_char_id: String = "", custo
 				player_node.position = Vector2(sx, sy)
 			field_manager.player_spawned = true
 			field_manager.player_hp = field_manager.player_max_hp
-			field_manager.player_mana = 0.0
+			field_manager.player_mana = CombatBalanceRegistryScript.get_base_stat(resolved_cid, "initial_mana", 0.0)
 			field_manager.player_dead = false
 			field_manager.player_respawn_timer_s = 0.0
 			field_manager.refresh_pointer_valid()
@@ -2768,6 +2854,10 @@ func configure_alpha_session(session: Dictionary, transport: NetworkTransport, s
 		field_manager.combat_action_emitted.connect(_on_local_combat_action_emitted)
 	if not field_manager.player_pve_damage_emitted.is_connected(_on_local_player_pve_damage_emitted):
 		field_manager.player_pve_damage_emitted.connect(_on_local_player_pve_damage_emitted)
+	if not field_manager.player_defense_state_emitted.is_connected(_on_local_player_defense_state_emitted):
+		field_manager.player_defense_state_emitted.connect(_on_local_player_defense_state_emitted)
+	if not field_manager.player_recover_heal_emitted.is_connected(_on_local_player_recover_heal_emitted):
+		field_manager.player_recover_heal_emitted.connect(_on_local_player_recover_heal_emitted)
 	set_field_hero_visible(true, req_cid, spawn_x)
 	_setup_alpha_session_hud()
 	if zone_sync != null and zone_sync.last_snapshot_tick >= 0:
@@ -2805,8 +2895,10 @@ func _setup_alpha_session_hud() -> void:
 		zone_selector.item_selected.connect(func(idx: int) -> void:
 			if _zone_selector_syncing:
 				return
+			current_zone_index = clampi(idx, 0, 19)
 			if zone_sync != null and alpha_session_active:
-				zone_sync.request_zone_switch(zone_sync.current_map_id, idx)
+				var target_m := current_map_id if not current_map_id.is_empty() else zone_sync.current_map_id
+				zone_sync.request_zone_switch(target_m, idx)
 			else:
 				_update_hud()
 		)
@@ -2839,11 +2931,12 @@ func _on_zone_combat_event(ev: Dictionary) -> void:
 
 
 func _on_zone_switched(_map_id: String, zone_id: int) -> void:
+	current_zone_index = clampi(zone_id, 0, 19)
 	if field_manager != null and field_manager.has_method(&"clear_all_tapion_marks"):
 		field_manager.clear_all_tapion_marks()
 	if zone_selector != null:
 		_zone_selector_syncing = true
-		zone_selector.select(clampi(zone_id, 0, 19))
+		zone_selector.select(current_zone_index)
 		_zone_selector_syncing = false
 
 
@@ -2857,6 +2950,18 @@ func _on_local_player_pve_damage_emitted(damage: float, new_hp: float, alive: bo
 	if not alpha_session_active or zone_sync == null:
 		return
 	zone_sync.send_player_pve_state(damage, new_hp, alive)
+
+
+func _on_local_player_defense_state_emitted(barrier_active: bool, invuln_active: bool) -> void:
+	if not alpha_session_active or zone_sync == null:
+		return
+	zone_sync.send_defense_state(barrier_active, invuln_active)
+
+
+func _on_local_player_recover_heal_emitted(amount: float) -> void:
+	if not alpha_session_active or zone_sync == null:
+		return
+	zone_sync.send_recover_heal(amount)
 
 
 func _on_alpha_auth_rejected(_reason: String) -> void:
@@ -3166,6 +3271,9 @@ func _load_extended_map_config() -> void:
 	_ambient_electric_cfg = {}
 	_ambient_fire_cfg = {}
 	_ambient_lightning_cfg = {}
+	_ambient_sandstorm_cfg = {}
+	_floating_debris_cfg = {}
+	_vip_booth_cfg = {}
 	_foreground_props_cfg = {}
 	_water_enabled = false
 
@@ -3227,6 +3335,9 @@ func _load_extended_map_config() -> void:
 		var al_ext_val: Variant = ext.get("ambient_lightning", {})
 		if al_ext_val is Dictionary and bool((al_ext_val as Dictionary).get("enabled", false)):
 			_ambient_lightning_cfg = al_ext_val as Dictionary
+		var sand_ext_val: Variant = ext.get("ambient_sandstorm", {})
+		if sand_ext_val is Dictionary and bool((sand_ext_val as Dictionary).get("enabled", false)):
+			_ambient_sandstorm_cfg = sand_ext_val as Dictionary
 		var fd_ext_val: Variant = ext.get("floating_debris", {})
 		if fd_ext_val is Dictionary and bool((fd_ext_val as Dictionary).get("enabled", false)):
 			_floating_debris_cfg = fd_ext_val as Dictionary
@@ -3236,7 +3347,7 @@ func _load_extended_map_config() -> void:
 		var vb_ext_val: Variant = ext.get("vip_booth", map_cfg.get("vip_booth", {}) if map_cfg is Dictionary else {})
 		if vb_ext_val is Dictionary and bool((vb_ext_val as Dictionary).get("enabled", false)):
 			_vip_booth_cfg = vb_ext_val as Dictionary
-	if _extended_step_configs.is_empty():
+	if _extended_step_configs.is_empty() and current_map_id == "rocky_plateau" and not ext.has("steps"):
 		_extended_step_configs = [
 			{"drop_x": STEP_ONE_X, "wall_x": STEP_ONE_WALL_X, "drop_y": STEP_ONE_DROP_Y},
 			{"drop_x": STEP_TWO_X, "wall_x": STEP_TWO_WALL_X, "drop_y": STEP_TWO_DROP_Y},
@@ -3357,6 +3468,7 @@ func _update_background_cover() -> void:
 			_setup_ambient_electric_layer()
 			_setup_ambient_fire_layer()
 			_setup_ambient_lightning_layer()
+			_setup_ambient_sandstorm_layer()
 			_setup_floating_debris_layers()
 			_setup_vip_booth_layer()
 			_setup_foreground_props_layer()
@@ -3382,7 +3494,16 @@ func _update_background_cover() -> void:
 func _setup_foreground_trees() -> void:
 	if _foreground_trees != null and is_instance_valid(_foreground_trees):
 		return
-	var trees_res := str(_foreground_trees_cfg.get("res_path", FOREGROUND_PLANTED_TREES_PATH))
+	var is_rocky_default := (current_map_id == "rocky_plateau")
+	if _foreground_trees_cfg.is_empty() and not is_rocky_default:
+		return
+	var trees_res := str(_foreground_trees_cfg.get("res_path", FOREGROUND_PLANTED_TREES_PATH if is_rocky_default else "")).strip_edges()
+	if trees_res.is_empty():
+		return
+	var raw_placements: Variant = _foreground_trees_cfg.get("placements", [])
+	var has_explicit_placements := (raw_placements is Array and not (raw_placements as Array).is_empty())
+	if not has_explicit_placements and not is_rocky_default:
+		return
 	var planted_texture := _load_texture_2d(trees_res)
 	if planted_texture == null:
 		return
@@ -3395,8 +3516,7 @@ func _setup_foreground_trees() -> void:
 		float(sc_arr[0]) if (sc_arr is Array and sc_arr.size() >= 2) else 0.70,
 		float(sc_arr[1]) if (sc_arr is Array and sc_arr.size() >= 2) else 0.94
 	)
-	var raw_placements: Variant = _foreground_trees_cfg.get("placements", [])
-	var placements: Array = raw_placements if (raw_placements is Array and not raw_placements.is_empty()) else [
+	var placements: Array = raw_placements if has_explicit_placements else [
 		{"region": [0.0, 0.0, 598.0, 907.0], "trunk_source_x": 264.51, "root_bottom_src_y": 904.0, "trunk_world_x": 4695.0, "rear_grass_world_y": 828.0},
 		{"region": [598.0, 0.0, 741.0, 1067.0], "trunk_source_x": 298.61, "root_bottom_src_y": 1064.0, "trunk_world_x": 5420.0, "rear_grass_world_y": 888.0},
 		{"region": [1339.0, 0.0, 688.0, 1088.0], "trunk_source_x": 312.60, "root_bottom_src_y": 1085.0, "trunk_world_x": 6050.0, "rear_grass_world_y": 954.0},
@@ -3702,6 +3822,55 @@ func get_ambient_lightning_states() -> Dictionary:
 	if _ambient_lightning_layer != null and is_instance_valid(_ambient_lightning_layer):
 		return _ambient_lightning_layer.call(&"get_active_lightning_states") as Dictionary
 	return {}
+
+
+func _sync_env_debuff_hud_badge() -> void:
+	if env_debuff_badge == null or not is_instance_valid(env_debuff_badge):
+		return
+	var active_s := _ambient_sandstorm_layer != null and is_instance_valid(_ambient_sandstorm_layer) and bool(_ambient_sandstorm_layer.call(&"is_enabled"))
+	env_debuff_badge.visible = active_s and not hud_ui_hidden
+	if active_s and env_debuff_label != null and is_instance_valid(env_debuff_label):
+		var lbl := str(_ambient_sandstorm_layer.call(&"get_debuff_label"))
+		env_debuff_label.text = lbl if not lbl.is_empty() else "Gió cát -5%"
+
+
+func _teardown_ambient_sandstorm_layer() -> void:
+	if _ambient_sandstorm_layer != null and is_instance_valid(_ambient_sandstorm_layer):
+		_ambient_sandstorm_layer.queue_free()
+	_ambient_sandstorm_layer = null
+	_sync_env_debuff_hud_badge()
+
+
+func _setup_ambient_sandstorm_layer() -> void:
+	if _ambient_sandstorm_cfg.is_empty() or not bool(_ambient_sandstorm_cfg.get("enabled", false)):
+		_teardown_ambient_sandstorm_layer()
+		return
+	if _ambient_sandstorm_layer == null or not is_instance_valid(_ambient_sandstorm_layer):
+		_ambient_sandstorm_layer = AmbientSandstormLayerScript.new()
+		_ambient_sandstorm_layer.name = "AmbientSandstormLayer"
+		add_child(_ambient_sandstorm_layer)
+	_ambient_sandstorm_layer.call(&"configure", _ambient_sandstorm_cfg)
+	var cam_p := _arena_camera.position if _arena_camera != null else Vector2(float(viewport_width) * 0.5, float(viewport_height) * 0.5)
+	_ambient_sandstorm_layer.call(&"step_sandstorm", 0.0, cam_p, _get_visible_logic_size())
+	_sync_env_debuff_hud_badge()
+
+
+func step_ambient_sandstorm(delta: float) -> void:
+	if _ambient_sandstorm_layer != null and is_instance_valid(_ambient_sandstorm_layer):
+		var cam_p := _arena_camera.position if _arena_camera != null else Vector2(float(viewport_width) * 0.5, float(viewport_height) * 0.5)
+		_ambient_sandstorm_layer.call(&"step_sandstorm", delta, cam_p, _get_visible_logic_size())
+
+
+func get_ambient_sandstorm_states() -> Dictionary:
+	if _ambient_sandstorm_layer != null and is_instance_valid(_ambient_sandstorm_layer):
+		return _ambient_sandstorm_layer.call(&"get_sandstorm_states") as Dictionary
+	return {}
+
+
+func get_environment_speed_multiplier() -> float:
+	if _ambient_sandstorm_layer != null and is_instance_valid(_ambient_sandstorm_layer) and bool(_ambient_sandstorm_layer.call(&"is_enabled")):
+		return float(_ambient_sandstorm_layer.call(&"get_speed_multiplier"))
+	return 1.0
 
 
 func _teardown_floating_debris_layers() -> void:
@@ -4538,6 +4707,66 @@ func get_nearest_support_y_below(pos_x: float, pos_y: float) -> float:
 		if pos_x >= span.x - pad_x and pos_x <= span.y + pad_x and pos_y <= py + tol_y and py < best_y:
 			best_y = py
 	return best_y
+
+
+func get_item_support_y(world_x: float, from_y: float = -999999.0) -> float:
+	var sup_y := get_nearest_support_y_below(world_x, from_y) if from_y > -900000.0 else _ground_y_at(world_x)
+	if terrain_platforms.is_empty():
+		return sup_y
+	for plat in terrain_platforms:
+		if not (plat is Dictionary):
+			continue
+		var pd := plat as Dictionary
+		if bool(pd.get("one_way", true)):
+			continue
+		if TerrainGeometryScript.has_solid_polygon(pd):
+			var poly := TerrainGeometryScript.get_solid_polygon(pd)
+			var band := TerrainGeometryScript.get_solid_polygon_x_band(poly, sup_y - 28.0, sup_y - 2.0)
+			if band.x <= band.y and world_x >= band.x and world_x <= band.y:
+				var walk_span := TerrainGeometryScript.get_solid_polygon_walk_span(poly)
+				if walk_span.y > walk_span.x:
+					var wt := TerrainGeometryScript.get_solid_polygon_walk_top_y_at(poly, clampf(world_x, walk_span.x, walk_span.y))
+					if wt < sup_y:
+						sup_y = wt
+		elif (not bool(pd.get("elevated_beam", false))) and (not TerrainGeometryScript.is_sloped_platform(pd)):
+			var span := TerrainGeometryScript.get_platform_walk_span(pd)
+			if span.y > span.x and world_x >= span.x and world_x <= span.y:
+				var top_y := TerrainGeometryScript.get_platform_top_y_at(pd, world_x)
+				var bot_y := top_y + TerrainGeometryScript.get_platform_thickness(pd)
+				if sup_y > top_y and sup_y <= bot_y + 12.0:
+					sup_y = top_y
+	return sup_y
+
+
+func resolve_safe_teleport_pos(
+	raw_dest_x: float,
+	ref_y: float,
+	body_half_w: float,
+	body_h: float,
+	min_x: float,
+	max_x: float,
+	allow_hover: bool = false,
+	hover_threshold_px: float = 36.0
+) -> Dictionary:
+	var x := clampf(raw_dest_x, min_x, max_x)
+	var sup_y := get_nearest_support_y_below(x, ref_y - 16.0)
+	var hover := allow_hover and (ref_y < sup_y - hover_threshold_px)
+	var y := clampf(ref_y, fly_min_y, sup_y) if hover else sup_y
+	if not terrain_platforms.is_empty():
+		var cleared_x := TerrainGeometryScript.clear_solid_polygon_overlap_x(
+			terrain_platforms, x, y, body_half_w, body_h, min_x, max_x
+		)
+		if absf(cleared_x - x) > 0.5:
+			x = cleared_x
+			sup_y = get_nearest_support_y_below(x, ref_y - 16.0)
+			hover = allow_hover and (ref_y < sup_y - hover_threshold_px)
+			y = clampf(ref_y, fly_min_y, sup_y) if hover else sup_y
+	return {
+		"x": x,
+		"y": y,
+		"support_y": sup_y,
+		"hover": hover,
+	}
 
 
 func _try_start_player_jump(jump_pressed: bool, drop_pressed: bool) -> bool:
@@ -5837,7 +6066,7 @@ func step_player_movement(delta: float, move_dir: int, fly_dir_y: int = 0, jump_
 		else:
 			player_node.call(&"reset_combat_move")
 			walk_speed = 200.0
-	var base_speed := (walk_speed * 1.6 if is_run else walk_speed) * get_water_speed_multiplier(player_node.position.x, player_node.position.y)
+	var base_speed := (walk_speed * 1.6 if is_run else walk_speed) * get_water_speed_multiplier(player_node.position.x, player_node.position.y) * get_environment_speed_multiplier()
 	_player_turn_boost_s = maxf(0.0, _player_turn_boost_s - delta)
 	var turning_now := _is_fighter_turning(player_node)
 
@@ -6052,7 +6281,8 @@ func _physics_process(delta: float) -> void:
 	var enter_down := Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER)
 	var enter_just := enter_down and not _enter_key_was_down
 	_enter_key_was_down = enter_down
-	if enter_just and not _active_transition_side.is_empty() and not _active_transition_side.begins_with("entrance:"):
+	var modal_blocking := is_any_blocking_modal_open()
+	if (not modal_blocking) and enter_just and _map_transition_cooldown_s <= 0.0 and not _active_transition_side.is_empty() and not _active_transition_side.begins_with("entrance:") and not bool(_active_transition_spec.get("click_only", false)):
 		if trigger_active_map_transition():
 			return
 
@@ -6071,6 +6301,7 @@ func _physics_process(delta: float) -> void:
 			step_ambient_electric(delta)
 			step_ambient_fire(delta)
 			step_ambient_lightning(delta)
+			step_ambient_sandstorm(delta)
 			step_floating_debris(delta)
 			step_foreground_props(delta)
 			_update_parallax_scroll()
@@ -6080,82 +6311,89 @@ func _physics_process(delta: float) -> void:
 
 	var field_dead: bool = field_mode_enabled and field_manager != null and bool(field_manager.active) and bool(field_manager.player_dead)
 	if not field_dead:
-		if tab_just and field_mode_enabled and field_manager != null and field_manager.active:
-			field_manager.cycle_target_pointer()
-			_sync_field_pad_state()
-		var is_tap_kb := player_node != null and player_node.has_method(&"is_hero_tapion") and bool(player_node.call(&"is_hero_tapion"))
-		if v_just:
-			_on_touch_action("bukadai" if is_tap_kb else "transform_ssj")
-		if f_just:
-			_on_touch_action("fly_toggle")
-		if t_just:
-			_on_touch_action("teleport")
-		if k1_just:
-			_on_touch_action("barrier")
-		if k2_just:
-			_on_touch_action("energy_recover")
-		if k3_just:
-			_on_touch_action("kentaima" if is_tap_kb else "flurry_kick")
-		if k4_just:
-			_on_touch_action("mahasenko" if is_tap_kb else "atomic_blast")
-		if k5_just:
-			_on_touch_action("antamina" if is_tap_kb else "kamehameha")
-		for action_name in [&"attack_light", &"attack_heavy", &"power_up"]:
-			if Input.is_action_just_pressed(action_name):
-				var aname := String(action_name)
-				if current_map_peaceful_zone:
-					if aname == "attack_light" and field_mode_enabled and field_manager != null and field_manager.active:
-						field_manager.refresh_pointer_valid()
-						if field_manager.pointer_kind == "item" or field_manager.pointer_kind == "npc":
+		if modal_blocking:
+			# While a blocking overlay modal is open, ignore gameplay hotkeys & manual movement while keeping world/auto ticks alive.
+			if hero_auto_battle_enabled and field_mode_enabled and field_manager != null and field_manager.active:
+				field_manager.step_hero_auto_battle(delta)
+			elif not (field_mode_enabled and field_manager != null and field_manager.active and bool(field_manager.auto_approach_active)):
+				step_player_movement(delta, 0, 0, false, false, false, Vector2.ZERO)
+		else:
+			if tab_just and field_mode_enabled and field_manager != null and field_manager.active:
+				field_manager.cycle_target_pointer()
+				_sync_field_pad_state()
+			var is_tap_kb := player_node != null and player_node.has_method(&"is_hero_tapion") and bool(player_node.call(&"is_hero_tapion"))
+			if v_just:
+				_on_touch_action("bukadai" if is_tap_kb else "transform_ssj")
+			if f_just:
+				_on_touch_action("fly_toggle")
+			if t_just:
+				_on_touch_action("teleport")
+			if k1_just:
+				_on_touch_action("barrier")
+			if k2_just:
+				_on_touch_action("energy_recover")
+			if k3_just:
+				_on_touch_action("kentaima" if is_tap_kb else "flurry_kick")
+			if k4_just:
+				_on_touch_action("mahasenko" if is_tap_kb else "atomic_blast")
+			if k5_just:
+				_on_touch_action("antamina" if is_tap_kb else "kamehameha")
+			for action_name in [&"attack_light", &"attack_heavy", &"power_up"]:
+				if Input.is_action_just_pressed(action_name):
+					var aname := String(action_name)
+					if current_map_peaceful_zone:
+						if aname == "attack_light" and field_mode_enabled and field_manager != null and field_manager.active:
+							field_manager.refresh_pointer_valid()
+							if field_manager.pointer_kind == "item" or field_manager.pointer_kind == "npc":
+								field_manager.request_player_primary_action()
+								continue
+						_notify_peaceful_zone_blocked()
+						continue
+					if aname != "attack_light" and field_manager != null:
+						field_manager.cancel_auto_approach()
+					if field_mode_enabled and field_manager != null and field_manager.active:
+						if aname == "attack_light":
 							field_manager.request_player_primary_action()
-							continue
-					_notify_peaceful_zone_blocked()
-					continue
-				if aname != "attack_light" and field_manager != null:
-					field_manager.cancel_auto_approach()
-				if field_mode_enabled and field_manager != null and field_manager.active:
-					if aname == "attack_light":
-						field_manager.request_player_primary_action()
-					elif aname == "attack_heavy":
-						field_manager.request_player_heavy_action()
-					elif aname == "power_up":
-						field_manager.request_player_power_up()
+						elif aname == "attack_heavy":
+							field_manager.request_player_heavy_action()
+						elif aname == "power_up":
+							field_manager.request_player_power_up()
+						else:
+							_request_player_action(aname)
 					else:
 						_request_player_action(aname)
-				else:
-					_request_player_action(aname)
 
-		var dir := 0
-		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT) or Input.is_action_pressed(&"move_right"):
-			dir += 1
-		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT) or Input.is_action_pressed(&"move_left"):
-			dir -= 1
-		if mobile_pad != null and is_instance_valid(mobile_pad) and mobile_pad.analog_dir_x != 0:
-			dir = clampi(mobile_pad.analog_dir_x, -1, 1)
-		var is_run := Input.is_key_pressed(KEY_SHIFT)
+			var dir := 0
+			if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT) or Input.is_action_pressed(&"move_right"):
+				dir += 1
+			if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT) or Input.is_action_pressed(&"move_left"):
+				dir -= 1
+			if mobile_pad != null and is_instance_valid(mobile_pad) and mobile_pad.analog_dir_x != 0:
+				dir = clampi(mobile_pad.analog_dir_x, -1, 1)
+			var is_run := Input.is_key_pressed(KEY_SHIFT)
 
-		var fly_dir_y := 0
-		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP) or Input.is_action_pressed(&"move_up"):
-			fly_dir_y -= 1
-		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or Input.is_action_pressed(&"move_down"):
-			fly_dir_y += 1
-		if mobile_pad != null and is_instance_valid(mobile_pad) and (_is_flying_entry(_find_character_entry_ro(active_character_id)) or (_is_hero_songoku(player_node) and bool(player_node.call(&"is_airborne_flight")))) and mobile_pad.analog_dir_y != 0:
-			fly_dir_y = clampi(mobile_pad.analog_dir_y, -1, 1)
+			var fly_dir_y := 0
+			if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP) or Input.is_action_pressed(&"move_up"):
+				fly_dir_y -= 1
+			if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or Input.is_action_pressed(&"move_down"):
+				fly_dir_y += 1
+			if mobile_pad != null and is_instance_valid(mobile_pad) and (_is_flying_entry(_find_character_entry_ro(active_character_id)) or (_is_hero_songoku(player_node) and bool(player_node.call(&"is_airborne_flight")))) and mobile_pad.analog_dir_y != 0:
+				fly_dir_y = clampi(mobile_pad.analog_dir_y, -1, 1)
 
-		var jump_req := Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_UP) or Input.is_action_pressed(&"jump")
-		var pad_vec: Vector2 = mobile_pad.analog_vector if (mobile_pad != null and is_instance_valid(mobile_pad)) else Vector2.ZERO
-		var mobile_plat_drop := (not terrain_platforms.is_empty()) and pad_vec.y > 0.68 and absf(pad_vec.x) < 0.42
-		var drop_req := Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or Input.is_action_pressed(&"move_down") or mobile_plat_drop
-		var has_manual_move := dir != 0 or fly_dir_y != 0 or jump_req or drop_req or pad_vec.length() > 0.12
-		if has_manual_move:
-			if hero_auto_battle_enabled:
-				set_hero_auto_battle(false)
-			if field_manager != null:
-				field_manager.cancel_auto_approach()
-		if hero_auto_battle_enabled and field_mode_enabled and field_manager != null and field_manager.active:
-			field_manager.step_hero_auto_battle(delta)
-		elif not (field_mode_enabled and field_manager != null and field_manager.active and bool(field_manager.auto_approach_active)):
-			step_player_movement(delta, dir, fly_dir_y, jump_req, drop_req, is_run, pad_vec)
+			var jump_req := Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_UP) or Input.is_action_pressed(&"jump")
+			var pad_vec: Vector2 = mobile_pad.analog_vector if (mobile_pad != null and is_instance_valid(mobile_pad)) else Vector2.ZERO
+			var mobile_plat_drop := (not terrain_platforms.is_empty()) and pad_vec.y > 0.68 and absf(pad_vec.x) < 0.42
+			var drop_req := Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or Input.is_action_pressed(&"move_down") or mobile_plat_drop
+			var has_manual_move := dir != 0 or fly_dir_y != 0 or jump_req or drop_req or pad_vec.length() > 0.12
+			if has_manual_move:
+				if hero_auto_battle_enabled:
+					set_hero_auto_battle(false)
+				if field_manager != null:
+					field_manager.cancel_auto_approach()
+			if hero_auto_battle_enabled and field_mode_enabled and field_manager != null and field_manager.active:
+				field_manager.step_hero_auto_battle(delta)
+			elif not (field_mode_enabled and field_manager != null and field_manager.active and bool(field_manager.auto_approach_active)):
+				step_player_movement(delta, dir, fly_dir_y, jump_req, drop_req, is_run, pad_vec)
 	else:
 		# KO'd player MUST settle to the ground via gravity instead of freezing in mid-air or keeping combat_move hover!
 		var dspr := player_node.get_node_or_null("Sprite") as AnimatedSprite2D
@@ -6189,6 +6427,7 @@ func _physics_process(delta: float) -> void:
 	step_ambient_electric(delta)
 	step_ambient_fire(delta)
 	step_ambient_lightning(delta)
+	step_ambient_sandstorm(delta)
 	step_floating_debris(delta)
 	step_budokai_tournament(delta)
 	step_foreground_props(delta)
@@ -6740,7 +6979,7 @@ func _refresh_dropped_items() -> void:
 			item.set("display_mode", "map")
 			item.set("ball_number", i + 1)
 			var ix := start_x + float(i) * step_x
-			item.position = Vector2(ix, _ground_y_at(ix))
+			item.position = Vector2(ix, get_item_support_y(ix, -999999.0))
 			item.scale = Vector2(item_drop_scale, item_drop_scale)
 			if item.has_signal("collected"):
 				item.connect("collected", _on_dropped_item_collected)
@@ -6750,7 +6989,7 @@ func _refresh_dropped_items() -> void:
 		var item := DragonBallItemScene.instantiate() as Node2D
 		item.set("display_mode", "map")
 		item.set("ball_number", item_drop_ball)
-		item.position = Vector2(center_x, _ground_y_at(center_x))
+		item.position = Vector2(center_x, get_item_support_y(center_x, -999999.0))
 		item.scale = Vector2(item_drop_scale, item_drop_scale)
 		if item.has_signal("collected"):
 			item.connect("collected", _on_dropped_item_collected)
@@ -6767,13 +7006,14 @@ func trigger_monster_death_drop(ball_num: int = 0) -> Node2D:
 		_next_monster_drop_ball = (_next_monster_drop_ball % 7) + 1
 	if dummy_node != null:
 		_play_fighter_clip(dummy_node, "ko")
-	var spawn_pos := dummy_node.position if dummy_node != null else Vector2(dummy_spawn_x, _ground_y_at(dummy_spawn_x))
-	var drop_floor_y := _ground_y_at(spawn_pos.x)
+	var spawn_pos := dummy_node.position if dummy_node != null else Vector2(dummy_spawn_x, get_item_support_y(dummy_spawn_x, -999999.0))
+	var drop_ref_y := spawn_pos.y - 24.0
+	var drop_floor_y := get_item_support_y(spawn_pos.x, drop_ref_y)
 	var px := player_node.position.x if player_node != null else player_spawn_x
 	var roll_dir := -1.0 if px <= spawn_pos.x else 1.0
 	var item := DragonBallItemScene.instantiate() as Node2D
 	item.set("ball_number", n)
-	item.set("ground_y_resolver", Callable(self, "_ground_y_at"))
+	item.set("ground_y_resolver", func(rx: float) -> float: return get_item_support_y(rx, drop_ref_y))
 	if item.has_signal("collected"):
 		item.connect("collected", _on_dropped_item_collected)
 	layer.add_child(item)

@@ -15,6 +15,7 @@ const WorldMapRegistryScript = preload("res://scenes/runtime/WorldMapRegistry.gd
 var arena: Node2D = null
 var _overlay_dim: ColorRect = null
 var _panel: PanelContainer = null
+var _trail_scroll: ScrollContainer = null
 var _scroll_canvas: Control = null
 var _map_grid: GridContainer = null
 var _zone_row: HFlowContainer = null
@@ -100,12 +101,19 @@ func _build_ui() -> void:
 	btn_close.pressed.connect(Callable(self, "close_modal"))
 	hdr.add_child(btn_close)
 
-	# Folded Accordion World Trail Scroll (`scroll_map.png` from `image copy 11.png`)
+	# Folded Accordion World Trail Scroll (`scroll_map.png` from `image copy 11.png`), horizontally scrollable for 14->35+ maps!
+	_trail_scroll = ScrollContainer.new()
+	_trail_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_trail_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_trail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_trail_scroll.custom_minimum_size = Vector2(0.0, 134.0)
+	vb.add_child(_trail_scroll)
+
 	_scroll_canvas = Control.new()
-	_scroll_canvas.custom_minimum_size = Vector2(0.0, 126.0)
+	_scroll_canvas.custom_minimum_size = Vector2(960.0, 122.0)
 	_scroll_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_scroll_canvas.draw.connect(Callable(self, "_draw_world_trail"))
-	vb.add_child(_scroll_canvas)
+	_trail_scroll.add_child(_scroll_canvas)
 
 	# Map Cards Grid (Click any map to teleport immediately)
 	var map_hdr := Label.new()
@@ -167,42 +175,33 @@ func _draw_world_trail() -> void:
 	var n := _maps_cache.size()
 	if n <= 0:
 		return
-	const SHORT_MAP_NAMES := {
-		"rocky_plateau": "Núi Teinan",
-		"teinan_slope": "Sườn Teinan",
-		"teinan_riverbank": "Bờ Sông",
-		"city_outskirts": "Ngoại Ô",
-		"capsule_city": "TP Capsule",
-		"capsule_city_center": "TT Phía Tây",
-		"city_back_alley": "Sau TP",
-		"west_junkyard": "Bãi Rác",
-		"lower_sewer": "Cống Ngầm",
-		"power_substation": "Biến Áp",
-		"kaisa_town": "TT Kaisa",
-		"budokai_lobby": "Sảnh ĐH",
-		"budokai_arena": "Võ Đài ĐH",
-		"cell_arena": "Sân Cell",
-	}
 	var font := ThemeDB.fallback_font
-	var pad_x := 56.0
-	var step_x := (sz.x - pad_x * 2.0) / maxf(1.0, float(n - 1))
-	var cy := sz.y * 0.44
+	var pad_x := 64.0
+	var step_x := 112.0 if n > 8 else ((sz.x - pad_x * 2.0) / maxf(1.0, float(n - 1)))
+	var cy := sz.y * 0.42
+	if n > 1:
+		var line_pts := PackedVector2Array()
+		for li in range(n):
+			line_pts.append(Vector2(pad_x + float(li) * step_x, cy))
+		_scroll_canvas.draw_polyline(line_pts, Color(0.32, 0.20, 0.12, 0.55), 3.0, true)
 	for i in range(n):
 		var m: Dictionary = _maps_cache[i]
 		var mid := str(m.get("map_id", ""))
-		var nm := str(SHORT_MAP_NAMES.get(mid, str(m.get("display_name", mid)).substr(0, 11)))
+		var nm := str(m.get("short_name", "")).strip_edges()
+		if nm.is_empty():
+			nm = str(m.get("display_name", mid)).substr(0, 11)
 		var pt := Vector2(pad_x + float(i) * step_x, cy)
 		var is_cur := (mid == cur_map)
 		RpgUiKitScript.draw_hex_badge(
 			_scroll_canvas,
 			pt,
-			46.0 if is_cur else 34.0,
+			44.0 if is_cur else 34.0,
 			RpgUiKitScript.COL_CORAL_RED if is_cur else RpgUiKitScript.COL_WOOD_DARK
 		)
 		if font != null:
-			_scroll_canvas.draw_string_outline(font, pt + Vector2(-12.0, 5.0), "%d" % (i + 1), HORIZONTAL_ALIGNMENT_CENTER, 24.0, 13, 3, RpgUiKitScript.COL_INK)
-			_scroll_canvas.draw_string(font, pt + Vector2(-12.0, 5.0), "%d" % (i + 1), HORIZONTAL_ALIGNMENT_CENTER, 24.0, 13, RpgUiKitScript.COL_TEXT_CREAM)
-			_scroll_canvas.draw_string(font, Vector2(pt.x - 50.0, sz.y - 16.0), nm, HORIZONTAL_ALIGNMENT_CENTER, 100.0, 11, RpgUiKitScript.COL_CORAL_RED if is_cur else RpgUiKitScript.COL_INK)
+			_scroll_canvas.draw_string_outline(font, pt + Vector2(-14.0, 5.0), "%d" % (i + 1), HORIZONTAL_ALIGNMENT_CENTER, 28.0, 13, 3, RpgUiKitScript.COL_INK)
+			_scroll_canvas.draw_string(font, pt + Vector2(-14.0, 5.0), "%d" % (i + 1), HORIZONTAL_ALIGNMENT_CENTER, 28.0, 13, RpgUiKitScript.COL_TEXT_CREAM)
+			_scroll_canvas.draw_string(font, Vector2(pt.x - 52.0, sz.y - 16.0), nm, HORIZONTAL_ALIGNMENT_CENTER, 104.0, 11, RpgUiKitScript.COL_CORAL_RED if is_cur else RpgUiKitScript.COL_INK)
 
 
 func _rebuild_content() -> void:
@@ -237,7 +236,12 @@ func _rebuild_content() -> void:
 			cvb.add_child(lbl)
 
 			var sub := Label.new()
-			sub.text = ("Phân khu: %d khu (20 người/khu)" % zcnt) if zoned else "Map dùng chung (Không phân khu)"
+			var cap_p := int(m.get("max_players_per_zone", 20))
+			if bool(m.get("match_instance_non_zoned", false)):
+				var s_cap := int(m.get("spectator_balcony_cap_per_side", 10))
+				sub.text = "Sàn 1v1 · Khán đài %d khu (%d+%d)" % [zcnt, s_cap, s_cap]
+			else:
+				sub.text = ("Phân khu: %d khu (%d người/khu)" % [zcnt, cap_p]) if zoned else ("Map dùng chung (Không phân khu · %d người)" % cap_p)
 			sub.add_theme_font_size_override("font_size", 11)
 			sub.add_theme_color_override("font_color", RpgUiKitScript.COL_PARCHMENT_MID)
 			cvb.add_child(sub)
@@ -294,7 +298,19 @@ func _rebuild_content() -> void:
 				_zone_row.add_child(zb)
 
 	if _scroll_canvas != null:
+		var n_maps := _maps_cache.size()
+		var pad_x := 64.0
+		var need_w := maxf(960.0, pad_x * 2.0 + float(maxi(0, n_maps - 1)) * 112.0)
+		_scroll_canvas.custom_minimum_size = Vector2(need_w, 122.0)
 		_scroll_canvas.queue_redraw()
+		if _trail_scroll != null and n_maps > 8:
+			var cur_idx := 0
+			for ci in range(n_maps):
+				if str(_maps_cache[ci].get("map_id", "")) == cur_map:
+					cur_idx = ci
+					break
+			var target_scroll := int(maxf(0.0, pad_x + float(cur_idx) * 112.0 - 460.0))
+			_trail_scroll.scroll_horizontal = target_scroll
 
 
 func open_modal() -> void:

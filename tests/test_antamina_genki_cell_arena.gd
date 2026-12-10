@@ -1396,6 +1396,83 @@ func _initialize() -> void:
 	# Walking across Crater #2 descends from rocky lip x=1860 to deep floor (>=1068) and stops dead at fallen Skyscraper #2's solid left wall (x <= 2450)!
 	var kt_crater_walk_ok: bool = absf(kt_c2_lip_y - 889.0) < 0.5 and kt_c2_max_y >= 1068.0 and p_kt.position.x >= 2410.0 and p_kt.position.x <= 2452.0
 	var kt_craters_ok: bool = absf(kt_c1_y - 1046.0) < 1.5 and absf(kt_c2_y - 1072.0) < 1.5 and absf(kt_c3_y - 1052.0) < 1.5 and kt_crater_walk_ok
+	# Batch 2 platform-aware item support & safe teleport checks while on kaisa_town (zero building entombment!)
+	var kt_item_roof_y: float = float(arena.call(&"get_item_support_y", 960.0, -999999.0))
+	var kt_tele_roof: Dictionary = arena.call(&"resolve_safe_teleport_pos", 2900.0, 608.0, 22.0, 124.0, -216.0, 4536.0, false, 36.0)
+	var kt_tele_wall: Dictionary = arena.call(&"resolve_safe_teleport_pos", 2482.0, 889.0, 22.0, 124.0, -216.0, 4536.0, false, 36.0)
+	var kt_batch2_phys_ok: bool = kt_item_roof_y < 520.0 and absf(float(kt_tele_roof["x"]) - 2900.0) < 1.0 and absf(float(kt_tele_roof["y"]) - 608.5) < 4.0 and float(kt_tele_wall["x"]) < 2450.0
+	# 9.14k: Verify Map #15 Phía tây thị trấn Kaisa (`west_kaisa_town` Official v0.30.0 via Codex CLI — 5760x1350: natural City->Bay->Promenade->Sea coastal transition across Bldg #5 + copy 5 exact red-line west terrace wy=830 & Crater #1 wy=904 + harmonious overcast left sky + 5 blueprint solid buildings + 3 curved craters + 6 elongated ~2x Goku coastal sea reefs + 100% LIVE 60FPS full-canopy palm fires (9 emitters) + 14 charcoal smoke + Sandstorm -5%!)
+	p_kt.position = Vector2(4505.0, 889.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"_update_map_transition_header")
+	var kt_r_vis: Array = arena.call(&"get_visible_portal_header_sides")
+	var kt_r_spec: Dictionary = ((arena.get("stage_config") as Dictionary).get("transitions", {}) as Dictionary).get("right", {})
+	var kt_r_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "right", kt_r_spec)
+	var kt_to_wk_click: bool = kt_r_vis.size() == 1 and str(kt_r_vis[0]) == "right" and str(kt_r_spec.get("target_map_id", "")) == "west_kaisa_town" and bool(arena.call(&"try_click_portal_header_at_world_pos", kt_r_hdr.get_center()))
+	await process_frame
+	var p_wk: Node2D = arena.player_node
+	var wk_w: float = float(arena.get("_map_right_x")) - float(arena.get("_map_left_x"))
+	var wk_h: float = float(arena.get("_map_bottom_y")) - float(arena.get("_map_top_y"))
+	var wk_plats: Array = arena.get("terrain_platforms")
+	var wk_props_cnt: int = (arena.call(&"get_foreground_props_states") as Array).size()
+	var wk_smoke_cnt: int = (arena.call(&"get_ambient_smoke_states") as Array).size()
+	var wk_fire_st: Dictionary = arena.call(&"get_ambient_fire_states")
+	var wk_light_st: Dictionary = arena.call(&"get_ambient_lightning_states")
+	var wk_rain_st: Dictionary = arena.call(&"get_ambient_rain_states")
+	var wk_sand_st: Dictionary = arena.call(&"get_ambient_sandstorm_states")
+	var wk_env_mul: float = float(arena.call(&"get_environment_speed_multiplier"))
+	var wk_badge: Variant = arena.get("env_debuff_badge")
+	var wk_sand_ok: bool = bool(wk_sand_st.get("enabled", false)) and str(wk_sand_st.get("direction", "")) == "left_to_right" and absf(wk_env_mul - 0.95) < 0.001 and wk_badge is Control and bool((wk_badge as Control).visible)
+	# Verify -5% speed debuff actually scales player movement distance on west_kaisa_town & spawn (-140) sits on exact copy 5 red-line flat terrace (wy=830)!
+	var wk_spd_x0: float = p_wk.position.x
+	var wk_spawn_gnd_y: float = float(arena.call(&"_ground_y_at", wk_spd_x0))
+	var wk_saved_ssj: bool = bool(p_wk.get("is_ssj"))
+	p_wk.set("flight_state", "ground")
+	p_wk.set("is_ssj", false)
+	arena.call(&"step_player_movement", 0.25, 1)
+	var wk_walk_dx: float = p_wk.position.x - wk_spd_x0
+	p_wk.set("is_ssj", wk_saved_ssj)
+	var wk_debuff_move_ok: bool = absf(wk_walk_dx - (200.0 * 0.95 * 0.25)) < 1.5
+	var wk_enter_ok: bool = kt_to_wk_click and str(arena.get("current_map_id")) == "west_kaisa_town" and absf(wk_w - 5760.0) < 0.5 and absf(wk_h - 1350.0) < 0.5 and (not bool(arena.call(&"is_peaceful_zone_active"))) and (fm.get("slots") as Array).size() == 0 and absf(wk_spd_x0 - (-140.0)) < 2.0 and absf(p_wk.position.y - 830.0) < 2.0 and absf(wk_spawn_gnd_y - 830.0) < 0.5
+	var wk_fx_ok: bool = wk_plats.size() == 5 and wk_props_cnt == 4 and wk_smoke_cnt == 14 and int(wk_fire_st.get("emitter_count", 0)) == 9 and int(wk_fire_st.get("blast_zone_count", -1)) == 0 and wk_light_st.is_empty() and wk_rain_st.is_empty() and wk_sand_ok and wk_debuff_move_ok
+	# Verify single-jump onto 80%-sand-buried Building #4 rooftop (wy=795, 94px step!) AND solid wall blocking at Building #1 right wall (wx=968)!
+	p_wk.position = Vector2(3005.0, 889.0)
+	p_wk.set("flight_state", "ground")
+	arena.set("player_vy", -780.0)
+	arena.set("_prev_player_on_ground", false)
+	for _wkj in range(58):
+		arena.call(&"step_player_movement", 1.0 / 60.0, -1)
+	var wk_b4_jump_ok: bool = p_wk.position.x < 2982.0 and absf(p_wk.position.y - 795.0) < 3.0
+	p_wk.position = Vector2(1025.0, 889.0)
+	p_wk.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	arena.set("_prev_player_on_ground", true)
+	for _wkw in range(30):
+		arena.call(&"step_player_movement", 1.0 / 60.0, -1)
+	var wk_wall_block_ok: bool = p_wk.position.x >= 970.0 and absf(p_wk.position.y - 889.0) < 2.0
+	var wk_b1_roof_y: float = float(arena.call(&"get_nearest_support_y_below", 664.0, 600.0))
+	var wk_b3_roof_y: float = float(arena.call(&"get_nearest_support_y_below", 2130.0, 580.0))
+	var wk_b4_roof_y: float = float(arena.call(&"get_nearest_support_y_below", 2660.0, 720.0))
+	var wk_b5_roof_y: float = float(arena.call(&"get_nearest_support_y_below", 3426.5, 300.0))
+	var wk_pit1_y: float = float(arena.call(&"_ground_y_at", 260.0))
+	var wk_pit3_y: float = float(arena.call(&"_ground_y_at", 3205.0))
+	var wk_beach_y: float = float(arena.call(&"_ground_y_at", 5200.0))
+	var wk_los_ok: bool = bool(arena.call(&"terrain_blocks_segment", Vector2(280.0, 780.0), Vector2(1040.0, 780.0))) and (not bool(arena.call(&"terrain_blocks_segment", Vector2(280.0, 600.0), Vector2(1040.0, 600.0))))
+	var WmrClsWk = load("res://scenes/runtime/WorldMapRegistry.gd")
+	WmrClsWk.clear_cache()
+	var wk_srv_geo: Dictionary = WmrClsWk.load_server_map_geometry("west_kaisa_town")
+	var wk_srv_ok: bool = absf(float(wk_srv_geo.get("min_y", 0.0)) - (-140.0)) < 0.5 and (wk_srv_geo.get("platforms", []) as Array).size() == 5 and (wk_srv_geo.get("specs", []) as Array).is_empty() and bool(WmrClsWk.blocks_segment_for_geometry(wk_srv_geo, Vector2(280.0, 780.0), Vector2(1040.0, 780.0)))
+	# 2-way return from west_kaisa_town left edge (-216, 830) -> back to kaisa_town (4420, 889) facing left & clears sandstorm debuff!
+	p_wk.position = Vector2(float(arena.get("walkable_min_x")), 830.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"_update_map_transition_header")
+	var wk_l_vis: Array = arena.call(&"get_visible_portal_header_sides")
+	arena.call(&"step_player_movement", 0.05, -1)
+	await process_frame
+	p_kt = arena.player_node
+	var wk_sand_cleared_ok: bool = (arena.call(&"get_ambient_sandstorm_states") as Dictionary).is_empty() and absf(float(arena.call(&"get_environment_speed_multiplier")) - 1.0) < 0.001 and (not (wk_badge is Control and bool((wk_badge as Control).visible)))
+	var wk_ret_ok: bool = wk_l_vis.size() == 1 and str(wk_l_vis[0]) == "left" and str(arena.get("current_map_id")) == "kaisa_town" and absf(p_kt.position.x - 4420.0) < 2.0 and absf(p_kt.position.y - 889.0) < 2.0 and bool(arena.get("player_facing_left")) and wk_sand_cleared_ok
+	_check(wk_enter_ok and wk_fx_ok and wk_b4_jump_ok and wk_wall_block_ok and absf(wk_b1_roof_y - 684.0) < 4.0 and absf(wk_b3_roof_y - 648.0) < 4.0 and absf(wk_b4_roof_y - 795.0) < 4.0 and absf(wk_b5_roof_y - 427.0) < 5.0 and absf(wk_pit1_y - 904.0) < 2.0 and absf(wk_pit3_y - 974.0) < 2.0 and absf(wk_beach_y - 889.0) < 1.0 and wk_los_ok and wk_srv_ok and wk_ret_ok, "9.14k: Phía tây thị trấn Kaisa Official v0.30.0 Natural Coastal Transition + Copy5 RedLine + Overcast Sky + 2xGoku Sea Reefs + 100%% Live 60FPS Palm Fires (5760x1350, enter=%s, fx+sand5pct=%s [dx=%.1f], b4Jump=%s/wallBlk=%s, roofs=%.1f/%.1f/%.1f/%.1f/pits=%.1f/%.1f/beach=%.1f, los=%s/srv=%s, 2wayReturn+clear=%s)" % [str(wk_enter_ok), str(wk_fx_ok), wk_walk_dx, str(wk_b4_jump_ok), str(wk_wall_block_ok), wk_b1_roof_y, wk_b3_roof_y, wk_b4_roof_y, wk_b5_roof_y, wk_pit1_y, wk_pit3_y, wk_beach_y, str(wk_los_ok), str(wk_srv_ok), str(wk_ret_ok)])
 	# Return via left edge of Thị trấn Kaisa (-216, 889) -> arrives LIVE back at Trạm biến áp (4960, 889) facing left & tears down fire, lightning & props!
 	p_kt.position = Vector2(float(arena.get("walkable_min_x")), 889.0)
 	arena.set("_map_transition_cooldown_s", 0.0)
@@ -1406,6 +1483,38 @@ func _initialize() -> void:
 	p_ps = arena.player_node
 	var kt_return_ok: bool = kt_l_vis.size() == 1 and str(kt_l_vis[0]) == "left" and str(arena.get("current_map_id")) == "power_substation" and absf(p_ps.position.x - 4960.0) < 2.0 and absf(p_ps.position.y - 889.0) < 2.0 and bool(arena.get("player_facing_left")) and (arena.call(&"get_ambient_fire_states") as Dictionary).is_empty() and (arena.call(&"get_ambient_lightning_states") as Dictionary).is_empty() and (arena.call(&"get_foreground_props_states") as Array).is_empty()
 	_check(kt_enter_ok and kt_no_rain_ok and kt_fire_ok and kt_lightning_ok and kt_smoke_ok and kt_boxes_ok and kt_craters_ok and kt_return_ok, "9.14h: Thị trấn Kaisa Demo v5 (4800x1350, noRain=%s, 12logicFire+3blast=%s, 6stormLightning=%s, 16smoke=%s, 10props=%d, 3closedBoxes b1=%s/b2=%s/b3=%s/unstuck=%s/noEx=%s, 3deepCraters=%s, 2wayReturn=%s)" % [str(kt_no_rain_ok), str(kt_fire_ok), str(kt_lightning_ok), str(kt_smoke_ok), kt_props_cnt, str(kt_b1_ok), str(kt_b2_ok), str(kt_b3_ok), str(kt_unstuck_ok), str(kt_no_excess_ok), str(kt_craters_ok), str(kt_return_ok)])
+	# 9.14i: Regression checks for Plan A audit fixes (WorldMapRegistry LOS/walkable/min_y, sloped-beam tip escape, no phantom rocky_plateau steps/trees)
+	var WmrCls = load("res://scenes/runtime/WorldMapRegistry.gd")
+	var TgCls = load("res://scenes/runtime/TerrainGeometry.gd")
+	WmrCls.clear_cache()
+	var kt_srv_geo: Dictionary = WmrCls.load_server_map_geometry("kaisa_town")
+	var ps_srv_geo: Dictionary = WmrCls.load_server_map_geometry("power_substation")
+	var wmr_kt_ok: bool = absf(float(kt_srv_geo.get("min_y", 0.0)) - (-140.0)) < 0.5 and (kt_srv_geo.get("platforms", []) as Array).size() == 3 and (kt_srv_geo.get("specs", []) as Array).is_empty() and bool(WmrCls.blocks_segment_for_geometry(kt_srv_geo, Vector2(700.0, 853.0), Vector2(1560.0, 853.0))) and (not bool(WmrCls.blocks_segment_for_geometry(kt_srv_geo, Vector2(700.0, 300.0), Vector2(1560.0, 300.0))))
+	var wmr_ps_ok: bool = absf(float(ps_srv_geo.get("min_y", 0.0)) - (-140.0)) < 0.5 and (ps_srv_geo.get("platforms", []) as Array).size() == 20 and (ps_srv_geo.get("specs", []) as Array).is_empty()
+	# Sloped beam tip escape: on power_substation beam_tower3_arm right tip (3045, 280), pressing RIGHT MUST escape freely (> 3045)!
+	var tip_esc_x: float = float(TgCls.resolve_solid_platforms_horizontal(ps_srv_geo.get("platforms", []), 3045.0, 3065.0, 280.0, 30.0, 124.0, -216.0, 5136.0))
+	var tip_esc_ok: bool = tip_esc_x > 3055.0
+	var no_phantom_steps_ok: bool = (arena.call(&"_get_terrain_step_edges") as Array).is_empty()
+	_check(wmr_kt_ok and wmr_ps_ok and tip_esc_ok and no_phantom_steps_ok, "9.14i: Audit Plan A regressions (WorldMapRegistry LOS+walkable+minY kt=%s/ps=%s, slopedBeamTipEscape=%s [x=%.1f], zeroPhantomSteps=%s)" % [str(wmr_kt_ok), str(wmr_ps_ok), str(tip_esc_ok), tip_esc_x, str(no_phantom_steps_ok)])
+	# 9.14j: Regression checks for Batch 2 fixes (platform-aware drops/teleports, fence obstacle jump, Tapion attack_10 60dmg finisher, modal blocking/mutual exclusion)
+	var saved_ps_pos: Vector2 = p_ps.position
+	p_ps.position = Vector2(246.0, 889.0)
+	var ps_fence_jump_ok: bool = bool(fm.call(&"_is_ground_blocked_ahead", p_ps, 1))
+	p_ps.position = saved_ps_pos
+	var tap_script = load("res://scenes/TapionHeroFighter2D.gd")
+	var tap_probe = tap_script.new()
+	tap_probe.set("combo_step", 9)
+	var tap_fin_info: Dictionary = tap_probe.call(&"pop_next_combo_attack")
+	var tap_fin_roll: Dictionary = tap_probe.call(&"roll_strike_damage", bool(tap_fin_info.get("is_heavy", false)), bool(tap_fin_info.get("is_finisher", false)))
+	var tap_finisher_ok: bool = str(tap_fin_info.get("clip", "")) == "attack_10" and bool(tap_fin_info.get("is_finisher", false)) and absf(float(tap_fin_roll.get("damage", 0.0)) - 60.0) < 0.1 and bool(tap_fin_roll.get("is_crit", false))
+	tap_probe.free()
+	arena.call(&"open_debug_modal")
+	var mod_dbg_block_ok: bool = bool(arena.call(&"is_any_blocking_modal_open")) and bool(arena.call(&"is_debug_modal_open"))
+	arena.call(&"open_world_map_modal")
+	var mod_wm_excl_ok: bool = bool(arena.call(&"is_any_blocking_modal_open")) and bool(arena.call(&"is_world_map_modal_open")) and (not bool(arena.call(&"is_debug_modal_open")))
+	arena.call(&"close_world_map_modal")
+	var mod_closed_ok: bool = not bool(arena.call(&"is_any_blocking_modal_open"))
+	_check(kt_batch2_phys_ok and ps_fence_jump_ok and tap_finisher_ok and mod_dbg_block_ok and mod_wm_excl_ok and mod_closed_ok, "9.14j: Audit Batch 2 regressions (kaisaDrop/SafeTele=%s [roofItemY=%.1f, wallX=%.1f], psFenceJump=%s, tapionAtk10_60=%s, modalBlock/Excl=%s/%s/%s)" % [str(kt_batch2_phys_ok), kt_item_roof_y, float(kt_tele_wall["x"]), str(ps_fence_jump_ok), str(tap_finisher_ok), str(mod_dbg_block_ok), str(mod_wm_excl_ok), str(mod_closed_ok)])
 
 	# Return via left edge of Trạm biến áp (-216, 889) -> arrives LIVE back at Bãi rác phía tây upper catwalk (4420, 940) facing left & tears down rain/electric/smoke!
 	p_ps.position = Vector2(float(arena.get("walkable_min_x")), 889.0)

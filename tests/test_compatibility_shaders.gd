@@ -145,6 +145,52 @@ func run_test() -> void:
 		fail("AmbientLightningShader failed on gl_compatibility: peak_bright=%d quiet_bright=%d" % [lt_bright_px, lt_quiet_bright_px])
 		return
 
+	# 2c. Verify AmbientSandstormShader.gdshader (Right->Left blowing golden sand streaks & dust veil) on gl_compatibility
+	var sand_vp := SubViewport.new()
+	sand_vp.size = Vector2i(320, 192)
+	sand_vp.transparent_bg = false
+	sand_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(sand_vp)
+	var sand_bg := ColorRect.new()
+	sand_bg.size = Vector2(320, 192)
+	sand_bg.color = Color(0.12, 0.14, 0.18, 1.0)
+	sand_vp.add_child(sand_bg)
+	var sand_script := load("res://scenes/runtime/AmbientSandstormLayer.gd")
+	var sand_layer: Node2D = sand_script.new()
+	sand_vp.add_child(sand_layer)
+	sand_layer.call(&"configure", {
+		"enabled": true,
+		"direction": "right_to_left",
+		"speed_debuff_pct": 5.0,
+		"debuff_label": "Gió cát -5%",
+		"intensity": 0.85,
+		"wind_speed": 1.35,
+		"dust_opacity": 0.22,
+		"z_index": 2,
+	})
+	sand_layer.call(&"step_sandstorm", 0.15, Vector2(160.0, 96.0), Vector2(320.0, 192.0))
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var simg_a := sand_vp.get_texture().get_image()
+	sand_layer.call(&"step_sandstorm", 0.65, Vector2(160.0, 96.0), Vector2(320.0, 192.0))
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var simg_b := sand_vp.get_texture().get_image()
+	sand_vp.free()
+	var sand_warm_px := 0
+	var sand_motion_px := 0
+	for sy in range(192):
+		for sx in range(320):
+			var sa := simg_a.get_pixel(sx, sy)
+			var sb := simg_b.get_pixel(sx, sy)
+			if sa.r > 0.18 and sa.r > sa.b + 0.03:
+				sand_warm_px += 1
+			if absf(sa.r - sb.r) > 0.025:
+				sand_motion_px += 1
+	if sand_warm_px < 800 or sand_motion_px < 300:
+		fail("AmbientSandstormShader failed on gl_compatibility: warm=%d motion=%d" % [sand_warm_px, sand_motion_px])
+		return
+
 	# 3. Verify ZoneClientSync handles 50-entity zone snapshot cleanly
 	var zsync := ZoneSyncScript.new()
 	var entities: Array = []
@@ -155,5 +201,5 @@ func run_test() -> void:
 		fail("ZoneClientSync failed 50-entity zone snapshot check")
 		return
 
-	print("COMPATIBILITY_SHADERS_OK chilopoda_above=%d chilopoda_below=%d fire_warm=%d fire_motion=%d lightning_peak=%d lightning_quiet=%d zone_entities=%d" % [above_visible, below_visible, fire_warm_px, fire_motion_px, lt_bright_px, lt_quiet_bright_px, zsync.entities_by_id.size()])
+	print("COMPATIBILITY_SHADERS_OK chilopoda_above=%d chilopoda_below=%d fire_warm=%d fire_motion=%d lightning_peak=%d lightning_quiet=%d sand_warm=%d sand_motion=%d zone_entities=%d" % [above_visible, below_visible, fire_warm_px, fire_motion_px, lt_bright_px, lt_quiet_bright_px, sand_warm_px, sand_motion_px, zsync.entities_by_id.size()])
 	quit(0)

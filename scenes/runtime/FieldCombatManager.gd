@@ -8,11 +8,14 @@ signal player_state_changed()
 signal pointer_changed(kind: String)
 signal combat_action_emitted(action_kind: String, target_id: String, target_kind: String, origin_pos: Vector2, facing_left: bool, damage: float)
 signal player_pve_damage_emitted(damage: float, new_hp: float, alive: bool)
+signal player_defense_state_emitted(barrier_active: bool, invuln_active: bool)
+signal player_recover_heal_emitted(amount: float)
 signal pk_mode_changed(enabled: bool)
 
 const UtilityAIControllerScript := preload("res://scenes/UtilityAIController.gd")
 const OverheadBarsDrawScript := preload("res://scenes/runtime/OverheadBarsDraw.gd")
 const CombatBalanceRegistryScript := preload("res://scenes/runtime/CombatBalanceRegistry.gd")
+const TerrainGeometryScript := preload("res://scenes/runtime/TerrainGeometry.gd")
 const ZoneSnapshotSyncScript := preload("res://scenes/runtime/ZoneSnapshotSync.gd")
 const PowerupExplosionFrames := preload("res://assets/fx/powerup_explosion/powerup_explosion.tres")
 
@@ -176,6 +179,10 @@ var _local_hp_grace_s: float = 0.0
 var _local_mana_grace_s: float = 0.0
 var _last_srv_local_hp: float = -1.0
 var _last_srv_local_mana: float = -1.0
+var _last_emitted_barrier_active: bool = false
+var _last_emitted_invuln_active: bool = false
+var _recover_heal_sync_accum: float = 0.0
+var _recover_heal_sync_timer_s: float = 0.0
 var _slot_local_hit_grace: Dictionary = {}
 var boss_has_spawned_once: bool = false
 var boss_spawn_timer_s: float = BOSS_DRUM_INITIAL_DELAY_S
@@ -280,6 +287,10 @@ func reset_hero_combat_state(clear_marks: bool = true) -> void:
 	_hero_kame_mode = "ground_horiz"
 	_hero_kame_target = {}
 	_hero_barrier_burst_s = 0.0
+	_last_emitted_barrier_active = false
+	_last_emitted_invuln_active = false
+	_recover_heal_sync_accum = 0.0
+	_recover_heal_sync_timer_s = 0.0
 	_genki_phase = ""
 	_genki_elapsed_s = 0.0
 	_genki_throw_released = false
@@ -478,6 +489,10 @@ func start_field(spawn_player_immediately: bool = false, spawn_monsters: bool = 
 	_hero_kame_charge_elapsed_s = 0.0
 	_hero_kame_target = {}
 	_hero_barrier_burst_s = 0.0
+	_last_emitted_barrier_active = false
+	_last_emitted_invuln_active = false
+	_recover_heal_sync_accum = 0.0
+	_recover_heal_sync_timer_s = 0.0
 	_genki_phase = ""
 	_genki_elapsed_s = 0.0
 	_genki_throw_released = false
@@ -489,8 +504,10 @@ func start_field(spawn_player_immediately: bool = false, spawn_monsters: bool = 
 	_genki_projectiles.clear()
 	_genki_explosions.clear()
 	if arena != null and arena.player_node != null and _is_hero_songoku_node(arena.player_node):
-		player_max_mana = 100.0
-		player_mana = 100.0
+		var is_tapion_sf: bool = arena.player_node.has_method(&"is_hero_tapion") and bool(arena.player_node.call(&"is_hero_tapion"))
+		var sf_cid := "tapion" if is_tapion_sf else "songoku"
+		player_max_mana = CombatBalanceRegistryScript.get_base_stat(sf_cid, "max_mana", 100.0)
+		player_mana = CombatBalanceRegistryScript.get_base_stat(sf_cid, "initial_mana", 0.0 if is_tapion_sf else 100.0)
 	player_dead = false
 	player_respawn_timer_s = 0.0
 	_flying_rotation_idx = 0
@@ -859,6 +876,14 @@ func spawn_boss(boss_cid: String = "drum", forced_spawn_x: float = -999999.0) ->
 	var boss_label := str(boss_entry.get("display_name", req_cid.capitalize()))
 	if req_cid == "drum":
 		boss_label = "Drum"
+	var boss_spawn_ref_y := float(arena.player_node.position.y) if (arena.player_node != null and is_instance_valid(arena.player_node)) else float(arena.call("_ground_y_at", spawn_x))
+	var boss_dims_init: Vector2 = arena.call("_get_fighter_solid_collision_dims", req_cid, default_boss_scale)
+	var boss_safe_init: Dictionary = arena.call(
+		"resolve_safe_teleport_pos", spawn_x, boss_spawn_ref_y, boss_dims_init.x, boss_dims_init.y,
+		boss_bounds.x, boss_bounds.y, false, 36.0
+	)
+	spawn_x = float(boss_safe_init.get("x", spawn_x))
+	var spawn_y_home := float(boss_safe_init.get("y", arena.call("_ground_y_at", spawn_x)))
 	boss_slot = {
 		"id": "boss_%s" % req_cid,
 		"native_cid": req_cid,
@@ -870,7 +895,7 @@ func spawn_boss(boss_cid: String = "drum", forced_spawn_x: float = -999999.0) ->
 		"boss_scale": default_boss_scale,
 		"ai": ai,
 		"x_home": spawn_x,
-		"y_home": float(arena.call("_ground_y_at", spawn_x)),
+		"y_home": spawn_y_home,
 		"zone_min_x": boss_bounds.x,
 		"zone_max_x": boss_bounds.y,
 		"respawn_toggle": false,
@@ -946,7 +971,8 @@ func _execute_boss_teleport_relocation(slot: Dictionary) -> void:
 	if mnode == null or not is_instance_valid(mnode) or arena == null or arena.player_node == null:
 		return
 	var px: float = arena.player_node.position.x
-	var hero_floor_y := float(arena.call("_ground_y_at", px))
+	var py: float = arena.player_node.position.y
+	var hero_floor_y := float(arena.call("get_nearest_support_y_below", px, py - 16.0))
 	var p_rect := _get_player_body_rect()
 	var b_rect := _get_slot_body_rect(slot)
 	var pw := p_rect.size.x if p_rect.size.x > 0.0 else 44.0 * float(arena.char_scale)
@@ -958,15 +984,24 @@ func _execute_boss_teleport_relocation(slot: Dictionary) -> void:
 	var entry: Dictionary = arena.call("_find_character_entry_ro", str(slot["character_id"]))
 	var dims: Vector2i = arena.call("_get_body_dims", entry)
 	var half_w := (float(dims.x) * float(slot["scale_val"]) * 0.5) if dims.x > 0 else (56.0 * float(slot["scale_val"]))
+	var boss_sc_dims: Vector2 = arena.call("_get_fighter_solid_collision_dims", str(slot["character_id"]), float(slot["scale_val"]))
+	var plats: Variant = arena.get("terrain_platforms")
 
 	var primary_x := float(arena.call("_resolve_terrain_horizontal_move", px, px + side * target_dist, hero_floor_y, false, min_b, max_b, half_w))
+	if plats is Array and not (plats as Array).is_empty():
+		primary_x = TerrainGeometryScript.resolve_solid_platforms_horizontal(plats as Array, px, primary_x, hero_floor_y, boss_sc_dims.x, boss_sc_dims.y, min_b, max_b)
 	var chosen_x := primary_x
 	if absf(primary_x - px) < maxf(24.0, target_dist * 0.45):
 		var alt_x := float(arena.call("_resolve_terrain_horizontal_move", px, px - side * target_dist, hero_floor_y, false, min_b, max_b, half_w))
+		if plats is Array and not (plats as Array).is_empty():
+			alt_x = TerrainGeometryScript.resolve_solid_platforms_horizontal(plats as Array, px, alt_x, hero_floor_y, boss_sc_dims.x, boss_sc_dims.y, min_b, max_b)
 		if absf(alt_x - px) > absf(primary_x - px):
 			chosen_x = alt_x
-	mnode.position.x = chosen_x
-	mnode.position.y = float(arena.call("_ground_y_at", chosen_x))
+	var safe_tele: Dictionary = arena.call(
+		"resolve_safe_teleport_pos", chosen_x, hero_floor_y, boss_sc_dims.x, boss_sc_dims.y, min_b, max_b, false, 36.0
+	)
+	mnode.position.x = float(safe_tele.get("x", chosen_x))
+	mnode.position.y = float(safe_tele.get("y", hero_floor_y))
 	slot["vy"] = 0.0
 	var want_left := px < mnode.position.x
 	var sc := float(slot["scale_val"])
@@ -1077,8 +1112,10 @@ func respawn_player_at_left() -> void:
 	_player_power_pending = false
 	cancel_auto_approach()
 	if arena.player_node != null:
-		var left_x := float(arena.walkable_min_x) + 24.0
-		arena.player_node.position = Vector2(left_x, float(arena.call("_ground_y_at", left_x)))
+		var use_map_spawn := float(arena.player_spawn_y) > -900000.0 or bool(arena.get("_fixed_single_view_map"))
+		var resp_x := clampf(float(arena.player_spawn_x), float(arena.walkable_min_x), float(arena.walkable_max_x)) if use_map_spawn else (float(arena.walkable_min_x) + 24.0)
+		var resp_y := (float(arena.player_spawn_y) if float(arena.player_spawn_y) > -900000.0 else float(arena.call("_ground_y_at", resp_x))) if use_map_spawn else float(arena.call("get_item_support_y", resp_x, -999999.0))
+		arena.player_node.position = Vector2(resp_x, resp_y)
 		arena.player_vy = 0.0
 		arena.player_facing_left = false
 		arena.player_node.scale = Vector2(arena.char_scale, arena.char_scale)
@@ -1335,7 +1372,7 @@ func step_hero_auto_battle(delta: float) -> Dictionary:
 	elif intent == "chase":
 		var cdir: int = int(dec.get("move_dir", 0))
 		var jreq: bool = false
-		if cdir != 0 and not bool(arena.call("_can_cross_terrain_step", p_node.position.x, p_node.position.x + float(cdir) * 28.0, p_node.position.y, false)):
+		if cdir != 0 and _is_ground_blocked_ahead(p_node, cdir):
 			jreq = true
 		elif m_rect.end.y < p_rect.end.y - 24.0 and absf(m_core.x - p_core.x) < 160.0 and not _is_slot_airborne_for_auto(tgt, p_core):
 			jreq = true
@@ -1343,6 +1380,28 @@ func step_hero_auto_battle(delta: float) -> Dictionary:
 	else:
 		arena.call("step_player_movement", delta, 0, 0, false, false, false, Vector2.ZERO)
 	return dec
+
+
+func _is_ground_blocked_ahead(p_node: Node2D, move_dir: int) -> bool:
+	if arena == null or p_node == null or move_dir == 0:
+		return false
+	var px := p_node.position.x
+	var py := p_node.position.y
+	if not bool(arena.call("_can_cross_terrain_step", px, px + float(move_dir) * 28.0, py, false)):
+		return true
+	var plats: Variant = arena.get("terrain_platforms")
+	if plats is Array and not (plats as Array).is_empty():
+		var dims: Vector2 = arena.call("_get_fighter_solid_collision_dims", arena.active_character_id, arena.char_scale)
+		var min_x := float(arena.walkable_min_x)
+		var max_x := float(arena.walkable_max_x)
+		var clamped_probe := clampf(px + float(move_dir) * 24.0, min_x, max_x)
+		if absf(clamped_probe - px) >= 8.0:
+			var res_x := TerrainGeometryScript.resolve_solid_platforms_horizontal(
+				plats as Array, px, clamped_probe, py, dims.x, dims.y, min_x, max_x
+			)
+			if absf(res_x - px) < absf(clamped_probe - px) - 2.0:
+				return true
+	return false
 
 
 func _step_auto_approach(delta: float) -> void:
@@ -1373,7 +1432,7 @@ func _step_auto_approach(delta: float) -> void:
 		var idx: float = _auto_approach_item.position.x - pnode.position.x
 		var move_dir := -1 if idx < -6.0 else (1 if idx > 6.0 else 0)
 		var jump_req := false
-		if move_dir != 0 and not bool(arena.call("_can_cross_terrain_step", pnode.position.x, pnode.position.x + float(move_dir) * 28.0, pnode.position.y, false)):
+		if move_dir != 0 and _is_ground_blocked_ahead(pnode, move_dir):
 			jump_req = true
 		arena.call("step_player_movement", delta, move_dir, 0, jump_req, false, false, Vector2.ZERO)
 		return
@@ -1399,9 +1458,8 @@ func _step_auto_approach(delta: float) -> void:
 			return
 		var move_dir_s := -1 if dx_s < -8.0 else (1 if dx_s > 8.0 else 0)
 		var jump_req_s := false
-		if move_dir_s != 0:
-			if not bool(arena.call("_can_cross_terrain_step", pnode.position.x, pnode.position.x + float(move_dir_s) * 28.0, pnode.position.y, false)):
-				jump_req_s = true
+		if move_dir_s != 0 and _is_ground_blocked_ahead(pnode, move_dir_s):
+			jump_req_s = true
 		var is_fly_s := _is_hero_songoku_node(pnode) and bool(pnode.call(&"is_airborne_flight"))
 		arena.call("step_player_movement", delta, move_dir_s, 0, jump_req_s, false, false, Vector2(float(move_dir_s), 0.0) if is_fly_s else Vector2.ZERO)
 		return
@@ -1496,7 +1554,7 @@ func _step_auto_approach(delta: float) -> void:
 				arena.call("step_player_movement", delta, 0, 0, false, false, false, Vector2.ZERO)
 				return
 		elif move_dir != 0:
-			if not bool(arena.call("_can_cross_terrain_step", p_node.position.x, p_node.position.x + float(move_dir) * 28.0, p_node.position.y, false)):
+			if _is_ground_blocked_ahead(p_node, move_dir):
 				jump_req = true
 			elif m_rect.end.y < p_rect.end.y - 24.0 and absf(dx) < 160.0:
 				jump_req = true
@@ -1538,13 +1596,14 @@ func _step_player_combat_hooks() -> void:
 			if anim_str == expected_clip and pspr.is_playing():
 				var hit_frames: Array = _player_combo_attack_info.get("hit_frames", [2])
 				var is_heavy := bool(_player_combo_attack_info.get("is_heavy", false))
-				var hk := "heavy" if is_heavy else "melee"
+				var is_finisher := bool(_player_combo_attack_info.get("is_finisher", false))
+				var hk := "heavy" if (is_heavy or is_finisher) else "melee"
 				var stamina_per_frame_hit := STAMINA_PER_HIT / maxf(1.0, float(hit_frames.size()))
 				for hf_v in hit_frames:
 					var hf := int(hf_v)
 					if pspr.frame >= hf and not _player_hit_frames_fired.has(hf):
 						_player_hit_frames_fired.append(hf)
-						var rolled: Dictionary = arena.player_node.call(&"roll_strike_damage", is_heavy, false)
+						var rolled: Dictionary = arena.player_node.call(&"roll_strike_damage", is_heavy, is_finisher)
 						_execute_player_melee_hit(hk, float(rolled.get("damage", 10.0)), bool(rolled.get("is_crit", false)), stamina_per_frame_hit)
 				if _player_hit_frames_fired.size() >= hit_frames.size():
 					_player_melee_pending = false
@@ -2169,12 +2228,13 @@ func roll_and_spawn_dragon_ball(world_pos: Vector2, forced_gate_roll: float = -1
 	arena.call("_sync_item_toggle_button")
 	var layer: Node2D = arena.call("_ensure_item_drop_layer")
 	layer.z_index = 45 # Above FightersLayer (10) & Boss (40), below Shenron (52) & FieldOverlayLayer (65)
-	var floor_y := float(arena.call("_ground_y_at", world_pos.x))
+	var drop_ref_y := world_pos.y - 24.0
+	var floor_y := float(arena.call("get_item_support_y", world_pos.x, drop_ref_y))
 	var px: float = arena.player_node.position.x if arena.player_node != null else world_pos.x - 40.0
 	var roll_dir := -1.0 if px <= world_pos.x else 1.0
 	var item := arena.DragonBallItemScene.instantiate() as Node2D
 	item.set("ball_number", ball_num)
-	item.set("ground_y_resolver", Callable(arena, "_ground_y_at"))
+	item.set("ground_y_resolver", func(rx: float) -> float: return float(arena.call("get_item_support_y", rx, drop_ref_y)))
 	item.z_index = 0
 	item.set_meta(&"drop_age_s", 0.0)
 	if item.has_signal("collected"):
@@ -3980,11 +4040,29 @@ func _step_hero_phase2_skills(delta: float) -> void:
 	var anim := String(pspr.animation)
 	var frame := pspr.frame
 
+	# 0. Server-authoritative defense sync (Barrier + Transform Invuln) for Goku & Tapion
+	var cur_barrier_active := (not player_dead) and float(goku.get("barrier_timer_s")) > 0.0
+	var cur_invuln_active := (not player_dead) and float(goku.get("transform_invuln_s")) > 0.0
+	if cur_barrier_active != _last_emitted_barrier_active or cur_invuln_active != _last_emitted_invuln_active:
+		_last_emitted_barrier_active = cur_barrier_active
+		_last_emitted_invuln_active = cur_invuln_active
+		player_defense_state_emitted.emit(cur_barrier_active, cur_invuln_active)
+
 	# 1. Energy Recovery (`06`, 3.0s): loops #2 -> #3 -> #4 -> #5 -> #2... (or Tapion #3..#14 -> #3) cleanly for full 3s while restoring HP + Armor + Flight KI!
 	var is_tapion_p2: bool = goku.has_method(&"is_hero_tapion") and bool(goku.call(&"is_hero_tapion"))
 	var rec_rem := float(goku.get("recover_timer_s"))
-	if rec_rem > 0.0:
+	if rec_rem > 0.0 and not player_dead:
+		var prev_hp_rec := player_hp
 		player_hp = minf(player_max_hp, player_hp + 350.0 * delta)
+		var healed_rec := maxf(0.0, player_hp - prev_hp_rec)
+		if healed_rec > 0.0:
+			_local_hp_grace_s = maxf(_local_hp_grace_s, 0.35)
+			_recover_heal_sync_accum += healed_rec
+		_recover_heal_sync_timer_s += delta
+		if _recover_heal_sync_accum >= 40.0 or (_recover_heal_sync_accum > 0.0 and _recover_heal_sync_timer_s >= 0.15):
+			player_recover_heal_emitted.emit(_recover_heal_sync_accum)
+			_recover_heal_sync_accum = 0.0
+			_recover_heal_sync_timer_s = 0.0
 		player_armor = minf(player_max_armor, player_armor + 40.0 * delta)
 		player_armor_broken_timer_s = 0.0
 		var cur_ki := float(goku.get("ki"))
@@ -3998,6 +4076,11 @@ func _step_hero_phase2_skills(delta: float) -> void:
 			elif frame >= 6:
 				pspr.set_frame_and_progress(2, 0.0)
 		player_state_changed.emit()
+	else:
+		if _recover_heal_sync_accum > 0.0 and not player_dead:
+			player_recover_heal_emitted.emit(_recover_heal_sync_accum)
+		_recover_heal_sync_accum = 0.0
+		_recover_heal_sync_timer_s = 0.0
 
 	# Tapion handles all offensive signature skills inside TapionHeroFighter2D; never advance Goku-only Phase 2 skills on Tapion.
 	if is_tapion_p2:

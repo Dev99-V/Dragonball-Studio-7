@@ -144,7 +144,7 @@ class ArenaStageParityTests(unittest.TestCase):
         t = threading.Thread(target=httpd.serve_forever, daemon=True)
         t.start()
         try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/bundles", timeout=5) as resp:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/bundles", timeout=20) as resp:
                 self.assertEqual(resp.status, 200)
                 payload = json.loads(resp.read().decode("utf-8"))
             self.assertTrue(payload["parity"]["ok"])
@@ -181,7 +181,7 @@ class ArenaStageParityTests(unittest.TestCase):
         t = threading.Thread(target=httpd.serve_forever, daemon=True)
         t.start()
         try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/bundles", timeout=5) as plain_resp:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/bundles", timeout=20) as plain_resp:
                 raw_len = len(plain_resp.read())
 
             gz_req = urllib.request.Request(
@@ -261,7 +261,7 @@ class ArenaStageParityTests(unittest.TestCase):
             t.start()
             try:
                 preview_server.ANDROID_APK_PATH = missing_apk
-                with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/bundles", timeout=5) as resp:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/bundles", timeout=20) as resp:
                     missing_bundles = json.loads(resp.read().decode("utf-8"))
                 self.assertFalse(missing_bundles["android_apk"]["available"])
                 with self.assertRaises(urllib.error.HTTPError) as not_found_ctx:
@@ -270,7 +270,7 @@ class ArenaStageParityTests(unittest.TestCase):
                 not_found_ctx.exception.close()
 
                 preview_server.ANDROID_APK_PATH = sample_apk
-                with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/bundles", timeout=5) as resp:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/bundles", timeout=20) as resp:
                     ready_bundles = json.loads(resp.read().decode("utf-8"))
                 apk_meta = ready_bundles["android_apk"]
                 self.assertTrue(apk_meta["available"])

@@ -12,6 +12,7 @@
     {
       "map_id": "rocky_plateau",
       "display_name": "Núi Teinan",
+      "short_name": "Núi Teinan",
       "dropdown_label": "◆ Núi Teinan",
       "region_id": "teinan",
       "zone_order": 1,
@@ -30,11 +31,13 @@
       ],
       "default_spawn_x": 560.0,
       "default_ground_y": 840.0,
+      "min_flight_y": 60.0,
       "max_ground_y": 1060.0
     },
     {
       "map_id": "teinan_slope",
       "display_name": "Sườn núi Teinan",
+      "short_name": "Sườn Teinan",
       "dropdown_label": "◆ Sườn núi Teinan",
       "region_id": "teinan",
       "zone_order": 2,
@@ -53,11 +56,13 @@
       ],
       "default_spawn_x": -140.0,
       "default_ground_y": 515.0,
+      "min_flight_y": -140.0,
       "max_ground_y": 1060.0
     },
     {
       "map_id": "teinan_riverbank",
       "display_name": "Bờ sông Teinan",
+      "short_name": "Bờ Sông",
       "dropdown_label": "◆ Bờ sông Teinan",
       "region_id": "teinan",
       "zone_order": 3,
@@ -76,11 +81,13 @@
       ],
       "default_spawn_x": -120.0,
       "default_ground_y": 755.0,
+      "min_flight_y": -140.0,
       "max_ground_y": 1060.0
     },
     {
       "map_id": "city_outskirts",
       "display_name": "Ngoại ô thành phố",
+      "short_name": "Ngoại Ô",
       "dropdown_label": "◆ Ngoại ô thành phố",
       "region_id": "teinan",
       "zone_order": 4,
@@ -99,11 +106,13 @@
       ],
       "default_spawn_x": -120.0,
       "default_ground_y": 878.0,
+      "min_flight_y": -140.0,
       "max_ground_y": 1060.0
     },
     {
       "map_id": "capsule_city",
       "display_name": "Trung tâm thành phố Capsule",
+      "short_name": "TP Capsule",
       "dropdown_label": "◆ Trung tâm thành phố Capsule",
       "region_id": "capsule_city",
       "zone_order": 5,
@@ -123,11 +132,13 @@
       ],
       "default_spawn_x": 3312.0,
       "default_ground_y": 889.0,
+      "min_flight_y": -140.0,
       "max_ground_y": 1060.0
     },
     {
       "map_id": "capsule_city_center",
       "display_name": "Trung tâm phía tây",
+      "short_name": "TT Phía Tây",
       "dropdown_label": "◆ Trung tâm phía tây",
       "region_id": "capsule_city",
       "zone_order": 6,
@@ -147,11 +158,13 @@
       ],
       "default_spawn_x": -120.0,
       "default_ground_y": 889.0,
+      "min_flight_y": -140.0,
       "max_ground_y": 1060.0
     },
     {
       "map_id": "city_back_alley",
       "display_name": "Sau lưng thành phố",
+      "short_name": "Sau TP",
       "dropdown_label": "◆ Sau lưng thành phố",
       "region_id": "capsule_city",
       "zone_order": 7,
@@ -171,11 +184,13 @@
       ],
       "default_spawn_x": -120.0,
       "default_ground_y": 889.0,
+      "min_flight_y": -140.0,
       "max_ground_y": 1060.0
     },
     {
       "map_id": "west_junkyard",
       "display_name": "Bãi rác phía tây",
+      "short_name": "Bãi Rác",
       "dropdown_label": "◆ Bãi rác phía tây",
       "region_id": "capsule_city",
       "zone_order": 8,
@@ -196,11 +211,13 @@
       "default_spawn_x": -80.0,
       "default_spawn_y": 940.0,
       "default_ground_y": 940.0,
+      "min_flight_y": 40.0,
       "max_ground_y": 2400.0
     },
     {
       "map_id": "lower_sewer",
       "display_name": "Hạ lưu cống ngầm",
+      "short_name": "Cống Ngầm",
       "dropdown_label": "◆ Hạ lưu cống ngầm",
       "region_id": "capsule_city",
       "zone_order": 9,
@@ -221,11 +238,13 @@
       "default_spawn_x": -100.0,
       "default_spawn_y": 889.0,
       "default_ground_y": 889.0,
+      "min_flight_y": -110.0,
       "max_ground_y": 1060.0
     },
     {
       "map_id": "power_substation",
       "display_name": "Trạm biến áp",
+      "short_name": "Biến Áp",
       "dropdown_label": "◆ Trạm biến áp",
       "region_id": "capsule_city",
       "zone_order": 10,
@@ -246,11 +265,13 @@
       "default_spawn_x": -100.0,
       "default_spawn_y": 889.0,
       "default_ground_y": 889.0,
+      "min_flight_y": -140.0,
       "max_ground_y": 1460.0
     },
     {
       "map_id": "kaisa_town",
       "display_name": "Thị trấn Kaisa",
+      "short_name": "TT Kaisa",
       "dropdown_label": "◆ Thị trấn Kaisa",
       "region_id": "capsule_city",
       "zone_order": 11,
@@ -271,14 +292,43 @@
       "default_spawn_x": -100.0,
       "default_spawn_y": 889.0,
       "default_ground_y": 889.0,
+      "min_flight_y": -140.0,
       "max_ground_y": 1120.0
+    },
+    {
+      "map_id": "west_kaisa_town",
+      "display_name": "Phía tây thị trấn Kaisa",
+      "short_name": "Tây Kaisa",
+      "dropdown_label": "◆ Phía tây thị trấn Kaisa",
+      "region_id": "capsule_city",
+      "zone_order": 12,
+      "stage_json_path": "res://assets/maps/west_kaisa_town/arena-stage.json",
+      "terrain_json_path": "res://assets/maps/west_kaisa_town/terrain.json",
+      "zoned": true,
+      "zone_count": 20,
+      "max_players_per_zone": 20,
+      "idle_zone_hibernation": true,
+      "monsters_enabled": false,
+      "peaceful_zone": false,
+      "fixed_single_view": false,
+      "use_stage_spawn_on_switch": true,
+      "walkable_bounds_x": [
+        -216.0,
+        5496.0
+      ],
+      "default_spawn_x": -140.0,
+      "default_spawn_y": 830.0,
+      "default_ground_y": 889.0,
+      "min_flight_y": -140.0,
+      "max_ground_y": 1060.0
     },
     {
       "map_id": "budokai_lobby",
       "display_name": "Sảnh chờ ghi danh",
+      "short_name": "Sảnh ĐH",
       "dropdown_label": "◆ Sảnh chờ ghi danh (Demo)",
       "region_id": "capsule_city",
-      "zone_order": 12,
+      "zone_order": 13,
       "stage_json_path": "res://assets/maps/budokai_lobby/arena-stage.json",
       "terrain_json_path": "res://assets/maps/budokai_lobby/terrain.json",
       "zoned": true,
@@ -295,14 +345,16 @@
       ],
       "default_spawn_x": 1192.0,
       "default_ground_y": 968.0,
+      "min_flight_y": 120.0,
       "max_ground_y": 1060.0
     },
     {
       "map_id": "budokai_arena",
       "display_name": "Sân đấu Đại hội",
+      "short_name": "Võ Đài ĐH",
       "dropdown_label": "◆ Sân đấu Đại hội (Demo)",
       "region_id": "capsule_city",
-      "zone_order": 13,
+      "zone_order": 14,
       "stage_json_path": "res://assets/maps/budokai_arena/arena-stage.json",
       "terrain_json_path": "res://assets/maps/budokai_arena/terrain.json",
       "zoned": true,
@@ -322,11 +374,13 @@
       ],
       "default_spawn_x": 920.0,
       "default_ground_y": 856.0,
+      "min_flight_y": 140.0,
       "max_ground_y": 960.0
     },
     {
       "map_id": "cell_arena",
       "display_name": "Đấu Trường Cell",
+      "short_name": "Sân Cell",
       "dropdown_label": "◆ Đấu Trường Cell",
       "region_id": "pvp_arena",
       "zone_order": 99,
@@ -346,6 +400,7 @@
       ],
       "default_spawn_x": 1200.0,
       "default_ground_y": 935.2,
+      "min_flight_y": 60.0,
       "max_ground_y": 982.0
     }
   ]

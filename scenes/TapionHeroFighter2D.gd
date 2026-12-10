@@ -347,6 +347,7 @@ func pop_next_combo_attack() -> Dictionary:
 		"step_number": idx + 1,
 		"clip": clip,
 		"is_heavy": is_heavy,
+		"is_finisher": is_finisher,
 		"damage": float(rolled["damage"]),
 		"is_crit": bool(rolled["is_crit"]),
 		"hit_frames": hit_frames.duplicate(),
@@ -1055,17 +1056,28 @@ func _execute_bukadai_teleport_to_target(tgt: Dictionary, sc: float) -> void:
 		var min_x := float(arena.get("walkable_min_x"))
 		var max_x := float(arena.get("walkable_max_x"))
 		dest_x = clampf(dest_x, min_x, max_x)
-		var g_y := float(arena.call(&"_ground_y_at", dest_x))
-		if t_feet.y < g_y - 24.0:
-			global_position = Vector2(dest_x, t_feet.y)
-			flight_state = "hovering"
-			hover_timer_s = HOVER_TIMEOUT_S
-			arena.set("player_vy", 0.0)
-		else:
-			global_position = Vector2(dest_x, g_y)
-			if flight_state == "flying" or flight_state == "hovering":
+		if arena.has_method(&"resolve_safe_teleport_pos"):
+			var t_dims: Vector2 = arena.call(&"_get_fighter_solid_collision_dims", "tapion", sc)
+			var tele_res: Dictionary = arena.call(&"resolve_safe_teleport_pos", dest_x, t_feet.y, t_dims.x, t_dims.y, min_x, max_x, true, 24.0)
+			global_position = Vector2(float(tele_res["x"]), float(tele_res["y"]))
+			if bool(tele_res["hover"]):
+				flight_state = "hovering"
+				hover_timer_s = HOVER_TIMEOUT_S
+			elif flight_state == "flying" or flight_state == "hovering":
 				flight_state = "ground"
 			arena.set("player_vy", 0.0)
+		else:
+			var g_y := float(arena.call(&"_ground_y_at", dest_x))
+			if t_feet.y < g_y - 24.0:
+				global_position = Vector2(dest_x, t_feet.y)
+				flight_state = "hovering"
+				hover_timer_s = HOVER_TIMEOUT_S
+				arena.set("player_vy", 0.0)
+			else:
+				global_position = Vector2(dest_x, g_y)
+				if flight_state == "flying" or flight_state == "hovering":
+					flight_state = "ground"
+				arena.set("player_vy", 0.0)
 	else:
 		global_position = Vector2(dest_x, t_feet.y)
 	_face_toward_x(t_core.x)

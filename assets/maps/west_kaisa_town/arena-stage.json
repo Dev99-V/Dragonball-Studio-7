@@ -1,0 +1,878 @@
+{
+  "schema_version": "dr7.arena_stage.v1",
+  "stage_id": "west_kaisa_town",
+  "display_name": "Phía tây thị trấn Kaisa",
+  "monsters_enabled": false,
+  "peaceful_zone": false,
+  "has_transition_header": true,
+  "transitions": {
+    "left": {
+      "target_map_id": "kaisa_town",
+      "target_display_name": "Thị trấn Kaisa",
+      "portal_width_px": 26.0,
+      "portal_height_px": 208.0,
+      "header_elev_px": 315.0,
+      "spawn_x": 4420.0,
+      "spawn_y": 889.0,
+      "facing_left": true
+    },
+    "right": null,
+    "entrances": []
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "aspect_ratio": "16:9",
+    "orientation": "landscape",
+    "stretch_mode": "canvas_items",
+    "stretch_aspect": "expand",
+    "stretch_scale_mode": "fractional",
+    "pixel_perfect_toggle_supported": true,
+    "pixel_perfect_min_height_px": 1080,
+    "renderer": "gl_compatibility",
+    "device_profiles_path": "assets/maps/rocky_plateau/device-profiles.json",
+    "handheld_orientation_code": 0,
+    "ppu_reference": 64,
+    "tile_px": 32
+  },
+  "map": {
+    "background_path": "assets/maps/west_kaisa_town/west-kaisa-town-bg.jpg",
+    "background_res_path": "res://assets/maps/west_kaisa_town/west-kaisa-town-bg.jpg",
+    "background_web_path": "/assets/maps/west_kaisa_town/west-kaisa-town-bg.jpg",
+    "source_size_px": [
+      1920,
+      1080
+    ],
+    "sha256": "18fe065463902ce6987d934a2b414c214b01c90f6fbefade287eb466d9127702",
+    "render_rect_px": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fit_mode": "cover_16_9",
+    "extended_map": {
+      "approved_by_owner": true,
+      "demo_status": "approved_official",
+      "art_source": "local:codex-cli",
+      "background_path": "assets/maps/west_kaisa_town/west-kaisa-town-extended.png",
+      "background_res_path": "res://assets/maps/west_kaisa_town/west-kaisa-town-extended.png",
+      "background_web_path": "/assets/maps/west_kaisa_town/west-kaisa-town-extended.png",
+      "sha256": "4747760c15ab852d2137d1e0a98b2b21f68492415a77a4b40c9eee2e337128a6",
+      "image_size_px": [
+        5760,
+        1350
+      ],
+      "world_bounds": {
+        "left_x": -240,
+        "right_x": 5520,
+        "top_y": -210,
+        "bottom_y": 1140
+      },
+      "camera_vertical_follow": {
+        "enabled": true,
+        "player_y_offset_px": -338.0,
+        "min_cam_y": 330.0,
+        "max_cam_y": 600.0,
+        "sky_follow_ratio": 0.65,
+        "smooth_omega": 15.0
+      },
+      "steps": [],
+      "interactive_water": {
+        "enabled": false
+      },
+      "ambient_traffic": {
+        "enabled": false
+      },
+      "ambient_rain": {
+        "enabled": false
+      },
+      "ambient_electric": {
+        "enabled": false
+      },
+      "ambient_lightning": {
+        "enabled": false
+      },
+      "ambient_sandstorm": {
+        "enabled": true,
+        "direction": "left_to_right",
+        "speed_debuff_pct": 5.0,
+        "debuff_label": "Gió cát -5%",
+        "intensity": 0.78,
+        "wind_speed": 1.35,
+        "dust_opacity": 0.2,
+        "z_index": 58
+      },
+      "ambient_smoke": {
+        "enabled": true,
+        "atlas_path": "assets/maps/west_kaisa_town/fx/ruin_dust_smoke_atlas.png",
+        "atlas_res_path": "res://assets/maps/west_kaisa_town/fx/ruin_dust_smoke_atlas.png",
+        "atlas_web_path": "/assets/maps/west_kaisa_town/fx/ruin_dust_smoke_atlas.png",
+        "sha256": "457924a62980225afee76fa9b3710da2504701759f1589f4d86d1020b26c1a11",
+        "atlas_size_px": [
+          768,
+          512
+        ],
+        "texture_filter": "nearest",
+        "z_index": -12,
+        "sprites": {
+          "smoke_tall_wisp": [
+            12,
+            12,
+            64,
+            252
+          ],
+          "smoke_s_ribbon": [
+            88,
+            12,
+            146,
+            179
+          ],
+          "smoke_billow_puff": [
+            246,
+            12,
+            152,
+            188
+          ],
+          "smoke_twin_tendril": [
+            410,
+            12,
+            120,
+            185
+          ],
+          "smoke_wide_veil": [
+            542,
+            12,
+            210,
+            134
+          ],
+          "smoke_swirl_puff": [
+            12,
+            276,
+            130,
+            216
+          ]
+        },
+        "plumes": [
+          {
+            "id": "wk_smoke_bldg1_left",
+            "sprite_id": "smoke_tall_wisp",
+            "origin_pos": [
+              380.0,
+              675.0
+            ],
+            "rise_height_px": 185.0,
+            "drift_x_px": 80.0,
+            "duration_s": 5.3,
+            "phase": 0.08,
+            "scale_start": 0.36,
+            "scale_end": 1.1,
+            "sway_amp_px": 12.0,
+            "sway_freq_hz": 0.28,
+            "fade_in_frac": 0.22,
+            "fade_out_frac": 0.4,
+            "max_alpha": 0.24,
+            "flip_x": false
+          },
+          {
+            "id": "wk_smoke_bldg2_crest",
+            "sprite_id": "smoke_s_ribbon",
+            "origin_pos": [
+              1335.0,
+              505.0
+            ],
+            "rise_height_px": 195.0,
+            "drift_x_px": 84.0,
+            "duration_s": 5.1,
+            "phase": 0.36,
+            "scale_start": 0.38,
+            "scale_end": 1.14,
+            "sway_amp_px": 11.0,
+            "sway_freq_hz": 0.29,
+            "fade_in_frac": 0.22,
+            "fade_out_frac": 0.4,
+            "max_alpha": 0.26,
+            "flip_x": true
+          },
+          {
+            "id": "wk_smoke_bldg3_roof",
+            "sprite_id": "smoke_twin_tendril",
+            "origin_pos": [
+              2130.0,
+              642.0
+            ],
+            "rise_height_px": 185.0,
+            "drift_x_px": 84.0,
+            "duration_s": 5.4,
+            "phase": 0.56,
+            "scale_start": 0.38,
+            "scale_end": 1.16,
+            "sway_amp_px": 13.0,
+            "sway_freq_hz": 0.26,
+            "fade_in_frac": 0.22,
+            "fade_out_frac": 0.4,
+            "max_alpha": 0.24,
+            "flip_x": false
+          },
+          {
+            "id": "wk_smoke_bldg5_crown",
+            "sprite_id": "smoke_tall_wisp",
+            "origin_pos": [
+              3565.0,
+              380.0
+            ],
+            "rise_height_px": 195.0,
+            "drift_x_px": 86.0,
+            "duration_s": 5.2,
+            "phase": 0.63,
+            "scale_start": 0.4,
+            "scale_end": 1.2,
+            "sway_amp_px": 13.0,
+            "sway_freq_hz": 0.26,
+            "fade_in_frac": 0.22,
+            "fade_out_frac": 0.4,
+            "max_alpha": 0.26,
+            "flip_x": false
+          },
+          {
+            "id": "wk_smoke_coast_sedan",
+            "sprite_id": "smoke_billow_puff",
+            "origin_pos": [
+              4314.0,
+              822.0
+            ],
+            "rise_height_px": 185.0,
+            "drift_x_px": 84.0,
+            "duration_s": 5.0,
+            "phase": 0.3,
+            "scale_start": 0.4,
+            "scale_end": 1.18,
+            "sway_amp_px": 12.0,
+            "sway_freq_hz": 0.28,
+            "fade_in_frac": 0.22,
+            "fade_out_frac": 0.4,
+            "max_alpha": 0.38,
+            "flip_x": false
+          },
+          {
+            "id": "wk_smoke_palm_char_1",
+            "sprite_id": "smoke_s_ribbon",
+            "origin_pos": [
+              4485.0,
+              445.0
+            ],
+            "rise_height_px": 175.0,
+            "drift_x_px": 102.0,
+            "duration_s": 4.9,
+            "phase": 0.49,
+            "scale_start": 0.38,
+            "scale_end": 1.12,
+            "sway_amp_px": 11.0,
+            "sway_freq_hz": 0.3,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.4,
+            "max_alpha": 0.32,
+            "flip_x": true
+          },
+          {
+            "id": "wk_smoke_palm1_a",
+            "sprite_id": "smoke_billow_puff",
+            "origin_pos": [
+              4740.0,
+              415.0
+            ],
+            "rise_height_px": 255.0,
+            "drift_x_px": 185.0,
+            "duration_s": 3.8,
+            "phase": 0.0,
+            "scale_start": 0.6,
+            "scale_end": 1.72,
+            "sway_amp_px": 15.0,
+            "sway_freq_hz": 0.34,
+            "fade_in_frac": 0.14,
+            "fade_out_frac": 0.36,
+            "max_alpha": 0.52,
+            "flip_x": false
+          },
+          {
+            "id": "wk_smoke_palm1_b",
+            "sprite_id": "smoke_swirl_puff",
+            "origin_pos": [
+              4795.0,
+              392.0
+            ],
+            "rise_height_px": 270.0,
+            "drift_x_px": 205.0,
+            "duration_s": 4.0,
+            "phase": 0.25,
+            "scale_start": 0.62,
+            "scale_end": 1.78,
+            "sway_amp_px": 16.0,
+            "sway_freq_hz": 0.31,
+            "fade_in_frac": 0.14,
+            "fade_out_frac": 0.36,
+            "max_alpha": 0.48,
+            "flip_x": true
+          },
+          {
+            "id": "wk_smoke_palm1_c",
+            "sprite_id": "smoke_billow_puff",
+            "origin_pos": [
+              4842.0,
+              404.0
+            ],
+            "rise_height_px": 245.0,
+            "drift_x_px": 195.0,
+            "duration_s": 4.2,
+            "phase": 0.5,
+            "scale_start": 0.56,
+            "scale_end": 1.66,
+            "sway_amp_px": 14.0,
+            "sway_freq_hz": 0.32,
+            "fade_in_frac": 0.14,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.46,
+            "flip_x": true
+          },
+          {
+            "id": "wk_smoke_palm1_d",
+            "sprite_id": "smoke_s_ribbon",
+            "origin_pos": [
+              4772.0,
+              422.0
+            ],
+            "rise_height_px": 240.0,
+            "drift_x_px": 175.0,
+            "duration_s": 3.9,
+            "phase": 0.75,
+            "scale_start": 0.58,
+            "scale_end": 1.64,
+            "sway_amp_px": 14.0,
+            "sway_freq_hz": 0.33,
+            "fade_in_frac": 0.14,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.48,
+            "flip_x": false
+          },
+          {
+            "id": "wk_smoke_palm2_a",
+            "sprite_id": "smoke_billow_puff",
+            "origin_pos": [
+              5174.0,
+              405.0
+            ],
+            "rise_height_px": 255.0,
+            "drift_x_px": 185.0,
+            "duration_s": 3.9,
+            "phase": 0.12,
+            "scale_start": 0.6,
+            "scale_end": 1.72,
+            "sway_amp_px": 15.0,
+            "sway_freq_hz": 0.34,
+            "fade_in_frac": 0.14,
+            "fade_out_frac": 0.36,
+            "max_alpha": 0.52,
+            "flip_x": true
+          },
+          {
+            "id": "wk_smoke_palm2_b",
+            "sprite_id": "smoke_swirl_puff",
+            "origin_pos": [
+              5229.0,
+              382.0
+            ],
+            "rise_height_px": 270.0,
+            "drift_x_px": 205.0,
+            "duration_s": 4.1,
+            "phase": 0.37,
+            "scale_start": 0.62,
+            "scale_end": 1.78,
+            "sway_amp_px": 16.0,
+            "sway_freq_hz": 0.31,
+            "fade_in_frac": 0.14,
+            "fade_out_frac": 0.36,
+            "max_alpha": 0.48,
+            "flip_x": false
+          },
+          {
+            "id": "wk_smoke_palm2_c",
+            "sprite_id": "smoke_billow_puff",
+            "origin_pos": [
+              5276.0,
+              394.0
+            ],
+            "rise_height_px": 245.0,
+            "drift_x_px": 195.0,
+            "duration_s": 4.3,
+            "phase": 0.62,
+            "scale_start": 0.56,
+            "scale_end": 1.66,
+            "sway_amp_px": 14.0,
+            "sway_freq_hz": 0.32,
+            "fade_in_frac": 0.14,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.46,
+            "flip_x": false
+          },
+          {
+            "id": "wk_smoke_palm2_d",
+            "sprite_id": "smoke_s_ribbon",
+            "origin_pos": [
+              5206.0,
+              412.0
+            ],
+            "rise_height_px": 240.0,
+            "drift_x_px": 175.0,
+            "duration_s": 4.0,
+            "phase": 0.87,
+            "scale_start": 0.58,
+            "scale_end": 1.64,
+            "sway_amp_px": 14.0,
+            "sway_freq_hz": 0.33,
+            "fade_in_frac": 0.14,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.48,
+            "flip_x": true
+          }
+        ]
+      },
+      "ambient_fire": {
+        "enabled": true,
+        "shader_mode": "volumetric_turbulent_fbm",
+        "atlas_path": "",
+        "atlas_res_path": "",
+        "atlas_web_path": "",
+        "z_index": -11,
+        "emitters": [
+          {
+            "id": "wk_fire_coast_sedan",
+            "pos": [
+              4312.0,
+              850.0
+            ],
+            "width_px": 62.0,
+            "height_px": 72.0,
+            "intensity": 0.8,
+            "max_alpha": 0.78,
+            "phase": 0.41,
+            "ember_count": 5,
+            "ember_rise_px": 96.0,
+            "wind_x_px": 36.0
+          },
+          {
+            "id": "wk_fire_palm1_trunk",
+            "pos": [
+              4708.0,
+              522.0
+            ],
+            "width_px": 200.0,
+            "height_px": 215.0,
+            "intensity": 0.96,
+            "max_alpha": 0.92,
+            "phase": 0.08,
+            "ember_count": 6,
+            "ember_rise_px": 155.0,
+            "wind_x_px": 54.0
+          },
+          {
+            "id": "wk_fire_palm1_core",
+            "pos": [
+              4758.0,
+              492.0
+            ],
+            "width_px": 235.0,
+            "height_px": 235.0,
+            "intensity": 0.98,
+            "max_alpha": 0.94,
+            "phase": 0.34,
+            "ember_count": 8,
+            "ember_rise_px": 180.0,
+            "wind_x_px": 66.0
+          },
+          {
+            "id": "wk_fire_palm1_mid",
+            "pos": [
+              4808.0,
+              476.0
+            ],
+            "width_px": 230.0,
+            "height_px": 225.0,
+            "intensity": 0.96,
+            "max_alpha": 0.92,
+            "phase": 0.61,
+            "ember_count": 7,
+            "ember_rise_px": 175.0,
+            "wind_x_px": 74.0
+          },
+          {
+            "id": "wk_fire_palm1_tip",
+            "pos": [
+              4858.0,
+              488.0
+            ],
+            "width_px": 185.0,
+            "height_px": 190.0,
+            "intensity": 0.92,
+            "max_alpha": 0.86,
+            "phase": 0.87,
+            "ember_count": 5,
+            "ember_rise_px": 160.0,
+            "wind_x_px": 82.0
+          },
+          {
+            "id": "wk_fire_palm2_trunk",
+            "pos": [
+              5142.0,
+              512.0
+            ],
+            "width_px": 200.0,
+            "height_px": 215.0,
+            "intensity": 0.96,
+            "max_alpha": 0.92,
+            "phase": 0.19,
+            "ember_count": 6,
+            "ember_rise_px": 155.0,
+            "wind_x_px": 54.0
+          },
+          {
+            "id": "wk_fire_palm2_core",
+            "pos": [
+              5192.0,
+              482.0
+            ],
+            "width_px": 235.0,
+            "height_px": 235.0,
+            "intensity": 0.98,
+            "max_alpha": 0.94,
+            "phase": 0.45,
+            "ember_count": 8,
+            "ember_rise_px": 180.0,
+            "wind_x_px": 66.0
+          },
+          {
+            "id": "wk_fire_palm2_mid",
+            "pos": [
+              5242.0,
+              466.0
+            ],
+            "width_px": 230.0,
+            "height_px": 225.0,
+            "intensity": 0.96,
+            "max_alpha": 0.92,
+            "phase": 0.72,
+            "ember_count": 7,
+            "ember_rise_px": 175.0,
+            "wind_x_px": 74.0
+          },
+          {
+            "id": "wk_fire_palm2_tip",
+            "pos": [
+              5292.0,
+              478.0
+            ],
+            "width_px": 185.0,
+            "height_px": 190.0,
+            "intensity": 0.92,
+            "max_alpha": 0.86,
+            "phase": 0.96,
+            "ember_count": 5,
+            "ember_rise_px": 160.0,
+            "wind_x_px": 82.0
+          }
+        ],
+        "blast_zones": []
+      },
+      "foreground_props": {
+        "enabled": true,
+        "atlas_path": "assets/maps/west_kaisa_town/tiles/west_kaisa_props_atlas.png",
+        "atlas_res_path": "res://assets/maps/west_kaisa_town/tiles/west_kaisa_props_atlas.png",
+        "atlas_web_path": "/assets/maps/west_kaisa_town/tiles/west_kaisa_props_atlas.png",
+        "sha256": "a219e51e33d67f54c26b82ea072af24e851fcfe3df1c54c36a5b4deed6a96c98",
+        "atlas_size_px": [
+          1200,
+          544
+        ],
+        "z_index": -13,
+        "texture_filter": "linear_mipmap",
+        "sprites": {
+          "diner_ruined_ramen": [
+            16,
+            16,
+            360,
+            246
+          ],
+          "shop_ruined_kiosk": [
+            392,
+            16,
+            340,
+            289
+          ],
+          "shop_broken_canopy": [
+            748,
+            16,
+            360,
+            250
+          ],
+          "car_damaged_sedan": [
+            16,
+            321,
+            360,
+            163
+          ],
+          "car_overturned_van": [
+            392,
+            321,
+            380,
+            207
+          ],
+          "car_buried_coupe": [
+            788,
+            321,
+            360,
+            165
+          ]
+        },
+        "placements": [
+          {
+            "id": "prop_car_west_buried",
+            "sprite_id": "car_buried_coupe",
+            "world_x": 1032.0,
+            "world_y": 888.0,
+            "scale": [
+              0.38,
+              0.38
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              180.0,
+              161.0
+            ]
+          },
+          {
+            "id": "prop_diner_coastal_edge",
+            "sprite_id": "diner_ruined_ramen",
+            "world_x": 4055.0,
+            "world_y": 886.0,
+            "scale": [
+              0.42,
+              0.42
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              180.0,
+              242.0
+            ]
+          },
+          {
+            "id": "prop_car_coast_sedan",
+            "sprite_id": "car_damaged_sedan",
+            "world_x": 4265.0,
+            "world_y": 888.0,
+            "scale": [
+              0.42,
+              0.42
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              180.0,
+              159.0
+            ]
+          },
+          {
+            "id": "prop_car_beach_van",
+            "sprite_id": "car_overturned_van",
+            "world_x": 4965.0,
+            "world_y": 886.0,
+            "scale": [
+              0.41,
+              0.41
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              190.0,
+              203.0
+            ]
+          }
+        ]
+      },
+      "foreground_trees": {
+        "path": "",
+        "res_path": "",
+        "web_path": "",
+        "z_index": -15,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "placements": [],
+        "auxiliary_props": {
+          "path": "",
+          "res_path": "",
+          "web_path": "",
+          "z_index": -19,
+          "placements": []
+        }
+      }
+    }
+  },
+  "gameplay": {
+    "ground_y": 889.0,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 830.0
+      },
+      {
+        "x": 58.0,
+        "y": 830.0,
+        "walkable": true
+      },
+      {
+        "x": 95.0,
+        "y": 853.0,
+        "walkable": true
+      },
+      {
+        "x": 145.0,
+        "y": 885.0,
+        "walkable": true
+      },
+      {
+        "x": 215.0,
+        "y": 904.0,
+        "walkable": true
+      },
+      {
+        "x": 305.0,
+        "y": 904.0,
+        "walkable": true
+      },
+      {
+        "x": 355.0,
+        "y": 880.0,
+        "walkable": true
+      },
+      {
+        "x": 375.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 1455.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 1555.0,
+        "y": 928.0,
+        "walkable": true
+      },
+      {
+        "x": 1665.0,
+        "y": 942.0,
+        "walkable": true
+      },
+      {
+        "x": 1775.0,
+        "y": 926.0,
+        "walkable": true
+      },
+      {
+        "x": 1895.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 2995.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 3095.0,
+        "y": 945.0,
+        "walkable": true
+      },
+      {
+        "x": 3205.0,
+        "y": 974.0,
+        "walkable": true
+      },
+      {
+        "x": 3315.0,
+        "y": 945.0,
+        "walkable": true
+      },
+      {
+        "x": 3410.0,
+        "y": 889.0,
+        "walkable": true
+      },
+      {
+        "x": 5520.0,
+        "y": 889.0
+      }
+    ],
+    "walkable_bounds_x": [
+      -216,
+      5496
+    ],
+    "player_spawn_x": -140.0,
+    "player_spawn_y": 830.0,
+    "player_spawn_facing_left_x": 5340.0,
+    "dummy_spawn_x": 920,
+    "character_scale_default": 2,
+    "character_scale_options": [
+      1,
+      2,
+      3
+    ],
+    "character_scale_min": 0.5,
+    "character_scale_max": 3.0,
+    "character_scale_step": 0.05,
+    "character_scale_presets": [
+      1,
+      1.25,
+      1.5,
+      1.75,
+      2,
+      2.5,
+      3
+    ],
+    "texture_filter": "nearest",
+    "screen_shake_enabled": false,
+    "ground_shadow_ellipse_enabled": false,
+    "burrow_dust_scale_default": 2.65,
+    "burrow_dust_scale_options": [
+      1,
+      1.5,
+      2.25,
+      2.65
+    ],
+    "flight": {
+      "min_y": -140,
+      "max_y": 1060,
+      "default_y": 420,
+      "screen_middle_y": 460,
+      "middle_offset_px": -260,
+      "vertical_speed_px_per_s": 240
+    },
+    "jump_velocity_px_per_s": -780,
+    "gravity_px_per_s2": 2000,
+    "utility_ai": {
+      "enabled_by_default": false,
+      "distance_metric": "body_edge_2d",
+      "close_edge_px": 50,
+      "mid_max_edge_px": 200,
+      "heavy_max_edge_px": 200,
+      "attack_cooldown_s": 1.0,
+      "light_hits_before_heavy": 2,
+      "zone_width_max_px": 500,
+      "zone_width_default_px": 480,
+      "monster_count_per_map": [
+        0,
+        0
+      ],
+      "monster_spacing_max_px": 500
+    }
+  }
+}

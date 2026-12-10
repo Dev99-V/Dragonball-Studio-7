@@ -190,6 +190,7 @@ func get_bracket_snapshot() -> Dictionary:
 
 
 func open_bracket_modal() -> Dictionary:
+	close_registration_modal()
 	if _is_online_connected():
 		_send_online_op("budokai_get_bracket", {})
 	var snap := get_bracket_snapshot()
@@ -757,6 +758,11 @@ func on_map_changed(new_map_id: String) -> void:
 	else:
 		_clear_solo_bot()
 		_clear_exhibition_duelists()
+		is_spectator_mode = false
+		spectator_side = ""
+		var fm_leave: Variant = arena.get("field_manager") if arena != null else null
+		if fm_leave != null and fm_leave.has_method(&"set_pk_special_mode_override"):
+			fm_leave.call(&"set_pk_special_mode_override", false)
 		# Leaving lobby while checkin_10s is active keeps the 10s absence timer & registration ticking!
 		# Voluntarily leaving to West Center when NOT in checkin_10s clears registration so re-entry requires re-registering at gate.
 		if phase != "checkin_10s":

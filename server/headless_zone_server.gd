@@ -261,7 +261,15 @@ func _resolve_available_zone_id(map_id: String, requested_zone: int, exclude_uid
 	var zcnt := maxi(1, int(geo.get("zone_count", MAX_ZONES_PER_MAP)))
 	var cap := maxi(1, int(geo.get("max_players_per_zone", MAX_PLAYERS_PER_ZONE)))
 	if not zoned or zcnt <= 1:
-		return 0
+		var single_key := "%s:0" % map_id
+		if not zones.has(single_key):
+			return 0
+		var sz: Dictionary = zones[single_key]
+		var sp_d: Dictionary = sz.get("players", {})
+		var scnt := sp_d.size()
+		if not exclude_uid.is_empty() and sp_d.has(exclude_uid):
+			scnt -= 1
+		return 0 if scnt < cap else -1
 	var base_zid := clampi(requested_zone, 0, zcnt - 1)
 	for offset in range(zcnt):
 		var cand := (base_zid + offset) % zcnt
@@ -275,7 +283,7 @@ func _resolve_available_zone_id(map_id: String, requested_zone: int, exclude_uid
 			cnt -= 1
 		if cnt < cap:
 			return cand
-	return base_zid
+	return -1
 
 
 func _hibernate_zone_if_empty(zkey: String) -> void:
@@ -401,13 +409,15 @@ func _assign_budokai_spectator(pid: int, preferred_side: String = "", requested_
 			found = true
 			break
 	if not found:
-		chosen_zid = base_zid
-		chosen_side = "left"
+		return {
+			"full": true,
+			"message": "Toàn bộ khán đài đã kín chỗ (%d khu × %d khán giả)!" % [max_spec_zones, BUDOKAI_SPECTATOR_ZONE_CAP],
+		}
 	if not budokai_spectator_zones.has(chosen_zid):
 		budokai_spectator_zones[chosen_zid] = {"left": [], "right": []}
 	var final_b: Dictionary = budokai_spectator_zones[chosen_zid]
 	(final_b[chosen_side] as Array).append(uid)
-	_switch_peer_zone(pid, "budokai_arena", chosen_zid, true)
+	_switch_peer_zone(pid, "budokai_arena", chosen_zid, true, true)
 	var zkey := _zone_key("budokai_arena", chosen_zid)
 	if zones.has(zkey) and zones[zkey]["players"].has(uid):
 		var pd: Dictionary = zones[zkey]["players"][uid]
@@ -639,14 +649,21 @@ func _complete_peer_auth(pid: int, claims: Dictionary, req_map: String, req_zone
 	if cid.is_empty():
 		cid = "drum"
 	var map_id := req_map if not req_map.is_empty() else "rocky_plateau"
-	var zone_id := _resolve_available_zone_id(map_id, req_zone, uid)
-	var spawn_x := clampf(float(claims.get("spawn_x", 560.0)), _stage_left_x + 40.0, _stage_right_x - 40.0)
-
-	# Evict any older stale peer with the same user_id
+	# Evict any older stale peer with the same user_id BEFORE checking zone capacity
 	for other_pid_v in peers.keys():
 		var other_pid := int(other_pid_v)
 		if other_pid != pid and str(peers[other_pid].get("user_id", "")) == uid:
 			_disconnect_peer(other_pid)
+	var zone_id := _resolve_available_zone_id(map_id, req_zone, uid)
+	if zone_id < 0:
+		_reject_peer_auth(pid, "zone_full")
+		return
+	var z_geo := _get_map_geo(map_id)
+	var min_bx_auth := float(z_geo.get("min_x", _stage_left_x + 24.0))
+	var max_bx_auth := float(z_geo.get("max_x", _stage_right_x - 24.0))
+	var raw_spawn_x := float(claims.get("spawn_x", float(z_geo.get("spawn_x", 560.0))))
+	if is_nan(raw_spawn_x) or is_inf(raw_spawn_x):
+		raw_spawn_x = float(z_geo.get("spawn_x", 560.0))
 
 	var pinfo: Dictionary = peers[pid]
 	pinfo["authenticated"] = true
@@ -660,13 +677,10 @@ func _complete_peer_auth(pid: int, claims: Dictionary, req_map: String, req_zone
 	pinfo["zone_key"] = str(z["key"])
 	if not (pid in z["peer_ids"]):
 		z["peer_ids"].append(pid)
-	var z_geo := _get_map_geo(map_id)
-	var min_bx_auth := float(z_geo.get("min_x", _stage_left_x + 24.0))
-	var max_bx_auth := float(z_geo.get("max_x", _stage_right_x - 24.0))
-	var eff_spawn_x := clampf(spawn_x, min_bx_auth, max_bx_auth)
+	var eff_spawn_x := clampf(raw_spawn_x, min_bx_auth, max_bx_auth)
 	var geo_sy_auth := float(z_geo.get("spawn_y", -999999.0))
 	var spawn_y := geo_sy_auth if geo_sy_auth > -900000.0 else _terrain_surface_y_for_map(map_id, eff_spawn_x)
-	var init_mana := PLAYER_MAX_MANA if cid == "songoku" else 0.0
+	var init_mana := _player_max_mana if cid == "songoku" else 0.0
 	z["players"][uid] = {
 		"id": uid,
 		"kind": "player",
@@ -676,10 +690,10 @@ func _complete_peer_auth(pid: int, claims: Dictionary, req_map: String, req_zone
 		"y": spawn_y,
 		"facing_left": false,
 		"act": "idle",
-		"hp": PLAYER_MAX_HP,
-		"max_hp": PLAYER_MAX_HP,
+		"hp": _player_max_hp,
+		"max_hp": _player_max_hp,
 		"mana": init_mana,
-		"max_mana": PLAYER_MAX_MANA,
+		"max_mana": _player_max_mana,
 		"alive": true,
 		"pk_tan_sat": false,
 		"respawn_timer_s": 0.0,
@@ -734,7 +748,19 @@ func _handle_peer_packet(pid: int, pkt: Dictionary) -> void:
 		if target_map.is_empty():
 			target_map = "rocky_plateau"
 		var target_zone := clampi(int(pkt.get("zone_id", 0)), 0, MAX_ZONES_PER_MAP - 1)
-		_switch_peer_zone(pid, target_map, target_zone)
+		var req_sx := -999999.0
+		if pkt.has("spawn_x") and (pkt["spawn_x"] is int or pkt["spawn_x"] is float):
+			var rsx := float(pkt["spawn_x"])
+			if not is_nan(rsx) and not is_inf(rsx):
+				req_sx = rsx
+		var req_sy := -999999.0
+		if pkt.has("spawn_y") and (pkt["spawn_y"] is int or pkt["spawn_y"] is float):
+			var rsy := float(pkt["spawn_y"])
+			if not is_nan(rsy) and not is_inf(rsy):
+				req_sy = rsy
+		var has_rfacing := pkt.has("facing_left")
+		var req_facing := bool(pkt.get("facing_left", false))
+		_switch_peer_zone(pid, target_map, target_zone, false, false, req_sx, req_sy, has_rfacing, req_facing)
 		return
 
 	var zkey := str(pinfo.get("zone_key", ""))
@@ -765,8 +791,9 @@ func _handle_peer_packet(pid: int, pkt: Dictionary) -> void:
 		var min_bx := float(geo_now.get("min_x", _stage_left_x + 24.0))
 		var max_bx := float(geo_now.get("max_x", _stage_right_x - 24.0))
 		var req_x := clampf(float(pkt.get("x", pdata["x"])), min_bx, max_bx)
+		var min_y := float(geo_now.get("min_y", 40.0))
 		var max_y := _terrain_surface_y_for_map(map_id_now, req_x)
-		var req_y := clampf(float(pkt.get("y", pdata["y"])), 40.0, max_y)
+		var req_y := clampf(float(pkt.get("y", pdata["y"])), min_y, max_y)
 		# Authoritative speed/step clamp (prevents blatant teleport-hacking while allowing legit Drum/Tapion Bukadai teleport)
 		var cur_pos := Vector2(float(pdata["x"]), float(pdata["y"]))
 		var next_pos := Vector2(req_x, req_y)
@@ -814,8 +841,11 @@ func _handle_peer_packet(pid: int, pkt: Dictionary) -> void:
 		var req_sz := int(pkt.get("zone_id", 0))
 		var assigned := _assign_budokai_spectator(pid, pref_s, req_sz)
 		if not assigned.is_empty():
-			assigned["op"] = "budokai_spectate_ok"
-			_send_to_peer(pid, assigned)
+			if bool(assigned.get("full", false)):
+				_send_to_peer(pid, {"op": "budokai_spectate_full", "message": str(assigned.get("message", "Khán đài đã kín chỗ!"))})
+			else:
+				assigned["op"] = "budokai_spectate_ok"
+				_send_to_peer(pid, assigned)
 		return
 
 	if op == "budokai_leave_spectate":
@@ -830,19 +860,79 @@ func _handle_peer_packet(pid: int, pkt: Dictionary) -> void:
 		return
 
 	if op == "player_pve_state":
+		if _is_zone_peaceful(z):
+			return
+		if not str(pdata.get("spectator_side", "")).is_empty():
+			return
+		if (z.get("monsters", {}) as Dictionary).is_empty():
+			return
 		var raw_dmg := float(pkt.get("damage", 0.0))
 		if is_nan(raw_dmg) or is_inf(raw_dmg):
 			raw_dmg = 0.0
 		var dmg := clampf(raw_dmg, 0.0, 250.0)
-		var alive_req := bool(pkt.get("alive", true))
 		if dmg > 0.0 and bool(pdata["alive"]):
 			pdata["hp"] = maxf(0.0, float(pdata["hp"]) - dmg)
-			if float(pdata["hp"]) <= 0.0 or not alive_req:
+			if float(pdata["hp"]) <= 0.0:
 				pdata["hp"] = 0.0
 				pdata["alive"] = false
 				pdata["act"] = "ko"
 				pdata["respawn_timer_s"] = _player_respawn_s
 			_emit_zone_snapshot(z)
+		return
+
+	if op == "defense_state":
+		if not bool(pdata.get("alive", false)) or not str(pdata.get("spectator_side", "")).is_empty():
+			return
+		var d_cid := str(pdata.get("character_id", ""))
+		if not (d_cid in ["songoku", "tapion"]):
+			return
+		var d_now := Time.get_ticks_msec()
+		if pkt.has("barrier_active"):
+			if bool(pkt.get("barrier_active", false)):
+				if d_now >= int(pdata.get("barrier_cd_until_ms", 0)) and d_now >= int(pdata.get("barrier_until_ms", 0)):
+					pdata["barrier_until_ms"] = d_now + 10500
+					pdata["barrier_cd_until_ms"] = d_now + 15000
+			else:
+				pdata["barrier_until_ms"] = 0
+		if pkt.has("invuln_active"):
+			if bool(pkt.get("invuln_active", false)):
+				if d_cid == "songoku" and d_now >= int(pdata.get("invuln_cd_until_ms", 0)) and d_now >= int(pdata.get("invuln_until_ms", 0)):
+					pdata["invuln_until_ms"] = d_now + 1200
+					pdata["invuln_cd_until_ms"] = d_now + 2500
+			else:
+				pdata["invuln_until_ms"] = 0
+		return
+
+	if op == "recover_heal":
+		if not bool(pdata.get("alive", false)) or not str(pdata.get("spectator_side", "")).is_empty():
+			return
+		var r_cid := str(pdata.get("character_id", ""))
+		if not (r_cid in ["songoku", "tapion"]):
+			return
+		var raw_heal := float(pkt.get("amount", 0.0))
+		if is_nan(raw_heal) or is_inf(raw_heal):
+			return
+		var req_heal := clampf(raw_heal, 0.0, 120.0)
+		if req_heal <= 0.0:
+			return
+		var r_now := Time.get_ticks_msec()
+		var win_start := int(pdata.get("recover_window_start_ms", 0))
+		var win_healed := float(pdata.get("recover_window_healed", 0.0))
+		if win_start == 0 or (r_now - win_start) >= 9000:
+			win_start = r_now
+			win_healed = 0.0
+			pdata["recover_window_start_ms"] = win_start
+			pdata["recover_window_healed"] = 0.0
+		elif (r_now - win_start) > 3600:
+			return
+		var rem_budget := maxf(0.0, 1150.0 - win_healed)
+		var max_by_time := (float(r_now - win_start) / 1000.0 + 0.35) * 380.0
+		var allowed_heal := minf(req_heal, minf(rem_budget, maxf(0.0, max_by_time - win_healed)))
+		if allowed_heal <= 0.01:
+			return
+		pdata["recover_window_healed"] = win_healed + allowed_heal
+		pdata["hp"] = minf(float(pdata.get("max_hp", _player_max_hp)), float(pdata.get("hp", 0.0)) + allowed_heal)
+		_emit_zone_snapshot(z)
 		return
 
 	if op == "combat_action":
@@ -896,8 +986,8 @@ func _step_budokai_tournament() -> void:
 			var arena_z := _get_or_create_zone("budokai_arena", 0)
 			arena_z["budokai_fight_unlocked"] = false
 			arena_z["force_pvp_mode"] = false
-			_switch_peer_zone(int(c1["pid"]), "budokai_arena", 0)
-			_switch_peer_zone(int(c2["pid"]), "budokai_arena", 0)
+			_switch_peer_zone(int(c1["pid"]), "budokai_arena", 0, false, true)
+			_switch_peer_zone(int(c2["pid"]), "budokai_arena", 0, false, true)
 			if arena_z["players"].has(c1["uid"]):
 				arena_z["players"][c1["uid"]]["x"] = 920.0
 				arena_z["players"][c1["uid"]]["y"] = _terrain_surface_y_for_map("budokai_arena", 920.0)
@@ -920,17 +1010,40 @@ func _step_budokai_tournament() -> void:
 			_send_to_peer(int(c2["pid"]), {"op": "budokai_match_start", "opponent_name": str(c1["info"].get("display_name", "Đối thủ")), "countdown_s": 10.0, "spawn_x": 1480.0, "facing_left": true})
 			_emit_zone_snapshot(arena_z)
 
-	if not budokai_match.is_empty() and str(budokai_match.get("phase", "")) == "arena_countdown_10s":
+	if not budokai_match.is_empty():
+		var mphase := str(budokai_match.get("phase", ""))
 		var zkey := str(budokai_match.get("zone_key", ""))
 		var z: Dictionary = zones.get(zkey, {})
-		var p1_pid := _find_peer_id_by_user(str(budokai_match.get("p1_id", "")))
-		var p2_pid := _find_peer_id_by_user(str(budokai_match.get("p2_id", "")))
-		if z.is_empty() or p1_pid < 0 or p2_pid < 0 or str(peers[p1_pid].get("map_id", "")) != "budokai_arena" or str(peers[p2_pid].get("map_id", "")) != "budokai_arena":
+		var p1_id := str(budokai_match.get("p1_id", ""))
+		var p2_id := str(budokai_match.get("p2_id", ""))
+		var p1_pid := _find_peer_id_by_user(p1_id)
+		var p2_pid := _find_peer_id_by_user(p2_id)
+		var p1_ok := p1_pid >= 0 and peers.has(p1_pid) and str(peers[p1_pid].get("map_id", "")) == "budokai_arena"
+		var p2_ok := p2_pid >= 0 and peers.has(p2_pid) and str(peers[p2_pid].get("map_id", "")) == "budokai_arena"
+		if z.is_empty() or not p1_ok or not p2_ok:
 			if not z.is_empty():
 				z["budokai_fight_unlocked"] = false
 				z["force_pvp_mode"] = false
+			var p1_nm := str(budokai_match.get("p1_name", "P1"))
+			var p2_nm := str(budokai_match.get("p2_name", "P2"))
+			var rem_pid := p1_pid if (p1_ok and not p2_ok) else (p2_pid if (p2_ok and not p1_ok) else -1)
+			var rem_uid := p1_id if (p1_ok and not p2_ok) else (p2_id if (p2_ok and not p1_ok) else "")
+			var rem_nm := p1_nm if (p1_ok and not p2_ok) else (p2_nm if (p2_ok and not p1_ok) else "")
 			budokai_match.clear()
-		elif now_ms >= int(budokai_match.get("unlock_ms", 0)):
+			if rem_pid >= 0:
+				_update_budokai_bracket_qf1(p1_nm, p2_nm, "completed", rem_nm)
+				_send_to_peer(rem_pid, {"op": "budokai_match_end", "won": true, "message": "Đối thủ rời sàn/ngắt kết nối — Bạn được xử THẮNG! Tự động về Sảnh chờ..."})
+				_switch_peer_zone(rem_pid, "budokai_lobby", 0)
+				var win_zkey := str(peers[rem_pid].get("zone_key", "")) if peers.has(rem_pid) else ""
+				if zones.has(win_zkey) and zones[win_zkey]["players"].has(rem_uid):
+					zones[win_zkey]["players"][rem_uid]["alive"] = true
+					zones[win_zkey]["players"][rem_uid]["hp"] = float(zones[win_zkey]["players"][rem_uid].get("max_hp", _player_max_hp))
+					zones[win_zkey]["players"][rem_uid]["respawn_timer_s"] = 0.0
+					zones[win_zkey]["players"][rem_uid]["act"] = "idle"
+					_emit_zone_snapshot(zones[win_zkey])
+				_send_to_peer(rem_pid, {"op": "budokai_return_lobby", "keep_registered": true, "won": true})
+			_hibernate_zone_if_empty(zkey)
+		elif mphase == "arena_countdown_10s" and now_ms >= int(budokai_match.get("unlock_ms", 0)):
 			budokai_match["phase"] = "fighting"
 			z["budokai_fight_unlocked"] = true
 			z["force_pvp_mode"] = true
@@ -1012,17 +1125,19 @@ func _handle_combat_action(z: Dictionary, attacker_id: String, pkt: Dictionary) 
 	if allowed_chars is Array and not (allowed_chars as Array).is_empty():
 		if not (attacker_cid in (allowed_chars as Array)):
 			return
-	var cd_ms := int(round(float(spec.get("cooldown_s", 0.0)) * 1000.0))
-	if cd_ms > 0:
-		var last_act_ms := int(cd_map.get(action, 0))
-		if last_act_ms > 0 and (now_ms - last_act_ms) < cd_ms:
-			return
 	var target_kind := str(pkt.get("target_kind", "player"))
 	var target_id := str(pkt.get("target_id", "")).strip_edges()
 	if target_id.is_empty():
 		return
 	if target_kind == "player" and target_id == attacker_id:
 		return
+	var is_multi_aoe := action in ["flurry_kick", "atomic_blast", "mahasenko"]
+	var cd_key := "%s:%s:%s" % [action, target_kind, target_id] if is_multi_aoe else action
+	var cd_ms := int(round(float(spec.get("cooldown_s", 0.0)) * 1000.0))
+	if cd_ms > 0:
+		var last_act_ms := int(cd_map.get(cd_key, 0))
+		if last_act_ms > 0 and (now_ms - last_act_ms) < cd_ms:
+			return
 
 	var target: Dictionary = {}
 	if target_kind == "player":
@@ -1034,6 +1149,8 @@ func _handle_combat_action(z: Dictionary, attacker_id: String, pkt: Dictionary) 
 		var can_pvp := bool(attacker.get("pk_tan_sat", false)) or bool(target.get("pk_tan_sat", false)) or bool(z.get("force_pvp_mode", false))
 		if not can_pvp:
 			return
+		if now_ms < int(target.get("barrier_until_ms", 0)) or now_ms < int(target.get("invuln_until_ms", 0)):
+			return
 	elif target_kind == "monster":
 		if not z["monsters"].has(target_id):
 			return
@@ -1042,6 +1159,25 @@ func _handle_combat_action(z: Dictionary, attacker_id: String, pkt: Dictionary) 
 		return
 	if not bool(target.get("alive", false)):
 		return
+
+	# Authoritative distance & continuous terrain LOS check BEFORE mutating mana or per-target hit sets!
+	var is_ranged := bool(spec.get("ranged", false))
+	var unlimited_range := bool(spec.get("unlimited_range", false))
+	var a_pos := Vector2(float(attacker["x"]), float(attacker["y"]) - 36.0)
+	var t_pos := Vector2(float(target["x"]), float(target["y"]) - 36.0)
+	if target_kind == "monster":
+		if not unlimited_range:
+			var pad := 1400.0 if (is_ranged or action == "bukadai") else 520.0
+			var px := float(attacker["x"])
+			if px < float(target.get("zmin", target["x"])) - pad or px > float(target.get("zmax", target["x"])) + pad:
+				return
+	else:
+		var dist := a_pos.distance_to(t_pos)
+		var max_range := float(spec.get("pvp_range", 280.0))
+		if not unlimited_range and dist > max_range:
+			return
+		if bool(spec.get("check_los", false)) and _terrain_blocks_segment_for_map(str(z.get("map_id", "rocky_plateau")), a_pos, t_pos):
+			return
 
 	# Authoritative Mana enforcement (supports paid cast windows for Kamehameha, Antamina, and Genki with per-target dedup)
 	var mana_cost := float(spec.get("mana_cost", 0.0))
@@ -1083,27 +1219,8 @@ func _handle_combat_action(z: Dictionary, attacker_id: String, pkt: Dictionary) 
 			km["%s:%s" % [target_kind, target_id]] = true
 			attacker["kame_hit_targets"] = km
 
-	# Authoritative distance & continuous terrain LOS check (NEVER trust spoofed client pkt.x!)
-	var is_ranged := bool(spec.get("ranged", false))
-	var unlimited_range := bool(spec.get("unlimited_range", false))
-	var a_pos := Vector2(float(attacker["x"]), float(attacker["y"]) - 36.0)
-	var t_pos := Vector2(float(target["x"]), float(target["y"]) - 36.0)
-	if target_kind == "monster":
-		if not unlimited_range:
-			var pad := 1400.0 if (is_ranged or action == "bukadai") else 520.0
-			var px := float(attacker["x"])
-			if px < float(target.get("zmin", target["x"])) - pad or px > float(target.get("zmax", target["x"])) + pad:
-				return
-	else:
-		var dist := a_pos.distance_to(t_pos)
-		var max_range := float(spec.get("pvp_range", 280.0))
-		if not unlimited_range and dist > max_range:
-			return
-		if bool(spec.get("check_los", false)) and _terrain_blocks_segment_for_map(str(z.get("map_id", "rocky_plateau")), a_pos, t_pos):
-			return
-
 	if cd_ms > 0:
-		cd_map[action] = now_ms
+		cd_map[cd_key] = now_ms
 		attacker["action_cd_ms"] = cd_map
 	if action == "bukadai":
 		attacker["bukadai_teleport_until_ms"] = now_ms + 1500
@@ -1123,42 +1240,18 @@ func _handle_combat_action(z: Dictionary, attacker_id: String, pkt: Dictionary) 
 	var mana_delta := float(spec.get("mana_delta", 0.0))
 	if mana_delta > 0.0:
 		attacker["mana"] = minf(_player_max_mana, float(attacker["mana"]) + mana_delta)
+	var budokai_ko_finish := false
 	if float(target["hp"]) <= 0.0:
 		target["alive"] = false
 		target["respawn_timer_s"] = _player_respawn_s if target_kind == "player" else _monster_respawn_s
 		if target_kind == "player":
 			target["act"] = "ko"
+			target["barrier_until_ms"] = 0
+			target["invuln_until_ms"] = 0
 			if str(z.get("map_id", "")) == "budokai_arena" and not budokai_match.is_empty() and str(budokai_match.get("phase", "")) == "fighting":
-				z["budokai_fight_unlocked"] = false
-				z["force_pvp_mode"] = false
-				var loser_pid := _find_peer_id_by_user(target_id)
-				var winner_pid := _find_peer_id_by_user(attacker_id)
-				var win_name := str(attacker.get("display_name", "Người thắng"))
-				_update_budokai_bracket_qf1(str(budokai_match.get("p1_name", "")), str(budokai_match.get("p2_name", "")), "completed", win_name)
-				budokai_match.clear()
-				if winner_pid >= 0:
-					_send_to_peer(winner_pid, {"op": "budokai_match_end", "won": true, "message": "CHIẾN THẮNG! Tự động rời sàn về Sảnh chờ ghép trận tiếp theo..."})
-					_switch_peer_zone(winner_pid, "budokai_lobby", 0)
-					var win_lobby_z := _get_or_create_zone("budokai_lobby", 0)
-					if win_lobby_z["players"].has(attacker_id):
-						win_lobby_z["players"][attacker_id]["alive"] = true
-						win_lobby_z["players"][attacker_id]["hp"] = float(win_lobby_z["players"][attacker_id].get("max_hp", _player_max_hp))
-						win_lobby_z["players"][attacker_id]["respawn_timer_s"] = 0.0
-						win_lobby_z["players"][attacker_id]["act"] = "idle"
-						_emit_zone_snapshot(win_lobby_z)
-					_send_to_peer(winner_pid, {"op": "budokai_return_lobby", "keep_registered": true, "won": true})
-				if loser_pid >= 0:
-					_send_to_peer(loser_pid, {"op": "budokai_match_end", "won": false, "message": "Bạn đã thua trận! Tự động quay về Sảnh chờ..."})
-					_switch_peer_zone(loser_pid, "budokai_lobby", 0)
-					var lobby_z := _get_or_create_zone("budokai_lobby", 0)
-					if lobby_z["players"].has(target_id):
-						lobby_z["players"][target_id]["alive"] = true
-						lobby_z["players"][target_id]["hp"] = float(lobby_z["players"][target_id].get("max_hp", _player_max_hp))
-						lobby_z["players"][target_id]["respawn_timer_s"] = 0.0
-						lobby_z["players"][target_id]["act"] = "idle"
-						_emit_zone_snapshot(lobby_z)
-					_send_to_peer(loser_pid, {"op": "budokai_return_lobby", "keep_registered": false, "won": false})
+				budokai_ko_finish = true
 
+	# Broadcast lethal combat_event BEFORE relocating Budokai fighters so both clients receive the KO hit!
 	_broadcast_zone(z, {
 		"op": "combat_event",
 		"map_id": z["map_id"],
@@ -1172,13 +1265,64 @@ func _handle_combat_action(z: Dictionary, attacker_id: String, pkt: Dictionary) 
 		"target_alive": bool(target["alive"]),
 		"attacker_mana": float(attacker["mana"]),
 	})
-	_emit_zone_snapshot(z)
+
+	if budokai_ko_finish:
+		z["budokai_fight_unlocked"] = false
+		z["force_pvp_mode"] = false
+		var loser_pid := _find_peer_id_by_user(target_id)
+		var winner_pid := _find_peer_id_by_user(attacker_id)
+		var win_name := str(attacker.get("display_name", "Người thắng"))
+		_update_budokai_bracket_qf1(str(budokai_match.get("p1_name", "")), str(budokai_match.get("p2_name", "")), "completed", win_name)
+		budokai_match.clear()
+		if winner_pid >= 0:
+			_send_to_peer(winner_pid, {"op": "budokai_match_end", "won": true, "message": "CHIẾN THẮNG! Tự động rời sàn về Sảnh chờ ghép trận tiếp theo..."})
+			_switch_peer_zone(winner_pid, "budokai_lobby", 0)
+			var win_zkey := str(peers[winner_pid].get("zone_key", "")) if peers.has(winner_pid) else ""
+			if zones.has(win_zkey) and zones[win_zkey]["players"].has(attacker_id):
+				zones[win_zkey]["players"][attacker_id]["alive"] = true
+				zones[win_zkey]["players"][attacker_id]["hp"] = float(zones[win_zkey]["players"][attacker_id].get("max_hp", _player_max_hp))
+				zones[win_zkey]["players"][attacker_id]["respawn_timer_s"] = 0.0
+				zones[win_zkey]["players"][attacker_id]["act"] = "idle"
+				_emit_zone_snapshot(zones[win_zkey])
+			_send_to_peer(winner_pid, {"op": "budokai_return_lobby", "keep_registered": true, "won": true})
+		if loser_pid >= 0:
+			_send_to_peer(loser_pid, {"op": "budokai_match_end", "won": false, "message": "Bạn đã thua trận! Tự động quay về Sảnh chờ..."})
+			_switch_peer_zone(loser_pid, "budokai_lobby", 0)
+			var lose_zkey := str(peers[loser_pid].get("zone_key", "")) if peers.has(loser_pid) else ""
+			if zones.has(lose_zkey) and zones[lose_zkey]["players"].has(target_id):
+				zones[lose_zkey]["players"][target_id]["alive"] = true
+				zones[lose_zkey]["players"][target_id]["hp"] = float(zones[lose_zkey]["players"][target_id].get("max_hp", _player_max_hp))
+				zones[lose_zkey]["players"][target_id]["respawn_timer_s"] = 0.0
+				zones[lose_zkey]["players"][target_id]["act"] = "idle"
+				_emit_zone_snapshot(zones[lose_zkey])
+			_send_to_peer(loser_pid, {"op": "budokai_return_lobby", "keep_registered": false, "won": false})
+		_hibernate_zone_if_empty(str(z.get("key", "")))
+	else:
+		_emit_zone_snapshot(z)
 
 
-func _switch_peer_zone(pid: int, target_map: String, target_zone: int, keep_spectator: bool = false) -> void:
+func _switch_peer_zone(
+	pid: int,
+	target_map: String,
+	target_zone: int,
+	keep_spectator: bool = false,
+	force_exact_zone: bool = false,
+	req_spawn_x: float = -999999.0,
+	req_spawn_y: float = -999999.0,
+	has_req_facing: bool = false,
+	req_facing_left: bool = false
+) -> void:
 	var pinfo: Dictionary = peers[pid]
 	var uid := str(pinfo["user_id"])
-	var eff_zone := _resolve_available_zone_id(target_map, target_zone, uid)
+	var target_geo := _get_map_geo(target_map)
+	var eff_zone := clampi(target_zone, 0, maxi(1, int(target_geo.get("zone_count", MAX_ZONES_PER_MAP))) - 1) if (keep_spectator or force_exact_zone) else _resolve_available_zone_id(target_map, target_zone, uid)
+	if eff_zone < 0:
+		_send_to_peer(pid, {
+			"op": "zone_full",
+			"map_id": target_map,
+			"max_players_per_zone": int(target_geo.get("max_players_per_zone", MAX_PLAYERS_PER_ZONE)),
+		})
+		return
 	if not keep_spectator:
 		_release_budokai_spectator(uid)
 	var old_key := str(pinfo.get("zone_key", ""))
@@ -1200,25 +1344,30 @@ func _switch_peer_zone(pid: int, target_map: String, target_zone: int, keep_spec
 	pinfo["zone_key"] = str(new_z["key"])
 	if not (pid in new_z["peer_ids"]):
 		new_z["peer_ids"].append(pid)
-	var target_geo := _get_map_geo(target_map)
+	var min_bx_sw := float(target_geo.get("min_x", _stage_left_x + 24.0))
+	var max_bx_sw := float(target_geo.get("max_x", _stage_right_x - 24.0))
+	var min_by_sw := float(target_geo.get("min_y", 40.0))
+	var max_by_sw := float(target_geo.get("max_y", 1060.0))
 	var default_sx := float(target_geo.get("spawn_x", 560.0))
+	var eff_sx := clampf(req_spawn_x, min_bx_sw, max_bx_sw) if req_spawn_x > -900000.0 else default_sx
 	var geo_sy_sw := float(target_geo.get("spawn_y", -999999.0))
-	var default_sy := geo_sy_sw if geo_sy_sw > -900000.0 else _terrain_surface_y_for_map(target_map, default_sx)
+	var default_sy := geo_sy_sw if geo_sy_sw > -900000.0 else _terrain_surface_y_for_map(target_map, eff_sx)
+	var eff_sy := clampf(req_spawn_y, min_by_sw, maxf(max_by_sw, _terrain_surface_y_for_map(target_map, eff_sx))) if req_spawn_y > -900000.0 else default_sy
 	if preserved_player.is_empty():
-		var init_z_mana := PLAYER_MAX_MANA if str(pinfo["character_id"]) == "songoku" else 0.0
+		var init_z_mana := _player_max_mana if str(pinfo["character_id"]) == "songoku" else 0.0
 		preserved_player = {
 			"id": uid,
 			"kind": "player",
 			"display_name": str(pinfo["display_name"]),
 			"character_id": str(pinfo["character_id"]),
-			"x": default_sx,
-			"y": default_sy,
-			"facing_left": false,
+			"x": eff_sx,
+			"y": eff_sy,
+			"facing_left": req_facing_left if has_req_facing else false,
 			"act": "idle",
-			"hp": PLAYER_MAX_HP,
-			"max_hp": PLAYER_MAX_HP,
+			"hp": _player_max_hp,
+			"max_hp": _player_max_hp,
 			"mana": init_z_mana,
-			"max_mana": PLAYER_MAX_MANA,
+			"max_mana": _player_max_mana,
 			"alive": true,
 			"pk_tan_sat": false,
 			"spectator_side": "",
@@ -1226,9 +1375,17 @@ func _switch_peer_zone(pid: int, target_map: String, target_zone: int, keep_spec
 			"kame_cast_paid_ms": 0,
 		}
 	elif old_map != target_map:
-		preserved_player["x"] = default_sx
-		preserved_player["y"] = default_sy
+		preserved_player["x"] = eff_sx
+		preserved_player["y"] = eff_sy
+		if has_req_facing:
+			preserved_player["facing_left"] = req_facing_left
 		preserved_player["act"] = "idle"
+		preserved_player["barrier_until_ms"] = 0
+		preserved_player["invuln_until_ms"] = 0
+		if not bool(preserved_player.get("alive", true)):
+			preserved_player["alive"] = true
+			preserved_player["hp"] = float(preserved_player.get("max_hp", _player_max_hp))
+			preserved_player["respawn_timer_s"] = 0.0
 	if not keep_spectator:
 		preserved_player["spectator_side"] = ""
 	if bool(target_geo.get("peaceful_zone", false)):
@@ -1236,6 +1393,8 @@ func _switch_peer_zone(pid: int, target_map: String, target_zone: int, keep_spec
 	new_z["players"][uid] = preserved_player
 	_send_to_peer(pid, {"op": "zone_joined", "map_id": target_map, "zone_id": eff_zone})
 	_emit_zone_snapshot(new_z)
+	if old_map == "budokai_arena" and target_map != "budokai_arena" and not budokai_match.is_empty():
+		_step_budokai_tournament()
 
 
 func _disconnect_peer(pid: int) -> void:
@@ -1244,6 +1403,7 @@ func _disconnect_peer(pid: int) -> void:
 	var pinfo: Dictionary = peers[pid]
 	var zkey := str(pinfo.get("zone_key", ""))
 	var uid := str(pinfo.get("user_id", ""))
+	var prev_map := str(pinfo.get("map_id", ""))
 	_release_budokai_spectator(uid)
 	if zones.has(zkey):
 		var z: Dictionary = zones[zkey]
@@ -1253,6 +1413,8 @@ func _disconnect_peer(pid: int) -> void:
 			_broadcast_zone(z, {"op": "zone_leave", "map_id": z["map_id"], "zone_id": z["zone_id"], "id": uid})
 		_hibernate_zone_if_empty(zkey)
 	peers.erase(pid)
+	if prev_map == "budokai_arena" and not budokai_match.is_empty():
+		_step_budokai_tournament()
 
 
 func _step_active_zones(dt: float) -> void:

@@ -1,9 +1,9 @@
 {
   "schema": "dr7-studio.state.v1",
-  "updated_at": "2026-12-07T10:26:39Z",
+  "updated_at": "2026-12-10T01:35:46Z",
   "project": {
     "name": "DR7-Studio — Dragon Ball 2D",
-    "version": "0.29.0",
+    "version": "0.30.0",
     "version_history": [
       {
         "version": "0.1.0",
@@ -184,6 +184,11 @@
         "version": "0.29.0",
         "date": "2026-12-07T10:26:39Z",
         "summary": "Chốt chính thức Map chiến đấu Thị trấn Kaisa (kaisa_town, 4800x1350, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): 3 tấm Codex CLI + 3 bước phẫu thuật v6 ghép DP min-cut 0-seam (left_substation_lock_diff_px=0.0, seam MAEs 3.483/3.083/3.504, WebP Q=0.90), 3 tòa nhà cao tầng đổ rắn khép kín solid_polygon trong TerrainGeometry.gd (chặn đi bộ/bay/đạn Cyrus-Beck 0px dư khối, chống kẹt góc mọi chiều cho Tapion/Goku, mặt mái 2.5D khít giày: Tòa #1 chạm sàn y=889..905, Tòa #2 y=596..622, Tòa #3 y=696..710), 3 hố vụ nổ sâu đi bộ 2 chiều (157/183/163px, mép Hố #2 chuẩn x=1860), 10 vật trang trí cây cháy/xe lật (ForegroundPropsLayer linear_mipmap 100% bám nền phẳng, 0 bay/đè cột đèn/lan can/miệng hố), 12 điểm lửa shader FBM 60FPS + 3 hố cháy tàn dư (AmbientFireShader), 6 ổ sấm chớp mây đen 1 Draw Call (AmbientLightningShader), 16 luồng khói chiến trường (AmbientSmokeLayer), 0 mưa, nối 2 chiều LIVE với mép phải Trạm biến áp (@(4960,889) <-> @(-100,889)); dọn sạch work/kaisa_town_*, 9 ảnh feedback root + .import & 10 ảnh nguồn nháp v1/v2, ghi LRN-189..193, đồng bộ SemVer v0.29.0 toàn stack & 4 nền tảng."
+      },
+      {
+        "version": "0.30.0",
+        "date": "2026-12-10T01:35:46Z",
+        "summary": "Chốt chính thức Map chiến đấu Phía tây thị trấn Kaisa (west_kaisa_town, 5760x1350, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống) & gói gia cố nền tảng Plan A + Batch 2: toàn cảnh 4 tấm Codex CLI 0đ ghép DP min-cut 0-seam (dy=0, seam MAEs 2.618/3.705/0.000, WebP Q=0.90) với chuyển cảnh tự nhiên Thành phố → Vịnh biển → Đường kè đá có bậc thang + nhịp cầu gãy → 6 trụ đá ngầm ~2× Goku ở biển Lớp 2; mặt sàn khớp <1px line đỏ (bờ tây wy=830, Hố #1 wy=904, Hố #2 wy=942, Hố #3 wy=974), bầu trời overcast trái hài hòa, 5 tòa nhà đổ rắn khép kín solid_polygon (wk_bldg1..5), 4 prop overcast bám cát phẳng, 6 cây dừa ven biển với 9 nguồn lửa GPU live 60FPS (0 lửa tĩnh) + 14 luồng khói than + hiệu ứng Gió cát -5% (AmbientSandstormLayer/Shader), nối 2 chiều LIVE với Thị trấn Kaisa (@(4505,889) <-> @(-140,830)); kèm vá nền tảng Plan A/Batch 2 (Budokai forfeit+hibernation, LOS solid_polygon/atomic mana, cap 20/khu, WorldMapModal scroll ngang 15-35 map, chống rò rỉ WEBGL_lose_context); dọn sạch work/ (v1..v8), 7 ảnh feedback root + .import & 26 ảnh nháp source/ sau audit 0 tham chiếu, ghi LRN-194..203, đồng bộ SemVer v0.30.0 toàn stack & 4 nền tảng."
       }
     ],
     "genre": "2D Dragon Ball Real-Time Mass Action / RPG",
@@ -241,17 +246,17 @@
     "version_file": "VERSION"
   },
   "current_focus": {
-    "active_task_id": "v0.29.0-kaisa-town-release",
+    "active_task_id": "v0.30.0-west-kaisa-town-release",
     "status": "completed",
-    "summary": "Chốt chính thức Map chiến đấu Thị trấn Kaisa (kaisa_town, 4800x1350, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): 3 tấm Codex CLI + 3 bước phẫu thuật v6 ghép DP min-cut 0-seam (left_substation_lock_diff_px=0.0, seam MAEs 3.483/3.083/3.504, WebP Q=0.90), 3 tòa nhà cao tầng đổ rắn khép kín solid_polygon trong TerrainGeometry.gd (chặn đi bộ/bay/đạn Cyrus-Beck 0px dư khối, chống kẹt góc mọi chiều cho Tapion/Goku, mặt mái 2.5D khít giày: Tòa #1 chạm sàn y=889..905, Tòa #2 y=596..622, Tòa #3 y=696..710), 3 hố vụ nổ sâu đi bộ 2 chiều (157/183/163px, mép Hố #2 chuẩn x=1860), 10 vật trang trí cây cháy/xe lật (ForegroundPropsLayer linear_mipmap 100% bám nền phẳng, 0 bay/đè cột đèn/lan can/miệng hố), 12 điểm lửa shader FBM 60FPS + 3 hố cháy tàn dư (AmbientFireShader), 6 ổ sấm chớp mây đen 1 Draw Call (AmbientLightningShader), 16 luồng khói chiến trường (AmbientSmokeLayer), 0 mưa, nối 2 chiều LIVE với mép phải Trạm biến áp (@(4960,889) <-> @(-100,889)); dọn sạch work/kaisa_town_*, 9 ảnh feedback root + .import & 10 ảnh nguồn nháp v1/v2, ghi LRN-189..193, đồng bộ SemVer v0.29.0 toàn stack & 4 nền tảng.",
+    "summary": "Chốt chính thức Map chiến đấu Phía tây thị trấn Kaisa (west_kaisa_town, 5760x1350, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống) & gói gia cố nền tảng Plan A + Batch 2: toàn cảnh 4 tấm Codex CLI 0đ ghép DP min-cut 0-seam (dy=0, seam MAEs 2.618/3.705/0.000, WebP Q=0.90) với chuyển cảnh tự nhiên Thành phố → Vịnh biển → Đường kè đá có bậc thang + nhịp cầu gãy → 6 trụ đá ngầm ~2× Goku ở biển Lớp 2; mặt sàn khớp <1px line đỏ (bờ tây wy=830, Hố #1 wy=904, Hố #2 wy=942, Hố #3 wy=974), bầu trời overcast trái hài hòa, 5 tòa nhà đổ rắn khép kín solid_polygon (wk_bldg1..5), 4 prop overcast bám cát phẳng, 6 cây dừa ven biển với 9 nguồn lửa GPU live 60FPS (0 lửa tĩnh) + 14 luồng khói than + hiệu ứng Gió cát -5% (AmbientSandstormLayer/Shader), nối 2 chiều LIVE với Thị trấn Kaisa (@(4505,889) <-> @(-140,830)); kèm vá nền tảng Plan A/Batch 2 (Budokai forfeit+hibernation, LOS solid_polygon/atomic mana, cap 20/khu, WorldMapModal scroll ngang 15-35 map, chống rò rỉ WEBGL_lose_context); dọn sạch work/ (v1..v8), 7 ảnh feedback root + .import & 26 ảnh nháp source/ sau audit 0 tham chiếu, ghi LRN-194..203, đồng bộ SemVer v0.30.0 toàn stack & 4 nền tảng.",
     "next_steps_summary": [
-      "Sẵn sàng nhận yêu cầu map mới tiếp theo (VD: map nối tiếp sau Thị trấn Kaisa, Nhà Son Goku / Map 7, hoặc tính năng trong 15 icon Danh mục hệ thống).",
+      "Sẵn sàng nhận yêu cầu map kế tiếp (VD: map biển đá ngầm nối tiếp sau Phía tây thị trấn Kaisa, Nhà Son Goku / Map 7, hoặc tính năng trong 15 icon Danh mục hệ thống).",
       "Ghi chú PENDING theo chốt Owner: cơ chế chia nhánh & lịch vận hành Đại hội chính thức chờ đợt test nhiều player; xác thực Gmail 100% & WAF GeoIP JP/VN chờ mốc Pre-Beta."
     ],
     "review_artifacts": [
-      "docs/releases/v0.29.0-release-finalization.json",
-      "assets/maps/kaisa_town/arena-stage.json",
-      "assets/maps/kaisa_town/terrain.json",
+      "docs/releases/v0.30.0-release-finalization.json",
+      "assets/maps/west_kaisa_town/arena-stage.json",
+      "assets/maps/west_kaisa_town/terrain.json",
       "assets/maps/world_registry.json",
       "pipelines.md",
       "lerning.md"
@@ -1874,6 +1879,72 @@
       "timestamp": "2026-12-07T10:26:39Z",
       "status": "completed",
       "summary": "Chốt chính thức Map chiến đấu Thị trấn Kaisa (kaisa_town, 4800x1350, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): 3 tấm Codex CLI + 3 bước phẫu thuật v6 ghép DP min-cut 0-seam (left_substation_lock_diff_px=0.0, seam MAEs 3.483/3.083/3.504, WebP Q=0.90), 3 tòa nhà cao tầng đổ rắn khép kín solid_polygon trong TerrainGeometry.gd (chặn đi bộ/bay/đạn Cyrus-Beck 0px dư khối, chống kẹt góc mọi chiều cho Tapion/Goku, mặt mái 2.5D khít giày: Tòa #1 chạm sàn y=889..905, Tòa #2 y=596..622, Tòa #3 y=696..710), 3 hố vụ nổ sâu đi bộ 2 chiều (157/183/163px, mép Hố #2 chuẩn x=1860), 10 vật trang trí cây cháy/xe lật (ForegroundPropsLayer linear_mipmap 100% bám nền phẳng, 0 bay/đè cột đèn/lan can/miệng hố), 12 điểm lửa shader FBM 60FPS + 3 hố cháy tàn dư (AmbientFireShader), 6 ổ sấm chớp mây đen 1 Draw Call (AmbientLightningShader), 16 luồng khói chiến trường (AmbientSmokeLayer), 0 mưa, nối 2 chiều LIVE với mép phải Trạm biến áp (@(4960,889) <-> @(-100,889)); dọn sạch work/kaisa_town_*, 9 ảnh feedback root + .import & 10 ảnh nguồn nháp v1/v2, ghi LRN-189..193, đồng bộ SemVer v0.29.0 toàn stack & 4 nền tảng."
+    },
+    {
+      "id": "v0.29.0-audit-plan-a",
+      "timestamp": "2026-12-08T01:34:33Z",
+      "status": "completed",
+      "summary": "Kiểm toán & vá toàn diện lỗi nền tảng Phương án A chuẩn ADR-0001 trước Map #15 (LRN-194): Budokai fighting disconnect forfeit+hibernation (C1), LOS solid_polygon/walkable+atomic check-before-mana Client<->Headless<->Worker DO (H1), hard cap 20/khu+pin khu võ sĩ/khán giả (H2), chặn player_pve_state Khu Hòa Bình/0-quái/tự KO (H3), portal spawn_x/y không rubber-band (H6), xóa pk_special_mode_override khi rời Đại hội (H7), SSOT min_flight_y/short_name trong world_registry.json (H8), triệt kẹt 2 chiều đầu xà nghiêng TerrainGeometry, sửa flip LRN-172 AmbientSmoke/Traffic, bỏ fallback cây/bậc rocky_plateau trên map mới, nâng WorldMapModal ScrollContainer ngang cho 15-35 map, khóa _BUNDLES_BUILD_LOCK chống cold-disk stampede & nén WebP Q=0.9 kaisa-town-bg.jpg (2.26MB->502KB). Pass 100% ./loop.sh test (85 Python + 15 Godot + 2 OpenGL3 Shaders + 3 Rust), test_worker_do_parity.mjs & test_frontend_wasm_e2e.mjs."
+    },
+    {
+      "id": "v0.29.0-audit-batch-2",
+      "timestamp": "2026-12-08T01:52:28Z",
+      "status": "done",
+      "summary": "Completed Batch 2 combat/physics/UI hardening (H4/H5/H9/M1-M6 + platform-aware drops/teleports/Boss/Auto-Approach + modal input lock + Tapion attack_10 60dmg + LRN-195); all tests pass exit 0 pre-push"
+    },
+    {
+      "id": "v0.29.0-map15-west-kaisa-demo-v1",
+      "timestamp": "2026-12-08T02:19:35Z",
+      "status": "done",
+      "summary": "Built Map #15 west_kaisa_town (Phia tay thi tran Kaisa 4800x1350 Demo v1) via antigravity:image-generator per Owner choice 2; 5 closed solid_polygon fallen buildings + golden sand pits + 6 props + light morning smoke/4 embers + 2-way kaisa_town portal + LRN-196"
+    },
+    {
+      "id": "v0.29.0-map15-west-kaisa-demo-v2",
+      "timestamp": "2026-12-08T04:34:20Z",
+      "status": "done",
+      "summary": "Completed Map #15 west_kaisa_town Demo v2 (4800x1350 2.5D sandstone cliff + lead-gray overcast clouds + 0-seam 3-panel DP stitch MAE 1.651/3.763 + wy=889 parity with kaisa_town + 3 closed ramp-accessible solid_polygon buildings + 5 sand-harmonized grounded props + right-to-left wind-aligned smoke/embers + Gió Cát Bay -5% debuff + TerrainGeometry ramp-foot dead-zone fix LRN-197); 100% PASS ./loop.sh test + worker parity + Godot Web live on localhost:8080"
+    },
+    {
+      "id": "v0.29.0-map15-west-kaisa-demo-v3",
+      "timestamp": "2026-12-08T05:02:48Z",
+      "status": "done",
+      "summary": "Upgraded Map #15 west_kaisa_town to Demo v3 via local:codex-cli (5760x1350 = +20% coastal ruined beach with windblown/charred/burning coconut palms + live 60FPS burning palm fires & wind-aligned smoke, gradual gray->sand burial wy=889, kaisa_town sloping ground cross-section, 3 front-plane tilted solid_polygon buildings, 4 grounded props, dy=0 DP seam MAEs 2.522/2.680/3.639, Gió Cát Bay -5%, LRN-198); 100% PASS ./loop.sh test + worker parity + live localhost:8080"
+    },
+    {
+      "id": "v0.29.0-map15-west-kaisa-demo-v4",
+      "timestamp": "2026-12-08T06:16:36Z",
+      "status": "done",
+      "summary": "Upgraded Map #15 west_kaisa_town to Demo v4 via local:codex-cli (5760x1350, dy=0 DP seam MAEs 3.527/3.887/3.051, sha=bfc38f78770d): 6 front-edge solid_polygon buildings flush on Owner red line wy=889 (2x density), 4 deep excavated craters (129/106/103/99px), smooth 4-panel gradual sky transition, towering stratified coastal rock outcrops (up to wy=245), 6 towering coconut palms (340-480px tall, roots strictly above walking floor wy=840-842 < 889), 4 flat-grounded props, 14 smoke + 6 fires + Sandstorm -5% unified left_to_right, LRN-199; 100% PASS ./loop.sh test + worker parity + live localhost:8080"
+    },
+    {
+      "id": "v0.29.0-map15-west-kaisa-demo-v5",
+      "timestamp": "2026-12-08T06:57:43Z",
+      "status": "done",
+      "summary": "Upgraded Map #15 west_kaisa_town to Demo v5 via local:codex-cli matching Owner blueprint image copy 3.png (5760x1350, dy=0 DP seam MAEs 3.031/3.018/2.801, sha=b0bf5d0620fc): bright overcast silver-gray daylight sky, pure golden desert sand, safe flat spawn runway (-140,889), 5 blueprint solid_polygon buildings (horiz/tilted-R/upright/80%-buried-horiz/tilted-L, 0 V-cleft dead ends), 3 curved sand craters (86/79/83px), subtle breathable distant background, gradual beach with tall jutting sea reefs, 6 towering palms (roots wy=842 < 889) with full-canopy roaring organic fire, freshly regenerated overcast color-matched v5 props sheet, LRN-200; 100% PASS ./loop.sh test + worker parity + live localhost:8080"
+    },
+    {
+      "id": "v0.29.0-map15-west-kaisa-demo-v6",
+      "timestamp": "2026-12-08T08:02:02Z",
+      "status": "done",
+      "summary": "Nang cap Map #15 west_kaisa_town Demo v6 (5760x1350, local:codex-cli bash API, SHA-256 6eeb17f28368): ket hop 1:1 concept sang overcast + hau canh 3 lop Capsule + cat vang/ho no/vun do nat/cua hang cua image copy 4.png voi ket cau 5 toa nha solid_polygon + 3 ho cat + hanh lang spawn (-140,889) an toan cua image copy 3.png & v5; bo bien lui sau Lop 2, 5 khoi da tang bien mat phang dung duoc (0 da nhon), lua 2 cay dua chay 100% live 60FPS 9 nguon GPU (0 lua tinh de nen) + 14 khoi than cuon + 4 prop v6 dong mau + Gio cat -5%; full web-export + ./loop.sh test + Worker DO parity PASS exit 0"
+    },
+    {
+      "id": "v0.29.0-map15-west-kaisa-demo-v7",
+      "timestamp": "2026-12-08T08:53:02Z",
+      "status": "done",
+      "summary": "Nang cap Map #15 west_kaisa_town Demo v7 theo image copy 5.png (5760x1350, local:codex-cli bash API, SHA-256 f9d78cbe33ed, DP seam MAEs 2.618/3.705/2.354): mat san khop <1px line do (bo trai wy=830, day Ho #1 wy=904, cong kaisa_town spawn_y=830), xoa dai xanh/hong gat goc trai chuyen em may xam xit overcast, thay nui dao bang 6 tru da ngam dang dai cao ~2x Goku o bien Lop 2 (giu 100% 9 lua 60FPS + 14 khoi + Gio cat -5%), bo sung giai phong WEBGL_lose_context chong tran GPU; full web-export + ./loop.sh test + Worker DO parity PASS exit 0"
+    },
+    {
+      "id": "v0.29.0-map15-west-kaisa-demo-v8",
+      "timestamp": "2026-12-10T01:14:45Z",
+      "status": "done",
+      "summary": "Nang cap Map #15 west_kaisa_town Demo v8 theo image copy 6.png (5760x1350, local:codex-cli 0d API, SHA-256 4747760c15ab, DP seam MAEs 2.618/3.705/0.000): khac phuc chuyen canh dot ngot thanh pho->bien sau Toa #5 bang bo vinh cong + cau vuot gay do doc + mat bien he mo tu ben trai Toa #5 noi lien duong ke da co bac thang + nhip cau gay ben phai ra 6 tru da ngam ~2x Goku (dich prop_diner_coastal_edge wx=4055 de lo tron bac thang, giu 100% line do wy=830/904, 5 toa ran, 3 ho, 6 dua, 9 lua 60FPS + 14 khoi + Gio cat -5%); 4 anh GL3 1920x1080 + web-export + ./loop.sh test + Worker DO + Frontend E2E PASS exit 0"
+    },
+    {
+      "id": "v0.30.0-west-kaisa-town-release",
+      "timestamp": "2026-12-10T01:35:46Z",
+      "status": "completed",
+      "summary": "Chốt chính thức Map chiến đấu Phía tây thị trấn Kaisa (west_kaisa_town, 5760x1350, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống) & gói gia cố nền tảng Plan A + Batch 2: toàn cảnh 4 tấm Codex CLI 0đ ghép DP min-cut 0-seam (dy=0, seam MAEs 2.618/3.705/0.000, WebP Q=0.90) với chuyển cảnh tự nhiên Thành phố → Vịnh biển → Đường kè đá có bậc thang + nhịp cầu gãy → 6 trụ đá ngầm ~2× Goku ở biển Lớp 2; mặt sàn khớp <1px line đỏ (bờ tây wy=830, Hố #1 wy=904, Hố #2 wy=942, Hố #3 wy=974), bầu trời overcast trái hài hòa, 5 tòa nhà đổ rắn khép kín solid_polygon (wk_bldg1..5), 4 prop overcast bám cát phẳng, 6 cây dừa ven biển với 9 nguồn lửa GPU live 60FPS (0 lửa tĩnh) + 14 luồng khói than + hiệu ứng Gió cát -5% (AmbientSandstormLayer/Shader), nối 2 chiều LIVE với Thị trấn Kaisa (@(4505,889) <-> @(-140,830)); kèm vá nền tảng Plan A/Batch 2 (Budokai forfeit+hibernation, LOS solid_polygon/atomic mana, cap 20/khu, WorldMapModal scroll ngang 15-35 map, chống rò rỉ WEBGL_lose_context); dọn sạch work/ (v1..v8), 7 ảnh feedback root + .import & 26 ảnh nháp source/ sau audit 0 tham chiếu, ghi LRN-194..203, đồng bộ SemVer v0.30.0 toàn stack & 4 nền tảng."
     }
   ],
   "quick_resume_commands": [
@@ -2245,11 +2316,11 @@
     "drum_clips": 11,
     "default_scale": 1.0,
     "arena_url": "http://localhost:8080",
-    "release_version": "0.28.0",
+    "release_version": "0.30.0",
     "owner_approved": true,
     "floating_camera_in_roster": true
   },
-  "last_updated_utc": "2026-12-07T10:26:39Z",
+  "last_updated_utc": "2026-12-10T01:35:46Z",
   "tasks": [
     {
       "id": "west-junkyard-v0.26.0",
@@ -2268,6 +2339,12 @@
       "status": "done",
       "notes": "Owner approved & finalized v0.28.0 official combat map Tram bien ap (power_substation 5400x1900, 15 sloped solid beams, 500x500 blast crater + uniform rain + 14 smoke + 10 electric arcs), cleaned work/ & temp root images, synced SemVer & 4-platform builds",
       "timestamp": "2026-12-07T04:19:45Z"
+    },
+    {
+      "id": "west-kaisa-town-v0.30.0",
+      "status": "done",
+      "notes": "Owner approved & finalized v0.30.0 official combat map Phia tay thi tran Kaisa (west_kaisa_town 5760x1350, natural city->bay->promenade->sea transition, red-line wy=830/904, 5 solid buildings, 3 craters, 6 sea reefs ~2x Goku, 6 palms + 9 live 60FPS fires + 14 smoke + Sandstorm -5%, Plan A + Batch 2 hardening), cleaned work/ & temp root images & 26 draft sources, synced SemVer & 4-platform builds",
+      "timestamp": "2026-12-10T01:35:46Z"
     }
   ]
 }

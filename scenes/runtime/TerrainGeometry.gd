@@ -629,10 +629,13 @@ static func resolve_solid_platforms_horizontal(
 	var target_x := clampf(raw_target_x, min_bound, max_bound)
 	if platforms.is_empty() or is_equal_approx(from_x, target_x):
 		return target_x
+	var moving_right := target_x > from_x
 	var hw := clampf(body_half_w, 16.0, 96.0)
 	var bh := clampf(body_h, 48.0, 260.0)
 	var head_y := foot_y - bh
 	for plat in platforms:
+		if is_equal_approx(target_x, from_x):
+			break
 		if not (plat is Dictionary):
 			continue
 		var pd := plat as Dictionary
@@ -649,14 +652,14 @@ static func resolve_solid_platforms_horizontal(
 			var wt_from := get_solid_polygon_walk_top_y_at(poly, clamped_from)
 			var wt_to := get_solid_polygon_walk_top_y_at(poly, clamped_to)
 			var near_walk_span := (from_x >= span.x - eff_hw_p - 6.0 and from_x <= span.y + eff_hw_p + 6.0) or (target_x >= span.x - eff_hw_p - 6.0 and target_x <= span.y + eff_hw_p + 6.0)
-			var standing_on_poly_top := near_walk_span and (foot_y <= wt_from + 22.0) and (foot_y <= wt_to + 22.0)
+			var standing_on_poly_top := near_walk_span and (foot_y <= wt_from + 18.0) and (foot_y <= wt_to + 18.0)
 			if standing_on_poly_top:
 				continue
 			var band := get_solid_polygon_x_band(poly, head_y + 3.0, foot_y - 3.0)
 			if band.x > band.y:
 				continue
 			var mid_x := (band.x + band.y) * 0.5
-			if target_x > from_x:
+			if moving_right:
 				# NEVER block movement moving AWAY to the right when already on the right side of the obstacle!
 				if from_x >= mid_x:
 					continue
@@ -683,57 +686,60 @@ static func resolve_solid_platforms_horizontal(
 			var top_grace := 14.0 if bool(pd.get("elevated_beam", false)) else 3.0
 			if foot_y <= top_y + top_grace or head_y >= bot_y - 3.0:
 				continue
-			if target_x > from_x:
+			var flat_mid := (span.x + span.y) * 0.5
+			if moving_right:
+				if from_x >= flat_mid:
+					continue
 				var stop_l := span.x - eff_hw
 				if from_x <= stop_l + 6.0 and target_x > stop_l:
 					target_x = minf(target_x, stop_l)
 				elif from_x > stop_l + 6.0 and from_x <= span.x + 6.0:
 					target_x = from_x
 			else:
+				if from_x <= flat_mid:
+					continue
 				var stop_r := span.y + eff_hw
 				if from_x >= stop_r - 6.0 and target_x < stop_r:
 					target_x = maxf(target_x, stop_r)
 				elif from_x < stop_r - 6.0 and from_x >= span.y - 6.0:
 					target_x = from_x
 		else:
-			# Exact sloped solid beam horizontal check (zero AABB excess air box!)
-			if target_x > from_x:
-				var lead_from := from_x + eff_hw
-				var lead_to := target_x + eff_hw
-				if lead_to <= span.x or (from_x - eff_hw) >= span.y:
+			# Exact sloped solid beam horizontal check via convex parallelogram X-band (zero AABB excess, zero tip dual-traps!)
+			var near_beam_span := (from_x >= span.x - eff_hw - 6.0 and from_x <= span.y + eff_hw + 6.0) or (target_x >= span.x - eff_hw - 6.0 and target_x <= span.y + eff_hw + 6.0)
+			if not near_beam_span:
+				continue
+			var top_from := get_platform_top_y_at(pd, clampf(from_x, span.x, span.y))
+			var top_to := get_platform_top_y_at(pd, clampf(target_x, span.x, span.y))
+			if foot_y <= top_from + 18.0 and foot_y <= top_to + 18.0:
+				continue
+			var yl := get_platform_top_y_at(pd, span.x)
+			var yr := get_platform_top_y_at(pd, span.y)
+			var th := get_platform_thickness(pd)
+			var beam_poly := PackedVector2Array([
+				Vector2(span.x, yl),
+				Vector2(span.y, yr),
+				Vector2(span.y, yr + th),
+				Vector2(span.x, yl + th),
+			])
+			var b_band := get_solid_polygon_x_band(beam_poly, head_y + 3.0, foot_y - 3.0)
+			if b_band.x > b_band.y:
+				continue
+			var b_mid := (b_band.x + b_band.y) * 0.5
+			if moving_right:
+				if from_x >= b_mid:
 					continue
-				# Check entry into left end face
-				var yl := get_platform_top_y_at(pd, span.x)
-				var bl := yl + get_platform_thickness(pd)
-				if lead_from <= span.x + 6.0 and lead_to > span.x and foot_y > yl + 14.0 and head_y < bl - 3.0:
-					target_x = minf(target_x, span.x - eff_hw)
-					continue
-				# Check sideways penetration into sloped beam interior across fighter span
-				var probe_x := clampf(lead_to, span.x, span.y)
-				var pt := get_platform_top_y_at(pd, probe_x)
-				var pb := pt + get_platform_thickness(pd)
-				var center_t := get_platform_top_y_at(pd, clampf(target_x, span.x, span.y))
-				var standing_on_top := (foot_y <= pt + 18.0) or (foot_y <= center_t + 18.0)
-				if (not standing_on_top) and head_y < pb - 2.0 and foot_y > pt + 14.0:
+				var stop_bl := b_band.x - eff_hw
+				if from_x <= stop_bl + 8.0 and target_x > stop_bl:
+					target_x = minf(target_x, stop_bl)
+				elif from_x > stop_bl + 8.0:
 					target_x = from_x
 			else:
-				var lead_from_l := from_x - eff_hw
-				var lead_to_l := target_x - eff_hw
-				if lead_to_l >= span.y or (from_x + eff_hw) <= span.x:
+				if from_x <= b_mid:
 					continue
-				# Check entry into right end face
-				var yr := get_platform_top_y_at(pd, span.y)
-				var br := yr + get_platform_thickness(pd)
-				if lead_from_l >= span.y - 6.0 and lead_to_l < span.y and foot_y > yr + 14.0 and head_y < br - 3.0:
-					target_x = maxf(target_x, span.y + eff_hw)
-					continue
-				# Check sideways penetration into sloped beam interior across fighter span
-				var probe_xl := clampf(lead_to_l, span.x, span.y)
-				var ptl := get_platform_top_y_at(pd, probe_xl)
-				var pbl := ptl + get_platform_thickness(pd)
-				var center_tl := get_platform_top_y_at(pd, clampf(target_x, span.x, span.y))
-				var standing_on_top_l := (foot_y <= ptl + 18.0) or (foot_y <= center_tl + 18.0)
-				if (not standing_on_top_l) and head_y < pbl - 2.0 and foot_y > ptl + 14.0:
+				var stop_br := b_band.y + eff_hw
+				if from_x >= stop_br - 8.0 and target_x < stop_br:
+					target_x = maxf(target_x, stop_br)
+				elif from_x < stop_br - 8.0:
 					target_x = from_x
 	return clampf(target_x, min_bound, max_bound)
 
@@ -860,7 +866,7 @@ static func clear_solid_polygon_overlap_x(
 			continue
 		var poly := get_solid_polygon(pd)
 		var walk_span := get_solid_polygon_walk_span(poly)
-		if out_x >= walk_span.x - 4.0 and out_x <= walk_span.y + 4.0:
+		if out_x >= walk_span.x - eff_hw - 6.0 and out_x <= walk_span.y + eff_hw + 6.0:
 			var wt := get_solid_polygon_walk_top_y_at(poly, clampf(out_x, walk_span.x, walk_span.y))
 			if foot_y <= wt + 18.0:
 				continue

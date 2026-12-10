@@ -167,7 +167,11 @@ func _draw() -> void:
 		var sc: float = ev["scale"]
 		var w := region.size.x * sc
 		var h := region.size.y * sc
-		var draw_rect := Rect2(pos.x - w * 0.5, pos.y - h * 0.85, w, h)
 		if bool(p["flip_x"]):
-			draw_rect = Rect2(pos.x + w * 0.5, pos.y - h * 0.85, -w, h)
-		draw_texture_rect_region(_atlas_tex, draw_rect, region, Color(1.0, 1.0, 1.0, alpha), false)
+			# LRN-172: Avoid Godot 4 negative-width Rect2 flip shift (+w right); mirror around pos via transform!
+			draw_set_transform(Vector2(pos.x, pos.y), 0.0, Vector2(-1.0, 1.0))
+			draw_texture_rect_region(_atlas_tex, Rect2(-w * 0.5, -h * 0.85, w, h), region, Color(1.0, 1.0, 1.0, alpha), false)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		else:
+			var draw_rect := Rect2(pos.x - w * 0.5, pos.y - h * 0.85, w, h)
+			draw_texture_rect_region(_atlas_tex, draw_rect, region, Color(1.0, 1.0, 1.0, alpha), false)

@@ -772,7 +772,16 @@ def main() -> None:
                 "spawn_y": 889.0,
                 "facing_left": True,
             },
-            "right": None,
+            "right": {
+                "target_map_id": "west_kaisa_town",
+                "target_display_name": "Phía tây thị trấn Kaisa",
+                "portal_width_px": 26.0,
+                "portal_height_px": 208.0,
+                "header_elev_px": 315.0,
+                "spawn_x": -140.0,
+                "spawn_y": 830.0,
+                "facing_left": False,
+            },
             "entrances": [],
         },
         "viewport": {

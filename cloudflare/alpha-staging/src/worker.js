@@ -30,21 +30,119 @@ function finiteNum(val, fallback) {
 }
 
 const WORLD_MAP_REGISTRY = {
-  rocky_plateau: { minX: -216, maxX: 6336, defX: 560, defY: 840, maxY: 1060, monstersEnabled: true, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
-  teinan_slope: { minX: -216, maxX: 4536, defX: -140, defY: 515, maxY: 1060, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
-  teinan_riverbank: { minX: -216, maxX: 4536, defX: -120, defY: 755, maxY: 1060, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
-  city_outskirts: { minX: -216, maxX: 4536, defX: -120, defY: 878, maxY: 1060, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
-  capsule_city: { minX: -216, maxX: 6936, defX: 3312, defY: 889, maxY: 1060, monstersEnabled: false, peacefulZone: true, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
-  capsule_city_center: { minX: -216, maxX: 4536, defX: -120, defY: 889, maxY: 1060, monstersEnabled: false, peacefulZone: true, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
-  city_back_alley: { minX: -216, maxX: 3336, defX: -120, defY: 889, maxY: 1060, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
-  west_junkyard: { minX: -216, maxX: 4536, defX: -80, defY: 940, maxY: 2400, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
-  lower_sewer: { minX: -216, maxX: 3336, defX: -100, defY: 889, maxY: 1060, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
-  power_substation: { minX: -216, maxX: 5136, defX: -100, defY: 889, maxY: 1460, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
-  kaisa_town: { minX: -216, maxX: 4536, defX: -100, defY: 889, maxY: 1120, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
-  budokai_lobby: { minX: 24, maxX: 2376, defX: 1192, defY: 968, maxY: 1060, monstersEnabled: false, peacefulZone: true, zoned: true, zoneCount: 10, maxPlayersPerZone: 20, idleZoneHibernation: true },
-  budokai_arena: { minX: 24, maxX: 2376, defX: 920, defY: 856, maxY: 960, monstersEnabled: false, peacefulZone: true, zoned: true, zoneCount: 10, maxPlayersPerZone: 20, idleZoneHibernation: true, matchInstanceNonZoned: true, spectatorSideCap: 10, nonZonedReason: "Sàn thi đấu 1v1 giữa 2 thí sinh là 1 phiên riêng (non-zoned); khán đài đặc biệt xem trực tiếp phân khu tối đa 20 người/khu (10 Trái + 10 Phải)" },
-  cell_arena: { minX: 24, maxX: 2376, defX: 1200, defY: 935.2, maxY: 982, monstersEnabled: false, peacefulZone: false, zoned: false, zoneCount: 1, maxPlayersPerZone: 20, idleZoneHibernation: true, nonZonedReason: "Map Đấu Trường Cell PvP nhanh dùng 1 phòng chung không phân khu" },
+  rocky_plateau: { minX: -216, maxX: 6336, defX: 560, defY: 840, minY: 60, maxY: 1060, monstersEnabled: true, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
+  teinan_slope: { minX: -216, maxX: 4536, defX: -140, defY: 515, minY: -140, maxY: 1060, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
+  teinan_riverbank: { minX: -216, maxX: 4536, defX: -120, defY: 755, minY: -140, maxY: 1060, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
+  city_outskirts: { minX: -216, maxX: 4536, defX: -120, defY: 878, minY: -140, maxY: 1060, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
+  capsule_city: { minX: -216, maxX: 6936, defX: 3312, defY: 889, minY: -140, maxY: 1060, monstersEnabled: false, peacefulZone: true, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
+  capsule_city_center: { minX: -216, maxX: 4536, defX: -120, defY: 889, minY: -140, maxY: 1060, monstersEnabled: false, peacefulZone: true, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
+  city_back_alley: { minX: -216, maxX: 3336, defX: -120, defY: 889, minY: -140, maxY: 1060, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
+  west_junkyard: { minX: -216, maxX: 4536, defX: -80, defY: 940, minY: 40, maxY: 2400, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
+  lower_sewer: { minX: -216, maxX: 3336, defX: -100, defY: 889, minY: -110, maxY: 1060, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
+  power_substation: { minX: -216, maxX: 5136, defX: -100, defY: 889, minY: -140, maxY: 1460, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
+  kaisa_town: { minX: -216, maxX: 4536, defX: -100, defY: 889, minY: -140, maxY: 1120, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
+  west_kaisa_town: { minX: -216, maxX: 5496, defX: -140, defY: 830, minY: -140, maxY: 1060, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
+  budokai_lobby: { minX: 24, maxX: 2376, defX: 1192, defY: 968, minY: 120, maxY: 1060, monstersEnabled: false, peacefulZone: true, zoned: true, zoneCount: 10, maxPlayersPerZone: 20, idleZoneHibernation: true },
+  budokai_arena: { minX: 24, maxX: 2376, defX: 920, defY: 856, minY: 140, maxY: 960, monstersEnabled: false, peacefulZone: true, zoned: true, zoneCount: 10, maxPlayersPerZone: 20, idleZoneHibernation: true, matchInstanceNonZoned: true, spectatorSideCap: 10, nonZonedReason: "Sàn thi đấu 1v1 giữa 2 thí sinh là 1 phiên riêng (non-zoned); khán đài đặc biệt xem trực tiếp phân khu tối đa 20 người/khu (10 Trái + 10 Phải)" },
+  cell_arena: { minX: 24, maxX: 2376, defX: 1200, defY: 935.2, minY: 60, maxY: 982, monstersEnabled: false, peacefulZone: false, zoned: false, zoneCount: 1, maxPlayersPerZone: 20, idleZoneHibernation: true, nonZonedReason: "Map Đấu Trường Cell PvP nhanh dùng 1 phòng chung không phân khu" },
 };
+
+// Kept 1:1 with convex solid polygons/platforms in assets/maps/*/terrain.json (verified by test_worker_do_parity.mjs!)
+const WORLD_MAP_TERRAIN_SOLIDS = {
+  kaisa_town: [
+    [[628, 534], [986, 356], [1492, 886], [1492, 905], [824, 905]],
+    [[2458, 596], [3352, 622], [3352, 910], [2458, 970]],
+    [[3872, 696], [4156, 710], [4095, 905], [3735, 1035]],
+  ],
+  west_kaisa_town: [
+    [[360, 889], [360, 682], [968, 686], [968, 889]],
+    [[1095, 889], [1315, 504], [1488, 622], [1355, 889]],
+    [[1915, 889], [1915, 648], [2348, 648], [2348, 889]],
+    [[2350, 889], [2350, 795], [2985, 795], [2985, 889]],
+    [[3418, 889], [3275, 472], [3578, 382], [3818, 889]],
+  ],
+  power_substation: [
+    [[274, 837], [422, 837], [422, 889], [274, 889]],
+    [[858, 815], [1034, 815], [1034, 889], [858, 889]],
+    [[1530, 805], [1612, 805], [1612, 889], [1530, 889]],
+    [[2148, 823], [2386, 823], [2386, 889], [2148, 889]],
+    [[2796, 827], [2952, 827], [2952, 889], [2796, 889]],
+    [[55, 156], [180, 130], [180, 160], [55, 186]],
+    [[180, 130], [535, 202], [535, 232], [180, 160]],
+    [[675, 44], [1013, 180], [1013, 206], [675, 70]],
+    [[1035, 252], [1125, 244], [1125, 272], [1035, 280]],
+    [[1125, 244], [1352, 290], [1352, 318], [1125, 272]],
+    [[1820, 130], [1925, 96], [1925, 134], [1820, 168]],
+    [[1925, 96], [2410, 156], [2410, 194], [1925, 134]],
+    [[2410, 164], [2672, 200], [2672, 234], [2410, 198]],
+    [[2748, 22], [3038, 172], [3038, 196], [2748, 46]],
+    [[3370, 466], [3482, 434], [3482, 458], [3370, 490]],
+    [[3482, 434], [3576, 464], [3576, 488], [3482, 458]],
+    [[4035, 420], [4155, 404], [4155, 428], [4035, 444]],
+    [[4155, 404], [4235, 426], [4235, 450], [4155, 428]],
+    [[4560, 548], [4820, 560], [4820, 586], [4560, 574]],
+    [[4965, 576], [5155, 576], [5155, 602], [4965, 602]],
+  ],
+  west_junkyard: [
+    [[-244, 940], [608, 940], [608, 1000], [-244, 1000]],
+    [[922, 865], [1538, 865], [1538, 925], [922, 925]],
+    [[1862, 945], [2538, 945], [2538, 1005], [1862, 1005]],
+    [[2822, 870], [3398, 870], [3398, 930], [2822, 930]],
+    [[3692, 940], [4564, 940], [4564, 1000], [3692, 1000]],
+    [[492, 1310], [948, 1310], [948, 1370], [492, 1370]],
+    [[2072, 1330], [2508, 1330], [2508, 1390], [2072, 1390]],
+    [[2952, 1300], [3408, 1300], [3408, 1360], [2952, 1360]],
+    [[12, 1680], [428, 1680], [428, 1740], [12, 1740]],
+    [[1152, 1665], [1628, 1665], [1628, 1725], [1152, 1725]],
+    [[2392, 1690], [2868, 1690], [2868, 1750], [2392, 1750]],
+    [[3512, 1670], [4028, 1670], [4028, 1730], [3512, 1730]],
+    [[612, 1920], [988, 1920], [988, 1980], [612, 1980]],
+    [[1752, 1930], [2148, 1930], [2148, 1990], [1752, 1990]],
+    [[2992, 1920], [3368, 1920], [3368, 1980], [2992, 1980]],
+    [[4012, 1925], [4368, 1925], [4368, 1985], [4012, 1985]],
+  ],
+};
+
+function segmentIntersectsConvexPolygon(ax, ay, bx, by, poly) {
+  const n = poly ? poly.length : 0;
+  if (n < 3) return false;
+  const dx = bx - ax;
+  const dy = by - ay;
+  let tEnter = 0.0;
+  let tLeave = 1.0;
+  for (let i = 0; i < n; i++) {
+    const p0 = poly[i];
+    const p1 = poly[(i + 1) % n];
+    const ex = p1[0] - p0[0];
+    const ey = p1[1] - p0[1];
+    // Outward normal for clockwise polygon in Y-down screen coordinates: (ey, -ex)
+    const nx = ey;
+    const ny = -ex;
+    const num = nx * (ax - p0[0]) + ny * (ay - p0[1]);
+    const den = nx * dx + ny * dy;
+    if (Math.abs(den) < 1e-6) {
+      if (num > 0.0) return false;
+    } else {
+      const t = -num / den;
+      if (den < 0.0) {
+        if (t > tEnter) tEnter = t;
+      } else {
+        if (t < tLeave) tLeave = t;
+      }
+      if (tEnter > tLeave) return false;
+    }
+  }
+  return tEnter <= tLeave && tLeave >= 0.0 && tEnter <= 1.0;
+}
+
+function terrainBlocksSegment(mapId, ax, ay, bx, by) {
+  const solids = WORLD_MAP_TERRAIN_SOLIDS[mapId];
+  if (!solids || solids.length === 0) return false;
+  for (const poly of solids) {
+    if (segmentIntersectsConvexPolygon(ax, ay, bx, by, poly)) return true;
+  }
+  return false;
+}
 
 function getMapBoundsAndSpawn(mapId) {
   return WORLD_MAP_REGISTRY[mapId] || WORLD_MAP_REGISTRY.rocky_plateau;
@@ -538,7 +636,14 @@ export class ZoneRoomDO {
     const zoned = mb.zoned !== false;
     const zcnt = Math.max(1, Number(mb.zoneCount || 20));
     const cap = Math.max(1, Number(mb.maxPlayersPerZone || DEFAULT_MAX_PLAYERS_PER_ZONE));
-    if (!zoned || zcnt <= 1) return 0;
+    if (!zoned || zcnt <= 1) {
+      const singleKey = `${mapId || "rocky_plateau"}:0`;
+      const existingSingle = this.zones.get(singleKey);
+      if (!existingSingle) return 0;
+      let scnt = existingSingle.players.size;
+      if (excludeUserId && existingSingle.players.has(excludeUserId)) scnt -= 1;
+      return scnt < cap ? 0 : -1;
+    }
     const baseZid = Math.max(0, Math.min(zcnt - 1, Number(requestedZone ?? 0) | 0));
     for (let off = 0; off < zcnt; off++) {
       const cand = (baseZid + off) % zcnt;
@@ -549,7 +654,7 @@ export class ZoneRoomDO {
       if (excludeUserId && existing.players.has(excludeUserId)) cnt -= 1;
       if (cnt < cap) return cand;
     }
-    return baseZid;
+    return -1;
   }
 
   _hibernateZoneIfEmpty(zoneKey) {
@@ -572,6 +677,7 @@ export class ZoneRoomDO {
     const pref = String(preferredSide || "").trim().toLowerCase();
     let chosenZid = baseZid;
     let chosenSide = "left";
+    let found = false;
     for (let off = 0; off < zcnt; off++) {
       const cand = (baseZid + off) % zcnt;
       const b = this.budokaiSpectatorZones.get(cand) || { left: new Set(), right: new Set() };
@@ -579,23 +685,33 @@ export class ZoneRoomDO {
       if (pref === "right" && b.right.size < BUDOKAI_SPECTATOR_SIDE_CAP) {
         chosenZid = cand;
         chosenSide = "right";
+        found = true;
         break;
       }
       if (pref === "left" && b.left.size < BUDOKAI_SPECTATOR_SIDE_CAP) {
         chosenZid = cand;
         chosenSide = "left";
+        found = true;
         break;
       }
       if (b.left.size < BUDOKAI_SPECTATOR_SIDE_CAP) {
         chosenZid = cand;
         chosenSide = "left";
+        found = true;
         break;
       }
       if (b.right.size < BUDOKAI_SPECTATOR_SIDE_CAP) {
         chosenZid = cand;
         chosenSide = "right";
+        found = true;
         break;
       }
+    }
+    if (!found) {
+      return {
+        op: "budokai_spectate_full",
+        message: `Toàn bộ khán đài đã kín chỗ (${zcnt} khu × ${BUDOKAI_SPECTATOR_ZONE_CAP} khán giả)!`,
+      };
     }
     let bucket = this.budokaiSpectatorZones.get(chosenZid);
     if (!bucket) {
@@ -604,7 +720,7 @@ export class ZoneRoomDO {
     }
     bucket[chosenSide].add(info.user_id);
     const sx = chosenSide === "left" ? 692 : 1708;
-    const z = this._movePeerToMap(ws, info, "budokai_arena", chosenZid, sx, chosenSide === "right", true);
+    const z = this._movePeerToMap(ws, info, "budokai_arena", chosenZid, sx, chosenSide === "right", true, true);
     const p = z.players.get(info.user_id);
     if (p) {
       p.spectator_side = chosenSide;
@@ -641,11 +757,16 @@ export class ZoneRoomDO {
     return null;
   }
 
-  _movePeerToMap(sock, info, targetMap, targetZone, spawnX, facingLeft = false, keepSpectator = false) {
+  _movePeerToMap(sock, info, targetMap, targetZone, spawnX, facingLeft = false, keepSpectator = false, forceExactZone = false) {
     if (!keepSpectator) {
       this._releaseBudokaiSpectator(info.user_id);
     }
-    const effZone = keepSpectator ? targetZone : this._resolveAvailableZoneId(targetMap, targetZone, info.user_id);
+    const mb = getMapBoundsAndSpawn(targetMap);
+    const zcnt = Math.max(1, Number(mb.zoneCount || 20));
+    const resolvedZone = (keepSpectator || forceExactZone)
+      ? Math.max(0, Math.min(zcnt - 1, Number(targetZone ?? 0) | 0))
+      : this._resolveAvailableZoneId(targetMap, targetZone, info.user_id);
+    const effZone = resolvedZone < 0 ? 0 : resolvedZone;
     const oldKey = info.zone_key;
     const oldZ = this.zones.get(oldKey);
     let preserved = null;
@@ -657,7 +778,6 @@ export class ZoneRoomDO {
       this._hibernateZoneIfEmpty(oldKey);
     }
     const newZ = this._getZone(targetMap, effZone);
-    const mb = getMapBoundsAndSpawn(targetMap);
     if (!preserved) {
       preserved = {
         id: info.user_id,
@@ -740,8 +860,8 @@ export class ZoneRoomDO {
         const arenaZ = this._getZone("budokai_arena", 0);
         arenaZ.budokai_fight_unlocked = false;
         arenaZ.force_pvp_mode = false;
-        this._movePeerToMap(c1.peer.ws, c1.peer.info, "budokai_arena", 0, 920, false);
-        this._movePeerToMap(c2.peer.ws, c2.peer.info, "budokai_arena", 0, 1480, true);
+        this._movePeerToMap(c1.peer.ws, c1.peer.info, "budokai_arena", 0, 920, false, false, true);
+        this._movePeerToMap(c2.peer.ws, c2.peer.info, "budokai_arena", 0, 1480, true, false, true);
         this.budokaiMatch = {
           zone_key: this._zoneKey("budokai_arena", 0),
           p1_id: c1.uid,
@@ -757,15 +877,29 @@ export class ZoneRoomDO {
       }
     }
 
-    // 3. Unlock Budokai Arena combat ONLY after 10s ready countdown with both fighters present
-    if (this.budokaiMatch && this.budokaiMatch.phase === "arena_countdown_10s") {
-      const z = this.zones.get(this.budokaiMatch.zone_key);
+    // 3. Enforce fighter presence across BOTH countdown and fighting phases + unlock combat after 10s
+    if (this.budokaiMatch) {
+      const zkey = this.budokaiMatch.zone_key;
+      const z = this.zones.get(zkey);
       const p1 = this._findPeerByUserId(this.budokaiMatch.p1_id);
       const p2 = this._findPeerByUserId(this.budokaiMatch.p2_id);
-      if (!z || !p1 || !p2 || p1.info.map_id !== "budokai_arena" || p2.info.map_id !== "budokai_arena") {
+      const p1Ok = Boolean(p1 && p1.info.map_id === "budokai_arena");
+      const p2Ok = Boolean(p2 && p2.info.map_id === "budokai_arena");
+      if (!z || !p1Ok || !p2Ok) {
         if (z) { z.budokai_fight_unlocked = false; z.force_pvp_mode = false; }
+        const p1Name = this.budokaiMatch.p1_name || "P1";
+        const p2Name = this.budokaiMatch.p2_name || "P2";
+        const remPeer = (p1Ok && !p2Ok) ? p1 : ((p2Ok && !p1Ok) ? p2 : null);
+        const remName = (p1Ok && !p2Ok) ? p1Name : ((p2Ok && !p1Ok) ? p2Name : "");
         this.budokaiMatch = null;
-      } else if (now >= this.budokaiMatch.unlock_at) {
+        if (remPeer) {
+          this._updateBudokaiBracketQf1(p1Name, p2Name, "completed", remName);
+          this._send(remPeer.ws, { op: "budokai_match_end", won: true, message: "Đối thủ rời sàn/ngắt kết nối — Bạn được xử THẮNG! Tự động về Sảnh chờ..." });
+          this._movePeerToMap(remPeer.ws, remPeer.info, "budokai_lobby", 0, 1192, false);
+          this._send(remPeer.ws, { op: "budokai_return_lobby", keep_registered: true, won: true });
+        }
+        this._hibernateZoneIfEmpty(zkey);
+      } else if (this.budokaiMatch.phase === "arena_countdown_10s" && now >= this.budokaiMatch.unlock_at) {
         this.budokaiMatch.phase = "fighting";
         z.budokai_fight_unlocked = true;
         z.force_pvp_mode = true;
@@ -955,6 +1089,7 @@ export class ZoneRoomDO {
   _removePeer(ws) {
     const info = this.peers.get(ws);
     if (!info) return;
+    const prevMap = info.map_id;
     this._releaseBudokaiSpectator(info.user_id);
     if (info.zone_key && this.zones.has(info.zone_key)) {
       const z = this.zones.get(info.zone_key);
@@ -971,6 +1106,9 @@ export class ZoneRoomDO {
       this._hibernateZoneIfEmpty(info.zone_key);
     }
     this.peers.delete(ws);
+    if (prevMap === "budokai_arena" && this.budokaiMatch) {
+      this._stepBudokaiTournament();
+    }
   }
 
   async _handleMessage(ws, raw) {
@@ -1003,6 +1141,11 @@ export class ZoneRoomDO {
       }
       const mapId = String(pkt.map_id || "rocky_plateau").trim() || "rocky_plateau";
       const zoneId = this._resolveAvailableZoneId(mapId, Number(pkt.zone_id ?? 0), claims.user_id);
+      if (zoneId < 0) {
+        this._send(ws, { op: "auth_error", reason: "zone_full" });
+        try { ws.close(4003, "zone_full"); } catch {}
+        return;
+      }
       const z = this._getZone(mapId, zoneId);
       info.authenticated = true;
       info.user_id = claims.user_id;
@@ -1058,9 +1201,14 @@ export class ZoneRoomDO {
     }
 
     if (op === "join_zone") {
-      this._releaseBudokaiSpectator(info.user_id);
       const targetMap = String(pkt.map_id || "rocky_plateau").trim() || "rocky_plateau";
       const targetZone = this._resolveAvailableZoneId(targetMap, Number(pkt.zone_id ?? 0), info.user_id);
+      const mbJoin = getMapBoundsAndSpawn(targetMap);
+      if (targetZone < 0) {
+        this._send(ws, { op: "zone_full", map_id: targetMap, max_players_per_zone: Number(mbJoin.maxPlayersPerZone || DEFAULT_MAX_PLAYERS_PER_ZONE) });
+        return;
+      }
+      this._releaseBudokaiSpectator(info.user_id);
       let oldMap = "";
       let preserved = null;
       const oldZoneKey = info.zone_key;
@@ -1078,16 +1226,27 @@ export class ZoneRoomDO {
       info.zone_id = targetZone;
       info.zone_key = newZ.key;
       newZ.sockets.add(ws);
-      const mbJoin = getMapBoundsAndSpawn(targetMap);
-      const defX = mbJoin.defX;
-      const defY = mbJoin.defY;
+      const hasReqSpawnX = pkt.spawn_x !== undefined && pkt.spawn_x !== null && Number.isFinite(Number(pkt.spawn_x));
+      const hasReqSpawnY = pkt.spawn_y !== undefined && pkt.spawn_y !== null && Number.isFinite(Number(pkt.spawn_y));
+      const minYJoin = finiteNum(mbJoin.minY, 40);
+      const effX = hasReqSpawnX ? Math.max(mbJoin.minX, Math.min(mbJoin.maxX, Number(pkt.spawn_x))) : mbJoin.defX;
+      const effY = hasReqSpawnY ? Math.max(minYJoin, Math.min(mbJoin.maxY, Number(pkt.spawn_y))) : mbJoin.defY;
+      const hasReqFacing = typeof pkt.facing_left === "boolean";
       if (preserved) {
         preserved.spectator_side = "";
       }
       if (preserved && oldMap !== targetMap) {
-        preserved.x = defX;
-        preserved.y = defY;
+        preserved.x = effX;
+        preserved.y = effY;
+        if (hasReqFacing) preserved.facing_left = pkt.facing_left;
         preserved.act = "idle";
+        preserved.barrier_until_ms = 0;
+        preserved.invuln_until_ms = 0;
+        if (!preserved.alive) {
+          preserved.alive = true;
+          preserved.hp = preserved.max_hp || 1500;
+          preserved.respawn_at = 0;
+        }
       }
       if (preserved && mbJoin.peacefulZone) {
         preserved.pk_tan_sat = false;
@@ -1099,9 +1258,9 @@ export class ZoneRoomDO {
           kind: "player",
           display_name: info.display_name,
           character_id: info.character_id,
-          x: defX,
-          y: defY,
-          facing_left: false,
+          x: effX,
+          y: effY,
+          facing_left: hasReqFacing ? pkt.facing_left : false,
           act: "idle",
           hp: 1500,
           max_hp: 1500,
@@ -1118,6 +1277,9 @@ export class ZoneRoomDO {
       );
       this._send(ws, { op: "zone_joined", map_id: targetMap, zone_id: targetZone });
       this._emitSnapshot(newZ);
+      if (oldMap === "budokai_arena" && targetMap !== "budokai_arena" && this.budokaiMatch) {
+        this._stepBudokaiTournament();
+      }
       return;
     }
 
@@ -1185,8 +1347,9 @@ export class ZoneRoomDO {
       const mb = getMapBoundsAndSpawn(z.map_id);
       const rawX = finiteNum(pkt.x, p.x);
       const rawY = finiteNum(pkt.y, p.y);
+      const minY = finiteNum(mb.minY, 40);
       let rx = Math.max(mb.minX, Math.min(mb.maxX, rawX));
-      let ry = Math.max(40, Math.min(mb.maxY, rawY));
+      let ry = Math.max(minY, Math.min(mb.maxY, rawY));
       const nowMsI = Date.now();
       const maxStep = (p.character_id === "tapion" && nowMsI <= (p.bukadai_teleport_until_ms || 0)) ? 1240 : 420;
       const distStep = Math.hypot(rx - p.x, ry - p.y);
@@ -1219,11 +1382,11 @@ export class ZoneRoomDO {
     }
 
     if (op === "player_pve_state") {
+      if (this._isZonePeaceful(z) || p.spectator_side || z.monsters.size === 0) return;
       const dmg = Math.max(0, Math.min(250, finiteNum(pkt.damage, 0)));
-      const aliveReq = Boolean(pkt.alive ?? true);
       if (dmg > 0 && p.alive) {
         p.hp = Math.max(0, p.hp - dmg);
-        if (p.hp <= 0 || !aliveReq) {
+        if (p.hp <= 0) {
           p.hp = 0;
           p.alive = false;
           p.act = "ko";
@@ -1232,6 +1395,59 @@ export class ZoneRoomDO {
         }
         this._emitSnapshot(z);
       }
+      return;
+    }
+
+    if (op === "defense_state") {
+      if (!p.alive || p.spectator_side) return;
+      if (p.character_id !== "songoku" && p.character_id !== "tapion") return;
+      const dNow = Date.now();
+      if (typeof pkt.barrier_active === "boolean") {
+        if (pkt.barrier_active) {
+          if (dNow >= Number(p.barrier_cd_until_ms || 0) && dNow >= Number(p.barrier_until_ms || 0)) {
+            p.barrier_until_ms = dNow + 10500;
+            p.barrier_cd_until_ms = dNow + 15000;
+          }
+        } else {
+          p.barrier_until_ms = 0;
+        }
+      }
+      if (typeof pkt.invuln_active === "boolean") {
+        if (pkt.invuln_active) {
+          if (p.character_id === "songoku" && dNow >= Number(p.invuln_cd_until_ms || 0) && dNow >= Number(p.invuln_until_ms || 0)) {
+            p.invuln_until_ms = dNow + 1200;
+            p.invuln_cd_until_ms = dNow + 2500;
+          }
+        } else {
+          p.invuln_until_ms = 0;
+        }
+      }
+      return;
+    }
+
+    if (op === "recover_heal") {
+      if (!p.alive || p.spectator_side) return;
+      if (p.character_id !== "songoku" && p.character_id !== "tapion") return;
+      const reqHeal = Math.max(0, Math.min(120, finiteNum(pkt.amount, 0)));
+      if (reqHeal <= 0) return;
+      const rNow = Date.now();
+      let winStart = Number(p.recover_window_start_ms || 0);
+      let winHealed = Number(p.recover_window_healed || 0);
+      if (winStart === 0 || rNow - winStart >= 9000) {
+        winStart = rNow;
+        winHealed = 0;
+        p.recover_window_start_ms = winStart;
+        p.recover_window_healed = 0;
+      } else if (rNow - winStart > 3600) {
+        return;
+      }
+      const remBudget = Math.max(0, 1150 - winHealed);
+      const maxByTime = ((rNow - winStart) / 1000 + 0.35) * 380;
+      const allowedHeal = Math.min(reqHeal, remBudget, Math.max(0, maxByTime - winHealed));
+      if (allowedHeal <= 0.01) return;
+      p.recover_window_healed = winHealed + allowedHeal;
+      p.hp = Math.min(p.max_hp || 1500, p.hp + allowedHeal);
+      this._emitSnapshot(z);
       return;
     }
 
@@ -1289,21 +1505,40 @@ export class ZoneRoomDO {
       if (Array.isArray(spec.allowed_characters) && spec.allowed_characters.length > 0) {
         if (!spec.allowed_characters.includes(p.character_id)) return;
       }
-      const cdMs = Math.round(Number(spec.cooldown_s || 0) * 1000);
-      if (cdMs > 0) {
-        const lastActMs = Number(p.action_cd_ms[action] || 0);
-        if (lastActMs > 0 && nowMs - lastActMs < cdMs) return;
-      }
       const targetKind = String(pkt.target_kind || "player");
       if (targetKind !== "player" && targetKind !== "monster") return;
       const targetId = String(pkt.target_id || "").trim();
       if (!targetId || (targetKind === "player" && targetId === info.user_id)) return;
+      const isMultiAoe = action === "flurry_kick" || action === "atomic_blast" || action === "mahasenko";
+      const cdKey = isMultiAoe ? `${action}:${targetKind}:${targetId}` : action;
+      const cdMs = Math.round(Number(spec.cooldown_s || 0) * 1000);
+      if (cdMs > 0) {
+        const lastActMs = Number(p.action_cd_ms[cdKey] || 0);
+        if (lastActMs > 0 && nowMs - lastActMs < cdMs) return;
+      }
       const target = targetKind === "player" ? z.players.get(targetId) : z.monsters.get(targetId);
       if (!target || !target.alive) return;
       if (targetKind === "player") {
         if (target.spectator_side) return;
         const canPvp = Boolean(p.pk_tan_sat) || Boolean(target.pk_tan_sat) || Boolean(z.force_pvp_mode);
         if (!canPvp) return;
+        if (nowMs < Number(target.barrier_until_ms || 0) || nowMs < Number(target.invuln_until_ms || 0)) return;
+      }
+      if (targetKind === "monster") {
+        if (!spec.unlimited_range) {
+          const pad = (spec.ranged || action === "bukadai") ? 1400 : 520;
+          const px = finiteNum(p.x, 0);
+          if (px < (target.zmin ?? target.x) - pad || px > (target.zmax ?? target.x) + pad) return;
+        }
+      } else {
+        if (!spec.unlimited_range) {
+          const dist = Math.hypot((p.x || 0) - (target.x || 0), (p.y || 0) - (target.y || 0));
+          const maxRange = Number(spec.pvp_range || 280);
+          if (dist > maxRange) return;
+        }
+        if (spec.check_los && terrainBlocksSegment(z.map_id, p.x || 0, (p.y || 0) - 36, target.x || 0, (target.y || 0) - 36)) {
+          return;
+        }
       }
       if (spec.mana_cost > 0) {
         const castWin = Number(spec.cast_window_ms || 0);
@@ -1339,20 +1574,7 @@ export class ZoneRoomDO {
           p.kame_hit_targets.add(`${targetKind}:${targetId}`);
         }
       }
-      if (targetKind === "monster") {
-        if (!spec.unlimited_range) {
-          const pad = (spec.ranged || action === "bukadai") ? 1400 : 520;
-          const px = finiteNum(p.x, 0);
-          if (px < (target.zmin ?? target.x) - pad || px > (target.zmax ?? target.x) + pad) return;
-        }
-      } else {
-        if (!spec.unlimited_range) {
-          const dist = Math.hypot((p.x || 0) - (target.x || 0), (p.y || 0) - (target.y || 0));
-          const maxRange = Number(spec.pvp_range || 280);
-          if (dist > maxRange) return;
-        }
-      }
-      if (cdMs > 0) p.action_cd_ms[action] = nowMs;
+      if (cdMs > 0) p.action_cd_ms[cdKey] = nowMs;
       if (action === "bukadai") p.bukadai_teleport_until_ms = nowMs + 1500;
       let dmg = spec.max_dmg;
       if (spec.max_dmg > spec.min_dmg) {
@@ -1361,30 +1583,21 @@ export class ZoneRoomDO {
       }
       target.hp = Math.max(0, target.hp - dmg);
       if (spec.mana_delta > 0) p.mana = Math.min(p.max_mana, p.mana + spec.mana_delta);
+      let budokaiKoFinish = false;
       if (target.hp <= 0) {
         target.alive = false;
         target.respawn_at = Date.now() + (targetKind === "player" ? 3000 : 12000);
-        if (targetKind === "player") target.act = "ko";
+        if (targetKind === "player") {
+          target.act = "ko";
+          target.barrier_until_ms = 0;
+          target.invuln_until_ms = 0;
+        }
         await this._scheduleNextRespawnAlarm();
         if (targetKind === "player" && z.map_id === "budokai_arena" && this.budokaiMatch && this.budokaiMatch.phase === "fighting") {
-          z.budokai_fight_unlocked = false;
-          z.force_pvp_mode = false;
-          const loserPeer = this._findPeerByUserId(targetId);
-          const winnerPeer = this._findPeerByUserId(info.user_id);
-          this._updateBudokaiBracketQf1(this.budokaiMatch.p1_name, this.budokaiMatch.p2_name, "completed", p.display_name || "Người thắng");
-          this.budokaiMatch = null;
-          if (winnerPeer) {
-            this._send(winnerPeer.ws, { op: "budokai_match_end", won: true, message: "CHIẾN THẮNG! Tự động rời sàn về Sảnh chờ ghép trận tiếp theo..." });
-            this._movePeerToMap(winnerPeer.ws, winnerPeer.info, "budokai_lobby", 0, 1192, false);
-            this._send(winnerPeer.ws, { op: "budokai_return_lobby", keep_registered: true, won: true });
-          }
-          if (loserPeer) {
-            this._send(loserPeer.ws, { op: "budokai_match_end", won: false, message: "Bạn đã thua trận! Tự động quay về Sảnh chờ..." });
-            this._movePeerToMap(loserPeer.ws, loserPeer.info, "budokai_lobby", 0, 1192, false);
-            this._send(loserPeer.ws, { op: "budokai_return_lobby", keep_registered: false, won: false });
-          }
+          budokaiKoFinish = true;
         }
       }
+      // Broadcast lethal combat_event BEFORE relocating Budokai fighters so both clients receive the KO hit!
       this._broadcastZone(z, {
         op: "combat_event",
         map_id: z.map_id,
@@ -1398,7 +1611,27 @@ export class ZoneRoomDO {
         target_alive: target.alive,
         attacker_mana: p.mana,
       });
-      this._emitSnapshot(z);
+      if (budokaiKoFinish) {
+        z.budokai_fight_unlocked = false;
+        z.force_pvp_mode = false;
+        const loserPeer = this._findPeerByUserId(targetId);
+        const winnerPeer = this._findPeerByUserId(info.user_id);
+        this._updateBudokaiBracketQf1(this.budokaiMatch.p1_name, this.budokaiMatch.p2_name, "completed", p.display_name || "Người thắng");
+        this.budokaiMatch = null;
+        if (winnerPeer) {
+          this._send(winnerPeer.ws, { op: "budokai_match_end", won: true, message: "CHIẾN THẮNG! Tự động rời sàn về Sảnh chờ ghép trận tiếp theo..." });
+          this._movePeerToMap(winnerPeer.ws, winnerPeer.info, "budokai_lobby", 0, 1192, false);
+          this._send(winnerPeer.ws, { op: "budokai_return_lobby", keep_registered: true, won: true });
+        }
+        if (loserPeer) {
+          this._send(loserPeer.ws, { op: "budokai_match_end", won: false, message: "Bạn đã thua trận! Tự động quay về Sảnh chờ..." });
+          this._movePeerToMap(loserPeer.ws, loserPeer.info, "budokai_lobby", 0, 1192, false);
+          this._send(loserPeer.ws, { op: "budokai_return_lobby", keep_registered: false, won: false });
+        }
+        this._hibernateZoneIfEmpty(z.key);
+      } else {
+        this._emitSnapshot(z);
+      }
     }
   }
 

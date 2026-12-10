@@ -362,12 +362,12 @@ static func is_player_physically_touching_portal(arena: Node2D, side: String, sp
 	if edge_dir == "left":
 		var hit_l := player_rect.position.x <= prect.end.x or pnode.position.x <= float(arena.get("walkable_min_x")) + 1.5
 		if spec.has("portal_y"):
-			return hit_l and player_rect.end.y >= prect.position.y - 24.0 and player_rect.position.y <= prect.end.y + 24.0
+			return hit_l and player_rect.end.y >= prect.position.y - PORTAL_PROXIMITY_REVEAL_PX and player_rect.position.y <= prect.end.y + PORTAL_PROXIMITY_REVEAL_PX
 		return hit_l
 	if edge_dir == "right":
 		var hit_r := player_rect.end.x >= prect.position.x or pnode.position.x >= float(arena.get("walkable_max_x")) - 1.5
 		if spec.has("portal_y"):
-			return hit_r and player_rect.end.y >= prect.position.y - 24.0 and player_rect.position.y <= prect.end.y + 24.0
+			return hit_r and player_rect.end.y >= prect.position.y - PORTAL_PROXIMITY_REVEAL_PX and player_rect.position.y <= prect.end.y + PORTAL_PROXIMITY_REVEAL_PX
 		return hit_r
 	return player_rect.intersects(prect)
 
@@ -457,7 +457,7 @@ static func step_portal_character_touch(arena: Node2D, move_dir_x: int, _move_up
 	# Mid-map branch entrances ("entrance:*") MUST NEVER transition via character touch, walk, run, jump, or flight!
 	# Players MUST explicitly tap on Mobile or click with mouse on PC directly on the visible frosted-glass header!
 	# Character touch auto-transition applies ONLY to far left/right end-of-map edge portals.
-	if active_side.begins_with("entrance:"):
+	if active_side.begins_with("entrance:") or bool(active_spec.get("click_only", false)):
 		return
 	var pnode := arena.get("player_node") as Node2D
 	if pnode == null or not is_instance_valid(pnode):

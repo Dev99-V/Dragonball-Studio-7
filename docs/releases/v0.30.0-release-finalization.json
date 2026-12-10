@@ -1,0 +1,107 @@
+{
+  "schema": "dr7-studio.release_finalization.v1",
+  "version": "0.30.0",
+  "approved_by_owner": true,
+  "finalized_at_utc": "2026-12-10T01:35:46Z",
+  "summary": "Chốt chính thức Map chiến đấu Phía tây thị trấn Kaisa (west_kaisa_town, 5760x1350, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống) & gói gia cố nền tảng Plan A + Batch 2: toàn cảnh 4 tấm Codex CLI 0đ ghép DP min-cut 0-seam (dy=0, seam MAEs 2.618/3.705/0.000, WebP Q=0.90) với chuyển cảnh tự nhiên Thành phố → Vịnh biển → Đường kè đá có bậc thang + nhịp cầu gãy → 6 trụ đá ngầm ~2× Goku ở biển Lớp 2; mặt sàn khớp <1px line đỏ (bờ tây wy=830, Hố #1 wy=904, Hố #2 wy=942, Hố #3 wy=974), bầu trời overcast trái hài hòa, 5 tòa nhà đổ rắn khép kín solid_polygon (wk_bldg1..5), 4 prop overcast bám cát phẳng, 6 cây dừa ven biển với 9 nguồn lửa GPU live 60FPS (0 lửa tĩnh) + 14 luồng khói than + hiệu ứng Gió cát -5% (AmbientSandstormLayer/Shader), nối 2 chiều LIVE với Thị trấn Kaisa (@(4505,889) <-> @(-140,830)); kèm vá nền tảng Plan A/Batch 2 (Budokai forfeit+hibernation, LOS solid_polygon/atomic mana, cap 20/khu, WorldMapModal scroll ngang 15-35 map, chống rò rỉ WEBGL_lose_context); dọn sạch work/ (v1..v8), 7 ảnh feedback root + .import & 26 ảnh nháp source/ sau audit 0 tham chiếu, ghi LRN-194..203, đồng bộ SemVer v0.30.0 toàn stack & 4 nền tảng.",
+  "maps": {
+    "west_kaisa_town": {
+      "display_name": "Phía tây thị trấn Kaisa",
+      "approved_by_owner": true,
+      "demo_status": "approved_official",
+      "size_px": [
+        5760,
+        1350
+      ],
+      "peaceful_zone": false,
+      "monsters_enabled": false,
+      "zoned": true,
+      "zone_count": 20,
+      "max_players_per_zone": 20,
+      "idle_zone_hibernation": true,
+      "ground_y": 889.0,
+      "default_spawn_x": -140.0,
+      "default_spawn_y": 830.0,
+      "craters": [
+        {
+          "id": "crater_1_west",
+          "span_x": [
+            58.0,
+            375.0
+          ],
+          "floor_y": 904.0,
+          "depth_px": 74.0
+        },
+        {
+          "id": "crater_2_mid",
+          "span_x": [
+            1455.0,
+            1895.0
+          ],
+          "floor_y": 942.0,
+          "depth_px": 53.0
+        },
+        {
+          "id": "crater_3_coastal",
+          "span_x": [
+            2995.0,
+            3410.0
+          ],
+          "floor_y": 974.0,
+          "depth_px": 85.0
+        }
+      ],
+      "closed_solid_building_boxes_count": 5,
+      "coastal_props_placements_count": 4,
+      "live_gpu_fire_emitters_count": 9,
+      "ruin_smoke_plumes_count": 14,
+      "ambient_sandstorm_debuff_pct": 5.0,
+      "coastal_sea_reefs_count": 6,
+      "coastal_coconut_palms_count": 6,
+      "rain_enabled": false,
+      "storm_lightning_enabled": false,
+      "dp_seam_maes": [
+        2.618,
+        3.705,
+        0.0
+      ],
+      "left_portal": {
+        "target_map_id": "kaisa_town",
+        "target_display_name": "Thị trấn Kaisa",
+        "spawn_x": 4420.0,
+        "spawn_y": 889.0,
+        "facing_left": true
+      },
+      "right_portal": null,
+      "extended_bg_sha256": "4747760c15ab852d2137d1e0a98b2b21f68492415a77a4b40c9eee2e337128a6",
+      "bg_jpg_sha256": "18fe065463902ce6987d934a2b414c214b01c90f6fbefade287eb466d9127702",
+      "stage_sha256": "149aea0238676b080f95776ce89f361dc90669fa678e0e4b24474a4cff447107",
+      "terrain_sha256": "866387c2c7ba62883b20e95ffeb3f53868a6eef7201151b2a27e6904e19ceb8c",
+      "props_atlas_sha256": "a219e51e33d67f54c26b82ea072af24e851fcfe3df1c54c36a5b4deed6a96c98",
+      "ruin_smoke_atlas_sha256": "457924a62980225afee76fa9b3710da2504701759f1589f4d86d1020b26c1a11"
+    },
+    "kaisa_town": {
+      "stage_sha256": "88fe5f003fc90ff8901694499414d6a79ecc9bc5975582c913f7cd5d06956375",
+      "right_portal_live_to": "west_kaisa_town",
+      "right_portal_spawn_y": 830.0
+    }
+  },
+  "runtime_modules": {
+    "AmbientSandstormLayer.gd": "8324c7319558a447eb2180d1417a97117da14519d86536439e0fac91765f011a",
+    "AmbientSandstormShader.gdshader": "ff24667623b3ca9a0a52bc2538badfbd66945aa269cb03de6b0bdc012abdc862",
+    "TerrainGeometry.gd": "74222d2c35ac163796535100fe7f887ef9ad5dcbe49692a410176a6a84633c56",
+    "FieldCombatManager.gd": "d9e857f661fe16484c4f5b420a9609c58ad6a70cd133016b0ff5bca2de55845b",
+    "WorldMapModal.gd": "1a6acbcfc83b4bbbdc8538e8be1a773034fcf341917d97f1b06e1e4017bccddf",
+    "WorldMapRegistry.gd": "02f227f296e553bc982f7ab75f32bf52fa01949063ec59083ea85010c39043b6",
+    "ArenaSandbox.gd": "1bb85132b2c478bb97b862a6713dcea26dfee2800f1f82ce0a5b7537e6f9bfde",
+    "headless_zone_server.gd": "9f6af5bc75fbcf7952065dc7e6e591e50c55949fb134ceca140f7ca9bf9b84b8",
+    "world_registry.json": "a344ca174ed077711e0f55767638716b10c820a63dadddeb303046ad26baeae2",
+    "worker.js": "c8b916953a086cad5744e32aeb47ab75228d3d0512dc6e2e73c377aa0f691203",
+    "build_west_kaisa_town_map.py": "05555dcda150dd1af3e34b982d8d11d59c79dcf30b182bca92fc4ffe44119bae"
+  },
+  "cleanup_performed": [
+    "Removed temporary work/ directory (work/west_kaisa_town_v1..v8/ and .gdignore) after zero-reference audit (AGENTS.md Điều 2.4 / [PIPE-CLEANUP])",
+    "Removed 7 temporary root Owner feedback images (image.png, image copy.png, image copy 2..6.png) and their 7 .import sidecars",
+    "Removed 26 obsolete intermediate v1..v7 source PNG drafts from assets/maps/west_kaisa_town/source/, retaining exact 5 canonical Codex CLI source PNGs + .gdignore"
+  ]
+}
