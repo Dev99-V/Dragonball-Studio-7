@@ -1,0 +1,90 @@
+{
+  "schema": "dr7-studio.release_finalization.v1",
+  "version": "0.32.0",
+  "approved_by_owner": true,
+  "finalized_at_utc": "2026-12-11T04:07:26Z",
+  "summary": "Chốt chính thức Map #17 Thành phố Bungel (bungel_city, 6912x1350 = +20% west_kaisa_town, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống, left=right=null, nối 2 chiều chạm/bấm <=20px từ cánh cổng đóng Hạ lưu cống ngầm wx=2890 <-> miệng cống sàn + nắp sắt mở sát mép trái wx=-70, wy=955 kèm hiệu ứng trồi ống 0.38s): toàn cảnh 5 tấm + vá cục bộ hố mở miệng rộng + vá đu quay tròn 12 ô đều qua Codex CLI 0đ ghép DP min-cut 0-seam (dy=0, MAEs 3.706/3.145/2.705/2.781, mid_craters 3.754/3.467, WebP Q=0.90), nền đường bê tông vỡ nát không vạch đỏ-trắng xuyên suốt đô thị Capsule đổ nát (công viên đổ nát, đu quay tròn 12 nan bốc khói, kênh cạn xác xe hơi, xác máy bay Capsule gãy cánh, đài phun & xích đu), 3 hố nổ phối cảnh 2.5D mở miệng rộng dần về background không bị che (wy=1038/1044/1038), 14 đa giác lồi rắn 4 chiều multi-convex solid_polygon khớp <=1.1px nét đỏ Owner (Tile 1 chỉ khóa mái hiên wy=691, Tháp #2 5 mảnh ôm cong leo mượt 0 kẹt/0 nổi tới chỏm wy=495, Tiệm #3 + mái hiên rách, Cầu #4 sàn nhô + bụng cong + chân đá, Tháp #5 nghiêng khít chân, Tòa #6 mái wy=647), 7 prop Capsule bám sàn wy=955, 18 luồng khói bụi (AmbientSmokeLayer), AmbientFogWaveLayer/Shader 1 Draw Call 0 vệt WebGL2 tuần hoàn 20s (0 debuff chỉ số) & AmbientWindDebrisLayer (14 rác bay bọc nilon/giấy nghịch pha trực tiếp với sương mù); dọn sạch work/, 11 ảnh feedback root + .import & 10 tấm nguồn v1/v2 thừa sau audit 0 tham chiếu, ghi LRN-207..211, đồng bộ SemVer v0.32.0 toàn stack.",
+  "maps": {
+    "bungel_city": {
+      "display_name": "Thành phố Bungel",
+      "approved_by_owner": true,
+      "demo_status": "approved_official",
+      "art_source": "local:codex-cli",
+      "size_px": [
+        6912,
+        1350
+      ],
+      "peaceful_zone": false,
+      "monsters_enabled": false,
+      "zoned": true,
+      "zone_count": 20,
+      "max_players_per_zone": 20,
+      "idle_zone_hibernation": true,
+      "ground_y": 955.0,
+      "default_spawn_x": -70.0,
+      "default_spawn_y": 955.0,
+      "solid_polygons_count": 14,
+      "wide_mouth_craters_count": 3,
+      "street_props_placements_count": 7,
+      "ruin_smoke_plumes_count": 18,
+      "wind_debris_items_count": 14,
+      "fog_wave_cycle_period_s": 20.0,
+      "environment_debuff_pct": 0.0,
+      "dp_seam_maes": [
+        3.706,
+        3.145,
+        2.705,
+        2.781
+      ],
+      "v4_mid_craters_dp_maes": [
+        3.754,
+        3.467
+      ],
+      "v5_circular_ferris_patched": true,
+      "left_portal": null,
+      "right_portal": null,
+      "entrance_portal": {
+        "id": "to_lower_sewer",
+        "target_map_id": "lower_sewer",
+        "target_display_name": "Hạ lưu cống ngầm",
+        "world_x": -70.0,
+        "click_only": true,
+        "reveal_distance_px": 20.0,
+        "spawn_x": 2890.0,
+        "spawn_y": 889.0,
+        "facing_left": true
+      },
+      "extended_bg_sha256": "c18ce59e1a91fd137c5caf37b67e17cf424b833bc10e6b28b5ed400f933a872a",
+      "bg_jpg_sha256": "dda76f95f41c941bb27616737c4e8a7b7b6f5fa5679e5eb721490b6ca1d05ce5",
+      "stage_sha256": "61342f295d0681924ae390cef8b8b9e7d5e4ac514e0e82d4e5fcdcab04ff0950",
+      "terrain_sha256": "54fd2be4743f110ec9896111dfbf2b773480567a3df23f212eaa140375e21b58",
+      "props_atlas_sha256": "bafa9d5fc66bf9dfa31e1c6ce8189872c89228232b70977e1d410cb3de2a605e",
+      "wind_debris_atlas_sha256": "16d3e3a49eb22472371d07f0178095764123c467dfa39760e28660e894fbbdf9",
+      "dust_smoke_atlas_sha256": "8bd13451d11339be58cf88e731087b6f0c23e570725ba522b384734a2cbe04c3",
+      "fog_noise_tile_sha256": "5a5b82fb72c70c57ebcc806de4f8d3894d6ae17f748b4d43292a8369d7c7f7c9"
+    },
+    "lower_sewer": {
+      "stage_sha256": "315dde4f6641fe2ae648f010c5c269c19f96dc480dbe07e58ac67cfd7b1ecdcc",
+      "entrance_portal_live_to": "bungel_city",
+      "entrance_portal_world_x": 2890.0,
+      "entrance_portal_spawn_x": -70.0,
+      "entrance_portal_spawn_y": 955.0
+    }
+  },
+  "runtime_modules": {
+    "AmbientFogWaveLayer.gd": "9cf0bc204dd667435169accc4ebe066c680ded23a7a717d60e33d6eeb141140f",
+    "AmbientFogWaveShader.gdshader": "3ade4eecfe84dbe48d9e04c7851e47703714166a34e915491fbd82ec8224a8a2",
+    "AmbientWindDebrisLayer.gd": "8c3a776cda26ce56ea66e725ba1fd52b2102e822b5faf7cf4465a1b2e9292eb5",
+    "ArenaSandbox.gd": "0defee21d2cca71e051828c02e0ef7e8380f4499e5225892dce96937b8aca16b",
+    "world_registry.json": "04c0f6de60a967f4e0306dfbe3398ff9e6e1ce239e086092506d1a37fc271da6",
+    "worker.js": "2b38c74149b46a5e95672b317b2627052638bea678330a99b03118532b8fe555",
+    "build_bungel_city_map.py": "777eb591fbe22857f474b16dfe54a768a3aff9da2b4264c1edf25882112187aa",
+    "build_lower_sewer_map.py": "2e68170f27fc6cd32784619d48f5f77d7945f463de978720ffe7a05f3a987657"
+  },
+  "cleanup_performed": [
+    "Removed temporary work/ directory (work/bungel_city_v1..v5/ and .gdignore) after zero-reference audit (AGENTS.md Điều 2.4 / [PIPE-CLEANUP])",
+    "Removed 11 temporary root Owner feedback screenshots (image copy.png .. image copy 11.png) and their .import sidecars",
+    "Removed 10 superseded v1/v2 source panorama panels (bungel_city_v1_panel1..5.png, bungel_city_v2_panel1..5.png, ~25.5MB)",
+    "Retained exact 9 canonical Codex CLI source PNGs + .gdignore in assets/maps/bungel_city/source/"
+  ]
+}

@@ -1,0 +1,701 @@
+{
+  "schema_version": "dr7.terrain.v1",
+  "map_id": "bungel_city",
+  "display_name": "Thành phố Bungel",
+  "backdrop": {
+    "mode": "original_jpg",
+    "path": "assets/maps/bungel_city/bungel-city-bg.jpg",
+    "res_path": "res://assets/maps/bungel_city/bungel-city-bg.jpg",
+    "web_path": "/assets/maps/bungel_city/bungel-city-bg.jpg",
+    "sha256": "dda76f95f41c941bb27616737c4e8a7b7b6f5fa5679e5eb721490b6ca1d05ce5"
+  },
+  "tileset": {
+    "path": "assets/maps/bungel_city/tiles/ground_tileset.png",
+    "res_path": "res://assets/maps/bungel_city/tiles/ground_tileset.png",
+    "web_path": "/assets/maps/bungel_city/tiles/ground_tileset.png",
+    "sha256": "e7c8e26795f4e9699fe583820f2565e14fe7b2e0503f7b432f4e4f73138fc1f5",
+    "tile_px": 32,
+    "columns": 30,
+    "rows": 4,
+    "image_size_px": [
+      960,
+      128
+    ],
+    "alpha_hardness_pct": 100.0
+  },
+  "ground": {
+    "surface_y": 955.0,
+    "surface_top_y": 939.0,
+    "render_scale": 2.0,
+    "solid": true,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 955.0,
+        "walkable": true
+      },
+      {
+        "x": 2365.0,
+        "y": 955.0,
+        "walkable": true
+      },
+      {
+        "x": 2440.0,
+        "y": 1005.0,
+        "walkable": true
+      },
+      {
+        "x": 2505.0,
+        "y": 1038.0,
+        "walkable": true
+      },
+      {
+        "x": 2595.0,
+        "y": 1038.0,
+        "walkable": true
+      },
+      {
+        "x": 2655.0,
+        "y": 1000.0,
+        "walkable": true
+      },
+      {
+        "x": 2730.0,
+        "y": 955.0,
+        "walkable": true
+      },
+      {
+        "x": 3205.0,
+        "y": 955.0,
+        "walkable": true
+      },
+      {
+        "x": 3280.0,
+        "y": 1005.0,
+        "walkable": true
+      },
+      {
+        "x": 3345.0,
+        "y": 1044.0,
+        "walkable": true
+      },
+      {
+        "x": 3455.0,
+        "y": 1044.0,
+        "walkable": true
+      },
+      {
+        "x": 3535.0,
+        "y": 1004.0,
+        "walkable": true
+      },
+      {
+        "x": 3615.0,
+        "y": 955.0,
+        "walkable": true
+      },
+      {
+        "x": 5145.0,
+        "y": 955.0,
+        "walkable": true
+      },
+      {
+        "x": 5215.0,
+        "y": 962.0,
+        "walkable": true
+      },
+      {
+        "x": 5275.0,
+        "y": 1014.0,
+        "walkable": true
+      },
+      {
+        "x": 5325.0,
+        "y": 1038.0,
+        "walkable": true
+      },
+      {
+        "x": 5405.0,
+        "y": 1034.0,
+        "walkable": true
+      },
+      {
+        "x": 5485.0,
+        "y": 1008.0,
+        "walkable": true
+      },
+      {
+        "x": 5545.0,
+        "y": 970.0,
+        "walkable": true
+      },
+      {
+        "x": 5575.0,
+        "y": 955.0,
+        "walkable": true
+      },
+      {
+        "x": 6672.0,
+        "y": 955.0,
+        "walkable": true
+      }
+    ]
+  },
+  "platforms_sheet": {},
+  "platforms": [
+    {
+      "id": "bg_bldg1_canopy_beam",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 466.0,
+      "y": 691.0,
+      "w": 871.0,
+      "thickness_px": 35.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          466.0,
+          691.0
+        ],
+        [
+          1337.0,
+          691.0
+        ],
+        [
+          1337.0,
+          726.0
+        ],
+        [
+          466.0,
+          726.0
+        ]
+      ]
+    },
+    {
+      "id": "bg_bldg2_tilted_tower_ramp_a",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 1492.0,
+      "y": 847.0,
+      "w": 263.0,
+      "thickness_px": 112.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          1492.0,
+          955.0
+        ],
+        [
+          1755.0,
+          847.0
+        ],
+        [
+          1755.0,
+          959.0
+        ],
+        [
+          1492.0,
+          959.0
+        ]
+      ]
+    },
+    {
+      "id": "bg_bldg2_tilted_tower_ramp_b",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 1755.0,
+      "y": 692.0,
+      "w": 330.0,
+      "thickness_px": 267.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          1755.0,
+          847.0
+        ],
+        [
+          2085.0,
+          692.0
+        ],
+        [
+          2085.0,
+          959.0
+        ],
+        [
+          1755.0,
+          959.0
+        ]
+      ]
+    },
+    {
+      "id": "bg_bldg2_tilted_tower_ramp_c",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 2085.0,
+      "y": 616.0,
+      "w": 130.0,
+      "thickness_px": 343.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          2085.0,
+          692.0
+        ],
+        [
+          2215.0,
+          616.0
+        ],
+        [
+          2215.0,
+          959.0
+        ],
+        [
+          2085.0,
+          959.0
+        ]
+      ]
+    },
+    {
+      "id": "bg_bldg2_tilted_tower_crown",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 2215.0,
+      "y": 495.0,
+      "w": 250.0,
+      "thickness_px": 365.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          2215.0,
+          616.0
+        ],
+        [
+          2305.0,
+          496.0
+        ],
+        [
+          2385.0,
+          495.0
+        ],
+        [
+          2435.0,
+          518.0
+        ],
+        [
+          2465.0,
+          595.0
+        ],
+        [
+          2435.0,
+          700.0
+        ],
+        [
+          2345.0,
+          815.0
+        ],
+        [
+          2215.0,
+          860.0
+        ]
+      ]
+    },
+    {
+      "id": "bg_bldg2_tilted_tower_base",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 2215.0,
+      "y": 785.0,
+      "w": 170.0,
+      "thickness_px": 174.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          2215.0,
+          785.0
+        ],
+        [
+          2330.0,
+          785.0
+        ],
+        [
+          2385.0,
+          875.0
+        ],
+        [
+          2365.0,
+          959.0
+        ],
+        [
+          2215.0,
+          959.0
+        ]
+      ]
+    },
+    {
+      "id": "bg_bldg3_low_arcade_main",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 2732.0,
+      "y": 745.0,
+      "w": 463.0,
+      "thickness_px": 214.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          2738.0,
+          959.0
+        ],
+        [
+          2732.0,
+          815.0
+        ],
+        [
+          2760.0,
+          770.0
+        ],
+        [
+          2815.0,
+          745.0
+        ],
+        [
+          3170.0,
+          745.0
+        ],
+        [
+          3195.0,
+          775.0
+        ],
+        [
+          3195.0,
+          959.0
+        ]
+      ]
+    },
+    {
+      "id": "bg_bldg3_low_arcade_awning",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 3170.0,
+      "y": 745.0,
+      "w": 78.0,
+      "thickness_px": 90.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          3170.0,
+          745.0
+        ],
+        [
+          3248.0,
+          795.0
+        ],
+        [
+          3245.0,
+          830.0
+        ],
+        [
+          3195.0,
+          835.0
+        ],
+        [
+          3170.0,
+          795.0
+        ]
+      ]
+    },
+    {
+      "id": "bg_bldg4_fallen_sphere_deck",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 3595.0,
+      "y": 544.0,
+      "w": 625.0,
+      "thickness_px": 81.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          3595.0,
+          544.0
+        ],
+        [
+          4220.0,
+          545.0
+        ],
+        [
+          4205.0,
+          625.0
+        ],
+        [
+          3645.0,
+          625.0
+        ]
+      ]
+    },
+    {
+      "id": "bg_bldg4_fallen_sphere_core",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 3620.0,
+      "y": 625.0,
+      "w": 585.0,
+      "thickness_px": 334.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          3645.0,
+          625.0
+        ],
+        [
+          4205.0,
+          625.0
+        ],
+        [
+          4195.0,
+          760.0
+        ],
+        [
+          4160.0,
+          845.0
+        ],
+        [
+          4095.0,
+          959.0
+        ],
+        [
+          3705.0,
+          959.0
+        ],
+        [
+          3625.0,
+          850.0
+        ],
+        [
+          3620.0,
+          770.0
+        ]
+      ]
+    },
+    {
+      "id": "bg_bldg4_fallen_sphere_rfoot",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 4095.0,
+      "y": 825.0,
+      "w": 150.0,
+      "thickness_px": 134.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          4095.0,
+          825.0
+        ],
+        [
+          4152.0,
+          825.0
+        ],
+        [
+          4245.0,
+          959.0
+        ],
+        [
+          4095.0,
+          959.0
+        ]
+      ]
+    },
+    {
+      "id": "bg_bldg5_tilted_left_tower_upper",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 4445.0,
+      "y": 259.0,
+      "w": 673.0,
+      "thickness_px": 566.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          4635.0,
+          825.0
+        ],
+        [
+          4445.0,
+          415.0
+        ],
+        [
+          4490.0,
+          328.0
+        ],
+        [
+          4790.0,
+          259.0
+        ],
+        [
+          4830.0,
+          305.0
+        ],
+        [
+          5118.0,
+          825.0
+        ]
+      ]
+    },
+    {
+      "id": "bg_bldg5_tilted_left_tower_base",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 4625.0,
+      "y": 800.0,
+      "w": 520.0,
+      "thickness_px": 159.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          4645.0,
+          959.0
+        ],
+        [
+          4625.0,
+          800.0
+        ],
+        [
+          5104.0,
+          800.0
+        ],
+        [
+          5145.0,
+          959.0
+        ]
+      ]
+    },
+    {
+      "id": "bg_bldg6_east_annex",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": 5520.0,
+      "y": 647.0,
+      "w": 802.0,
+      "thickness_px": 339.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          5520.0,
+          986.0
+        ],
+        [
+          5576.0,
+          678.0
+        ],
+        [
+          5645.0,
+          647.0
+        ],
+        [
+          6210.0,
+          647.0
+        ],
+        [
+          6268.0,
+          690.0
+        ],
+        [
+          6322.0,
+          959.0
+        ]
+      ]
+    }
+  ],
+  "dust_fx": {
+    "path": "assets/maps/bungel_city/fx/ground_dust.png",
+    "res_path": "res://assets/maps/bungel_city/fx/ground_dust.png",
+    "web_path": "/assets/maps/bungel_city/fx/ground_dust.png",
+    "sha256": "a7688fd31e55dc700bd844c158d76ee999261bf06a117d2628ed06c098e55454",
+    "frame_size_1x_px": [
+      32,
+      20
+    ],
+    "frame_count": 6,
+    "tick_hz": 60,
+    "ticks_per_frame": 3,
+    "scale": 2.0,
+    "anchor_1x_px": [
+      16,
+      17
+    ]
+  },
+  "interactive_water": {
+    "enabled": false
+  },
+  "contact_shadow": {
+    "enabled": true,
+    "max_height_px": 320,
+    "min_half_w_px": 18,
+    "outer_rgba": [
+      48,
+      34,
+      20,
+      74
+    ],
+    "inner_rgba": [
+      28,
+      20,
+      10,
+      114
+    ]
+  }
+}

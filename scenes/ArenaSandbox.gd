@@ -63,6 +63,8 @@ const AmbientFireLayerScript := preload("res://scenes/runtime/AmbientFireLayer.g
 const AmbientLightningLayerScript := preload("res://scenes/runtime/AmbientLightningLayer.gd")
 const AmbientSandstormLayerScript := preload("res://scenes/runtime/AmbientSandstormLayer.gd")
 const AmbientOceanLayerScript := preload("res://scenes/runtime/AmbientOceanLayer.gd")
+const AmbientFogWaveLayerScript := preload("res://scenes/runtime/AmbientFogWaveLayer.gd")
+const AmbientWindDebrisLayerScript := preload("res://scenes/runtime/AmbientWindDebrisLayer.gd")
 const FloatingDebrisLayerScript := preload("res://scenes/runtime/FloatingDebrisLayer.gd")
 const TiledWaterAnimLayerScript := preload("res://scenes/runtime/TiledWaterAnimLayer.gd")
 const ModularPlatformLayerScript := preload("res://scenes/runtime/ModularPlatformLayer.gd")
@@ -109,6 +111,16 @@ var _ambient_sandstorm_cfg: Dictionary = {}
 var _ambient_sandstorm_layer: Node2D = null
 var _ambient_ocean_cfg: Dictionary = {}
 var _ambient_ocean_layer: Node2D = null
+var _ambient_fog_wave_cfg: Dictionary = {}
+var _ambient_fog_wave_layer: Node2D = null
+var _ambient_wind_debris_cfg: Dictionary = {}
+var _ambient_wind_debris_layer: Node2D = null
+var _spawn_pipe_climb_elapsed_s: float = 0.0
+var _spawn_pipe_climb_duration_s: float = 0.0
+var _spawn_pipe_climb_start_offset_y: float = 54.0
+var _spawn_pipe_climb_arc_height_px: float = 34.0
+var _spawn_pipe_climb_active: bool = false
+var _spawn_pipe_climb_landed_dust: bool = false
 var env_debuff_badge: PanelContainer = null
 var env_debuff_label: Label = null
 var _floating_debris_cfg: Dictionary = {}
@@ -2483,6 +2495,9 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 	_teardown_ambient_lightning_layer()
 	_teardown_ambient_sandstorm_layer()
 	_teardown_ambient_ocean_layer()
+	_teardown_ambient_fog_wave_layer()
+	_teardown_ambient_wind_debris_layer()
+	_cancel_spawn_pipe_climb_fx()
 	_teardown_floating_debris_layers()
 	_teardown_vip_booth_layer()
 	_teardown_foreground_props_layer()
@@ -2503,6 +2518,8 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 	_ambient_lightning_cfg.clear()
 	_ambient_sandstorm_cfg.clear()
 	_ambient_ocean_cfg.clear()
+	_ambient_fog_wave_cfg.clear()
+	_ambient_wind_debris_cfg.clear()
 	_floating_debris_cfg.clear()
 	_vip_booth_cfg.clear()
 	_foreground_props_cfg.clear()
@@ -2634,6 +2651,7 @@ func switch_map(map_id: String, override_spawn_x: float = -999999.0, override_fa
 		var net_sy := player_node.position.y if (player_node != null and is_instance_valid(player_node)) else (override_spawn_y if override_spawn_y > -900000.0 else (player_spawn_y if player_spawn_y > -900000.0 else _ground_y_at(net_sx)))
 		zone_sync.request_zone_switch(current_map_id, current_zone_index, net_sx, net_sy, player_facing_left, has_facing_override)
 
+	_trigger_spawn_pipe_climb_if_configured()
 	_update_follow_camera()
 	_update_map_transition_header()
 	_update_hud(true)
@@ -3279,6 +3297,8 @@ func _load_extended_map_config() -> void:
 	_ambient_lightning_cfg = {}
 	_ambient_sandstorm_cfg = {}
 	_ambient_ocean_cfg = {}
+	_ambient_fog_wave_cfg = {}
+	_ambient_wind_debris_cfg = {}
 	_floating_debris_cfg = {}
 	_vip_booth_cfg = {}
 	_foreground_props_cfg = {}
@@ -3350,6 +3370,12 @@ func _load_extended_map_config() -> void:
 		var ocean_ext_val: Variant = ext.get("ambient_ocean", {})
 		if ocean_ext_val is Dictionary and bool((ocean_ext_val as Dictionary).get("enabled", false)):
 			_ambient_ocean_cfg = ocean_ext_val as Dictionary
+		var fog_ext_val: Variant = ext.get("ambient_fog_wave", {})
+		if fog_ext_val is Dictionary and bool((fog_ext_val as Dictionary).get("enabled", false)):
+			_ambient_fog_wave_cfg = fog_ext_val as Dictionary
+		var wd_ext_val: Variant = ext.get("ambient_wind_debris", {})
+		if wd_ext_val is Dictionary and bool((wd_ext_val as Dictionary).get("enabled", false)):
+			_ambient_wind_debris_cfg = wd_ext_val as Dictionary
 		var fd_ext_val: Variant = ext.get("floating_debris", {})
 		if fd_ext_val is Dictionary and bool((fd_ext_val as Dictionary).get("enabled", false)):
 			_floating_debris_cfg = fd_ext_val as Dictionary
@@ -3482,6 +3508,8 @@ func _update_background_cover() -> void:
 			_setup_ambient_lightning_layer()
 			_setup_ambient_sandstorm_layer()
 			_setup_ambient_ocean_layer()
+			_setup_ambient_fog_wave_layer()
+			_setup_ambient_wind_debris_layer()
 			_setup_floating_debris_layers()
 			_setup_vip_booth_layer()
 			_setup_foreground_props_layer()
@@ -3905,6 +3933,153 @@ func _teardown_ambient_ocean_layer() -> void:
 	if _ambient_ocean_layer != null and is_instance_valid(_ambient_ocean_layer):
 		_ambient_ocean_layer.queue_free()
 	_ambient_ocean_layer = null
+
+
+func _teardown_ambient_fog_wave_layer() -> void:
+	if _ambient_fog_wave_layer != null and is_instance_valid(_ambient_fog_wave_layer):
+		_ambient_fog_wave_layer.queue_free()
+	_ambient_fog_wave_layer = null
+
+
+func _setup_ambient_fog_wave_layer() -> void:
+	if _ambient_fog_wave_cfg.is_empty() or not bool(_ambient_fog_wave_cfg.get("enabled", false)):
+		_teardown_ambient_fog_wave_layer()
+		return
+	var noise_res := str(_ambient_fog_wave_cfg.get("noise_res_path", "")).strip_edges()
+	var noise_tex := _load_texture_2d(noise_res) if not noise_res.is_empty() else null
+	if noise_tex == null:
+		_teardown_ambient_fog_wave_layer()
+		return
+	if _ambient_fog_wave_layer == null or not is_instance_valid(_ambient_fog_wave_layer):
+		_ambient_fog_wave_layer = AmbientFogWaveLayerScript.new()
+		_ambient_fog_wave_layer.name = "AmbientFogWaveLayer"
+		add_child(_ambient_fog_wave_layer)
+	_ambient_fog_wave_layer.call(&"configure", _ambient_fog_wave_cfg, noise_tex)
+	var cam_p := _arena_camera.position if _arena_camera != null else Vector2(float(viewport_width) * 0.5, float(viewport_height) * 0.5)
+	_ambient_fog_wave_layer.call(&"step_fog_wave", 0.0, cam_p, _get_visible_logic_size())
+
+
+func step_ambient_fog_wave(delta: float) -> void:
+	if _ambient_fog_wave_layer != null and is_instance_valid(_ambient_fog_wave_layer):
+		var cam_p := _arena_camera.position if _arena_camera != null else Vector2(float(viewport_width) * 0.5, float(viewport_height) * 0.5)
+		_ambient_fog_wave_layer.call(&"step_fog_wave", delta, cam_p, _get_visible_logic_size())
+
+
+func get_ambient_fog_wave_states() -> Dictionary:
+	if _ambient_fog_wave_layer != null and is_instance_valid(_ambient_fog_wave_layer):
+		return _ambient_fog_wave_layer.call(&"get_fog_wave_states") as Dictionary
+	return {}
+
+
+func _teardown_ambient_wind_debris_layer() -> void:
+	if _ambient_wind_debris_layer != null and is_instance_valid(_ambient_wind_debris_layer):
+		_ambient_wind_debris_layer.queue_free()
+	_ambient_wind_debris_layer = null
+
+
+func _setup_ambient_wind_debris_layer() -> void:
+	if _ambient_wind_debris_cfg.is_empty() or not bool(_ambient_wind_debris_cfg.get("enabled", false)):
+		_teardown_ambient_wind_debris_layer()
+		return
+	var atlas_res := str(_ambient_wind_debris_cfg.get("atlas_res_path", "")).strip_edges()
+	var atlas_tex := _load_texture_2d(atlas_res) if not atlas_res.is_empty() else null
+	if atlas_tex == null:
+		_teardown_ambient_wind_debris_layer()
+		return
+	if _ambient_wind_debris_layer == null or not is_instance_valid(_ambient_wind_debris_layer):
+		_ambient_wind_debris_layer = AmbientWindDebrisLayerScript.new()
+		_ambient_wind_debris_layer.name = "AmbientWindDebrisLayer"
+		add_child(_ambient_wind_debris_layer)
+	_ambient_wind_debris_layer.call(&"configure", _ambient_wind_debris_cfg, atlas_tex)
+	step_ambient_wind_debris(0.0)
+
+
+func step_ambient_wind_debris(delta: float) -> void:
+	if _ambient_wind_debris_layer != null and is_instance_valid(_ambient_wind_debris_layer):
+		var fog_s := -1.0
+		var sync_t := -1.0
+		if _ambient_fog_wave_layer != null and is_instance_valid(_ambient_fog_wave_layer) and bool(_ambient_fog_wave_layer.call(&"is_enabled")):
+			var fst: Dictionary = _ambient_fog_wave_layer.call(&"get_fog_wave_states") as Dictionary
+			fog_s = float(fst.get("wave_strength", 0.0))
+			sync_t = float(fst.get("time_s", -1.0))
+		_ambient_wind_debris_layer.call(&"step_wind_debris", delta, fog_s, sync_t)
+
+
+func get_ambient_wind_debris_states() -> Dictionary:
+	if _ambient_wind_debris_layer != null and is_instance_valid(_ambient_wind_debris_layer):
+		return _ambient_wind_debris_layer.call(&"get_wind_debris_states") as Dictionary
+	return {}
+
+
+func _cancel_spawn_pipe_climb_fx() -> void:
+	if _spawn_pipe_climb_active and player_node != null and is_instance_valid(player_node):
+		var spr := player_node.get_node_or_null("Sprite") as AnimatedSprite2D
+		if spr != null:
+			spr.position = Vector2.ZERO
+	_spawn_pipe_climb_active = false
+	_spawn_pipe_climb_elapsed_s = 0.0
+	_spawn_pipe_climb_duration_s = 0.0
+	_spawn_pipe_climb_landed_dust = false
+
+
+func _trigger_spawn_pipe_climb_if_configured() -> void:
+	_cancel_spawn_pipe_climb_fx()
+	if player_node == null or not is_instance_valid(player_node):
+		return
+	var gp: Variant = stage_config.get("gameplay", {})
+	if not (gp is Dictionary):
+		return
+	var fx_v: Variant = (gp as Dictionary).get("spawn_climb_pipe_fx", {})
+	if not (fx_v is Dictionary):
+		return
+	var fx := fx_v as Dictionary
+	if not bool(fx.get("enabled", false)):
+		return
+	var pipe_x := float(fx.get("pipe_world_x", player_spawn_x))
+	var max_dist := float(fx.get("trigger_radius_px", 180.0))
+	if absf(player_node.position.x - pipe_x) > max_dist:
+		return
+	_spawn_pipe_climb_duration_s = clampf(float(fx.get("duration_s", 0.38)), 0.15, 0.85)
+	_spawn_pipe_climb_start_offset_y = clampf(float(fx.get("start_offset_y_px", 54.0)), 16.0, 120.0)
+	_spawn_pipe_climb_arc_height_px = clampf(float(fx.get("arc_height_px", 34.0)), 8.0, 80.0)
+	_spawn_pipe_climb_elapsed_s = 0.0
+	_spawn_pipe_climb_landed_dust = false
+	_spawn_pipe_climb_active = true
+	var spr := player_node.get_node_or_null("Sprite") as AnimatedSprite2D
+	if spr != null:
+		spr.position = Vector2(0.0, _spawn_pipe_climb_start_offset_y)
+		if spr.sprite_frames != null and spr.sprite_frames.has_animation(&"jump"):
+			spr.play(&"jump")
+	_spawn_ground_dust(player_node.position.x, player_node.position.y, 1.15)
+
+
+func _step_spawn_pipe_climb_fx(delta: float) -> void:
+	if not _spawn_pipe_climb_active:
+		return
+	if player_node == null or not is_instance_valid(player_node):
+		_cancel_spawn_pipe_climb_fx()
+		return
+	_spawn_pipe_climb_elapsed_s += maxf(0.0, delta)
+	var u := clampf(_spawn_pipe_climb_elapsed_s / maxf(0.05, _spawn_pipe_climb_duration_s), 0.0, 1.0)
+	var spr := player_node.get_node_or_null("Sprite") as AnimatedSprite2D
+	if spr != null:
+		# Smooth sewer-shaft climb & hop-out arc: starts recessed (+start_offset_y), crests above curb (-arc_height), settles cleanly at 0.0!
+		var base_y := lerpf(_spawn_pipe_climb_start_offset_y, 0.0, u * u * (3.0 - 2.0 * u))
+		var hop_y := -sin(u * PI) * _spawn_pipe_climb_arc_height_px
+		spr.position = Vector2(0.0, base_y + hop_y)
+	if u >= 1.0:
+		if not _spawn_pipe_climb_landed_dust:
+			_spawn_pipe_climb_landed_dust = true
+			_spawn_ground_dust(player_node.position.x, player_node.position.y, 1.25)
+		_cancel_spawn_pipe_climb_fx()
+
+
+func get_spawn_pipe_climb_state() -> Dictionary:
+	return {
+		"active": _spawn_pipe_climb_active,
+		"elapsed_s": _spawn_pipe_climb_elapsed_s,
+		"duration_s": _spawn_pipe_climb_duration_s,
+	}
 
 
 func _setup_ambient_ocean_layer() -> void:
@@ -6405,6 +6580,8 @@ func _physics_process(delta: float) -> void:
 			step_ambient_lightning(delta)
 			step_ambient_sandstorm(delta)
 			step_ambient_ocean(delta)
+			step_ambient_fog_wave(delta)
+			step_ambient_wind_debris(delta)
 			step_floating_debris(delta)
 			step_foreground_props(delta)
 			_update_parallax_scroll()
@@ -6489,6 +6666,8 @@ func _physics_process(delta: float) -> void:
 			var drop_req := Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or Input.is_action_pressed(&"move_down") or mobile_plat_drop
 			var has_manual_move := dir != 0 or fly_dir_y != 0 or jump_req or drop_req or pad_vec.length() > 0.12
 			if has_manual_move:
+				if _spawn_pipe_climb_active:
+					_cancel_spawn_pipe_climb_fx()
 				if hero_auto_battle_enabled:
 					set_hero_auto_battle(false)
 				if field_manager != null:
@@ -6521,6 +6700,7 @@ func _physics_process(delta: float) -> void:
 	if alpha_session_active:
 		step_alpha_network(delta, 0)
 
+	_step_spawn_pipe_climb_fx(delta)
 	_step_ground_dust(delta)
 	step_interactive_water(delta)
 	step_ambient_traffic(delta)
@@ -6532,6 +6712,8 @@ func _physics_process(delta: float) -> void:
 	step_ambient_lightning(delta)
 	step_ambient_sandstorm(delta)
 	step_ambient_ocean(delta)
+	step_ambient_fog_wave(delta)
+	step_ambient_wind_debris(delta)
 	step_floating_debris(delta)
 	step_budokai_tournament(delta)
 	step_foreground_props(delta)

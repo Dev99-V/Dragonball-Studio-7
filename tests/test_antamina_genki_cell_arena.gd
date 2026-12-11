@@ -1651,6 +1651,115 @@ func _initialize() -> void:
 	var ls_smoke_ok: bool = (arena.call(&"get_ambient_smoke_states") as Array).size() == 10
 	var ls_trans: Dictionary = (arena.get("stage_config") as Dictionary).get("transitions", {})
 	var ls_no_right_ok: bool = ls_trans.get("right", null) == null
+	# 9.14m: Verify 2-way CLICK-ONLY link between Hạ lưu cống ngầm closed iron gate (wx=2890) <-> Map #17 Thành phố Bungel (`bungel_city`, 6912x1350 = +20% west_kaisa_town):
+	var ls_ents: Array = ls_trans.get("entrances", [])
+	var ls_bg_spec: Dictionary = ls_ents[0] if (ls_ents.size() >= 1 and ls_ents[0] is Dictionary) else {}
+	p_ls.position = Vector2(2890.0, 889.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"_update_map_transition_header")
+	# Walking/jumping/flying at closed iron gate MUST NOT auto-transition (strict click-only)!
+	arena.call(&"step_player_movement", 0.05, 1)
+	var ls_gate_no_auto: bool = str(arena.get("current_map_id")) == "lower_sewer"
+	var ls_gate_vis: Array = arena.call(&"get_visible_portal_header_sides")
+	var ls_gate_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "entrance:to_bungel_city", ls_bg_spec)
+	var ls_to_bg_click: bool = ls_gate_no_auto and ls_gate_vis.size() == 1 and str(ls_gate_vis[0]) == "entrance:to_bungel_city" and str(ls_bg_spec.get("target_map_id", "")) == "bungel_city" and bool(arena.call(&"try_click_portal_header_at_world_pos", ls_gate_hdr.get_center()))
+	await process_frame
+	var p_bg: Node2D = arena.player_node
+	var bg_w: float = float(arena.get("_map_right_x")) - float(arena.get("_map_left_x"))
+	var bg_h: float = float(arena.get("_map_bottom_y")) - float(arena.get("_map_top_y"))
+	var bg_trans: Dictionary = (arena.get("stage_config") as Dictionary).get("transitions", {})
+	var bg_no_edge_ok: bool = bg_trans.get("left", null) == null and bg_trans.get("right", null) == null
+	var bg_climb_st0: Dictionary = arena.call(&"get_spawn_pipe_climb_state")
+	var bg_enter_ok: bool = ls_to_bg_click and str(arena.get("current_map_id")) == "bungel_city" and absf(bg_w - 6912.0) < 0.5 and absf(bg_h - 1350.0) < 0.5 and bg_no_edge_ok and (not bool(arena.call(&"is_peaceful_zone_active"))) and (fm.get("slots") as Array).size() == 0 and absf(p_bg.position.x - (-70.0)) < 2.0 and absf(p_bg.position.y - 955.0) < 2.0 and bool(bg_climb_st0.get("active", false))
+	# Step climb-pipe spawn FX to completion (0.38s) -> settles cleanly at Sprite offset 0!
+	for _bgc in range(30):
+		arena.call(&"_step_spawn_pipe_climb_fx", 1.0 / 60.0)
+	var bg_climb_done: bool = not bool((arena.call(&"get_spawn_pipe_climb_state") as Dictionary).get("active", true))
+	# Verify Tile 1 (image copy 8 RED canopy beam ONLY): walk freely underneath Building #1 at wy=955 AND stand cleanly on canopy deck wy=691!
+	p_bg.position = Vector2(390.0, 955.0)
+	p_bg.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _b1u in range(90):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	var bg_t1_under_ok: bool = p_bg.position.x > 550.0 and absf(p_bg.position.y - 955.0) < 2.0
+	p_bg.position = Vector2(880.0, 660.0)
+	p_bg.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _b1t in range(25):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0)
+	var bg_t1_canopy_ok: bool = absf(p_bg.position.y - 691.0) < 3.0
+	# Verify Tile 2 (image copy 8 & 11 curved 5-part multi-convex ramp): walk straight right from ground (1460, 955) smoothly UP all 4 curved segments to crown (wy<=520) AND verify ZERO mid-air float at x=1860 (y=797.7)!
+	p_bg.position = Vector2(1860.0, 770.0)
+	p_bg.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _b2f in range(25):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0)
+	var bg_t2_flush_ok: bool = absf(p_bg.position.y - 797.7) < 2.5
+	p_bg.position = Vector2(1460.0, 955.0)
+	p_bg.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	var bg_t2_min_y: float = 9999.0
+	for _b2r in range(260):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+		bg_t2_min_y = minf(bg_t2_min_y, p_bg.position.y)
+	var bg_t2_ramp_ok: bool = bg_t2_flush_ok and p_bg.position.x > 2150.0 and bg_t2_min_y < 520.0
+	# Verify Tile 3 (shifted arcade wy=745), Tile 4 Fallen Sphere #4 deck (wy=545), Tile 6 annex (wy=647), wall block & LOS block!
+	p_bg.position = Vector2(2980.0, 715.0)
+	p_bg.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _b3t in range(25):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0)
+	var bg_t3_top_ok: bool = absf(p_bg.position.y - 745.0) < 3.0
+	p_bg.position = Vector2(3900.0, 515.0)
+	p_bg.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _bgl in range(25):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0)
+	var bg_sphere_top_ok: bool = absf(p_bg.position.y - 544.5) < 3.0
+	p_bg.position = Vector2(5900.0, 615.0)
+	p_bg.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _b6t in range(25):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0)
+	var bg_t6_top_ok: bool = absf(p_bg.position.y - 647.0) < 3.0
+	p_bg.position = Vector2(3540.0, 955.0)
+	p_bg.set("flight_state", "ground")
+	for _bgw in range(35):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	var bg_wall_blk: bool = p_bg.position.x < 3640.0
+	var bg_los_blk: bool = bool(arena.call(&"terrain_blocks_segment", Vector2(3500.0, 740.0), Vector2(4300.0, 740.0))) and (not bool(arena.call(&"terrain_blocks_segment", Vector2(3500.0, 480.0), Vector2(4300.0, 480.0))))
+	# Verify all 3 unobstructed wide-mouth craters recessed cleanly below wy=955 (crater1=1038 @2550, crater2=1044 @3400, crater3=1038 @5325)
+	var bg_crater_ok: bool = absf(float(arena.call(&"_ground_y_at", 2550.0)) - 1038.0) < 2.0 and absf(float(arena.call(&"_ground_y_at", 3400.0)) - 1044.0) < 2.0 and absf(float(arena.call(&"_ground_y_at", 5325.0)) - 1038.0) < 2.0
+	# Verify 18 continuous smoke plumes, 7 grounded props, periodic pure-visual FogWave (0 stat debuff!) AND inverse-synced WindDebris (plastic bags/papers active ONLY when fog is clear!)
+	var bg_smoke_ok: bool = (arena.call(&"get_ambient_smoke_states") as Array).size() == 18
+	var bg_props_ok: bool = (arena.call(&"get_foreground_props_states") as Array).size() == 7
+	var bg_fog_clear: Dictionary = arena.call(&"get_ambient_fog_wave_states")
+	arena.call(&"step_ambient_wind_debris", 0.5)
+	var bg_wind_clear: Dictionary = arena.call(&"get_ambient_wind_debris_states")
+	arena.call(&"step_ambient_fog_wave", 13.4)
+	arena.call(&"step_ambient_wind_debris", 0.0)
+	var bg_fog_dense: Dictionary = arena.call(&"get_ambient_fog_wave_states")
+	var bg_wind_dense: Dictionary = arena.call(&"get_ambient_wind_debris_states")
+	var bg_fog_ok: bool = bool(bg_fog_clear.get("enabled", false)) and str(bg_fog_clear.get("phase_name", "")) == "dust_clear" and str(bg_fog_dense.get("phase_name", "")) == "fog_dense" and float(bg_fog_dense.get("wave_strength", 0.0)) >= 0.90 and absf(float(bg_fog_dense.get("debuff_pct", -1.0))) < 0.001 and absf(float(arena.call(&"get_environment_accuracy_multiplier")) - 1.0) < 0.001 and absf(float(arena.call(&"get_environment_speed_multiplier")) - 1.0) < 0.001
+	var bg_wind_inv_ok: bool = bool(bg_wind_clear.get("enabled", false)) and int(bg_wind_clear.get("item_count", 0)) == 14 and float(bg_wind_clear.get("wind_gust_factor", 0.0)) > 0.95 and int(bg_wind_clear.get("visible_count", 0)) >= 12 and float(bg_wind_dense.get("wind_gust_factor", 1.0)) < 0.01 and int(bg_wind_dense.get("visible_count", 1)) == 0
+	var WmrClsBg := load("res://scenes/runtime/WorldMapRegistry.gd")
+	var bg_srv_geo: Dictionary = WmrClsBg.load_server_map_geometry("bungel_city")
+	var bg_srv_ok: bool = (bg_srv_geo.get("platforms", []) as Array).size() == 14
+	# 2-way CLICK-ONLY return from Thành phố Bungel far-left floor sewer manhole (wx=-70, wy=955) -> back to Hạ lưu cống ngầm closed gate (2890, 889) facing left + clean fog & wind debris teardown!
+	var bg_ents: Array = bg_trans.get("entrances", [])
+	var bg_ret_spec: Dictionary = bg_ents[0] if (bg_ents.size() >= 1 and bg_ents[0] is Dictionary) else {}
+	p_bg.position = Vector2(-70.0, 955.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"_update_map_transition_header")
+	arena.call(&"step_player_movement", 0.05, -1)
+	var bg_pipe_no_auto: bool = str(arena.get("current_map_id")) == "bungel_city"
+	var bg_ret_vis: Array = arena.call(&"get_visible_portal_header_sides")
+	var bg_ret_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "entrance:to_lower_sewer", bg_ret_spec)
+	var bg_to_ls_click: bool = bg_pipe_no_auto and bg_ret_vis.size() == 1 and str(bg_ret_vis[0]) == "entrance:to_lower_sewer" and bool(arena.call(&"try_click_portal_header_at_world_pos", bg_ret_hdr.get_center()))
+	await process_frame
+	p_ls = arena.player_node
+	var bg_ret_ok: bool = bg_to_ls_click and str(arena.get("current_map_id")) == "lower_sewer" and absf(p_ls.position.x - 2890.0) < 2.0 and absf(p_ls.position.y - 889.0) < 2.0 and bool(arena.get("player_facing_left")) and (arena.call(&"get_ambient_fog_wave_states") as Dictionary).is_empty() and (arena.call(&"get_ambient_wind_debris_states") as Dictionary).is_empty()
+	_check(bg_enter_ok and bg_climb_done and bg_t1_under_ok and bg_t1_canopy_ok and bg_t2_ramp_ok and bg_t3_top_ok and bg_sphere_top_ok and bg_t6_top_ok and bg_wall_blk and bg_los_blk and bg_crater_ok and bg_smoke_ok and bg_props_ok and bg_fog_ok and bg_wind_inv_ok and bg_srv_ok and bg_ret_ok, "9.14m: Map #17 Thành phố Bungel Official v0.32.0 (6912x1350, manhole@-70,955 clickOnly=%s/%s, T1=%s/%s, T2flush=%s/ramp=%s, T3=%s/T4=%s/T6=%s/wall=%s/los=%s/srv14=%s, 3craters=%s, 18smoke=%s/7props=%s, fog=%s, invTrash=%s)" % [str(ls_to_bg_click), str(bg_ret_ok), str(bg_t1_under_ok), str(bg_t1_canopy_ok), str(bg_t2_flush_ok), str(bg_t2_ramp_ok), str(bg_t3_top_ok), str(bg_sphere_top_ok), str(bg_t6_top_ok), str(bg_wall_blk), str(bg_los_blk), str(bg_srv_ok), str(bg_crater_ok), str(bg_smoke_ok), str(bg_props_ok), str(bg_fog_ok), str(bg_wind_inv_ok)])
 	# Return via left edge of Hạ lưu cống ngầm (-216, 889) -> arrives LIVE back at Bãi rác phía tây canal bottom (4420, 2220) facing left!
 	p_ls.position = Vector2(float(arena.get("walkable_min_x")), 889.0)
 	arena.set("_map_transition_cooldown_s", 0.0)

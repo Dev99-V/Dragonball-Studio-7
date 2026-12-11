@@ -249,6 +249,62 @@ func run_test() -> void:
 		fail("AmbientOceanShader failed on gl_compatibility: sea_px=%d motion_px=%d foam_px=%d" % [ocean_sea_px, ocean_motion_px, ocean_foam_px])
 		return
 
+	# 2g. Verify AmbientFogWaveShader renders BOTH continuous sunlit dust (clear phase) AND dense obscuring fog wave (peak phase) on gl_compatibility!
+	var fog_vp := SubViewport.new()
+	fog_vp.size = Vector2i(320, 180)
+	fog_vp.transparent_bg = false
+	fog_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(fog_vp)
+	var fog_bg := ColorRect.new()
+	fog_bg.size = Vector2(320, 180)
+	fog_bg.color = Color(0.08, 0.24, 0.56, 1.0)
+	fog_vp.add_child(fog_bg)
+	var fog_noise_tex := load("res://assets/maps/bungel_city/fx/fog_noise_tile.png") as Texture2D
+	if fog_noise_tex == null:
+		fail("Failed to load bungel_city fog_noise_tile.png")
+		return
+	var fog_script := load("res://scenes/runtime/AmbientFogWaveLayer.gd")
+	var fog_layer: Node2D = fog_script.new()
+	fog_vp.add_child(fog_layer)
+	fog_layer.call(&"configure", {
+		"enabled": true,
+		"direction": "right_to_left",
+		"drift_speed": 1.0,
+		"dust_opacity": 0.14,
+		"fog_max_opacity": 0.72,
+		"cycle_period_s": 20.0,
+		"initial_phase_s": 0.0,
+		"z_index": 5,
+	}, fog_noise_tex)
+	fog_layer.call(&"step_fog_wave", 2.0, Vector2(160.0, 90.0), Vector2(320.0, 180.0))
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var fimg_clear := fog_vp.get_texture().get_image()
+	fog_layer.call(&"set_time_sec", 13.4)
+	fog_layer.call(&"step_fog_wave", 0.0, Vector2(160.0, 90.0), Vector2(320.0, 180.0))
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var fimg_dense := fog_vp.get_texture().get_image()
+	fog_vp.free()
+	var fog_clear_luma := 0.0
+	var fog_dense_luma := 0.0
+	var fog_obscure_px := 0
+	for fy in range(180):
+		for fx in range(320):
+			var ca := fimg_clear.get_pixel(fx, fy)
+			var cb := fimg_dense.get_pixel(fx, fy)
+			var la := 0.299 * ca.r + 0.587 * ca.g + 0.114 * ca.b
+			var lb := 0.299 * cb.r + 0.587 * cb.g + 0.114 * cb.b
+			fog_clear_luma += la
+			fog_dense_luma += lb
+			if lb - la > 0.18:
+				fog_obscure_px += 1
+	fog_clear_luma /= float(320 * 180)
+	fog_dense_luma /= float(320 * 180)
+	if fog_dense_luma <= fog_clear_luma + 0.22 or fog_obscure_px < 40000:
+		fail("AmbientFogWaveShader failed on gl_compatibility: clear_luma=%.3f dense_luma=%.3f obscure_px=%d" % [fog_clear_luma, fog_dense_luma, fog_obscure_px])
+		return
+
 	# 3. Verify ZoneClientSync handles 50-entity zone snapshot cleanly
 	var zsync := ZoneSyncScript.new()
 	var entities: Array = []

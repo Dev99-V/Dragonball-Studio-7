@@ -36,7 +36,7 @@ for (const [mid, rm] of Object.entries(regMaps)) {
 const solidsMatch = workerSrc.match(/const WORLD_MAP_TERRAIN_SOLIDS = (\{[\s\S]*?\n\});/);
 assert.ok(solidsMatch, "WORLD_MAP_TERRAIN_SOLIDS block must exist in worker.js");
 const workerSolids = Function(`"use strict"; return (${solidsMatch[1]});`)();
-for (const mid of ["kaisa_town", "west_kaisa_town", "black_beach", "power_substation", "west_junkyard"]) {
+for (const mid of ["kaisa_town", "west_kaisa_town", "black_beach", "bungel_city", "power_substation", "west_junkyard"]) {
   const tr = JSON.parse(fs.readFileSync(path.join(repoRoot, `assets/maps/${mid}/terrain.json`), "utf-8"));
   const expected = [];
   for (const p of (tr.platforms || [])) {
@@ -584,5 +584,23 @@ bbG.action_cd_ms = {};
 await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "attack_light", target_kind: "player", target_id: "u-t1" }));
 assert.ok(bbT.hp < 1500, "2r: Accuracy hit (roll=0.25 < 0.90) MUST deal damage cleanly!");
 b2Room._testAccuracyRoll = -1;
+
+// 2s. Map #17 (bungel_city — Thành phố Bungel 6912x1350 Official v0.32.0): 20 zones x 20 cap, 0 monsters, far-left manhole spawn (-70, 955), 0 accuracy debuff (pure visual fog wave + inverse wind trash), LOS blocked through bg_bldg4_fallen_sphere!
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "join_zone", map_id: "bungel_city", zone_id: 0 }));
+await b2Room._handleMessage(b2T1, JSON.stringify({ op: "join_zone", map_id: "bungel_city", zone_id: 0 }));
+const bgZ = b2Room.zones.get("bungel_city:0");
+assert.ok(bgZ && bgZ.monsters.size === 0, "2s: bungel_city must have 0 native monsters");
+const bgG = bgZ.players.get("u-g1");
+const bgT = bgZ.players.get("u-t1");
+assert.equal(bgG.x, -70, "2s: bungel_city default spawn_x must be -70 (far-left manhole)");
+assert.equal(bgG.y, 955, "2s: bungel_city default spawn_y must be 955");
+bgG.x = 3500; bgG.y = 740; bgG.mana = 100; bgG.action_cd_ms = {}; bgG.kame_cast_paid_ms = 0; bgG.kame_hit_targets = new Set();
+bgT.x = 4300; bgT.y = 740; bgT.hp = 1500; bgT.alive = true; bgT.barrier_until_ms = 0; bgT.invuln_until_ms = 0;
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "kamehameha_cast", target_kind: "self", target_id: "" }));
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "kamehameha", target_kind: "player", target_id: "u-t1" }));
+assert.equal(bgT.hp, 1500, "2s: Kamehameha through bg_bldg4_fallen_sphere solid_polygon MUST be blocked by Worker DO LOS!");
+bgG.y = 420; bgT.y = 420;
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "kamehameha", target_kind: "player", target_id: "u-t1" }));
+assert.equal(bgT.hp, 1140, "2s: Kamehameha in open air above bg_bldg4_fallen_sphere MUST hit cleanly (0 accuracy debuff)!");
 
 console.log("[OK] Cloudflare worker.js ZoneRoomDO SSOT parity, 20-player zoning, hibernation, Budokai Bracket & 10+10 Spectator tests PASSED!");

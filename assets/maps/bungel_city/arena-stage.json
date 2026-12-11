@@ -1,0 +1,1281 @@
+{
+  "schema_version": "dr7.arena_stage.v1",
+  "stage_id": "bungel_city",
+  "display_name": "Thành phố Bungel",
+  "monsters_enabled": false,
+  "peaceful_zone": false,
+  "has_transition_header": true,
+  "transitions": {
+    "left": null,
+    "right": null,
+    "entrances": [
+      {
+        "id": "to_lower_sewer",
+        "target_map_id": "lower_sewer",
+        "target_display_name": "Hạ lưu cống ngầm",
+        "subtitle": "Chạm / bấm bảng để xuống cống",
+        "world_x": -70.0,
+        "header_world_x": -10.0,
+        "portal_width_px": 170.0,
+        "portal_height_px": 190.0,
+        "header_elev_px": 310.0,
+        "reveal_distance_px": 20.0,
+        "click_only": true,
+        "arrow_dir": "down",
+        "spawn_x": 2890.0,
+        "spawn_y": 889.0,
+        "facing_left": true
+      }
+    ]
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "aspect_ratio": "16:9",
+    "orientation": "landscape",
+    "stretch_mode": "canvas_items",
+    "stretch_aspect": "expand",
+    "stretch_scale_mode": "fractional",
+    "pixel_perfect_toggle_supported": true,
+    "pixel_perfect_min_height_px": 1080,
+    "renderer": "gl_compatibility",
+    "device_profiles_path": "assets/maps/rocky_plateau/device-profiles.json",
+    "handheld_orientation_code": 0,
+    "ppu_reference": 64,
+    "tile_px": 32
+  },
+  "map": {
+    "background_path": "assets/maps/bungel_city/bungel-city-bg.jpg",
+    "background_res_path": "res://assets/maps/bungel_city/bungel-city-bg.jpg",
+    "background_web_path": "/assets/maps/bungel_city/bungel-city-bg.jpg",
+    "source_size_px": [
+      1920,
+      1080
+    ],
+    "sha256": "dda76f95f41c941bb27616737c4e8a7b7b6f5fa5679e5eb721490b6ca1d05ce5",
+    "render_rect_px": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fit_mode": "cover_16_9",
+    "extended_map": {
+      "approved_by_owner": true,
+      "demo_status": "approved_official",
+      "art_source": "local:codex-cli",
+      "background_path": "assets/maps/bungel_city/bungel-city-extended.png",
+      "background_res_path": "res://assets/maps/bungel_city/bungel-city-extended.png",
+      "background_web_path": "/assets/maps/bungel_city/bungel-city-extended.png",
+      "sha256": "c18ce59e1a91fd137c5caf37b67e17cf424b833bc10e6b28b5ed400f933a872a",
+      "image_size_px": [
+        6912,
+        1350
+      ],
+      "world_bounds": {
+        "left_x": -240,
+        "right_x": 6672,
+        "top_y": -210,
+        "bottom_y": 1140
+      },
+      "camera_vertical_follow": {
+        "enabled": true,
+        "player_y_offset_px": -385.0,
+        "min_cam_y": 330.0,
+        "max_cam_y": 600.0,
+        "sky_follow_ratio": 0.65,
+        "smooth_omega": 15.0
+      },
+      "steps": [],
+      "interactive_water": {
+        "enabled": false
+      },
+      "ambient_traffic": {
+        "enabled": false
+      },
+      "ambient_rain": {
+        "enabled": false
+      },
+      "ambient_electric": {
+        "enabled": false
+      },
+      "ambient_fire": {
+        "enabled": false
+      },
+      "ambient_lightning": {
+        "enabled": false
+      },
+      "ambient_sandstorm": {
+        "enabled": false
+      },
+      "ambient_ocean": {
+        "enabled": false
+      },
+      "ambient_smoke": {
+        "enabled": true,
+        "atlas_path": "assets/maps/bungel_city/fx/bungel_dust_smoke_atlas.png",
+        "atlas_res_path": "res://assets/maps/bungel_city/fx/bungel_dust_smoke_atlas.png",
+        "atlas_web_path": "/assets/maps/bungel_city/fx/bungel_dust_smoke_atlas.png",
+        "sha256": "8bd13451d11339be58cf88e731087b6f0c23e570725ba522b384734a2cbe04c3",
+        "atlas_size_px": [
+          768,
+          512
+        ],
+        "texture_filter": "nearest",
+        "z_index": -12,
+        "sprites": {
+          "smoke_tall_wisp": [
+            12,
+            12,
+            64,
+            252
+          ],
+          "smoke_s_ribbon": [
+            88,
+            12,
+            146,
+            179
+          ],
+          "smoke_billow_puff": [
+            246,
+            12,
+            152,
+            188
+          ],
+          "smoke_twin_tendril": [
+            410,
+            12,
+            120,
+            185
+          ],
+          "smoke_wide_veil": [
+            542,
+            12,
+            210,
+            134
+          ],
+          "smoke_swirl_puff": [
+            12,
+            276,
+            130,
+            216
+          ]
+        },
+        "plumes": [
+          {
+            "id": "bg_smoke_manhole_rim",
+            "sprite_id": "smoke_tall_wisp",
+            "origin_pos": [
+              -70.0,
+              968.0
+            ],
+            "rise_height_px": 155.0,
+            "drift_x_px": -55.0,
+            "duration_s": 5.2,
+            "phase": 0.04,
+            "scale_start": 0.38,
+            "scale_end": 1.12,
+            "sway_amp_px": 11.0,
+            "sway_freq_hz": 0.28,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.28,
+            "flip_x": false
+          },
+          {
+            "id": "bg_smoke_dome1_hole",
+            "sprite_id": "smoke_billow_puff",
+            "origin_pos": [
+              820.0,
+              585.0
+            ],
+            "rise_height_px": 230.0,
+            "drift_x_px": -94.0,
+            "duration_s": 5.0,
+            "phase": 0.14,
+            "scale_start": 0.54,
+            "scale_end": 1.58,
+            "sway_amp_px": 14.0,
+            "sway_freq_hz": 0.27,
+            "fade_in_frac": 0.18,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.36,
+            "flip_x": false
+          },
+          {
+            "id": "bg_smoke_dome1_tail",
+            "sprite_id": "smoke_swirl_puff",
+            "origin_pos": [
+              950.0,
+              565.0
+            ],
+            "rise_height_px": 215.0,
+            "drift_x_px": -86.0,
+            "duration_s": 4.8,
+            "phase": 0.62,
+            "scale_start": 0.48,
+            "scale_end": 1.48,
+            "sway_amp_px": 13.0,
+            "sway_freq_hz": 0.3,
+            "fade_in_frac": 0.18,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.32,
+            "flip_x": true
+          },
+          {
+            "id": "bg_smoke_ferris_hub",
+            "sprite_id": "smoke_billow_puff",
+            "origin_pos": [
+              1895.0,
+              515.0
+            ],
+            "rise_height_px": 265.0,
+            "drift_x_px": -115.0,
+            "duration_s": 4.9,
+            "phase": 0.08,
+            "scale_start": 0.54,
+            "scale_end": 1.66,
+            "sway_amp_px": 15.0,
+            "sway_freq_hz": 0.28,
+            "fade_in_frac": 0.18,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.4,
+            "flip_x": false
+          },
+          {
+            "id": "bg_smoke_ferris_rim",
+            "sprite_id": "smoke_tall_wisp",
+            "origin_pos": [
+              1955.0,
+              385.0
+            ],
+            "rise_height_px": 240.0,
+            "drift_x_px": -110.0,
+            "duration_s": 4.6,
+            "phase": 0.54,
+            "scale_start": 0.46,
+            "scale_end": 1.5,
+            "sway_amp_px": 14.0,
+            "sway_freq_hz": 0.3,
+            "fade_in_frac": 0.18,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.38,
+            "flip_x": true
+          },
+          {
+            "id": "bg_smoke_crater1",
+            "sprite_id": "smoke_twin_tendril",
+            "origin_pos": [
+              2550.0,
+              1022.0
+            ],
+            "rise_height_px": 185.0,
+            "drift_x_px": -68.0,
+            "duration_s": 5.4,
+            "phase": 0.34,
+            "scale_start": 0.48,
+            "scale_end": 1.38,
+            "sway_amp_px": 13.0,
+            "sway_freq_hz": 0.25,
+            "fade_in_frac": 0.22,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.32,
+            "flip_x": false
+          },
+          {
+            "id": "bg_smoke_tower2_crown",
+            "sprite_id": "smoke_tall_wisp",
+            "origin_pos": [
+              2350.0,
+              495.0
+            ],
+            "rise_height_px": 215.0,
+            "drift_x_px": -102.0,
+            "duration_s": 4.8,
+            "phase": 0.42,
+            "scale_start": 0.46,
+            "scale_end": 1.44,
+            "sway_amp_px": 14.0,
+            "sway_freq_hz": 0.28,
+            "fade_in_frac": 0.18,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.34,
+            "flip_x": false
+          },
+          {
+            "id": "bg_smoke_shop3_roof",
+            "sprite_id": "smoke_s_ribbon",
+            "origin_pos": [
+              2985.0,
+              748.0
+            ],
+            "rise_height_px": 180.0,
+            "drift_x_px": -72.0,
+            "duration_s": 5.3,
+            "phase": 0.19,
+            "scale_start": 0.42,
+            "scale_end": 1.24,
+            "sway_amp_px": 11.0,
+            "sway_freq_hz": 0.28,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.3,
+            "flip_x": true
+          },
+          {
+            "id": "bg_smoke_canal_wreck_l",
+            "sprite_id": "smoke_billow_puff",
+            "origin_pos": [
+              3410.0,
+              880.0
+            ],
+            "rise_height_px": 205.0,
+            "drift_x_px": -84.0,
+            "duration_s": 5.0,
+            "phase": 0.11,
+            "scale_start": 0.48,
+            "scale_end": 1.44,
+            "sway_amp_px": 13.0,
+            "sway_freq_hz": 0.26,
+            "fade_in_frac": 0.18,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.34,
+            "flip_x": false
+          },
+          {
+            "id": "bg_smoke_crater2_core",
+            "sprite_id": "smoke_swirl_puff",
+            "origin_pos": [
+              3405.0,
+              1028.0
+            ],
+            "rise_height_px": 210.0,
+            "drift_x_px": -80.0,
+            "duration_s": 5.2,
+            "phase": 0.58,
+            "scale_start": 0.5,
+            "scale_end": 1.48,
+            "sway_amp_px": 12.0,
+            "sway_freq_hz": 0.29,
+            "fade_in_frac": 0.18,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.34,
+            "flip_x": true
+          },
+          {
+            "id": "bg_smoke_canal_van_r",
+            "sprite_id": "smoke_s_ribbon",
+            "origin_pos": [
+              3540.0,
+              855.0
+            ],
+            "rise_height_px": 185.0,
+            "drift_x_px": -76.0,
+            "duration_s": 4.9,
+            "phase": 0.83,
+            "scale_start": 0.4,
+            "scale_end": 1.24,
+            "sway_amp_px": 11.0,
+            "sway_freq_hz": 0.31,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.32,
+            "flip_x": false
+          },
+          {
+            "id": "bg_smoke_sphere4_top",
+            "sprite_id": "smoke_tall_wisp",
+            "origin_pos": [
+              3885.0,
+              548.0
+            ],
+            "rise_height_px": 230.0,
+            "drift_x_px": -94.0,
+            "duration_s": 5.0,
+            "phase": 0.31,
+            "scale_start": 0.52,
+            "scale_end": 1.56,
+            "sway_amp_px": 13.0,
+            "sway_freq_hz": 0.27,
+            "fade_in_frac": 0.18,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.36,
+            "flip_x": false
+          },
+          {
+            "id": "bg_smoke_plane_turbine",
+            "sprite_id": "smoke_billow_puff",
+            "origin_pos": [
+              4455.0,
+              815.0
+            ],
+            "rise_height_px": 255.0,
+            "drift_x_px": -110.0,
+            "duration_s": 4.7,
+            "phase": 0.24,
+            "scale_start": 0.54,
+            "scale_end": 1.66,
+            "sway_amp_px": 15.0,
+            "sway_freq_hz": 0.29,
+            "fade_in_frac": 0.18,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.4,
+            "flip_x": false
+          },
+          {
+            "id": "bg_smoke_plane_wing",
+            "sprite_id": "smoke_s_ribbon",
+            "origin_pos": [
+              4345.0,
+              770.0
+            ],
+            "rise_height_px": 210.0,
+            "drift_x_px": -90.0,
+            "duration_s": 4.9,
+            "phase": 0.71,
+            "scale_start": 0.44,
+            "scale_end": 1.36,
+            "sway_amp_px": 12.0,
+            "sway_freq_hz": 0.31,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.34,
+            "flip_x": true
+          },
+          {
+            "id": "bg_smoke_tower5_breach",
+            "sprite_id": "smoke_billow_puff",
+            "origin_pos": [
+              4825.0,
+              505.0
+            ],
+            "rise_height_px": 245.0,
+            "drift_x_px": -108.0,
+            "duration_s": 4.9,
+            "phase": 0.15,
+            "scale_start": 0.56,
+            "scale_end": 1.64,
+            "sway_amp_px": 15.0,
+            "sway_freq_hz": 0.28,
+            "fade_in_frac": 0.18,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.38,
+            "flip_x": false
+          },
+          {
+            "id": "bg_smoke_crater3_core",
+            "sprite_id": "smoke_swirl_puff",
+            "origin_pos": [
+              5370.0,
+              1025.0
+            ],
+            "rise_height_px": 225.0,
+            "drift_x_px": -84.0,
+            "duration_s": 5.3,
+            "phase": 0.42,
+            "scale_start": 0.56,
+            "scale_end": 1.6,
+            "sway_amp_px": 14.0,
+            "sway_freq_hz": 0.26,
+            "fade_in_frac": 0.18,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.36,
+            "flip_x": false
+          },
+          {
+            "id": "bg_smoke_annex6_crack",
+            "sprite_id": "smoke_billow_puff",
+            "origin_pos": [
+              5955.0,
+              640.0
+            ],
+            "rise_height_px": 230.0,
+            "drift_x_px": -92.0,
+            "duration_s": 5.0,
+            "phase": 0.22,
+            "scale_start": 0.52,
+            "scale_end": 1.54,
+            "sway_amp_px": 13.0,
+            "sway_freq_hz": 0.29,
+            "fade_in_frac": 0.18,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.36,
+            "flip_x": true
+          },
+          {
+            "id": "bg_smoke_east_tail_fin",
+            "sprite_id": "smoke_tall_wisp",
+            "origin_pos": [
+              6495.0,
+              795.0
+            ],
+            "rise_height_px": 195.0,
+            "drift_x_px": -80.0,
+            "duration_s": 5.1,
+            "phase": 0.87,
+            "scale_start": 0.44,
+            "scale_end": 1.32,
+            "sway_amp_px": 12.0,
+            "sway_freq_hz": 0.29,
+            "fade_in_frac": 0.2,
+            "fade_out_frac": 0.38,
+            "max_alpha": 0.34,
+            "flip_x": false
+          }
+        ]
+      },
+      "ambient_fog_wave": {
+        "enabled": true,
+        "noise_path": "assets/maps/bungel_city/fx/fog_noise_tile.png",
+        "noise_res_path": "res://assets/maps/bungel_city/fx/fog_noise_tile.png",
+        "noise_web_path": "/assets/maps/bungel_city/fx/fog_noise_tile.png",
+        "noise_sha256": "5a5b82fb72c70c57ebcc806de4f8d3894d6ae17f748b4d43292a8369d7c7f7c9",
+        "direction": "right_to_left",
+        "drift_speed": 1.0,
+        "dust_opacity": 0.16,
+        "fog_max_opacity": 0.86,
+        "cycle_period_s": 20.0,
+        "initial_phase_s": 0.0,
+        "z_index": 64,
+        "dust_color_sun": [
+          0.95,
+          0.91,
+          0.82
+        ],
+        "fog_color_bright": [
+          0.96,
+          0.96,
+          0.94
+        ],
+        "fog_color_shadow": [
+          0.68,
+          0.71,
+          0.73
+        ]
+      },
+      "ambient_wind_debris": {
+        "enabled": true,
+        "atlas_path": "assets/maps/bungel_city/fx/wind_debris_atlas.png",
+        "atlas_res_path": "res://assets/maps/bungel_city/fx/wind_debris_atlas.png",
+        "atlas_web_path": "/assets/maps/bungel_city/fx/wind_debris_atlas.png",
+        "sha256": "16d3e3a49eb22472371d07f0178095764123c467dfa39760e28660e894fbbdf9",
+        "atlas_size_px": [
+          640,
+          400
+        ],
+        "direction": "right_to_left",
+        "min_world_x": -240.0,
+        "max_world_x": 6672.0,
+        "sync_inverse_fog_wave": true,
+        "fog_cutoff_strength": 0.45,
+        "cycle_period_s": 20.0,
+        "initial_phase_s": 0.0,
+        "z_index": 42,
+        "texture_filter": "linear_mipmap",
+        "sprites": {
+          "plastic_bag_white": [
+            12,
+            12,
+            192,
+            116
+          ],
+          "plastic_bag_blue": [
+            216,
+            12,
+            192,
+            197
+          ],
+          "plastic_bag_pink": [
+            420,
+            12,
+            192,
+            143
+          ],
+          "newspaper_sheet": [
+            12,
+            221,
+            192,
+            156
+          ],
+          "flyer_paper_curved": [
+            216,
+            221,
+            176,
+            156
+          ],
+          "kraft_paper_bag": [
+            404,
+            221,
+            192,
+            123
+          ]
+        },
+        "items": [
+          {
+            "id": "wd_bag_w_1",
+            "sprite_id": "plastic_bag_white",
+            "start_x": 280.0,
+            "base_y": 665.0,
+            "speed_px_s": 195.0,
+            "gust_amp_px": 46.0,
+            "gust_freq_hz": 0.31,
+            "bob_amp_px": 58.0,
+            "bob_freq_hz": 0.39,
+            "lift_amp_px": 28.0,
+            "lift_freq_hz": 0.18,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 24.0,
+            "tilt_freq_hz": 0.72,
+            "flutter_amp": 0.15,
+            "flutter_hz": 2.5,
+            "scale": 0.34,
+            "max_alpha": 0.9,
+            "phase": 0.05,
+            "flip_x": false
+          },
+          {
+            "id": "wd_paper_1",
+            "sprite_id": "newspaper_sheet",
+            "start_x": 760.0,
+            "base_y": 815.0,
+            "speed_px_s": 240.0,
+            "gust_amp_px": 54.0,
+            "gust_freq_hz": 0.36,
+            "bob_amp_px": 46.0,
+            "bob_freq_hz": 0.52,
+            "lift_amp_px": 24.0,
+            "lift_freq_hz": 0.21,
+            "spin_deg_s": -68.0,
+            "tilt_amp_deg": 14.0,
+            "tilt_freq_hz": 0.88,
+            "flutter_amp": 0.12,
+            "flutter_hz": 3.1,
+            "scale": 0.28,
+            "max_alpha": 0.92,
+            "phase": 0.17,
+            "flip_x": false
+          },
+          {
+            "id": "wd_bag_b_1",
+            "sprite_id": "plastic_bag_blue",
+            "start_x": 1340.0,
+            "base_y": 535.0,
+            "speed_px_s": 178.0,
+            "gust_amp_px": 42.0,
+            "gust_freq_hz": 0.28,
+            "bob_amp_px": 64.0,
+            "bob_freq_hz": 0.35,
+            "lift_amp_px": 34.0,
+            "lift_freq_hz": 0.16,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 28.0,
+            "tilt_freq_hz": 0.64,
+            "flutter_amp": 0.16,
+            "flutter_hz": 2.2,
+            "scale": 0.32,
+            "max_alpha": 0.88,
+            "phase": 0.29,
+            "flip_x": false
+          },
+          {
+            "id": "wd_flyer_1",
+            "sprite_id": "flyer_paper_curved",
+            "start_x": 1860.0,
+            "base_y": 725.0,
+            "speed_px_s": 265.0,
+            "gust_amp_px": 60.0,
+            "gust_freq_hz": 0.41,
+            "bob_amp_px": 52.0,
+            "bob_freq_hz": 0.56,
+            "lift_amp_px": 26.0,
+            "lift_freq_hz": 0.23,
+            "spin_deg_s": 82.0,
+            "tilt_amp_deg": 18.0,
+            "tilt_freq_hz": 0.95,
+            "flutter_amp": 0.14,
+            "flutter_hz": 3.4,
+            "scale": 0.26,
+            "max_alpha": 0.92,
+            "phase": 0.41,
+            "flip_x": true
+          },
+          {
+            "id": "wd_kraft_1",
+            "sprite_id": "kraft_paper_bag",
+            "start_x": 2380.0,
+            "base_y": 875.0,
+            "speed_px_s": 168.0,
+            "gust_amp_px": 36.0,
+            "gust_freq_hz": 0.29,
+            "bob_amp_px": 26.0,
+            "bob_freq_hz": 0.48,
+            "lift_amp_px": 14.0,
+            "lift_freq_hz": 0.22,
+            "spin_deg_s": -52.0,
+            "tilt_amp_deg": 16.0,
+            "tilt_freq_hz": 0.74,
+            "flutter_amp": 0.08,
+            "flutter_hz": 1.9,
+            "scale": 0.3,
+            "max_alpha": 0.92,
+            "phase": 0.52,
+            "flip_x": false
+          },
+          {
+            "id": "wd_bag_p_1",
+            "sprite_id": "plastic_bag_pink",
+            "start_x": 2890.0,
+            "base_y": 615.0,
+            "speed_px_s": 205.0,
+            "gust_amp_px": 48.0,
+            "gust_freq_hz": 0.33,
+            "bob_amp_px": 62.0,
+            "bob_freq_hz": 0.41,
+            "lift_amp_px": 30.0,
+            "lift_freq_hz": 0.19,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 26.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.16,
+            "flutter_hz": 2.6,
+            "scale": 0.32,
+            "max_alpha": 0.88,
+            "phase": 0.63,
+            "flip_x": false
+          },
+          {
+            "id": "wd_paper_2",
+            "sprite_id": "newspaper_sheet",
+            "start_x": 3360.0,
+            "base_y": 780.0,
+            "speed_px_s": 232.0,
+            "gust_amp_px": 50.0,
+            "gust_freq_hz": 0.35,
+            "bob_amp_px": 44.0,
+            "bob_freq_hz": 0.5,
+            "lift_amp_px": 22.0,
+            "lift_freq_hz": 0.2,
+            "spin_deg_s": 74.0,
+            "tilt_amp_deg": 15.0,
+            "tilt_freq_hz": 0.84,
+            "flutter_amp": 0.12,
+            "flutter_hz": 3.0,
+            "scale": 0.27,
+            "max_alpha": 0.9,
+            "phase": 0.74,
+            "flip_x": true
+          },
+          {
+            "id": "wd_bag_w_2",
+            "sprite_id": "plastic_bag_white",
+            "start_x": 3890.0,
+            "base_y": 495.0,
+            "speed_px_s": 188.0,
+            "gust_amp_px": 44.0,
+            "gust_freq_hz": 0.3,
+            "bob_amp_px": 68.0,
+            "bob_freq_hz": 0.37,
+            "lift_amp_px": 32.0,
+            "lift_freq_hz": 0.17,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 22.0,
+            "tilt_freq_hz": 0.7,
+            "flutter_amp": 0.15,
+            "flutter_hz": 2.4,
+            "scale": 0.31,
+            "max_alpha": 0.88,
+            "phase": 0.85,
+            "flip_x": false
+          },
+          {
+            "id": "wd_flyer_2",
+            "sprite_id": "flyer_paper_curved",
+            "start_x": 4380.0,
+            "base_y": 840.0,
+            "speed_px_s": 255.0,
+            "gust_amp_px": 56.0,
+            "gust_freq_hz": 0.39,
+            "bob_amp_px": 40.0,
+            "bob_freq_hz": 0.58,
+            "lift_amp_px": 20.0,
+            "lift_freq_hz": 0.25,
+            "spin_deg_s": -88.0,
+            "tilt_amp_deg": 16.0,
+            "tilt_freq_hz": 0.92,
+            "flutter_amp": 0.14,
+            "flutter_hz": 3.3,
+            "scale": 0.25,
+            "max_alpha": 0.92,
+            "phase": 0.11,
+            "flip_x": false
+          },
+          {
+            "id": "wd_kraft_2",
+            "sprite_id": "kraft_paper_bag",
+            "start_x": 4840.0,
+            "base_y": 880.0,
+            "speed_px_s": 162.0,
+            "gust_amp_px": 34.0,
+            "gust_freq_hz": 0.27,
+            "bob_amp_px": 24.0,
+            "bob_freq_hz": 0.45,
+            "lift_amp_px": 14.0,
+            "lift_freq_hz": 0.21,
+            "spin_deg_s": 48.0,
+            "tilt_amp_deg": 14.0,
+            "tilt_freq_hz": 0.72,
+            "flutter_amp": 0.08,
+            "flutter_hz": 1.8,
+            "scale": 0.29,
+            "max_alpha": 0.92,
+            "phase": 0.24,
+            "flip_x": true
+          },
+          {
+            "id": "wd_bag_b_2",
+            "sprite_id": "plastic_bag_blue",
+            "start_x": 5320.0,
+            "base_y": 655.0,
+            "speed_px_s": 192.0,
+            "gust_amp_px": 46.0,
+            "gust_freq_hz": 0.32,
+            "bob_amp_px": 60.0,
+            "bob_freq_hz": 0.4,
+            "lift_amp_px": 30.0,
+            "lift_freq_hz": 0.18,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 25.0,
+            "tilt_freq_hz": 0.66,
+            "flutter_amp": 0.16,
+            "flutter_hz": 2.3,
+            "scale": 0.33,
+            "max_alpha": 0.88,
+            "phase": 0.37,
+            "flip_x": false
+          },
+          {
+            "id": "wd_paper_3",
+            "sprite_id": "newspaper_sheet",
+            "start_x": 5780.0,
+            "base_y": 755.0,
+            "speed_px_s": 245.0,
+            "gust_amp_px": 52.0,
+            "gust_freq_hz": 0.37,
+            "bob_amp_px": 48.0,
+            "bob_freq_hz": 0.54,
+            "lift_amp_px": 24.0,
+            "lift_freq_hz": 0.22,
+            "spin_deg_s": -72.0,
+            "tilt_amp_deg": 15.0,
+            "tilt_freq_hz": 0.86,
+            "flutter_amp": 0.13,
+            "flutter_hz": 3.2,
+            "scale": 0.28,
+            "max_alpha": 0.9,
+            "phase": 0.49,
+            "flip_x": false
+          },
+          {
+            "id": "wd_bag_p_2",
+            "sprite_id": "plastic_bag_pink",
+            "start_x": 6190.0,
+            "base_y": 575.0,
+            "speed_px_s": 208.0,
+            "gust_amp_px": 48.0,
+            "gust_freq_hz": 0.34,
+            "bob_amp_px": 62.0,
+            "bob_freq_hz": 0.42,
+            "lift_amp_px": 32.0,
+            "lift_freq_hz": 0.19,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 26.0,
+            "tilt_freq_hz": 0.69,
+            "flutter_amp": 0.15,
+            "flutter_hz": 2.5,
+            "scale": 0.31,
+            "max_alpha": 0.88,
+            "phase": 0.61,
+            "flip_x": false
+          },
+          {
+            "id": "wd_kraft_3",
+            "sprite_id": "kraft_paper_bag",
+            "start_x": 6540.0,
+            "base_y": 860.0,
+            "speed_px_s": 175.0,
+            "gust_amp_px": 38.0,
+            "gust_freq_hz": 0.3,
+            "bob_amp_px": 28.0,
+            "bob_freq_hz": 0.47,
+            "lift_amp_px": 16.0,
+            "lift_freq_hz": 0.2,
+            "spin_deg_s": -56.0,
+            "tilt_amp_deg": 16.0,
+            "tilt_freq_hz": 0.76,
+            "flutter_amp": 0.09,
+            "flutter_hz": 2.0,
+            "scale": 0.3,
+            "max_alpha": 0.92,
+            "phase": 0.78,
+            "flip_x": false
+          }
+        ]
+      },
+      "foreground_props": {
+        "enabled": true,
+        "atlas_path": "assets/maps/bungel_city/tiles/bungel_city_props_atlas.png",
+        "atlas_res_path": "res://assets/maps/bungel_city/tiles/bungel_city_props_atlas.png",
+        "atlas_web_path": "/assets/maps/bungel_city/tiles/bungel_city_props_atlas.png",
+        "sha256": "bafa9d5fc66bf9dfa31e1c6ce8189872c89228232b70977e1d410cb3de2a605e",
+        "atlas_size_px": [
+          1200,
+          592
+        ],
+        "z_index": -13,
+        "texture_filter": "linear_mipmap",
+        "sprites": {
+          "capsule_wreck_car": [
+            16,
+            16,
+            360,
+            184
+          ],
+          "shattered_capsule_kiosk": [
+            392,
+            16,
+            340,
+            326
+          ],
+          "fallen_monorail_sign": [
+            748,
+            16,
+            340,
+            284
+          ],
+          "rubble_dome_shell": [
+            16,
+            358,
+            340,
+            203
+          ],
+          "crushed_capsule_van": [
+            372,
+            358,
+            360,
+            199
+          ]
+        },
+        "placements": [
+          {
+            "id": "prop_bg_sign_west",
+            "sprite_id": "fallen_monorail_sign",
+            "world_x": 280.0,
+            "world_y": 955.0,
+            "scale": [
+              0.38,
+              0.38
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              170.0,
+              280.0
+            ]
+          },
+          {
+            "id": "prop_bg_rubble_b1_right",
+            "sprite_id": "rubble_dome_shell",
+            "world_x": 1445.0,
+            "world_y": 955.0,
+            "scale": [
+              0.32,
+              0.32
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              170.0,
+              199.0
+            ]
+          },
+          {
+            "id": "prop_bg_dome_sphere_edge",
+            "sprite_id": "rubble_dome_shell",
+            "world_x": 3665.0,
+            "world_y": 955.0,
+            "scale": [
+              0.32,
+              0.32
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              170.0,
+              199.0
+            ]
+          },
+          {
+            "id": "prop_bg_sign_plane_west",
+            "sprite_id": "fallen_monorail_sign",
+            "world_x": 4285.0,
+            "world_y": 955.0,
+            "scale": [
+              0.36,
+              0.36
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              170.0,
+              280.0
+            ]
+          },
+          {
+            "id": "prop_bg_van_mid_east",
+            "sprite_id": "crushed_capsule_van",
+            "world_x": 4560.0,
+            "world_y": 955.0,
+            "scale": [
+              0.32,
+              0.32
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              180.0,
+              195.0
+            ]
+          },
+          {
+            "id": "prop_bg_kiosk_east_park",
+            "sprite_id": "shattered_capsule_kiosk",
+            "world_x": 6390.0,
+            "world_y": 955.0,
+            "scale": [
+              0.34,
+              0.34
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              170.0,
+              322.0
+            ]
+          },
+          {
+            "id": "prop_bg_dome_far_east",
+            "sprite_id": "rubble_dome_shell",
+            "world_x": 6610.0,
+            "world_y": 955.0,
+            "scale": [
+              0.32,
+              0.32
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              170.0,
+              199.0
+            ]
+          }
+        ]
+      },
+      "foreground_trees": {
+        "path": "",
+        "res_path": "",
+        "web_path": "",
+        "z_index": -15,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "placements": [],
+        "auxiliary_props": {
+          "path": "",
+          "res_path": "",
+          "web_path": "",
+          "z_index": -19,
+          "placements": []
+        }
+      }
+    }
+  },
+  "gameplay": {
+    "ground_y": 955.0,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 955.0,
+        "walkable": true
+      },
+      {
+        "x": 2365.0,
+        "y": 955.0,
+        "walkable": true
+      },
+      {
+        "x": 2440.0,
+        "y": 1005.0,
+        "walkable": true
+      },
+      {
+        "x": 2505.0,
+        "y": 1038.0,
+        "walkable": true
+      },
+      {
+        "x": 2595.0,
+        "y": 1038.0,
+        "walkable": true
+      },
+      {
+        "x": 2655.0,
+        "y": 1000.0,
+        "walkable": true
+      },
+      {
+        "x": 2730.0,
+        "y": 955.0,
+        "walkable": true
+      },
+      {
+        "x": 3205.0,
+        "y": 955.0,
+        "walkable": true
+      },
+      {
+        "x": 3280.0,
+        "y": 1005.0,
+        "walkable": true
+      },
+      {
+        "x": 3345.0,
+        "y": 1044.0,
+        "walkable": true
+      },
+      {
+        "x": 3455.0,
+        "y": 1044.0,
+        "walkable": true
+      },
+      {
+        "x": 3535.0,
+        "y": 1004.0,
+        "walkable": true
+      },
+      {
+        "x": 3615.0,
+        "y": 955.0,
+        "walkable": true
+      },
+      {
+        "x": 5145.0,
+        "y": 955.0,
+        "walkable": true
+      },
+      {
+        "x": 5215.0,
+        "y": 962.0,
+        "walkable": true
+      },
+      {
+        "x": 5275.0,
+        "y": 1014.0,
+        "walkable": true
+      },
+      {
+        "x": 5325.0,
+        "y": 1038.0,
+        "walkable": true
+      },
+      {
+        "x": 5405.0,
+        "y": 1034.0,
+        "walkable": true
+      },
+      {
+        "x": 5485.0,
+        "y": 1008.0,
+        "walkable": true
+      },
+      {
+        "x": 5545.0,
+        "y": 970.0,
+        "walkable": true
+      },
+      {
+        "x": 5575.0,
+        "y": 955.0,
+        "walkable": true
+      },
+      {
+        "x": 6672.0,
+        "y": 955.0,
+        "walkable": true
+      }
+    ],
+    "walkable_bounds_x": [
+      -216,
+      6648
+    ],
+    "player_spawn_x": -70.0,
+    "player_spawn_y": 955.0,
+    "player_spawn_facing_left_x": 6420.0,
+    "spawn_climb_pipe_fx": {
+      "enabled": true,
+      "pipe_world_x": -70.0,
+      "trigger_radius_px": 180.0,
+      "duration_s": 0.38,
+      "start_offset_y_px": 62.0,
+      "arc_height_px": 36.0
+    },
+    "dummy_spawn_x": 1120,
+    "character_scale_default": 2,
+    "character_scale_options": [
+      1,
+      2,
+      3
+    ],
+    "character_scale_min": 0.5,
+    "character_scale_max": 3.0,
+    "character_scale_step": 0.05,
+    "character_scale_presets": [
+      1,
+      1.25,
+      1.5,
+      1.75,
+      2,
+      2.5,
+      3
+    ],
+    "texture_filter": "nearest",
+    "screen_shake_enabled": false,
+    "ground_shadow_ellipse_enabled": false,
+    "burrow_dust_scale_default": 2.65,
+    "burrow_dust_scale_options": [
+      1,
+      1.5,
+      2.25,
+      2.65
+    ],
+    "flight": {
+      "min_y": -140,
+      "max_y": 1060,
+      "default_y": 420,
+      "screen_middle_y": 460,
+      "middle_offset_px": -260,
+      "vertical_speed_px_per_s": 240
+    },
+    "jump_velocity_px_per_s": -780,
+    "gravity_px_per_s2": 2000,
+    "utility_ai": {
+      "enabled_by_default": false,
+      "distance_metric": "body_edge_2d",
+      "close_edge_px": 50,
+      "mid_max_edge_px": 200,
+      "heavy_max_edge_px": 200,
+      "attack_cooldown_s": 1.0,
+      "light_hits_before_heavy": 2,
+      "zone_width_max_px": 500,
+      "zone_width_default_px": 480,
+      "monster_count_per_map": [
+        0,
+        0
+      ],
+      "monster_spacing_max_px": 500
+    }
+  }
+}

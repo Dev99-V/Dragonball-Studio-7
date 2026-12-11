@@ -562,7 +562,25 @@ def main() -> None:
                 "facing_left": True,
             },
             "right": None,
-            "entrances": [],
+            "entrances": [
+                {
+                    "id": "to_bungel_city",
+                    "target_map_id": "bungel_city",
+                    "target_display_name": "Thành phố Bungel",
+                    "subtitle": "Chạm / bấm bảng để trèo lên phố",
+                    "world_x": 2890.0,
+                    "header_world_x": 2890.0,
+                    "portal_width_px": 220.0,
+                    "portal_height_px": 220.0,
+                    "header_elev_px": 320.0,
+                    "reveal_distance_px": 20.0,
+                    "click_only": True,
+                    "arrow_dir": "up",
+                    "spawn_x": -70.0,
+                    "spawn_y": 955.0,
+                    "facing_left": False,
+                }
+            ],
         },
         "viewport": {
             "width": 1920,
