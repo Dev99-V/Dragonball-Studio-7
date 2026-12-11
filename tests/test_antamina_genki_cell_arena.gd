@@ -530,14 +530,14 @@ func _initialize() -> void:
 	var t_st_init: Dictionary = arena.call(&"get_map_transition_state")
 	_check(str(t_st_init.get("current_display_name", "")) == "Núi Teinan", "9.1b: rocky_plateau display_name is 'Núi Teinan' (got '%s')" % str(t_st_init.get("current_display_name", "")))
 
-	# Terminal Left check on Núi Teinan: standing at leftmost walkable bound must NOT show any transition header!
+	# Left portal check on Núi Teinan: standing within <=20px of leftmost walkable bound reveals left frosted-glass header to Map #18 Sau lưng núi Teinan (`teinan_back`)!
 	var p_tn: Node2D = arena.player_node
 	var min_wx_tn: float = float(arena.get("walkable_min_x"))
 	var max_wx_tn: float = float(arena.get("walkable_max_x"))
 	p_tn.position = Vector2(min_wx_tn + 10.0, float(arena.call(&"_ground_y_at", min_wx_tn + 10.0)))
 	arena.call(&"_update_map_transition_header")
 	var t_st_left: Dictionary = arena.call(&"get_map_transition_state")
-	_check(not bool(t_st_left.get("header_visible", true)), "9.2: Núi Teinan is terminal on left -> NO left transition header")
+	_check(str(t_st_left.get("side", "")) == "left" and str(t_st_left.get("target_map_id", "")) == "teinan_back" and str(t_st_left.get("target_display_name", "")) == "Sau lưng núi Teinan", "9.2: Núi Teinan left edge (<=20px) connects to Map #18 Sau lưng núi Teinan ('teinan_back')")
 
 	# Verify Son Goku preserves SSJ1 across map switches (Owner A4)!
 	p_tn.set("is_ssj", true)
@@ -2216,6 +2216,81 @@ func _initialize() -> void:
 	await process_frame
 	var w_after_leave: Dictionary = arena.call(&"get_interactive_water_metrics")
 	_check(str(arena.get("current_map_id")) == "rocky_plateau" and arena.player_node.position.x > 5500.0 and bool(arena.get("player_facing_left")) and bool(arena.player_node.get("is_ssj")) and (fm.get("slots") as Array).size() == 14 and not bool(w_after_leave.get("enabled", true)) and not bool(w_after_leave.get("standalone_tres_mounted", true)), "9.9b: Physically touching slim left portal auto-returned to Núi Teinan facing left preserving Goku SSJ1, 14 monsters & freed water nodes")
+
+	# 9.14n: Verify 2-way horizontal link between Núi Teinan left edge <-> Map #18 Sau lưng núi Teinan (`teinan_back`, v0.33.0 approved_official — 4950x1350 = 3/4 rocky_plateau, flat wy=840 short-grass Mount Teinan ground plane, 8-leg Frieza Spaceship with open ground-touching boarding ramp + 8 uniform aligned lights + 2-layer upheaved claw earth cracks + 2-convex solid Tile Box, 9 diverse widened-canopy trees across 6 cel-ink species with 0 trunk bushes, +10% taller 14 low-grass strips, 38 lush lower-wall/rim bushes, 45 falling green leaves):
+	var p_rp_l: Node2D = arena.player_node
+	var rp_min_x: float = float(arena.get("walkable_min_x"))
+	p_rp_l.position = Vector2(rp_min_x + 120.0, 840.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"_update_map_transition_header")
+	var rp_left_far_hidden: bool = (arena.call(&"get_visible_portal_header_sides") as Array).is_empty()
+	p_rp_l.position = Vector2(rp_min_x + 12.0, 840.0)
+	arena.call(&"_update_map_transition_header")
+	var rp_left_near_vis: Array = arena.call(&"get_visible_portal_header_sides")
+	var rp_left_hdr_ok: bool = rp_left_far_hidden and rp_left_near_vis.size() == 1 and str(rp_left_near_vis[0]) == "left"
+	p_rp_l.position = Vector2(rp_min_x, 840.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"step_player_movement", 0.05, -1)
+	await process_frame
+	var p_tb: Node2D = arena.player_node
+	var tb_w: float = float(arena.get("_map_right_x")) - float(arena.get("_map_left_x"))
+	var tb_h: float = float(arena.get("_map_bottom_y")) - float(arena.get("_map_top_y"))
+	var tb_trans: Dictionary = (arena.get("stage_config") as Dictionary).get("transitions", {})
+	var tb_left_null: bool = tb_trans.get("left", null) == null
+	var tb_right_rp: bool = (tb_trans.get("right", {}) as Dictionary).get("target_map_id", "") == "rocky_plateau"
+	var tb_enter_ok: bool = rp_left_hdr_ok and str(arena.get("current_map_id")) == "teinan_back" and absf(tb_w - 4950.0) < 0.5 and absf(tb_h - 1350.0) < 0.5 and tb_left_null and tb_right_rp and (not bool(arena.call(&"is_peaceful_zone_active"))) and (fm.get("slots") as Array).size() == 0 and absf(p_tb.position.x - 4560.0) < 2.0 and absf(p_tb.position.y - 840.0) < 2.0 and bool(arena.get("player_facing_left")) and bool(p_tb.get("is_ssj"))
+	# Verify completely flat plateau floor wy=840.0 across full map width
+	var tb_flat_ok: bool = absf(float(arena.call(&"_ground_y_at", -180.0)) - 840.0) < 0.5 and absf(float(arena.call(&"_ground_y_at", 1800.0)) - 840.0) < 0.5 and absf(float(arena.call(&"_ground_y_at", 4560.0)) - 840.0) < 0.5
+	# Verify Frieza Spaceship Demo v4 STANDALONE 8-LEG FULL SOLID TILE BOX (`one_way=false`) + 9 monumental 540px trees (+60px vs 480px ship) + 38 full-coverage lush green lower-wall/rim bushes + 36 props (incl. 14 low-grass row strips) + 45 falling green leaves!
+	# (a) Stand flush on top circular hatch (x=310, wy=382) & purple canopy dome (x=86, wy=426), walk smoothly along curved dome!
+	p_tb.position = Vector2(310.0, 350.0)
+	p_tb.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _tb1 in range(25):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0)
+	var tb_hatch_ok: bool = absf(p_tb.position.y - 382.0) < 3.0
+	p_tb.position = Vector2(86.0, 395.0)
+	p_tb.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _tb2 in range(25):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0)
+	var tb_canopy_ok: bool = absf(p_tb.position.y - 426.0) < 4.0
+	# Walk right from canopy (86, 426) smoothly across saucer top dome to x > 420 without snagging!
+	for _tb3 in range(120):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	var tb_dome_walk_ok: bool = p_tb.position.x > 400.0 and p_tb.position.y < 450.0
+	# (b) FULL SOLID Tile Box blocks fighter walking left from open plateau (x=880, wy=840 -> stops cleanly outside right hull/legs x > 740!)
+	p_tb.position = Vector2(880.0, 840.0)
+	p_tb.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _tbw in range(60):
+		arena.call(&"step_player_movement", 1.0 / 60.0, -1)
+	var tb_wall_blk: bool = p_tb.position.x > 740.0 and absf(p_tb.position.y - 840.0) < 2.0
+	# (c) Projectile LOS blocked 2-way through standalone solid spaceship hull (y=650) & clear in open air above hatch (y=310)!
+	var tb_los_ok: bool = bool(arena.call(&"terrain_blocks_segment", Vector2(900.0, 650.0), Vector2(-160.0, 650.0))) and (not bool(arena.call(&"terrain_blocks_segment", Vector2(900.0, 310.0), Vector2(-160.0, 310.0))))
+	# (d) 36 props (8 cracks + 1 standalone 8-leg ship + 9 trunk bushes + 14 low-grass row strips + 4 slabs/tufts), 9 monumental 540px trees (z=-16) + 38 full-green lower-wall/rim bushes (z=25), 45 falling green leaves advancing @ 60FPS, & Server geometry parity!
+	var tb_props_ok: bool = (arena.call(&"get_foreground_props_states") as Array).size() == 36
+	var tb_trees_node: Node2D = arena.get("_foreground_trees")
+	var tb_flora_node: Node2D = arena.get("_foreground_flora")
+	var tb_foliage_ok: bool = tb_trees_node != null and tb_trees_node.get_child_count() == 9 and tb_flora_node != null and tb_flora_node.get_child_count() == 38 and tb_flora_node.z_index == 25
+	var tb_lf0: Dictionary = arena.call(&"get_ambient_wind_debris_states")
+	arena.call(&"step_ambient_wind_debris", 0.8)
+	var tb_lf1: Dictionary = arena.call(&"get_ambient_wind_debris_states")
+	var tb_lf0_items: Array = tb_lf0.get("items", [])
+	var tb_lf1_items: Array = tb_lf1.get("items", [])
+	var tb_leaves_ok: bool = bool(tb_lf0.get("enabled", false)) and int(tb_lf0.get("item_count", 0)) == 45 and tb_lf0_items.size() == 45 and tb_lf1_items.size() == 45 and absf((tb_lf1_items[0]["pos"] as Vector2).y - (tb_lf0_items[0]["pos"] as Vector2).y) > 5.0
+	var WmrClsTb := load("res://scenes/runtime/WorldMapRegistry.gd")
+	var tb_srv_geo: Dictionary = WmrClsTb.load_server_map_geometry("teinan_back")
+	var tb_srv_ok: bool = (tb_srv_geo.get("platforms", []) as Array).size() == 2
+	# (e) 2-way return: walking right to edge of Sau lưng núi Teinan returns LIVE to Núi Teinan @x=-120, y=840 facing right, preserving SSJ1, 14 monsters & tearing down props + falling leaves!
+	var tb_max_x: float = float(arena.get("walkable_max_x"))
+	p_tb.position = Vector2(tb_max_x, 840.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"step_player_movement", 0.05, 1)
+	await process_frame
+	var p_rp_ret: Node2D = arena.player_node
+	var tb_ret_ok: bool = str(arena.get("current_map_id")) == "rocky_plateau" and absf(p_rp_ret.position.x - (-120.0)) < 2.0 and absf(p_rp_ret.position.y - 840.0) < 2.0 and (not bool(arena.get("player_facing_left"))) and bool(p_rp_ret.get("is_ssj")) and (fm.get("slots") as Array).size() == 14 and (arena.call(&"get_foreground_props_states") as Array).is_empty() and (arena.call(&"get_ambient_wind_debris_states") as Dictionary).is_empty()
+	_check(tb_enter_ok and tb_flat_ok and tb_hatch_ok and tb_canopy_ok and tb_dome_walk_ok and tb_wall_blk and tb_los_ok and tb_props_ok and tb_foliage_ok and tb_leaves_ok and tb_srv_ok and tb_ret_ok, "9.14n: Map #18 Sau lưng núi Teinan v0.33.0 official (4950x1350 flatShortGrassGround, enter=%s, flat840=%s, solid8LegOpenRampShip hatch=%s/canopy=%s/domeWalk=%s/wallBlk=%s/los=%s/srv2=%s, 9diverseWidenedTrees6Species+38frontBush+36propsUpheavedCracks=%s/%s, 45fallingLeaves=%s, 2wayReturn=%s)" % [str(tb_enter_ok), str(tb_flat_ok), str(tb_hatch_ok), str(tb_canopy_ok), str(tb_dome_walk_ok), str(tb_wall_blk), str(tb_los_ok), str(tb_srv_ok), str(tb_foliage_ok), str(tb_props_ok), str(tb_leaves_ok), str(tb_ret_ok)])
 
 	if _fails.is_empty():
 		print("=== ALL TAPION, GENKI & CELL ARENA CHECKS PASSED ===")

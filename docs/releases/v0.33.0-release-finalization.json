@@ -1,0 +1,89 @@
+{
+  "schema": "dr7-studio.release_finalization.v1",
+  "version": "0.33.0",
+  "approved_by_owner": true,
+  "finalized_at_utc": "2026-12-11T07:30:54Z",
+  "summary": "Chốt chính thức Map #18 Sau lưng núi Teinan (teinan_back, 4950x1350 = đúng 3/4 Núi Teinan, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống, left=null, nối ngang 2 chiều <=20px từ mép trái Núi Teinan <-> mép phải Sau lưng núi Teinan @4560,840 hướng trái): toàn cảnh 4 tấm núi/trời + 3 tấm mặt nền phẳng 2D cel-ink ưu tiên cỏ ngắn bám đất xen phiến đá phẳng chuẩn Núi Teinan qua Codex CLI 0đ ghép DP min-cut 0-seam (WebP Q=0.90), phi thuyền Frieza 8 chân độc lập (942x480px) mở cửa khoang trước-trái gập chạm đất (wy=854) + 8 đèn xanh tím đều thẳng hàng + hệ 2 lớp đất nứt cel-ink trồi lên quanh đủ 8 chân càng & chân cầu thang + Tile Box rắn 4 chiều 2 đa giác lồi đồng bộ 1:1 Client <-> Cloudflare worker.js, hàng 9 cây gồm 6 loài cel-ink hoàn toàn khác biệt được mở rộng riêng tán lá (+18%..+38% lên 634..880x540px, giữ thân/rễ 1.00x không bẹt), bỏ 100% 9 bụi che thân cây, giữ 14 dải cỏ chân cây cao thêm +10%, phủ kín 100% vách dưới bằng 38 cụm dương xỉ/dây leo xanh tự nhiên hạ gọn mép dưới bàn chân (wy>=872, 0px lộ đá nâu) & 45 lá xanh rơi 60FPS (AmbientWindDebrisLayer motion_mode='falling_leaves', 1 Draw Call, 0 debuff); dọn sạch work/, 6 ảnh mẫu/feedback root + .import & 8 tấm nguồn trung gian v1-v4 thừa sau audit 0 tham chiếu, ghi LRN-212..218, đồng bộ SemVer v0.33.0 toàn stack.",
+  "maps": {
+    "teinan_back": {
+      "display_name": "Sau lưng núi Teinan",
+      "approved_by_owner": true,
+      "demo_status": "approved_official",
+      "art_source": "local:codex-cli",
+      "size_px": [
+        4950,
+        1350
+      ],
+      "ratio_vs_rocky_plateau": 0.75,
+      "peaceful_zone": false,
+      "monsters_enabled": false,
+      "zoned": true,
+      "zone_count": 20,
+      "max_players_per_zone": 20,
+      "idle_zone_hibernation": true,
+      "ground_y": 840.0,
+      "default_spawn_x": 4560.0,
+      "default_spawn_y": 840.0,
+      "solid_polygons_count": 2,
+      "spaceship_size_px": [
+        942,
+        480
+      ],
+      "spaceship_legs_count": 8,
+      "spaceship_open_ground_ramp": true,
+      "spaceship_upheaved_crack_layers": 2,
+      "unique_tree_species_count": 6,
+      "trees_placements_count": 9,
+      "tree_target_height_px": 540.0,
+      "trunk_covering_bushes_count": 0,
+      "low_grass_row_strips_count": 14,
+      "front_lower_wall_flora_count": 38,
+      "props_placements_count": 36,
+      "falling_leaves_items_count": 45,
+      "environment_debuff_pct": 0.0,
+      "dp_seam_maes": [
+        6.914,
+        3.649,
+        2.596
+      ],
+      "ground_v7_dp_seam_maes": [
+        11.424,
+        8.453
+      ],
+      "left_portal": null,
+      "right_portal": {
+        "target_map_id": "rocky_plateau",
+        "target_display_name": "Núi Teinan",
+        "spawn_x": -120.0,
+        "spawn_y": 840.0,
+        "facing_left": false
+      },
+      "extended_bg_sha256": "959b97d3397f9936875091ee8a5c043e7d0a521124a46379b9ead82cfd790f70",
+      "bg_jpg_sha256": "7fbb2c024459ff228f115babd8c89ee7842afbf63214fe6ea126194b6b6dd600",
+      "stage_sha256": "e888567fa1412fd0f08547262a808eaef2416ba3cfcd998fcfb3f282a6afa8c0",
+      "terrain_sha256": "dc4bc048503953e6583016bb80b0d8030d10f8458d425c8e348337c90060d4ef",
+      "props_atlas_sha256": "f512d525535cc112bfcfe5b8f209144e3f516597f344c30fc5033907954e9395",
+      "falling_leaves_atlas_sha256": "894c6549d99e10970ae728e451d38da86ea7b9b7e6ed54768a02330753789543"
+    },
+    "rocky_plateau": {
+      "stage_sha256": "1be9503ede477ebdc1c6bde2f071957320a6aa7b2752a093b6414fb91d55428c",
+      "terrain_sha256": "525ef27051f99863521d04d40d8b28ebe12f6ce6e1b0fd109f76e444c167835d",
+      "left_portal_live_to": "teinan_back",
+      "left_portal_spawn_x": 4560.0,
+      "left_portal_spawn_y": 840.0
+    }
+  },
+  "runtime_modules": {
+    "AmbientWindDebrisLayer.gd": "7af62786e5d1248f9ef2dab00db48dd654ba5f818636a4472fc991d63d5f7520",
+    "ArenaSandbox.gd": "064d5414914e395928dc914acd7a7b14fa7a267b300dc9598be7b2bc5c044a98",
+    "world_registry.json": "702f70d88ba95d3be941cd8ec623f5057e863784b4a4402aac14beb5c361730f",
+    "worker.js": "3db76793b58372f05445963cd8679f09887ed92fe9679204e2d02a09b84300e9",
+    "build_teinan_back_map.py": "5057e69e6ee84d700ddb51d5fb8dedeefb6aa94c5810db0d8439362ca9604de1"
+  },
+  "cleanup_performed": [
+    "Removed temporary work/ directory (work/teinan_back_v1..v7/ and .gdignore) after zero-reference audit (AGENTS.md Điều 2.4 / [PIPE-CLEANUP])",
+    "Removed 6 temporary root Owner reference & feedback images (550360414dc637bf59829c414814bc71.jpg, 14282923bd816d901e06be00e3b67d31.jpg, image copy.png .. image copy 4.png) and their .import sidecars",
+    "Removed 8 superseded v1-v4 intermediate source PNGs in assets/maps/teinan_back/source/ (~17.5MB)",
+    "Retained exact 15 canonical Codex CLI source PNGs + .gdignore in assets/maps/teinan_back/source/ and verified 100% standalone rebuild"
+  ]
+}

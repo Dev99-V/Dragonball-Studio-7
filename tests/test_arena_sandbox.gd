@@ -859,8 +859,10 @@ func run_test() -> void:
 		fail("K70E Drum walkable bounds mismatch: got=[%s,%s] exp=[%s,%s]" % [str(arena.walkable_min_x), str(arena.walkable_max_x), str(exp_drum_min), str(exp_drum_max)])
 		return
 	drum_player.position.x = 50.0
+	arena.set("_map_transition_cooldown_s", 10.0)
 	for _t in range(180):
 		arena.step_player_movement(1.0 / 60.0, -1)
+	arena.set("_map_transition_cooldown_s", 0.0)
 	if drum_player.position.x >= -150.0 or absf(drum_player.position.x - arena.walkable_min_x) > 1.0:
 		fail("K70E Drum must walk past old 140px wall right up to body-edge visible left bound: x=%s min=%s" % [str(drum_player.position.x), str(arena.walkable_min_x)])
 		return

@@ -4,7 +4,15 @@
   "display_name": "Núi Teinan",
   "has_transition_header": true,
   "transitions": {
-    "left": null,
+    "left": {
+      "target_map_id": "teinan_back",
+      "target_display_name": "Sau lưng núi Teinan",
+      "portal_width_px": 26.0,
+      "portal_height_px": 208.0,
+      "spawn_x": 4560.0,
+      "spawn_y": 840.0,
+      "facing_left": true
+    },
     "right": {
       "target_map_id": "teinan_slope",
       "target_display_name": "Sườn núi Teinan",

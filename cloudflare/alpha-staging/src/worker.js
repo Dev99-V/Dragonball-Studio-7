@@ -30,6 +30,7 @@ function finiteNum(val, fallback) {
 }
 
 const WORLD_MAP_REGISTRY = {
+  teinan_back: { minX: -216, maxX: 4686, defX: 4560, defY: 840, minY: -140, maxY: 1060, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
   rocky_plateau: { minX: -216, maxX: 6336, defX: 560, defY: 840, minY: 60, maxY: 1060, monstersEnabled: true, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
   teinan_slope: { minX: -216, maxX: 4536, defX: -140, defY: 515, minY: -140, maxY: 1060, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
   teinan_riverbank: { minX: -216, maxX: 4536, defX: -120, defY: 755, minY: -140, maxY: 1060, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
@@ -51,6 +52,10 @@ const WORLD_MAP_REGISTRY = {
 
 // Kept 1:1 with convex solid polygons/platforms in assets/maps/*/terrain.json (verified by test_worker_do_parity.mjs!)
 const WORLD_MAP_TERRAIN_SOLIDS = {
+  teinan_back: [
+    [[-60, 544], [-28, 514], [120, 422], [180, 399], [240, 387], [310, 382], [380, 386], [450, 399], [520, 424], [580, 459], [640, 506], [696, 554], [748, 622], [780, 712], [655, 844], [18, 844], [-132, 728], [-100, 628]],
+    [[-6, 504], [16, 462], [40, 438], [64, 428], [92, 425], [118, 427], [124, 502], [6, 548]],
+  ],
   kaisa_town: [
     [[628, 534], [986, 356], [1492, 886], [1492, 905], [824, 905]],
     [[2458, 596], [3352, 622], [3352, 910], [2458, 970]],

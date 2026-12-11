@@ -1,9 +1,9 @@
 {
   "schema": "dr7-studio.state.v1",
-  "updated_at": "2026-12-11T04:07:26Z",
+  "updated_at": "2026-12-11T07:31:13Z",
   "project": {
     "name": "DR7-Studio — Dragon Ball 2D",
-    "version": "0.32.0",
+    "version": "0.33.0",
     "version_history": [
       {
         "version": "0.1.0",
@@ -199,6 +199,11 @@
         "version": "0.32.0",
         "date": "2026-12-11",
         "summary": "Chốt chính thức Map #17 Thành phố Bungel (bungel_city, 6912x1350 = +20% west_kaisa_town, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống, left=right=null, nối 2 chiều chạm/bấm <=20px từ cánh cổng đóng Hạ lưu cống ngầm wx=2890 <-> miệng cống sàn + nắp sắt mở sát mép trái wx=-70, wy=955 kèm hiệu ứng trồi ống 0.38s): toàn cảnh 5 tấm + vá cục bộ hố mở miệng rộng + vá đu quay tròn 12 ô đều qua Codex CLI 0đ ghép DP min-cut 0-seam (dy=0, MAEs 3.706/3.145/2.705/2.781, mid_craters 3.754/3.467, WebP Q=0.90), nền đường bê tông vỡ nát không vạch đỏ-trắng xuyên suốt đô thị Capsule đổ nát (công viên đổ nát, đu quay tròn 12 nan bốc khói, kênh cạn xác xe hơi, xác máy bay Capsule gãy cánh, đài phun & xích đu), 3 hố nổ phối cảnh 2.5D mở miệng rộng dần về background không bị che (wy=1038/1044/1038), 14 đa giác lồi rắn 4 chiều multi-convex solid_polygon khớp <=1.1px nét đỏ Owner (Tile 1 chỉ khóa mái hiên wy=691, Tháp #2 5 mảnh ôm cong leo mượt 0 kẹt/0 nổi tới chỏm wy=495, Tiệm #3 + mái hiên rách, Cầu #4 sàn nhô + bụng cong + chân đá, Tháp #5 nghiêng khít chân, Tòa #6 mái wy=647), 7 prop Capsule bám sàn wy=955, 18 luồng khói bụi (AmbientSmokeLayer), AmbientFogWaveLayer/Shader 1 Draw Call 0 vệt WebGL2 tuần hoàn 20s (0 debuff chỉ số) & AmbientWindDebrisLayer (14 rác bay bọc nilon/giấy nghịch pha trực tiếp với sương mù); dọn sạch work/, 11 ảnh feedback root + .import & 10 tấm nguồn v1/v2 thừa sau audit 0 tham chiếu, ghi LRN-207..211, đồng bộ SemVer v0.32.0 toàn stack."
+      },
+      {
+        "version": "0.33.0",
+        "date": "2026-12-11T07:30:54Z",
+        "summary": "Chốt chính thức Map #18 Sau lưng núi Teinan (teinan_back, 4950x1350 = 3/4 Núi Teinan, approved_official, 20 khu x 20 người/khu + ngủ đông khu trống, nối ngang 2 chiều về trái Núi Teinan): mặt nền phẳng 2D cel-ink cỏ ngắn bám đất xen phiến đá phẳng, phi thuyền Frieza 8 chân mở cửa gập chạm đất + 8 đèn đều + 2 lớp đất nứt trồi lên + Tile Box rắn 4 chiều đồng bộ worker.js, 6 loài cây cel-ink tán mở rộng (634..880x540px, thân 1.00x) lộ thân + 14 dải cỏ chân cây +10% + 38 cụm cỏ phủ kín 100% vách dưới + 45 lá xanh rơi 60FPS; dọn sạch work/ & tệp tạm sau audit 0 tham chiếu, đồng bộ SemVer v0.33.0 toàn stack."
       }
     ],
     "genre": "2D Dragon Ball Real-Time Mass Action / RPG",
@@ -256,17 +261,18 @@
     "version_file": "VERSION"
   },
   "current_focus": {
-    "active_task_id": "MAP17_BUNGEL_CITY_DEMO_V5",
-    "status": "ready_for_owner_human_test",
-    "summary": "Map #17 Bungel City Demo v5 (6912x1350, local:codex-cli bash): fixed Tower #2 23-48px float from wide-bin interpolation via 16px narrow-bin 5-part curved ramp (median |err|=1.1px, flush at x=1860 y=797.7, x=2200 y=624.8, 0-snag up/down), tightened Tile 1/4/5/6 roofs (691/544.5/328..259/647), replaced background Ferris wheel with true 12-spoke circular wheel & evenly-spaced gondolas (dx=0 dy=0), synced 14-poly worker/web-export/OpenGL3 QA/full tests exit 0.",
+    "active_task_id": "RELEASE_V0_33_0_TEINAN_BACK",
+    "status": "completed",
+    "summary": "Chot chinh thuc v0.33.0 — Map #18 Sau lung nui Teinan (teinan_back, 4950x1350, approved_official, 20 khu x 20 nguoi/khu + ngu dong khu trong): mat nen phang 2D cel-ink co ngan bam dat xen phien da phang, phi thuyen 8 chan mo cua gap cham dat + 8 den deu + 2 lop dat nut troi len + Tile Box ran 4 chieu dong bo worker.js, 6 loai cay cel-ink tan mo rong khong bet than + 14 dai co chan cay +10% + 38 cum co phu kin 100% vach duoi + 45 la roi 60FPS; don sach work/, 6 anh goc/feedback root + .import & 8 tam nguon v1-v4 thua, ghi LRN-212..218 & bien nhan docs/releases/v0.33.0-release-finalization.json, dong bo SemVer v0.33.0 toan stack.",
     "next_steps_summary": [
-      "Sẵn sàng nhận yêu cầu map kế tiếp (VD: map biển đá ngầm nối tiếp sau Phía tây thị trấn Kaisa, Nhà Son Goku / Map 7, hoặc tính năng trong 15 icon Danh mục hệ thống).",
+      "Sẵn sàng nhận yêu cầu map kế tiếp (VD: Nhà Son Goku / Map 7, tính năng trong 15 icon Danh mục hệ thống, hoặc quái/Boss cho các map chiến đấu mới).",
       "Ghi chú PENDING theo chốt Owner: cơ chế chia nhánh & lịch vận hành Đại hội chính thức chờ đợt test nhiều player; xác thực Gmail 100% & WAF GeoIP JP/VN chờ mốc Pre-Beta."
     ],
     "review_artifacts": [
-      "docs/releases/v0.30.0-release-finalization.json",
-      "assets/maps/west_kaisa_town/arena-stage.json",
-      "assets/maps/west_kaisa_town/terrain.json",
+      "docs/releases/v0.33.0-release-finalization.json",
+      "assets/maps/teinan_back/arena-stage.json",
+      "assets/maps/teinan_back/terrain.json",
+      "assets/maps/rocky_plateau/arena-stage.json",
       "assets/maps/world_registry.json",
       "pipelines.md",
       "lerning.md"
@@ -2003,6 +2009,54 @@
       "timestamp": "2026-12-11T03:58:37Z",
       "status": "ready_for_owner_human_test",
       "summary": "Map #17 Bungel City Demo v5 (6912x1350, local:codex-cli bash): fixed Tower #2 23-48px float from wide-bin interpolation via 16px narrow-bin 5-part curved ramp (median |err|=1.1px, flush at x=1860 y=797.7, x=2200 y=624.8, 0-snag up/down), tightened Tile 1/4/5/6 roofs (691/544.5/328..259/647), replaced background Ferris wheel with true 12-spoke circular wheel & evenly-spaced gondolas (dx=0 dy=0), synced 14-poly worker/web-export/OpenGL3 QA/full tests exit 0."
+    },
+    {
+      "id": "MAP18_TEINAN_BACK_DEMO_V1",
+      "timestamp": "2026-12-11T04:52:11Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Demo v1 Map #18 Sau lung nui Teinan (teinan_back, 4950x1350 = 3/4 rocky_plateau, phang wy=840, 20 khu x 20 nguoi + ngu dong, 0 quai pending, noi 2 chieu trai Nui Teinan, phi thuyen Frieza 927x477 2-convex solid Tile Box, 16 prop co/da linear_mipmap) — Codex CLI 0d, da export Godot Web, GL3 QA 5 anh & pass full test suite exit 0"
+    },
+    {
+      "id": "MAP18_TEINAN_BACK_DEMO_V2",
+      "timestamp": "2026-12-11T05:19:59Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Demo v2 Map #18 Sau lung nui Teinan (teinan_back, 4950x1350): ha tau sat mep co xanh, 7 chan bam dat lun 0 chan lo lung, collider chi mep tren noc tau one_way (cua tron wy=391 + kinh tim wy=431..470, than duoi di xuyen tu do), nen co xanh tuoi xen lan da + them 10 cay xanh trang tri (26 prop 1 draw call linear_mipmap) — Codex CLI 0d, GL3 QA 5 anh, Web export & full test suite exit 0"
+    },
+    {
+      "id": "MAP18_TEINAN_BACK_DEMO_V3",
+      "timestamp": "2026-12-11T06:07:55Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Demo v3 Map #18 Sau lung nui Teinan (teinan_back, 4950x1350): can mau & tuong phan chuan 1:1 Nui Teinan (sat=0.506, luma=138.4), thuc the phi thuyen 8 chan doc lap 942x480 + 8 tam dat nut lun nhe (0 ho den to) + Tile Box ran 4 chieu solid_polygon khong di xuyen, 5 cay tan xoe xanh mau 14282923 cao dung 490px (+10px so voi tau) kem 5 bui than cay + 30 la roi 60FPS, 36 bui ram vuot mat cat nen dat z=25 — Codex CLI 0d, GL3 QA 5 anh, Web export & full test suite exit 0"
+    },
+    {
+      "id": "MAP18_TEINAN_BACK_DEMO_V4",
+      "timestamp": "2026-12-11T06:30:34Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Map #18 Sau lung nui Teinan (teinan_back) Demo v4 (4950x1350, local:codex-cli bash.00): sua du 5 loi image copy 3.png (#1 phuc hoi cua khoang tau truoc-trai, #2 8 den xanh tim deu kich co thang hang + giu du 8 chan & Tile Box ran 4 chieu 2 da giac loi, #3 phu kin 100% vach duoi 38 cum co/duong xi xanh tuoi 0 lo da nau, #4 hang co thap lien tuc 14 dai got mep re huu co, #5 hang 9 cay xanh tan rong hon +14% cao 540px = +60px vs tau / +50px vs v3 + 9 bui than + 45 la roi 60FPS); ./loop.sh web-export + test (9.14n + GPU Shaders + Rust) + worker parity + frontend E2E PASS exit 0."
+    },
+    {
+      "id": "MAP18_TEINAN_BACK_DEMO_V5",
+      "timestamp": "2026-12-11T06:56:52Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Map #18 Sau lung nui Teinan (teinan_back) Demo v5 (4950x1350, local:codex-cli bash.00): 6 loai cay cel-ink khac biet hoan toan tren 9 vi tri (khac tan, nhanh, huong nghieng, sac xanh), bo 100% 9 bui che than cay + tang chieu cao day co chan cay +10%, can tuong phan mat dat khop sat Nui Teinan (sat 0.560, luma 144.5+-46.3, p5 68.6) + bong chan dam het cam giac ghep anh, mo cua khoang tau gap cham dat + 2 lop dat nut troi len quanh du 8 chan cang; ./loop.sh web-export + test (9.14n + GPU Shaders + Rust) + worker parity + frontend E2E PASS exit 0."
+    },
+    {
+      "id": "MAP18_TEINAN_BACK_DEMO_V6",
+      "timestamp": "2026-12-11T07:07:12Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Map #18 Sau lung nui Teinan (teinan_back) Demo v6 (4950x1350): mo rong tan la rieng phia tren (+18%..+38% len 634..880px, giu nguyen than/re 1.00x khong bet) cho du 6 loai cay cel-ink tren 1 PNG 3072x1680; ./loop.sh web-export + test (9.14n + GPU Shaders + Rust) + worker parity + frontend E2E PASS exit 0."
+    },
+    {
+      "id": "MAP18_TEINAN_BACK_DEMO_V7",
+      "timestamp": "2026-12-11T07:21:33Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Map #18 Sau lung nui Teinan (teinan_back) Demo v7 (4950x1350, local:codex-cli bash.00): tai tao 3 tam mat nen phang 2D cel-ink uu tien co ngan bam dat xen phien da phang chuan Nui Teinan ghep DP min-cut lien mach 4950px, ha gon mep co truoc xuong duoi ban chan (wy>=872) va don sach prop lac giua duong di, triet tieu 100% hien tuong ghep anh nhu image copy 4.png; ./loop.sh web-export + test (9.14n + GPU Shaders + Rust) + worker parity + frontend E2E PASS exit 0."
+    },
+    {
+      "id": "RELEASE_V0_33_0_TEINAN_BACK",
+      "timestamp": "2026-12-11T07:31:13Z",
+      "status": "completed",
+      "summary": "Chot chinh thuc v0.33.0 — Map #18 Sau lung nui Teinan (teinan_back, 4950x1350, approved_official, 20 khu x 20 nguoi/khu + ngu dong khu trong): mat nen phang 2D cel-ink co ngan bam dat xen phien da phang, phi thuyen 8 chan mo cua gap cham dat + 8 den deu + 2 lop dat nut troi len + Tile Box ran 4 chieu dong bo worker.js, 6 loai cay cel-ink tan mo rong khong bet than + 14 dai co chan cay +10% + 38 cum co phu kin 100% vach duoi + 45 la roi 60FPS; don sach work/, 6 anh goc/feedback root + .import & 8 tam nguon v1-v4 thua, ghi LRN-212..218 & bien nhan docs/releases/v0.33.0-release-finalization.json, dong bo SemVer v0.33.0 toan stack."
     }
   ],
   "quick_resume_commands": [
@@ -2374,11 +2428,11 @@
     "drum_clips": 11,
     "default_scale": 1.0,
     "arena_url": "http://localhost:8080",
-    "release_version": "0.30.0",
+    "release_version": "0.33.0",
     "owner_approved": true,
     "floating_camera_in_roster": true
   },
-  "last_updated_utc": "2026-12-11T03:58:37Z",
+  "last_updated_utc": "2026-12-11T07:31:13Z",
   "tasks": [
     {
       "id": "west-junkyard-v0.26.0",
@@ -2406,17 +2460,17 @@
     }
   ],
   "review_artifacts": [
-    "docs/releases/v0.32.0-release-finalization.json",
-    "assets/maps/bungel_city/arena-stage.json",
-    "assets/maps/bungel_city/terrain.json",
-    "assets/maps/lower_sewer/arena-stage.json",
+    "docs/releases/v0.33.0-release-finalization.json",
+    "assets/maps/teinan_back/arena-stage.json",
+    "assets/maps/teinan_back/terrain.json",
+    "assets/maps/rocky_plateau/arena-stage.json",
     "assets/maps/world_registry.json",
     "pipelines.md",
     "lerning.md"
   ],
   "next_steps_summary": [
-    "Sẵn sàng nhận yêu cầu map kế tiếp (VD: Nhà Son Goku / Map 7, tính năng trong 15 icon Danh mục hệ thống, hoặc quái/Boss cho chuỗi map Hạ lưu cống → Thành phố Bungel / Kaisa → Bờ biển đen).",
+    "Sẵn sàng nhận yêu cầu map kế tiếp (VD: Nhà Son Goku / Map 7, tính năng trong 15 icon Danh mục hệ thống, hoặc quái/Boss cho các map chiến đấu mới).",
     "Ghi chú PENDING theo chốt Owner: cơ chế chia nhánh & lịch vận hành Đại hội chính thức chờ đợt test nhiều player; xác thực Gmail 100% & WAF GeoIP JP/VN chờ mốc Pre-Beta."
   ],
-  "updated_at_utc": "2026-12-11T04:07:26Z"
+  "updated_at_utc": "2026-12-11T07:31:13Z"
 }

@@ -3562,6 +3562,8 @@ func _setup_foreground_trees() -> void:
 		{"region": [598.0, 0.0, 741.0, 1067.0], "trunk_source_x": 298.61, "root_bottom_src_y": 1064.0, "trunk_world_x": 5420.0, "rear_grass_world_y": 888.0},
 		{"region": [1339.0, 0.0, 688.0, 1088.0], "trunk_source_x": 312.60, "root_bottom_src_y": 1085.0, "trunk_world_x": 6050.0, "rear_grass_world_y": 954.0},
 	]
+	var trees_filt_str := str(_foreground_trees_cfg.get("texture_filter", "nearest")).strip_edges().to_lower()
+	var trees_tex_filter := CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if trees_filt_str == "linear_mipmap" else (CanvasItem.TEXTURE_FILTER_LINEAR if trees_filt_str == "linear" else CanvasItem.TEXTURE_FILTER_NEAREST)
 	for i in range(placements.size()):
 		var pl: Dictionary = placements[i]
 		var reg: Array = pl.get("region", [0.0, 0.0, 598.0, 907.0])
@@ -3574,13 +3576,17 @@ func _setup_foreground_trees() -> void:
 		tree_sprite.name = "ForegroundTree%d" % (i + 1)
 		tree_sprite.texture = atlas
 		tree_sprite.centered = false
-		tree_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tree_sprite.texture_filter = trees_tex_filter
 		var item_sc := tree_scale
 		var pl_sc: Variant = pl.get("scale", null)
 		if pl_sc is Array and pl_sc.size() >= 2:
 			item_sc = Vector2(float(pl_sc[0]), float(pl_sc[1]))
 		tree_sprite.scale = item_sc
-		var tx := float(pl.get("trunk_world_x", 0.0)) - float(pl.get("trunk_source_x", 0.0)) * item_sc.x
+		tree_sprite.flip_h = bool(pl.get("flip_x", false))
+		var src_w := float(reg[2])
+		var raw_trunk_x := float(pl.get("trunk_source_x", 0.0))
+		var eff_trunk_x := (src_w - raw_trunk_x) if tree_sprite.flip_h else raw_trunk_x
+		var tx := float(pl.get("trunk_world_x", 0.0)) - eff_trunk_x * item_sc.x
 		var ty := float(pl.get("rear_grass_world_y", ground_y)) - float(pl.get("root_bottom_src_y", 0.0)) * item_sc.y
 		tree_sprite.position = Vector2(tx, ty)
 		_foreground_trees.add_child(tree_sprite)
@@ -3596,6 +3602,8 @@ func _setup_foreground_trees() -> void:
 				_foreground_flora.name = "ForegroundAuxiliaryFlora"
 				_foreground_flora.z_index = int(aux_cfg.get("z_index", -19))
 				add_child(_foreground_flora)
+			var aux_filt_str := str(aux_cfg.get("texture_filter", "nearest")).strip_edges().to_lower()
+			var aux_tex_filter := CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if aux_filt_str == "linear_mipmap" else (CanvasItem.TEXTURE_FILTER_LINEAR if aux_filt_str == "linear" else CanvasItem.TEXTURE_FILTER_NEAREST)
 			var a_list := aux_pls as Array
 			for ai in range(a_list.size()):
 				if not (a_list[ai] is Dictionary):
@@ -3611,13 +3619,15 @@ func _setup_foreground_trees() -> void:
 				f_sp.name = "FloraProp%d" % (ai + 1)
 				f_sp.texture = a_atlas
 				f_sp.centered = false
-				f_sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				f_sp.texture_filter = aux_tex_filter
 				var asc_v: Variant = ap.get("scale", [1.0, 1.0])
 				var asc := Vector2(float(asc_v[0]), float(asc_v[1])) if (asc_v is Array and asc_v.size() >= 2) else Vector2.ONE
 				var anc_v: Variant = ap.get("anchor_src_px", [48.0, 92.0])
 				var anc := Vector2(float(anc_v[0]), float(anc_v[1])) if (anc_v is Array and anc_v.size() >= 2) else Vector2.ZERO
 				f_sp.scale = asc
-				f_sp.position = Vector2(float(ap.get("world_x", 0.0)) - anc.x * asc.x, float(ap.get("world_y", ground_y)) - anc.y * asc.y)
+				f_sp.flip_h = bool(ap.get("flip_x", false))
+				var eff_anc_x := (float(areg[2]) - anc.x) if f_sp.flip_h else anc.x
+				f_sp.position = Vector2(float(ap.get("world_x", 0.0)) - eff_anc_x * asc.x, float(ap.get("world_y", ground_y)) - anc.y * asc.y)
 				_foreground_flora.add_child(f_sp)
 
 

@@ -10,6 +10,33 @@
   },
   "maps": [
     {
+      "map_id": "teinan_back",
+      "display_name": "Sau lưng núi Teinan",
+      "short_name": "Sau Teinan",
+      "dropdown_label": "◆ Sau lưng núi Teinan",
+      "region_id": "teinan",
+      "zone_order": 0,
+      "stage_json_path": "res://assets/maps/teinan_back/arena-stage.json",
+      "terrain_json_path": "res://assets/maps/teinan_back/terrain.json",
+      "zoned": true,
+      "zone_count": 20,
+      "max_players_per_zone": 20,
+      "idle_zone_hibernation": true,
+      "monsters_enabled": false,
+      "peaceful_zone": false,
+      "fixed_single_view": false,
+      "use_stage_spawn_on_switch": true,
+      "walkable_bounds_x": [
+        -216.0,
+        4686.0
+      ],
+      "default_spawn_x": 4560.0,
+      "default_spawn_y": 840.0,
+      "default_ground_y": 840.0,
+      "min_flight_y": -140.0,
+      "max_ground_y": 1060.0
+    },
+    {
       "map_id": "rocky_plateau",
       "display_name": "Núi Teinan",
       "short_name": "Núi Teinan",

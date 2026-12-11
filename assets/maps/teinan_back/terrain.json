@@ -1,0 +1,224 @@
+{
+  "schema_version": "dr7.terrain.v1",
+  "map_id": "teinan_back",
+  "display_name": "Sau lưng núi Teinan",
+  "backdrop": {
+    "mode": "original_jpg",
+    "path": "assets/maps/teinan_back/teinan-back-bg.jpg",
+    "res_path": "res://assets/maps/teinan_back/teinan-back-bg.jpg",
+    "web_path": "/assets/maps/teinan_back/teinan-back-bg.jpg",
+    "sha256": "7fbb2c024459ff228f115babd8c89ee7842afbf63214fe6ea126194b6b6dd600"
+  },
+  "tileset": {
+    "path": "assets/maps/teinan_back/tiles/ground_tileset.png",
+    "res_path": "res://assets/maps/teinan_back/tiles/ground_tileset.png",
+    "web_path": "/assets/maps/teinan_back/tiles/ground_tileset.png",
+    "sha256": "b046ecc78633595bf1d89cf68209859d35f7cc7513c28e78f7b61bd1c8aeedd8",
+    "tile_px": 32,
+    "columns": 30,
+    "rows": 4,
+    "image_size_px": [
+      960,
+      128
+    ],
+    "alpha_hardness_pct": 100.0
+  },
+  "ground": {
+    "surface_y": 840.0,
+    "surface_top_y": 824.0,
+    "render_scale": 2.0,
+    "solid": true,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 840.0,
+        "walkable": true
+      },
+      {
+        "x": 4710.0,
+        "y": 840.0,
+        "walkable": true
+      }
+    ]
+  },
+  "platforms_sheet": {},
+  "platforms": [
+    {
+      "id": "tb_spaceship_hull_main",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": -132.0,
+      "y": 382.0,
+      "w": 912.0,
+      "thickness_px": 462.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          -60.0,
+          544.0
+        ],
+        [
+          -28.0,
+          514.0
+        ],
+        [
+          120.0,
+          422.0
+        ],
+        [
+          180.0,
+          399.0
+        ],
+        [
+          240.0,
+          387.0
+        ],
+        [
+          310.0,
+          382.0
+        ],
+        [
+          380.0,
+          386.0
+        ],
+        [
+          450.0,
+          399.0
+        ],
+        [
+          520.0,
+          424.0
+        ],
+        [
+          580.0,
+          459.0
+        ],
+        [
+          640.0,
+          506.0
+        ],
+        [
+          696.0,
+          554.0
+        ],
+        [
+          748.0,
+          622.0
+        ],
+        [
+          780.0,
+          712.0
+        ],
+        [
+          655.0,
+          844.0
+        ],
+        [
+          18.0,
+          844.0
+        ],
+        [
+          -132.0,
+          728.0
+        ],
+        [
+          -100.0,
+          628.0
+        ]
+      ]
+    },
+    {
+      "id": "tb_spaceship_canopy_dome",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "solid_building_box": true,
+      "one_way": false,
+      "x": -6.0,
+      "y": 425.0,
+      "w": 130.0,
+      "thickness_px": 123.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          -6.0,
+          504.0
+        ],
+        [
+          16.0,
+          462.0
+        ],
+        [
+          40.0,
+          438.0
+        ],
+        [
+          64.0,
+          428.0
+        ],
+        [
+          92.0,
+          425.0
+        ],
+        [
+          118.0,
+          427.0
+        ],
+        [
+          124.0,
+          502.0
+        ],
+        [
+          6.0,
+          548.0
+        ]
+      ]
+    }
+  ],
+  "dust_fx": {
+    "path": "assets/maps/teinan_back/fx/ground_dust.png",
+    "res_path": "res://assets/maps/teinan_back/fx/ground_dust.png",
+    "web_path": "/assets/maps/teinan_back/fx/ground_dust.png",
+    "sha256": "81708e1a469e8860bff5dfdb9df8ebb97da71ddf99ac5687d8b34b71e304b9dc",
+    "frame_size_1x_px": [
+      32,
+      20
+    ],
+    "frame_count": 6,
+    "tick_hz": 60,
+    "ticks_per_frame": 3,
+    "scale": 2.0,
+    "anchor_1x_px": [
+      16,
+      17
+    ]
+  },
+  "interactive_water": {
+    "enabled": false
+  },
+  "contact_shadow": {
+    "enabled": true,
+    "style": "dynamic_pixel_rect",
+    "ellipse_forbidden": true,
+    "base_half_w_px": 56,
+    "max_height_px": 320,
+    "min_half_w_px": 18,
+    "outer_rgba": [
+      24,
+      30,
+      14,
+      108
+    ],
+    "inner_rgba": [
+      12,
+      18,
+      8,
+      158
+    ]
+  }
+}

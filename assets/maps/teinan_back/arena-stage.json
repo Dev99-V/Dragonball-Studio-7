@@ -1,0 +1,2834 @@
+{
+  "schema_version": "dr7.arena_stage.v1",
+  "stage_id": "teinan_back",
+  "display_name": "Sau lưng núi Teinan",
+  "monsters_enabled": false,
+  "peaceful_zone": false,
+  "has_transition_header": true,
+  "transitions": {
+    "left": null,
+    "right": {
+      "target_map_id": "rocky_plateau",
+      "target_display_name": "Núi Teinan",
+      "portal_width_px": 26.0,
+      "portal_height_px": 208.0,
+      "spawn_x": -120.0,
+      "spawn_y": 840.0,
+      "facing_left": false
+    },
+    "entrances": []
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "aspect_ratio": "16:9",
+    "orientation": "landscape",
+    "stretch_mode": "canvas_items",
+    "stretch_aspect": "expand",
+    "stretch_scale_mode": "fractional",
+    "pixel_perfect_toggle_supported": true,
+    "pixel_perfect_min_height_px": 1080,
+    "renderer": "gl_compatibility",
+    "device_profiles_path": "assets/maps/rocky_plateau/device-profiles.json",
+    "handheld_orientation_code": 0,
+    "ppu_reference": 64,
+    "tile_px": 32
+  },
+  "map": {
+    "background_path": "assets/maps/teinan_back/teinan-back-bg.jpg",
+    "background_res_path": "res://assets/maps/teinan_back/teinan-back-bg.jpg",
+    "background_web_path": "/assets/maps/teinan_back/teinan-back-bg.jpg",
+    "source_size_px": [
+      1920,
+      1080
+    ],
+    "sha256": "7fbb2c024459ff228f115babd8c89ee7842afbf63214fe6ea126194b6b6dd600",
+    "render_rect_px": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fit_mode": "cover_16_9",
+    "extended_map": {
+      "approved_by_owner": true,
+      "demo_status": "approved_official",
+      "art_source": "local:codex-cli",
+      "background_path": "assets/maps/teinan_back/teinan-back-extended.png",
+      "background_res_path": "res://assets/maps/teinan_back/teinan-back-extended.png",
+      "background_web_path": "/assets/maps/teinan_back/teinan-back-extended.png",
+      "sha256": "959b97d3397f9936875091ee8a5c043e7d0a521124a46379b9ead82cfd790f70",
+      "image_size_px": [
+        4950,
+        1350
+      ],
+      "world_bounds": {
+        "left_x": -240,
+        "right_x": 4710,
+        "top_y": -210,
+        "bottom_y": 1140
+      },
+      "camera_vertical_follow": {
+        "enabled": true,
+        "player_y_offset_px": -300.0,
+        "min_cam_y": 330.0,
+        "max_cam_y": 600.0,
+        "sky_follow_ratio": 0.65,
+        "smooth_omega": 15.0
+      },
+      "steps": [],
+      "interactive_water": {
+        "enabled": false
+      },
+      "ambient_traffic": {
+        "enabled": false
+      },
+      "ambient_rain": {
+        "enabled": false
+      },
+      "ambient_electric": {
+        "enabled": false
+      },
+      "ambient_fire": {
+        "enabled": false
+      },
+      "ambient_lightning": {
+        "enabled": false
+      },
+      "ambient_sandstorm": {
+        "enabled": false
+      },
+      "ambient_ocean": {
+        "enabled": false
+      },
+      "ambient_smoke": {
+        "enabled": false
+      },
+      "ambient_fog_wave": {
+        "enabled": false
+      },
+      "ambient_wind_debris": {
+        "enabled": true,
+        "motion_mode": "falling_leaves",
+        "atlas_path": "assets/maps/teinan_back/fx/falling_leaves_atlas.png",
+        "atlas_res_path": "res://assets/maps/teinan_back/fx/falling_leaves_atlas.png",
+        "atlas_web_path": "/assets/maps/teinan_back/fx/falling_leaves_atlas.png",
+        "sha256": "894c6549d99e10970ae728e451d38da86ea7b9b7e6ed54768a02330753789543",
+        "atlas_size_px": [
+          288,
+          80
+        ],
+        "direction": "right_to_left",
+        "min_world_x": -240.0,
+        "max_world_x": 4710.0,
+        "sync_inverse_fog_wave": false,
+        "z_index": 22,
+        "texture_filter": "linear_mipmap",
+        "sprites": {
+          "leaf_olive_curved": [
+            10,
+            10,
+            56,
+            31
+          ],
+          "leaf_emerald_vein": [
+            76,
+            10,
+            56,
+            56
+          ],
+          "leaf_meadow_curl": [
+            142,
+            10,
+            56,
+            40
+          ],
+          "leaf_twin_twig": [
+            208,
+            10,
+            64,
+            57
+          ]
+        },
+        "items": [
+          {
+            "id": "leaf_t1_1",
+            "sprite_id": "leaf_olive_curved",
+            "origin_x": 973.0,
+            "start_y": 300.0,
+            "ground_y": 765.0,
+            "duration_s": 4.8,
+            "drift_x_px": -55.0,
+            "sway_amp_px": 28.0,
+            "sway_freq_hz": 0.46,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 30.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 1.8,
+            "scale": 0.4,
+            "max_alpha": 0.94,
+            "phase": 0.0,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t1_2",
+            "sprite_id": "leaf_emerald_vein",
+            "origin_x": 1085.0,
+            "start_y": 365.0,
+            "ground_y": 789.0,
+            "duration_s": 5.45,
+            "drift_x_px": -73.0,
+            "sway_amp_px": 39.0,
+            "sway_freq_hz": 0.54,
+            "spin_deg_s": 16.0,
+            "tilt_amp_deg": 38.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.25,
+            "scale": 0.46,
+            "max_alpha": 0.94,
+            "phase": 0.2,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t1_3",
+            "sprite_id": "leaf_meadow_curl",
+            "origin_x": 1172.0,
+            "start_y": 430.0,
+            "ground_y": 813.0,
+            "duration_s": 6.1,
+            "drift_x_px": -91.0,
+            "sway_amp_px": 50.0,
+            "sway_freq_hz": 0.62,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 46.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.7,
+            "scale": 0.52,
+            "max_alpha": 0.94,
+            "phase": 0.4,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t1_4",
+            "sprite_id": "leaf_twin_twig",
+            "origin_x": 1259.0,
+            "start_y": 300.0,
+            "ground_y": 837.0,
+            "duration_s": 6.75,
+            "drift_x_px": -109.0,
+            "sway_amp_px": 28.0,
+            "sway_freq_hz": 0.7,
+            "spin_deg_s": 16.0,
+            "tilt_amp_deg": 30.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 1.8,
+            "scale": 0.4,
+            "max_alpha": 0.94,
+            "phase": 0.6,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t1_5",
+            "sprite_id": "leaf_olive_curved",
+            "origin_x": 1371.0,
+            "start_y": 365.0,
+            "ground_y": 765.0,
+            "duration_s": 7.4,
+            "drift_x_px": -55.0,
+            "sway_amp_px": 39.0,
+            "sway_freq_hz": 0.46,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 38.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.25,
+            "scale": 0.46,
+            "max_alpha": 0.94,
+            "phase": 0.8,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t2_1",
+            "sprite_id": "leaf_emerald_vein",
+            "origin_x": 1443.0,
+            "start_y": 300.0,
+            "ground_y": 765.0,
+            "duration_s": 4.8,
+            "drift_x_px": -73.0,
+            "sway_amp_px": 50.0,
+            "sway_freq_hz": 0.54,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 46.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.7,
+            "scale": 0.52,
+            "max_alpha": 0.94,
+            "phase": 0.13,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t2_2",
+            "sprite_id": "leaf_meadow_curl",
+            "origin_x": 1530.0,
+            "start_y": 365.0,
+            "ground_y": 789.0,
+            "duration_s": 5.45,
+            "drift_x_px": -91.0,
+            "sway_amp_px": 28.0,
+            "sway_freq_hz": 0.62,
+            "spin_deg_s": 16.0,
+            "tilt_amp_deg": 30.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 1.8,
+            "scale": 0.4,
+            "max_alpha": 0.94,
+            "phase": 0.33,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t2_3",
+            "sprite_id": "leaf_twin_twig",
+            "origin_x": 1642.0,
+            "start_y": 430.0,
+            "ground_y": 813.0,
+            "duration_s": 6.1,
+            "drift_x_px": -109.0,
+            "sway_amp_px": 39.0,
+            "sway_freq_hz": 0.7,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 38.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.25,
+            "scale": 0.46,
+            "max_alpha": 0.94,
+            "phase": 0.53,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t2_4",
+            "sprite_id": "leaf_olive_curved",
+            "origin_x": 1729.0,
+            "start_y": 300.0,
+            "ground_y": 837.0,
+            "duration_s": 6.75,
+            "drift_x_px": -55.0,
+            "sway_amp_px": 50.0,
+            "sway_freq_hz": 0.46,
+            "spin_deg_s": 16.0,
+            "tilt_amp_deg": 46.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.7,
+            "scale": 0.52,
+            "max_alpha": 0.94,
+            "phase": 0.73,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t2_5",
+            "sprite_id": "leaf_emerald_vein",
+            "origin_x": 1816.0,
+            "start_y": 365.0,
+            "ground_y": 765.0,
+            "duration_s": 7.4,
+            "drift_x_px": -73.0,
+            "sway_amp_px": 28.0,
+            "sway_freq_hz": 0.54,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 30.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 1.8,
+            "scale": 0.4,
+            "max_alpha": 0.94,
+            "phase": 0.93,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t3_1",
+            "sprite_id": "leaf_meadow_curl",
+            "origin_x": 1848.0,
+            "start_y": 300.0,
+            "ground_y": 765.0,
+            "duration_s": 4.8,
+            "drift_x_px": -91.0,
+            "sway_amp_px": 39.0,
+            "sway_freq_hz": 0.62,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 38.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.25,
+            "scale": 0.46,
+            "max_alpha": 0.94,
+            "phase": 0.26,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t3_2",
+            "sprite_id": "leaf_twin_twig",
+            "origin_x": 1935.0,
+            "start_y": 365.0,
+            "ground_y": 789.0,
+            "duration_s": 5.45,
+            "drift_x_px": -109.0,
+            "sway_amp_px": 50.0,
+            "sway_freq_hz": 0.7,
+            "spin_deg_s": 16.0,
+            "tilt_amp_deg": 46.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.7,
+            "scale": 0.52,
+            "max_alpha": 0.94,
+            "phase": 0.46,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t3_3",
+            "sprite_id": "leaf_olive_curved",
+            "origin_x": 2022.0,
+            "start_y": 430.0,
+            "ground_y": 813.0,
+            "duration_s": 6.1,
+            "drift_x_px": -55.0,
+            "sway_amp_px": 28.0,
+            "sway_freq_hz": 0.46,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 30.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 1.8,
+            "scale": 0.4,
+            "max_alpha": 0.94,
+            "phase": 0.66,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t3_4",
+            "sprite_id": "leaf_emerald_vein",
+            "origin_x": 2134.0,
+            "start_y": 300.0,
+            "ground_y": 837.0,
+            "duration_s": 6.75,
+            "drift_x_px": -73.0,
+            "sway_amp_px": 39.0,
+            "sway_freq_hz": 0.54,
+            "spin_deg_s": 16.0,
+            "tilt_amp_deg": 38.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.25,
+            "scale": 0.46,
+            "max_alpha": 0.94,
+            "phase": 0.86,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t3_5",
+            "sprite_id": "leaf_meadow_curl",
+            "origin_x": 2221.0,
+            "start_y": 365.0,
+            "ground_y": 765.0,
+            "duration_s": 7.4,
+            "drift_x_px": -91.0,
+            "sway_amp_px": 50.0,
+            "sway_freq_hz": 0.62,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 46.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.7,
+            "scale": 0.52,
+            "max_alpha": 0.94,
+            "phase": 0.06,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t4_1",
+            "sprite_id": "leaf_twin_twig",
+            "origin_x": 2288.0,
+            "start_y": 300.0,
+            "ground_y": 765.0,
+            "duration_s": 4.8,
+            "drift_x_px": -109.0,
+            "sway_amp_px": 28.0,
+            "sway_freq_hz": 0.7,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 30.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 1.8,
+            "scale": 0.4,
+            "max_alpha": 0.94,
+            "phase": 0.39,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t4_2",
+            "sprite_id": "leaf_olive_curved",
+            "origin_x": 2400.0,
+            "start_y": 365.0,
+            "ground_y": 789.0,
+            "duration_s": 5.45,
+            "drift_x_px": -55.0,
+            "sway_amp_px": 39.0,
+            "sway_freq_hz": 0.46,
+            "spin_deg_s": 16.0,
+            "tilt_amp_deg": 38.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.25,
+            "scale": 0.46,
+            "max_alpha": 0.94,
+            "phase": 0.59,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t4_3",
+            "sprite_id": "leaf_emerald_vein",
+            "origin_x": 2487.0,
+            "start_y": 430.0,
+            "ground_y": 813.0,
+            "duration_s": 6.1,
+            "drift_x_px": -73.0,
+            "sway_amp_px": 50.0,
+            "sway_freq_hz": 0.54,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 46.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.7,
+            "scale": 0.52,
+            "max_alpha": 0.94,
+            "phase": 0.79,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t4_4",
+            "sprite_id": "leaf_meadow_curl",
+            "origin_x": 2574.0,
+            "start_y": 300.0,
+            "ground_y": 837.0,
+            "duration_s": 6.75,
+            "drift_x_px": -91.0,
+            "sway_amp_px": 28.0,
+            "sway_freq_hz": 0.62,
+            "spin_deg_s": 16.0,
+            "tilt_amp_deg": 30.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 1.8,
+            "scale": 0.4,
+            "max_alpha": 0.94,
+            "phase": 0.99,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t4_5",
+            "sprite_id": "leaf_twin_twig",
+            "origin_x": 2686.0,
+            "start_y": 365.0,
+            "ground_y": 765.0,
+            "duration_s": 7.4,
+            "drift_x_px": -109.0,
+            "sway_amp_px": 39.0,
+            "sway_freq_hz": 0.7,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 38.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.25,
+            "scale": 0.46,
+            "max_alpha": 0.94,
+            "phase": 0.19,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t5_1",
+            "sprite_id": "leaf_olive_curved",
+            "origin_x": 2808.0,
+            "start_y": 300.0,
+            "ground_y": 765.0,
+            "duration_s": 4.8,
+            "drift_x_px": -55.0,
+            "sway_amp_px": 50.0,
+            "sway_freq_hz": 0.46,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 46.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.7,
+            "scale": 0.52,
+            "max_alpha": 0.94,
+            "phase": 0.52,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t5_2",
+            "sprite_id": "leaf_emerald_vein",
+            "origin_x": 2895.0,
+            "start_y": 365.0,
+            "ground_y": 789.0,
+            "duration_s": 5.45,
+            "drift_x_px": -73.0,
+            "sway_amp_px": 28.0,
+            "sway_freq_hz": 0.54,
+            "spin_deg_s": 16.0,
+            "tilt_amp_deg": 30.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 1.8,
+            "scale": 0.4,
+            "max_alpha": 0.94,
+            "phase": 0.72,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t5_3",
+            "sprite_id": "leaf_meadow_curl",
+            "origin_x": 3007.0,
+            "start_y": 430.0,
+            "ground_y": 813.0,
+            "duration_s": 6.1,
+            "drift_x_px": -91.0,
+            "sway_amp_px": 39.0,
+            "sway_freq_hz": 0.62,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 38.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.25,
+            "scale": 0.46,
+            "max_alpha": 0.94,
+            "phase": 0.92,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t5_4",
+            "sprite_id": "leaf_twin_twig",
+            "origin_x": 3094.0,
+            "start_y": 300.0,
+            "ground_y": 837.0,
+            "duration_s": 6.75,
+            "drift_x_px": -109.0,
+            "sway_amp_px": 50.0,
+            "sway_freq_hz": 0.7,
+            "spin_deg_s": 16.0,
+            "tilt_amp_deg": 46.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.7,
+            "scale": 0.52,
+            "max_alpha": 0.94,
+            "phase": 0.12,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t5_5",
+            "sprite_id": "leaf_olive_curved",
+            "origin_x": 3181.0,
+            "start_y": 365.0,
+            "ground_y": 765.0,
+            "duration_s": 7.4,
+            "drift_x_px": -55.0,
+            "sway_amp_px": 28.0,
+            "sway_freq_hz": 0.46,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 30.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 1.8,
+            "scale": 0.4,
+            "max_alpha": 0.94,
+            "phase": 0.32,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t6_1",
+            "sprite_id": "leaf_emerald_vein",
+            "origin_x": 3193.0,
+            "start_y": 300.0,
+            "ground_y": 765.0,
+            "duration_s": 4.8,
+            "drift_x_px": -73.0,
+            "sway_amp_px": 39.0,
+            "sway_freq_hz": 0.54,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 38.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.25,
+            "scale": 0.46,
+            "max_alpha": 0.94,
+            "phase": 0.65,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t6_2",
+            "sprite_id": "leaf_meadow_curl",
+            "origin_x": 3305.0,
+            "start_y": 365.0,
+            "ground_y": 789.0,
+            "duration_s": 5.45,
+            "drift_x_px": -91.0,
+            "sway_amp_px": 50.0,
+            "sway_freq_hz": 0.62,
+            "spin_deg_s": 16.0,
+            "tilt_amp_deg": 46.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.7,
+            "scale": 0.52,
+            "max_alpha": 0.94,
+            "phase": 0.85,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t6_3",
+            "sprite_id": "leaf_twin_twig",
+            "origin_x": 3392.0,
+            "start_y": 430.0,
+            "ground_y": 813.0,
+            "duration_s": 6.1,
+            "drift_x_px": -109.0,
+            "sway_amp_px": 28.0,
+            "sway_freq_hz": 0.7,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 30.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 1.8,
+            "scale": 0.4,
+            "max_alpha": 0.94,
+            "phase": 0.05,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t6_4",
+            "sprite_id": "leaf_olive_curved",
+            "origin_x": 3479.0,
+            "start_y": 300.0,
+            "ground_y": 837.0,
+            "duration_s": 6.75,
+            "drift_x_px": -55.0,
+            "sway_amp_px": 39.0,
+            "sway_freq_hz": 0.46,
+            "spin_deg_s": 16.0,
+            "tilt_amp_deg": 38.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.25,
+            "scale": 0.46,
+            "max_alpha": 0.94,
+            "phase": 0.25,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t6_5",
+            "sprite_id": "leaf_emerald_vein",
+            "origin_x": 3591.0,
+            "start_y": 365.0,
+            "ground_y": 765.0,
+            "duration_s": 7.4,
+            "drift_x_px": -73.0,
+            "sway_amp_px": 50.0,
+            "sway_freq_hz": 0.54,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 46.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.7,
+            "scale": 0.52,
+            "max_alpha": 0.94,
+            "phase": 0.45,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t7_1",
+            "sprite_id": "leaf_meadow_curl",
+            "origin_x": 3798.0,
+            "start_y": 300.0,
+            "ground_y": 765.0,
+            "duration_s": 4.8,
+            "drift_x_px": -91.0,
+            "sway_amp_px": 28.0,
+            "sway_freq_hz": 0.62,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 30.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 1.8,
+            "scale": 0.4,
+            "max_alpha": 0.94,
+            "phase": 0.78,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t7_2",
+            "sprite_id": "leaf_twin_twig",
+            "origin_x": 3885.0,
+            "start_y": 365.0,
+            "ground_y": 789.0,
+            "duration_s": 5.45,
+            "drift_x_px": -109.0,
+            "sway_amp_px": 39.0,
+            "sway_freq_hz": 0.7,
+            "spin_deg_s": 16.0,
+            "tilt_amp_deg": 38.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.25,
+            "scale": 0.46,
+            "max_alpha": 0.94,
+            "phase": 0.98,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t7_3",
+            "sprite_id": "leaf_olive_curved",
+            "origin_x": 3997.0,
+            "start_y": 430.0,
+            "ground_y": 813.0,
+            "duration_s": 6.1,
+            "drift_x_px": -55.0,
+            "sway_amp_px": 50.0,
+            "sway_freq_hz": 0.46,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 46.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.7,
+            "scale": 0.52,
+            "max_alpha": 0.94,
+            "phase": 0.18,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t7_4",
+            "sprite_id": "leaf_emerald_vein",
+            "origin_x": 4084.0,
+            "start_y": 300.0,
+            "ground_y": 837.0,
+            "duration_s": 6.75,
+            "drift_x_px": -73.0,
+            "sway_amp_px": 28.0,
+            "sway_freq_hz": 0.54,
+            "spin_deg_s": 16.0,
+            "tilt_amp_deg": 30.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 1.8,
+            "scale": 0.4,
+            "max_alpha": 0.94,
+            "phase": 0.38,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t7_5",
+            "sprite_id": "leaf_meadow_curl",
+            "origin_x": 4171.0,
+            "start_y": 365.0,
+            "ground_y": 765.0,
+            "duration_s": 7.4,
+            "drift_x_px": -91.0,
+            "sway_amp_px": 39.0,
+            "sway_freq_hz": 0.62,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 38.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.25,
+            "scale": 0.46,
+            "max_alpha": 0.94,
+            "phase": 0.58,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t8_1",
+            "sprite_id": "leaf_twin_twig",
+            "origin_x": 4173.0,
+            "start_y": 300.0,
+            "ground_y": 765.0,
+            "duration_s": 4.8,
+            "drift_x_px": -109.0,
+            "sway_amp_px": 50.0,
+            "sway_freq_hz": 0.7,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 46.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.7,
+            "scale": 0.52,
+            "max_alpha": 0.94,
+            "phase": 0.91,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t8_2",
+            "sprite_id": "leaf_olive_curved",
+            "origin_x": 4260.0,
+            "start_y": 365.0,
+            "ground_y": 789.0,
+            "duration_s": 5.45,
+            "drift_x_px": -55.0,
+            "sway_amp_px": 28.0,
+            "sway_freq_hz": 0.46,
+            "spin_deg_s": 16.0,
+            "tilt_amp_deg": 30.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 1.8,
+            "scale": 0.4,
+            "max_alpha": 0.94,
+            "phase": 0.11,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t8_3",
+            "sprite_id": "leaf_emerald_vein",
+            "origin_x": 4347.0,
+            "start_y": 430.0,
+            "ground_y": 813.0,
+            "duration_s": 6.1,
+            "drift_x_px": -73.0,
+            "sway_amp_px": 39.0,
+            "sway_freq_hz": 0.54,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 38.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.25,
+            "scale": 0.46,
+            "max_alpha": 0.94,
+            "phase": 0.31,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t8_4",
+            "sprite_id": "leaf_meadow_curl",
+            "origin_x": 4459.0,
+            "start_y": 300.0,
+            "ground_y": 837.0,
+            "duration_s": 6.75,
+            "drift_x_px": -91.0,
+            "sway_amp_px": 50.0,
+            "sway_freq_hz": 0.62,
+            "spin_deg_s": 16.0,
+            "tilt_amp_deg": 46.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.7,
+            "scale": 0.52,
+            "max_alpha": 0.94,
+            "phase": 0.51,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t8_5",
+            "sprite_id": "leaf_twin_twig",
+            "origin_x": 4546.0,
+            "start_y": 365.0,
+            "ground_y": 765.0,
+            "duration_s": 7.4,
+            "drift_x_px": -109.0,
+            "sway_amp_px": 28.0,
+            "sway_freq_hz": 0.7,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 30.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 1.8,
+            "scale": 0.4,
+            "max_alpha": 0.94,
+            "phase": 0.71,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t9_1",
+            "sprite_id": "leaf_olive_curved",
+            "origin_x": 4463.0,
+            "start_y": 300.0,
+            "ground_y": 765.0,
+            "duration_s": 4.8,
+            "drift_x_px": -55.0,
+            "sway_amp_px": 39.0,
+            "sway_freq_hz": 0.46,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 38.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.25,
+            "scale": 0.46,
+            "max_alpha": 0.94,
+            "phase": 0.04,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t9_2",
+            "sprite_id": "leaf_emerald_vein",
+            "origin_x": 4575.0,
+            "start_y": 365.0,
+            "ground_y": 789.0,
+            "duration_s": 5.45,
+            "drift_x_px": -73.0,
+            "sway_amp_px": 50.0,
+            "sway_freq_hz": 0.54,
+            "spin_deg_s": 16.0,
+            "tilt_amp_deg": 46.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.7,
+            "scale": 0.52,
+            "max_alpha": 0.94,
+            "phase": 0.24,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t9_3",
+            "sprite_id": "leaf_meadow_curl",
+            "origin_x": 4662.0,
+            "start_y": 430.0,
+            "ground_y": 813.0,
+            "duration_s": 6.1,
+            "drift_x_px": -91.0,
+            "sway_amp_px": 28.0,
+            "sway_freq_hz": 0.62,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 30.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 1.8,
+            "scale": 0.4,
+            "max_alpha": 0.94,
+            "phase": 0.44,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          },
+          {
+            "id": "leaf_t9_4",
+            "sprite_id": "leaf_twin_twig",
+            "origin_x": 4749.0,
+            "start_y": 300.0,
+            "ground_y": 837.0,
+            "duration_s": 6.75,
+            "drift_x_px": -109.0,
+            "sway_amp_px": 39.0,
+            "sway_freq_hz": 0.7,
+            "spin_deg_s": 16.0,
+            "tilt_amp_deg": 38.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.25,
+            "scale": 0.46,
+            "max_alpha": 0.94,
+            "phase": 0.64,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": true
+          },
+          {
+            "id": "leaf_t9_5",
+            "sprite_id": "leaf_olive_curved",
+            "origin_x": 4861.0,
+            "start_y": 365.0,
+            "ground_y": 765.0,
+            "duration_s": 7.4,
+            "drift_x_px": -55.0,
+            "sway_amp_px": 50.0,
+            "sway_freq_hz": 0.46,
+            "spin_deg_s": -18.0,
+            "tilt_amp_deg": 46.0,
+            "tilt_freq_hz": 0.68,
+            "flutter_amp": 0.22,
+            "flutter_hz": 2.7,
+            "scale": 0.52,
+            "max_alpha": 0.94,
+            "phase": 0.84,
+            "hold_ground_frac": 0.16,
+            "fade_in_frac": 0.1,
+            "fade_out_frac": 0.15,
+            "flip_x": false
+          }
+        ]
+      },
+      "foreground_props": {
+        "enabled": true,
+        "atlas_path": "assets/maps/teinan_back/tiles/teinan_back_props_atlas.png",
+        "atlas_res_path": "res://assets/maps/teinan_back/tiles/teinan_back_props_atlas.png",
+        "atlas_web_path": "/assets/maps/teinan_back/tiles/teinan_back_props_atlas.png",
+        "sha256": "f512d525535cc112bfcfe5b8f209144e3f516597f344c30fc5033907954e9395",
+        "atlas_size_px": [
+          3072,
+          1680
+        ],
+        "z_index": -13,
+        "texture_filter": "linear_mipmap",
+        "sprites": {
+          "frieza_spaceship_8leg": [
+            16,
+            16,
+            942,
+            480
+          ],
+          "tree_v5_1_gnarled_oak": [
+            974,
+            16,
+            880,
+            540
+          ],
+          "tree_v5_2_olive_lean": [
+            1870,
+            16,
+            634,
+            540
+          ],
+          "tree_v5_3_jade_broad": [
+            16,
+            572,
+            847,
+            540
+          ],
+          "tree_v5_4_meadow_sweep": [
+            879,
+            572,
+            725,
+            540
+          ],
+          "tree_v5_5_moss_tall": [
+            1620,
+            572,
+            674,
+            540
+          ],
+          "tree_v5_6_sinuous_split": [
+            2310,
+            572,
+            701,
+            540
+          ],
+          "bush_lower_wall_dense_a": [
+            16,
+            1128,
+            420,
+            350
+          ],
+          "bush_lower_wall_dense_b": [
+            452,
+            1128,
+            420,
+            349
+          ],
+          "bush_front_overgrown": [
+            888,
+            1128,
+            360,
+            167
+          ],
+          "grass_row_low_a": [
+            1264,
+            1128,
+            420,
+            89
+          ],
+          "grass_row_low_b": [
+            1700,
+            1128,
+            420,
+            81
+          ],
+          "earth_crack_pad_a": [
+            2136,
+            1128,
+            240,
+            79
+          ],
+          "earth_crack_pad_b": [
+            2392,
+            1128,
+            240,
+            85
+          ],
+          "earth_upheave_front_a": [
+            2648,
+            1128,
+            186,
+            55
+          ],
+          "earth_upheave_front_b": [
+            2850,
+            1128,
+            186,
+            57
+          ],
+          "slab_cracked_wildflower": [
+            16,
+            1494,
+            260,
+            126
+          ],
+          "tuft_grass_fern": [
+            292,
+            1494,
+            240,
+            166
+          ]
+        },
+        "placements": [
+          {
+            "id": "prop_tb_ship_crack_back_1",
+            "sprite_id": "earth_crack_pad_a",
+            "world_x": -146.0,
+            "world_y": 730.7,
+            "scale": [
+              0.68,
+              0.53
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              120.0,
+              42.7
+            ]
+          },
+          {
+            "id": "prop_tb_ship_crack_back_2",
+            "sprite_id": "earth_crack_pad_b",
+            "world_x": -19.0,
+            "world_y": 857.3,
+            "scale": [
+              0.82,
+              0.64
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              120.0,
+              45.9
+            ]
+          },
+          {
+            "id": "prop_tb_ship_crack_back_3",
+            "sprite_id": "earth_crack_pad_a",
+            "world_x": 128.0,
+            "world_y": 859.8,
+            "scale": [
+              0.96,
+              0.75
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              120.0,
+              42.7
+            ]
+          },
+          {
+            "id": "prop_tb_ship_crack_back_4",
+            "sprite_id": "earth_crack_pad_b",
+            "world_x": 322.0,
+            "world_y": 864.8,
+            "scale": [
+              0.96,
+              0.75
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              120.0,
+              45.9
+            ]
+          },
+          {
+            "id": "prop_tb_ship_crack_back_5",
+            "sprite_id": "earth_crack_pad_a",
+            "world_x": 492.0,
+            "world_y": 859.8,
+            "scale": [
+              0.96,
+              0.75
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              120.0,
+              42.7
+            ]
+          },
+          {
+            "id": "prop_tb_ship_crack_back_6",
+            "sprite_id": "earth_crack_pad_b",
+            "world_x": 629.0,
+            "world_y": 824.8,
+            "scale": [
+              0.96,
+              0.75
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              120.0,
+              45.9
+            ]
+          },
+          {
+            "id": "prop_tb_ship_crack_back_7",
+            "sprite_id": "earth_crack_pad_a",
+            "world_x": 718.0,
+            "world_y": 775.3,
+            "scale": [
+              0.82,
+              0.64
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              120.0,
+              42.7
+            ]
+          },
+          {
+            "id": "prop_tb_ship_crack_back_8",
+            "sprite_id": "earth_crack_pad_b",
+            "world_x": 780.0,
+            "world_y": 714.7,
+            "scale": [
+              0.68,
+              0.53
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              120.0,
+              45.9
+            ]
+          },
+          {
+            "id": "prop_tb_ship_ramp_pad",
+            "sprite_id": "earth_crack_pad_b",
+            "world_x": -88.0,
+            "world_y": 856.0,
+            "scale": [
+              0.76,
+              0.56
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              120.0,
+              46.8
+            ]
+          },
+          {
+            "id": "entity_tb_frieza_spaceship",
+            "sprite_id": "frieza_spaceship_8leg",
+            "world_x": 325.0,
+            "world_y": 862.0,
+            "scale": [
+              1.0,
+              1.0
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              471.0,
+              480.0
+            ]
+          },
+          {
+            "id": "prop_tb_ship_crack_front_1",
+            "sprite_id": "earth_upheave_front_a",
+            "world_x": -146.0,
+            "world_y": 735.2,
+            "scale": [
+              0.72,
+              0.76
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              93.0,
+              51.0
+            ]
+          },
+          {
+            "id": "prop_tb_ship_crack_front_2",
+            "sprite_id": "earth_upheave_front_b",
+            "world_x": -19.0,
+            "world_y": 862.8,
+            "scale": [
+              0.88,
+              0.93
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              93.0,
+              53.0
+            ]
+          },
+          {
+            "id": "prop_tb_ship_crack_front_3",
+            "sprite_id": "earth_upheave_front_a",
+            "world_x": 128.0,
+            "world_y": 866.4,
+            "scale": [
+              1.04,
+              1.1
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              93.0,
+              51.0
+            ]
+          },
+          {
+            "id": "prop_tb_ship_crack_front_4",
+            "sprite_id": "earth_upheave_front_b",
+            "world_x": 322.0,
+            "world_y": 871.4,
+            "scale": [
+              1.04,
+              1.1
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              93.0,
+              53.0
+            ]
+          },
+          {
+            "id": "prop_tb_ship_crack_front_5",
+            "sprite_id": "earth_upheave_front_a",
+            "world_x": 492.0,
+            "world_y": 866.4,
+            "scale": [
+              1.04,
+              1.1
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              93.0,
+              51.0
+            ]
+          },
+          {
+            "id": "prop_tb_ship_crack_front_6",
+            "sprite_id": "earth_upheave_front_b",
+            "world_x": 629.0,
+            "world_y": 831.4,
+            "scale": [
+              1.04,
+              1.1
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              93.0,
+              53.0
+            ]
+          },
+          {
+            "id": "prop_tb_ship_crack_front_7",
+            "sprite_id": "earth_upheave_front_a",
+            "world_x": 718.0,
+            "world_y": 780.8,
+            "scale": [
+              0.88,
+              0.93
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              93.0,
+              51.0
+            ]
+          },
+          {
+            "id": "prop_tb_ship_crack_front_8",
+            "sprite_id": "earth_upheave_front_b",
+            "world_x": 780.0,
+            "world_y": 719.2,
+            "scale": [
+              0.72,
+              0.76
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              93.0,
+              53.0
+            ]
+          },
+          {
+            "id": "prop_tb_low_grass_row_1",
+            "sprite_id": "grass_row_low_a",
+            "world_x": 955.0,
+            "world_y": 758.0,
+            "scale": [
+              0.84,
+              0.946
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              210.0,
+              85.0
+            ]
+          },
+          {
+            "id": "prop_tb_low_grass_row_2",
+            "sprite_id": "grass_row_low_b",
+            "world_x": 1240.0,
+            "world_y": 761.5,
+            "scale": [
+              0.9,
+              0.99
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              210.0,
+              77.0
+            ]
+          },
+          {
+            "id": "prop_tb_low_grass_row_3",
+            "sprite_id": "grass_row_low_a",
+            "world_x": 1525.0,
+            "world_y": 765.0,
+            "scale": [
+              0.84,
+              0.902
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              210.0,
+              85.0
+            ]
+          },
+          {
+            "id": "prop_tb_low_grass_row_4",
+            "sprite_id": "grass_row_low_b",
+            "world_x": 1810.0,
+            "world_y": 758.0,
+            "scale": [
+              0.9,
+              0.946
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              210.0,
+              77.0
+            ]
+          },
+          {
+            "id": "prop_tb_low_grass_row_5",
+            "sprite_id": "grass_row_low_a",
+            "world_x": 2095.0,
+            "world_y": 761.5,
+            "scale": [
+              0.84,
+              0.99
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              210.0,
+              85.0
+            ]
+          },
+          {
+            "id": "prop_tb_low_grass_row_6",
+            "sprite_id": "grass_row_low_b",
+            "world_x": 2380.0,
+            "world_y": 765.0,
+            "scale": [
+              0.9,
+              0.902
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              210.0,
+              77.0
+            ]
+          },
+          {
+            "id": "prop_tb_low_grass_row_7",
+            "sprite_id": "grass_row_low_a",
+            "world_x": 2665.0,
+            "world_y": 758.0,
+            "scale": [
+              0.84,
+              0.946
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              210.0,
+              85.0
+            ]
+          },
+          {
+            "id": "prop_tb_low_grass_row_8",
+            "sprite_id": "grass_row_low_b",
+            "world_x": 2950.0,
+            "world_y": 761.5,
+            "scale": [
+              0.9,
+              0.99
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              210.0,
+              77.0
+            ]
+          },
+          {
+            "id": "prop_tb_low_grass_row_9",
+            "sprite_id": "grass_row_low_a",
+            "world_x": 3235.0,
+            "world_y": 765.0,
+            "scale": [
+              0.84,
+              0.902
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              210.0,
+              85.0
+            ]
+          },
+          {
+            "id": "prop_tb_low_grass_row_10",
+            "sprite_id": "grass_row_low_b",
+            "world_x": 3520.0,
+            "world_y": 758.0,
+            "scale": [
+              0.9,
+              0.946
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              210.0,
+              77.0
+            ]
+          },
+          {
+            "id": "prop_tb_low_grass_row_11",
+            "sprite_id": "grass_row_low_a",
+            "world_x": 3805.0,
+            "world_y": 761.5,
+            "scale": [
+              0.84,
+              0.99
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              210.0,
+              85.0
+            ]
+          },
+          {
+            "id": "prop_tb_low_grass_row_12",
+            "sprite_id": "grass_row_low_b",
+            "world_x": 4090.0,
+            "world_y": 765.0,
+            "scale": [
+              0.9,
+              0.902
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              210.0,
+              77.0
+            ]
+          },
+          {
+            "id": "prop_tb_low_grass_row_13",
+            "sprite_id": "grass_row_low_a",
+            "world_x": 4375.0,
+            "world_y": 758.0,
+            "scale": [
+              0.84,
+              0.946
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              210.0,
+              85.0
+            ]
+          },
+          {
+            "id": "prop_tb_low_grass_row_14",
+            "sprite_id": "grass_row_low_b",
+            "world_x": 4660.0,
+            "world_y": 761.5,
+            "scale": [
+              0.9,
+              0.99
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              210.0,
+              77.0
+            ]
+          },
+          {
+            "id": "prop_tb_slab_1",
+            "sprite_id": "slab_cracked_wildflower",
+            "world_x": 1360.0,
+            "world_y": 772.0,
+            "scale": [
+              0.3,
+              0.26
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              130.0,
+              122.0
+            ]
+          },
+          {
+            "id": "prop_tb_tuft_2",
+            "sprite_id": "tuft_grass_fern",
+            "world_x": 2180.0,
+            "world_y": 768.0,
+            "scale": [
+              0.24,
+              0.24
+            ],
+            "flip_x": false,
+            "anchor_px": [
+              120.0,
+              162.0
+            ]
+          },
+          {
+            "id": "prop_tb_slab_3",
+            "sprite_id": "slab_cracked_wildflower",
+            "world_x": 3080.0,
+            "world_y": 772.0,
+            "scale": [
+              0.3,
+              0.26
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              130.0,
+              122.0
+            ]
+          },
+          {
+            "id": "prop_tb_tuft_4",
+            "sprite_id": "tuft_grass_fern",
+            "world_x": 3920.0,
+            "world_y": 768.0,
+            "scale": [
+              0.24,
+              0.24
+            ],
+            "flip_x": true,
+            "anchor_px": [
+              120.0,
+              162.0
+            ]
+          }
+        ]
+      },
+      "foreground_trees": {
+        "path": "assets/maps/teinan_back/tiles/teinan_back_props_atlas.png",
+        "res_path": "res://assets/maps/teinan_back/tiles/teinan_back_props_atlas.png",
+        "web_path": "/assets/maps/teinan_back/tiles/teinan_back_props_atlas.png",
+        "sha256": "f512d525535cc112bfcfe5b8f209144e3f516597f344c30fc5033907954e9395",
+        "z_index": -16,
+        "texture_filter": "linear_mipmap",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "placements": [
+          {
+            "region": [
+              16.0,
+              572.0,
+              847.0,
+              540.0
+            ],
+            "trunk_source_x": 409.9,
+            "root_bottom_src_y": 538.0,
+            "trunk_world_x": 1175.0,
+            "rear_grass_world_y": 744.0,
+            "scale": [
+              0.98,
+              1.0
+            ],
+            "flip_x": false
+          },
+          {
+            "region": [
+              1870.0,
+              16.0,
+              634.0,
+              540.0
+            ],
+            "trunk_source_x": 404.4,
+            "root_bottom_src_y": 538.0,
+            "trunk_world_x": 1635.0,
+            "rear_grass_world_y": 748.0,
+            "scale": [
+              1.02,
+              1.03
+            ],
+            "flip_x": false
+          },
+          {
+            "region": [
+              1620.0,
+              572.0,
+              674.0,
+              540.0
+            ],
+            "trunk_source_x": 335.8,
+            "root_bottom_src_y": 538.0,
+            "trunk_world_x": 2030.0,
+            "rear_grass_world_y": 745.0,
+            "scale": [
+              1.02,
+              1.05
+            ],
+            "flip_x": false
+          },
+          {
+            "region": [
+              974.0,
+              16.0,
+              880.0,
+              540.0
+            ],
+            "trunk_source_x": 257.6,
+            "root_bottom_src_y": 538.0,
+            "trunk_world_x": 2485.0,
+            "rear_grass_world_y": 746.0,
+            "scale": [
+              0.97,
+              0.99
+            ],
+            "flip_x": false
+          },
+          {
+            "region": [
+              2310.0,
+              572.0,
+              701.0,
+              540.0
+            ],
+            "trunk_source_x": 350.9,
+            "root_bottom_src_y": 538.0,
+            "trunk_world_x": 2995.0,
+            "rear_grass_world_y": 748.0,
+            "scale": [
+              1.0,
+              1.01
+            ],
+            "flip_x": false
+          },
+          {
+            "region": [
+              879.0,
+              572.0,
+              725.0,
+              540.0
+            ],
+            "trunk_source_x": 158.0,
+            "root_bottom_src_y": 538.0,
+            "trunk_world_x": 3395.0,
+            "rear_grass_world_y": 744.0,
+            "scale": [
+              0.98,
+              1.02
+            ],
+            "flip_x": false
+          },
+          {
+            "region": [
+              974.0,
+              16.0,
+              880.0,
+              540.0
+            ],
+            "trunk_source_x": 257.6,
+            "root_bottom_src_y": 538.0,
+            "trunk_world_x": 3990.0,
+            "rear_grass_world_y": 747.0,
+            "scale": [
+              0.95,
+              0.97
+            ],
+            "flip_x": true
+          },
+          {
+            "region": [
+              1620.0,
+              572.0,
+              674.0,
+              540.0
+            ],
+            "trunk_source_x": 335.8,
+            "root_bottom_src_y": 538.0,
+            "trunk_world_x": 4355.0,
+            "rear_grass_world_y": 744.0,
+            "scale": [
+              1.0,
+              1.04
+            ],
+            "flip_x": true
+          },
+          {
+            "region": [
+              1870.0,
+              16.0,
+              634.0,
+              540.0
+            ],
+            "trunk_source_x": 404.4,
+            "root_bottom_src_y": 538.0,
+            "trunk_world_x": 4660.0,
+            "rear_grass_world_y": 747.0,
+            "scale": [
+              1.02,
+              1.01
+            ],
+            "flip_x": true
+          }
+        ],
+        "auxiliary_props": {
+          "path": "assets/maps/teinan_back/tiles/teinan_back_props_atlas.png",
+          "res_path": "res://assets/maps/teinan_back/tiles/teinan_back_props_atlas.png",
+          "web_path": "/assets/maps/teinan_back/tiles/teinan_back_props_atlas.png",
+          "sha256": "f512d525535cc112bfcfe5b8f209144e3f516597f344c30fc5033907954e9395",
+          "z_index": 25,
+          "texture_filter": "linear_mipmap",
+          "placements": [
+            {
+              "region": [
+                16.0,
+                1128.0,
+                420.0,
+                350.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                344.0
+              ],
+              "world_x": -140.0,
+              "world_y": 1210.0,
+              "scale": [
+                0.95,
+                1.09
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                452.0,
+                1128.0,
+                420.0,
+                349.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                343.0
+              ],
+              "world_x": 148.0,
+              "world_y": 1220.0,
+              "scale": [
+                0.98,
+                1.12
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                16.0,
+                1128.0,
+                420.0,
+                350.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                344.0
+              ],
+              "world_x": 436.0,
+              "world_y": 1210.0,
+              "scale": [
+                1.01,
+                1.06
+              ],
+              "flip_x": true
+            },
+            {
+              "region": [
+                452.0,
+                1128.0,
+                420.0,
+                349.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                343.0
+              ],
+              "world_x": 724.0,
+              "world_y": 1220.0,
+              "scale": [
+                0.95,
+                1.09
+              ],
+              "flip_x": true
+            },
+            {
+              "region": [
+                16.0,
+                1128.0,
+                420.0,
+                350.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                344.0
+              ],
+              "world_x": 1012.0,
+              "world_y": 1210.0,
+              "scale": [
+                0.98,
+                1.12
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                452.0,
+                1128.0,
+                420.0,
+                349.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                343.0
+              ],
+              "world_x": 1300.0,
+              "world_y": 1220.0,
+              "scale": [
+                1.01,
+                1.06
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                16.0,
+                1128.0,
+                420.0,
+                350.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                344.0
+              ],
+              "world_x": 1588.0,
+              "world_y": 1210.0,
+              "scale": [
+                0.95,
+                1.09
+              ],
+              "flip_x": true
+            },
+            {
+              "region": [
+                452.0,
+                1128.0,
+                420.0,
+                349.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                343.0
+              ],
+              "world_x": 1876.0,
+              "world_y": 1220.0,
+              "scale": [
+                0.98,
+                1.12
+              ],
+              "flip_x": true
+            },
+            {
+              "region": [
+                16.0,
+                1128.0,
+                420.0,
+                350.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                344.0
+              ],
+              "world_x": 2164.0,
+              "world_y": 1210.0,
+              "scale": [
+                1.01,
+                1.06
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                452.0,
+                1128.0,
+                420.0,
+                349.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                343.0
+              ],
+              "world_x": 2452.0,
+              "world_y": 1220.0,
+              "scale": [
+                0.95,
+                1.09
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                16.0,
+                1128.0,
+                420.0,
+                350.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                344.0
+              ],
+              "world_x": 2740.0,
+              "world_y": 1210.0,
+              "scale": [
+                0.98,
+                1.12
+              ],
+              "flip_x": true
+            },
+            {
+              "region": [
+                452.0,
+                1128.0,
+                420.0,
+                349.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                343.0
+              ],
+              "world_x": 3028.0,
+              "world_y": 1220.0,
+              "scale": [
+                1.01,
+                1.06
+              ],
+              "flip_x": true
+            },
+            {
+              "region": [
+                16.0,
+                1128.0,
+                420.0,
+                350.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                344.0
+              ],
+              "world_x": 3316.0,
+              "world_y": 1210.0,
+              "scale": [
+                0.95,
+                1.09
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                452.0,
+                1128.0,
+                420.0,
+                349.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                343.0
+              ],
+              "world_x": 3604.0,
+              "world_y": 1220.0,
+              "scale": [
+                0.98,
+                1.12
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                16.0,
+                1128.0,
+                420.0,
+                350.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                344.0
+              ],
+              "world_x": 3892.0,
+              "world_y": 1210.0,
+              "scale": [
+                1.01,
+                1.06
+              ],
+              "flip_x": true
+            },
+            {
+              "region": [
+                452.0,
+                1128.0,
+                420.0,
+                349.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                343.0
+              ],
+              "world_x": 4180.0,
+              "world_y": 1220.0,
+              "scale": [
+                0.95,
+                1.09
+              ],
+              "flip_x": true
+            },
+            {
+              "region": [
+                16.0,
+                1128.0,
+                420.0,
+                350.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                344.0
+              ],
+              "world_x": 4468.0,
+              "world_y": 1210.0,
+              "scale": [
+                0.98,
+                1.12
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                452.0,
+                1128.0,
+                420.0,
+                349.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                343.0
+              ],
+              "world_x": 4756.0,
+              "world_y": 1220.0,
+              "scale": [
+                1.01,
+                1.06
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                888.0,
+                1128.0,
+                360.0,
+                167.0
+              ],
+              "anchor_src_px": [
+                180.0,
+                163.0
+              ],
+              "world_x": -160.0,
+              "world_y": 970.0,
+              "scale": [
+                0.84,
+                0.56
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                1264.0,
+                1128.0,
+                420.0,
+                89.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                85.0
+              ],
+              "world_x": 95.0,
+              "world_y": 959.0,
+              "scale": [
+                0.9,
+                0.86
+              ],
+              "flip_x": true
+            },
+            {
+              "region": [
+                888.0,
+                1128.0,
+                360.0,
+                167.0
+              ],
+              "anchor_src_px": [
+                180.0,
+                163.0
+              ],
+              "world_x": 350.0,
+              "world_y": 982.0,
+              "scale": [
+                0.92,
+                0.56
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                1700.0,
+                1128.0,
+                420.0,
+                81.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                77.0
+              ],
+              "world_x": 605.0,
+              "world_y": 954.0,
+              "scale": [
+                0.9,
+                0.86
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                888.0,
+                1128.0,
+                360.0,
+                167.0
+              ],
+              "anchor_src_px": [
+                180.0,
+                163.0
+              ],
+              "world_x": 860.0,
+              "world_y": 976.0,
+              "scale": [
+                0.88,
+                0.56
+              ],
+              "flip_x": true
+            },
+            {
+              "region": [
+                1264.0,
+                1128.0,
+                420.0,
+                89.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                85.0
+              ],
+              "world_x": 1115.0,
+              "world_y": 964.0,
+              "scale": [
+                0.9,
+                0.86
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                888.0,
+                1128.0,
+                360.0,
+                167.0
+              ],
+              "anchor_src_px": [
+                180.0,
+                163.0
+              ],
+              "world_x": 1370.0,
+              "world_y": 970.0,
+              "scale": [
+                0.84,
+                0.56
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                1700.0,
+                1128.0,
+                420.0,
+                81.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                77.0
+              ],
+              "world_x": 1625.0,
+              "world_y": 959.0,
+              "scale": [
+                0.9,
+                0.86
+              ],
+              "flip_x": true
+            },
+            {
+              "region": [
+                888.0,
+                1128.0,
+                360.0,
+                167.0
+              ],
+              "anchor_src_px": [
+                180.0,
+                163.0
+              ],
+              "world_x": 1880.0,
+              "world_y": 982.0,
+              "scale": [
+                0.92,
+                0.56
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                1264.0,
+                1128.0,
+                420.0,
+                89.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                85.0
+              ],
+              "world_x": 2135.0,
+              "world_y": 954.0,
+              "scale": [
+                0.9,
+                0.86
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                888.0,
+                1128.0,
+                360.0,
+                167.0
+              ],
+              "anchor_src_px": [
+                180.0,
+                163.0
+              ],
+              "world_x": 2390.0,
+              "world_y": 976.0,
+              "scale": [
+                0.88,
+                0.56
+              ],
+              "flip_x": true
+            },
+            {
+              "region": [
+                1700.0,
+                1128.0,
+                420.0,
+                81.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                77.0
+              ],
+              "world_x": 2645.0,
+              "world_y": 964.0,
+              "scale": [
+                0.9,
+                0.86
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                888.0,
+                1128.0,
+                360.0,
+                167.0
+              ],
+              "anchor_src_px": [
+                180.0,
+                163.0
+              ],
+              "world_x": 2900.0,
+              "world_y": 970.0,
+              "scale": [
+                0.84,
+                0.56
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                1264.0,
+                1128.0,
+                420.0,
+                89.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                85.0
+              ],
+              "world_x": 3155.0,
+              "world_y": 959.0,
+              "scale": [
+                0.9,
+                0.86
+              ],
+              "flip_x": true
+            },
+            {
+              "region": [
+                888.0,
+                1128.0,
+                360.0,
+                167.0
+              ],
+              "anchor_src_px": [
+                180.0,
+                163.0
+              ],
+              "world_x": 3410.0,
+              "world_y": 982.0,
+              "scale": [
+                0.92,
+                0.56
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                1700.0,
+                1128.0,
+                420.0,
+                81.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                77.0
+              ],
+              "world_x": 3665.0,
+              "world_y": 954.0,
+              "scale": [
+                0.9,
+                0.86
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                888.0,
+                1128.0,
+                360.0,
+                167.0
+              ],
+              "anchor_src_px": [
+                180.0,
+                163.0
+              ],
+              "world_x": 3920.0,
+              "world_y": 976.0,
+              "scale": [
+                0.88,
+                0.56
+              ],
+              "flip_x": true
+            },
+            {
+              "region": [
+                1264.0,
+                1128.0,
+                420.0,
+                89.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                85.0
+              ],
+              "world_x": 4175.0,
+              "world_y": 964.0,
+              "scale": [
+                0.9,
+                0.86
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                888.0,
+                1128.0,
+                360.0,
+                167.0
+              ],
+              "anchor_src_px": [
+                180.0,
+                163.0
+              ],
+              "world_x": 4430.0,
+              "world_y": 970.0,
+              "scale": [
+                0.84,
+                0.56
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                1700.0,
+                1128.0,
+                420.0,
+                81.0
+              ],
+              "anchor_src_px": [
+                210.0,
+                77.0
+              ],
+              "world_x": 4685.0,
+              "world_y": 959.0,
+              "scale": [
+                0.9,
+                0.86
+              ],
+              "flip_x": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "gameplay": {
+    "ground_y": 840.0,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 840.0,
+        "walkable": true
+      },
+      {
+        "x": 4710.0,
+        "y": 840.0,
+        "walkable": true
+      }
+    ],
+    "walkable_bounds_x": [
+      -216,
+      4686
+    ],
+    "player_spawn_x": 4560.0,
+    "player_spawn_y": 840.0,
+    "player_spawn_facing_left_x": 4560.0,
+    "dummy_spawn_x": 1400,
+    "character_scale_default": 2,
+    "character_scale_options": [
+      1,
+      2,
+      3
+    ],
+    "character_scale_min": 0.5,
+    "character_scale_max": 3.0,
+    "character_scale_step": 0.05,
+    "character_scale_presets": [
+      1,
+      1.25,
+      1.5,
+      1.75,
+      2,
+      2.5,
+      3
+    ],
+    "texture_filter": "nearest",
+    "screen_shake_enabled": false,
+    "ground_shadow_ellipse_enabled": false,
+    "burrow_dust_scale_default": 2.65,
+    "burrow_dust_scale_options": [
+      1,
+      1.5,
+      2.25,
+      2.65
+    ],
+    "flight": {
+      "min_y": -140,
+      "max_y": 1060,
+      "default_y": 320,
+      "screen_middle_y": 460,
+      "middle_offset_px": -260,
+      "vertical_speed_px_per_s": 240
+    },
+    "jump_velocity_px_per_s": -780,
+    "gravity_px_per_s2": 2000,
+    "utility_ai": {
+      "enabled_by_default": false,
+      "distance_metric": "body_edge_2d",
+      "close_edge_px": 50,
+      "mid_max_edge_px": 200,
+      "heavy_max_edge_px": 200,
+      "attack_cooldown_s": 1.0,
+      "light_hits_before_heavy": 2,
+      "zone_width_max_px": 500,
+      "zone_width_default_px": 480,
+      "monster_count_per_map": [
+        0,
+        0
+      ],
+      "monster_spacing_max_px": 500
+    }
+  }
+}

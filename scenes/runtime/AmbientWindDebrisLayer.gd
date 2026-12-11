@@ -15,6 +15,7 @@ var _items: Array[Dictionary] = []
 var _min_x: float = -240.0
 var _max_x: float = 6672.0
 var _direction: String = "right_to_left"
+var _motion_mode: String = "wind_horizontal"
 var _sync_inverse_fog_wave: bool = true
 var _fog_cutoff_strength: float = 0.45
 var _cycle_period_s: float = 20.0
@@ -44,6 +45,7 @@ func configure(cfg: Dictionary, tex: Texture2D) -> void:
 	_min_x = float(cfg.get("min_world_x", -240.0))
 	_max_x = float(cfg.get("max_world_x", 6672.0))
 	_direction = str(cfg.get("direction", "right_to_left")).strip_edges()
+	_motion_mode = str(cfg.get("motion_mode", "wind_horizontal")).strip_edges()
 	_sync_inverse_fog_wave = bool(cfg.get("sync_inverse_fog_wave", true))
 	_fog_cutoff_strength = clampf(float(cfg.get("fog_cutoff_strength", 0.45)), 0.12, 0.90)
 	_cycle_period_s = maxf(6.0, float(cfg.get("cycle_period_s", 20.0)))
@@ -100,6 +102,16 @@ func configure(cfg: Dictionary, tex: Texture2D) -> void:
 				"max_alpha": clampf(float(it.get("max_alpha", 0.92)), 0.15, 1.0),
 				"phase": float(it.get("phase", 0.0)),
 				"flip_x": bool(it.get("flip_x", false)),
+				"origin_x": float(it.get("origin_x", it.get("start_x", 0.0))),
+				"start_y": float(it.get("start_y", it.get("base_y", 380.0))),
+				"ground_y": float(it.get("ground_y", 842.0)),
+				"duration_s": maxf(1.5, float(it.get("duration_s", 5.6))),
+				"drift_x_px": float(it.get("drift_x_px", -65.0)),
+				"sway_amp_px": float(it.get("sway_amp_px", 36.0)),
+				"sway_freq_hz": float(it.get("sway_freq_hz", 0.55)),
+				"hold_ground_frac": clampf(float(it.get("hold_ground_frac", 0.16)), 0.02, 0.35),
+				"fade_in_frac": clampf(float(it.get("fade_in_frac", 0.10)), 0.02, 0.30),
+				"fade_out_frac": clampf(float(it.get("fade_out_frac", 0.14)), 0.02, 0.35),
 			})
 
 	_active = not _items.is_empty()
@@ -182,6 +194,34 @@ func step_wind_debris(delta: float, fog_strength: float = -1.0, synced_time_s: f
 
 
 func _eval_item(it: Dictionary) -> Dictionary:
+	if _motion_mode == "falling_leaves":
+		var dur: float = float(it["duration_s"])
+		var u := fposmod((_elapsed_s / dur) + float(it["phase"]), 1.0)
+		var hold_f: float = float(it["hold_ground_frac"])
+		var fall_end := maxf(0.45, 1.0 - hold_f)
+		var fall_u := clampf(u / fall_end, 0.0, 1.0)
+		var settle_damp := 1.0 - _smoothstep01((fall_u - 0.88) / 0.12)
+		var wy := lerpf(float(it["start_y"]), float(it["ground_y"]), fall_u)
+		var sway_t := _elapsed_s * float(it["sway_freq_hz"]) + float(it["phase"]) * 2.3
+		var wx := float(it["origin_x"]) + float(it["drift_x_px"]) * fall_u + sin(sway_t * TAU) * float(it["sway_amp_px"]) * settle_damp
+		var rot_deg := sin(sway_t * TAU + 0.65) * float(it["tilt_amp_deg"]) * settle_damp + float(it["spin_deg_s"]) * fall_u * dur * settle_damp
+		var fl := sin((_elapsed_s * float(it["flutter_hz"]) + float(it["phase"]) * 3.1) * TAU) * float(it["flutter_amp"]) * settle_damp
+		var sx := float(it["scale"]) * (1.0 + fl * 0.40)
+		var sy := float(it["scale"]) * (1.0 - fl)
+		var fi: float = float(it["fade_in_frac"])
+		var fo: float = float(it["fade_out_frac"])
+		var env := 1.0
+		if u < fi:
+			env = _smoothstep01(u / fi)
+		elif u > 1.0 - fo:
+			env = 1.0 - _smoothstep01((u - (1.0 - fo)) / fo)
+		return {
+			"pos": Vector2(wx, wy),
+			"rot_rad": deg_to_rad(rot_deg),
+			"scale_x": sx,
+			"scale_y": sy,
+			"alpha": float(it["max_alpha"]) * _wind_gust_factor * env,
+		}
 	var dir_sign := 1.0 if _direction == "left_to_right" else -1.0
 	var pad := 180.0
 	var span := maxf(320.0, (_max_x - _min_x) + pad * 2.0)

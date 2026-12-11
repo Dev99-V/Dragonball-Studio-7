@@ -36,7 +36,7 @@ for (const [mid, rm] of Object.entries(regMaps)) {
 const solidsMatch = workerSrc.match(/const WORLD_MAP_TERRAIN_SOLIDS = (\{[\s\S]*?\n\});/);
 assert.ok(solidsMatch, "WORLD_MAP_TERRAIN_SOLIDS block must exist in worker.js");
 const workerSolids = Function(`"use strict"; return (${solidsMatch[1]});`)();
-for (const mid of ["kaisa_town", "west_kaisa_town", "black_beach", "bungel_city", "power_substation", "west_junkyard"]) {
+for (const mid of ["teinan_back", "kaisa_town", "west_kaisa_town", "black_beach", "bungel_city", "power_substation", "west_junkyard"]) {
   const tr = JSON.parse(fs.readFileSync(path.join(repoRoot, `assets/maps/${mid}/terrain.json`), "utf-8"));
   const expected = [];
   for (const p of (tr.platforms || [])) {
@@ -602,5 +602,23 @@ assert.equal(bgT.hp, 1500, "2s: Kamehameha through bg_bldg4_fallen_sphere solid_
 bgG.y = 420; bgT.y = 420;
 await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "kamehameha", target_kind: "player", target_id: "u-t1" }));
 assert.equal(bgT.hp, 1140, "2s: Kamehameha in open air above bg_bldg4_fallen_sphere MUST hit cleanly (0 accuracy debuff)!");
+
+// 2t. Map #18 (teinan_back — Sau lưng núi Teinan 4950x1350 v0.33.0 official): 20 zones x 20 cap, 0 monsters, right-entry spawn (4560, 840), standalone 8-leg open-ramp Frieza Spaceship FULL SOLID Tile Box blocks LOS & hits cleanly above dome!
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "join_zone", map_id: "teinan_back", zone_id: 0 }));
+await b2Room._handleMessage(b2T1, JSON.stringify({ op: "join_zone", map_id: "teinan_back", zone_id: 0 }));
+const tbZ = b2Room.zones.get("teinan_back:0");
+assert.ok(tbZ && tbZ.monsters.size === 0, "2t: teinan_back must have 0 native monsters");
+const tbG = tbZ.players.get("u-g1");
+const tbT = tbZ.players.get("u-t1");
+assert.equal(tbG.x, 4560, "2t: teinan_back default spawn_x must be 4560 (right mountain entry)");
+assert.equal(tbG.y, 840, "2t: teinan_back default spawn_y must be 840");
+tbG.x = 880; tbG.y = 660; tbG.mana = 100; tbG.action_cd_ms = {}; tbG.kame_cast_paid_ms = 0; tbG.kame_hit_targets = new Set();
+tbT.x = -160; tbT.y = 660; tbT.hp = 1500; tbT.alive = true; tbT.barrier_until_ms = 0; tbT.invuln_until_ms = 0;
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "kamehameha_cast", target_kind: "self", target_id: "" }));
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "kamehameha", target_kind: "player", target_id: "u-t1" }));
+assert.equal(tbT.hp, 1500, "2t: Kamehameha through standalone 8-leg Frieza Spaceship solid Tile Box MUST be blocked by Worker DO LOS!");
+tbG.y = 310; tbT.y = 310;
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "kamehameha", target_kind: "player", target_id: "u-t1" }));
+assert.equal(tbT.hp, 1140, "2t: Kamehameha in open air above Frieza Spaceship dome MUST hit cleanly!");
 
 console.log("[OK] Cloudflare worker.js ZoneRoomDO SSOT parity, 20-player zoning, hibernation, Budokai Bracket & 10+10 Spectator tests PASSED!");
