@@ -111,6 +111,7 @@ Khi Owner giao bất kỳ tác vụ nào thuộc các mục dưới đây, agent
      | `map_id` | Chế độ khu | Lý do nghiệp vụ (`non_zoned_reason`) |
      | :--- | :--- | :--- |
      | `cell_arena` | `zoned: false` (`zone_count = 1`) | Đấu trường PvP Solo `1v1` / phòng thách đấu riêng (tối đa `2` võ sĩ trực tiếp trên sàn). |
+     | `kirin_field` | `zoned: false`, `personal_instance: true` (`zone_count = 1`, `max_players_per_zone = 1`) | Map cá nhân riêng biệt (Solo Personal Instance) — mỗi user vào `Cánh đồng Kirin` & `Tháp Kirin` ở 1 khu vực cá nhân tách biệt hoàn toàn (map hòa bình, chỉ chiến đấu khi kích hoạt nhiệm vụ), tự ngủ đông `0 CPU` ngay khi user rời. |
      | `budokai_arena` *(phần võ đài 2 thí sinh)* | `match_instance` riêng (tách khỏi `spectator_zones`) | Võ đài thi đấu chính chỉ gồm đúng **`2` thí sinh** ghép cặp theo nhánh bảng đấu; **khán giả xem qua Tivi vẫn phân khu riêng (`20` người/khu = `10` trái + `10` phải, ngủ đông khi 0 người xem)**. |
 
 ---

@@ -2134,7 +2134,7 @@ func _initialize() -> void:
 	p_co = arena.player_node
 	arena.set("_map_transition_cooldown_s", 0.0)
 
-	# Move near Map 6 mountain trail (x=3470): horizontal walk AND jump/UP MUST NOT trigger; ONLY clicking visible Map 6 header triggers Map 6 notice!
+	# Move near Map 6 Kirin trail (x=3470): horizontal walk AND jump/UP MUST NOT trigger; ONLY clicking visible Map 6 header enters LIVE `kirin_field` (Cánh đồng Kirin), then switch back to city_outskirts for Map 7 check!
 	p_co.position = Vector2(3470.0, 878.0)
 	arena.set("_wish_notice_timer_s", 0.0)
 	arena.set("_pending_portal_notice_shown", false)
@@ -2146,8 +2146,13 @@ func _initialize() -> void:
 	arena.call(&"_update_map_transition_header")
 	var t_co_m6: Dictionary = arena.call(&"get_map_transition_state")
 	var m6_vis: Array = arena.call(&"get_visible_portal_header_sides")
-	arena.set("_wish_notice_timer_s", 0.0)
-	var m6_click_ok: bool = (m6_vis.size() == 1 and str(m6_vis[0]) == "entrance:mountain_path_map6") and bool(arena.call(&"try_click_portal_header_at_world_pos", m6_hdr.get_center())) and float(arena.get("_wish_notice_timer_s")) > 0.0
+	var m6_click_fired: bool = (m6_vis.size() == 1 and str(m6_vis[0]) == "entrance:mountain_path_map6") and bool(arena.call(&"try_click_portal_header_at_world_pos", m6_hdr.get_center()))
+	await process_frame
+	var m6_click_ok: bool = m6_click_fired and str(arena.get("current_map_id")) == "kirin_field"
+	arena.call(&"switch_map", "city_outskirts", 4480.0, false, true)
+	await process_frame
+	p_co = arena.player_node
+	arena.set("_map_transition_cooldown_s", 0.0)
 
 	# Approach right Map 7 edge within <= 20px (x=4505): ONLY Map 7 header appears & click succeeds!
 	p_co.position = Vector2(4505.0, 878.0)
@@ -2155,7 +2160,7 @@ func _initialize() -> void:
 	var m7_vis: Array = arena.call(&"get_visible_portal_header_sides")
 	arena.set("_wish_notice_timer_s", 0.0)
 	var m7_click_ok: bool = (m7_vis.size() == 1 and str(m7_vis[0]) == "right") and bool(arena.call(&"try_click_portal_header_at_world_pos", m7_hdr.get_center())) and float(arena.get("_wish_notice_timer_s")) > 0.0
-	_check(far_vis.is_empty() and far_click_blocked and m6_horiz_safe and m6_jump_safe and str(t_co_m6.get("side", "")) == "entrance:mountain_path_map6" and bool(t_co_m6.get("pending_next_map", false)) and hdr_elev_ok and m5_click_ok and m6_click_ok and m7_click_ok, "9.12e: Proximity <=20px hides far headers & blocks hidden clicks; Map 5/6 ignore jump/UP & respond ONLY to explicit click (far_blocked=%s, elev=%s, m5=%s, m6=%s, m6_jump_safe=%s, m7=%s)" % [str(far_click_blocked), str(hdr_elev_ok), str(m5_click_ok), str(m6_click_ok), str(m6_jump_safe), str(m7_click_ok)])
+	_check(far_vis.is_empty() and far_click_blocked and m6_horiz_safe and m6_jump_safe and str(t_co_m6.get("side", "")) == "entrance:mountain_path_map6" and (not bool(t_co_m6.get("pending_next_map", true))) and hdr_elev_ok and m5_click_ok and m6_click_ok and m7_click_ok, "9.12e: Proximity <=20px hides far headers & blocks hidden clicks; Map 5/6 ignore jump/UP & respond ONLY to explicit click (far_blocked=%s, elev=%s, m5=%s, m6=%s, m6_jump_safe=%s, m7=%s)" % [str(far_click_blocked), str(hdr_elev_ok), str(m5_click_ok), str(m6_click_ok), str(m6_jump_safe), str(m7_click_ok)])
 
 	# (f4d) Horizontal edge click transitions ONLY when within <= 20px of edge: city_outskirts <-> teinan_riverbank!
 	p_co.position = Vector2(-182.0, 878.0)
@@ -2291,6 +2296,237 @@ func _initialize() -> void:
 	var p_rp_ret: Node2D = arena.player_node
 	var tb_ret_ok: bool = str(arena.get("current_map_id")) == "rocky_plateau" and absf(p_rp_ret.position.x - (-120.0)) < 2.0 and absf(p_rp_ret.position.y - 840.0) < 2.0 and (not bool(arena.get("player_facing_left"))) and bool(p_rp_ret.get("is_ssj")) and (fm.get("slots") as Array).size() == 14 and (arena.call(&"get_foreground_props_states") as Array).is_empty() and (arena.call(&"get_ambient_wind_debris_states") as Dictionary).is_empty()
 	_check(tb_enter_ok and tb_flat_ok and tb_hatch_ok and tb_canopy_ok and tb_dome_walk_ok and tb_wall_blk and tb_los_ok and tb_props_ok and tb_foliage_ok and tb_leaves_ok and tb_srv_ok and tb_ret_ok, "9.14n: Map #18 Sau lưng núi Teinan v0.33.0 official (4950x1350 flatShortGrassGround, enter=%s, flat840=%s, solid8LegOpenRampShip hatch=%s/canopy=%s/domeWalk=%s/wallBlk=%s/los=%s/srv2=%s, 9diverseWidenedTrees6Species+38frontBush+36propsUpheavedCracks=%s/%s, 45fallingLeaves=%s, 2wayReturn=%s)" % [str(tb_enter_ok), str(tb_flat_ok), str(tb_hatch_ok), str(tb_canopy_ok), str(tb_dome_walk_ok), str(tb_wall_blk), str(tb_los_ok), str(tb_srv_ok), str(tb_foliage_ok), str(tb_props_ok), str(tb_leaves_ok), str(tb_ret_ok)])
+
+	# 9.14o: Verify Official Map #19 Cánh đồng Kirin (`kirin_field`, v0.34.0 — 3600x4096 = 3/4 city_outskirts width, +20% taller Korin Tower + 758px Upper Sky Pillar to `Cung điện Thiên Đàn` top flight portal, 1800px dome, green meadow grass ground + connecting stepping-stone trail without signpost, below-floor on-map return portal to city_outskirts, statue pedestal cleanly in front of rear balcony railing + foreground stair/doorway rail at z=42 strictly ABOVE Hero eff z=30 & Boss z=40, peaceful solo personal instance, 40 bidirectional translucent drifting clouds at z=43 incl. high tower tier, & 9 solid Korin Tower Tile Boxes):
+	arena.call(&"switch_map", "city_outskirts", 3480.0, false, true)
+	await process_frame
+	var p_co_kf: Node2D = arena.player_node
+	arena.set("_map_transition_cooldown_s", 0.0)
+	var co_ents_kf: Array = ((arena.get("stage_config") as Dictionary).get("transitions", {}) as Dictionary).get("entrances", [])
+	var kf_in_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "entrance:mountain_path_map6", co_ents_kf[1])
+	p_co_kf.position = Vector2(3480.0, 878.0)
+	arena.call(&"_update_map_transition_header")
+	var kf_in_clicked: bool = bool(arena.call(&"try_click_portal_header_at_world_pos", kf_in_hdr.get_center()))
+	await process_frame
+	var p_kf: Node2D = arena.player_node
+	var kf_w: float = float(arena.get("_map_right_x")) - float(arena.get("_map_left_x"))
+	var kf_h: float = float(arena.get("_map_bottom_y")) - float(arena.get("_map_top_y"))
+	var kf_trans: Dictionary = (arena.get("stage_config") as Dictionary).get("transitions", {})
+	var kf_ents: Array = kf_trans.get("entrances", [])
+	var kf_top_spec: Dictionary = kf_trans.get("top", {}) as Dictionary
+	var kf_edges_ok: bool = kf_trans.get("left", null) == null and kf_trans.get("right", null) == null and (not kf_top_spec.is_empty()) and str(kf_top_spec.get("target_display_name", "")) == "Cung điện Thiên Đàn" and kf_ents.size() == 1 and str((kf_ents[0] as Dictionary).get("id", "")) == "to_city_outskirts" and bool((kf_ents[0] as Dictionary).get("header_below_floor", false)) and str((kf_ents[0] as Dictionary).get("arrow_dir", "")) == "down"
+	var kf_ext_meta: Dictionary = ((arena.get("stage_config") as Dictionary).get("map", {}) as Dictionary).get("extended_map", {}) as Dictionary
+	var kf_official_ok: bool = bool(kf_ext_meta.get("approved_by_owner", false)) and str(kf_ext_meta.get("demo_status", "")) == "approved_official"
+	var kf_enter_ok: bool = kf_in_clicked and kf_official_ok and str(arena.get("current_map_id")) == "kirin_field" and absf(kf_w - 3600.0) < 0.5 and absf(kf_h - 4096.0) < 0.5 and kf_edges_ok and bool(arena.call(&"is_peaceful_zone_active")) and (fm.get("slots") as Array).size() == 0 and absf(p_kf.position.x - 40.0) < 2.0 and absf(p_kf.position.y - 878.0) < 2.0 and (not bool(arena.get("player_facing_left")))
+	# Verify solo personal_instance metadata on WorldMapRegistry & foreground stair/doorway rail mounted strictly ABOVE Hero effective z (`FightersLayer.z + player.z = 30`) and Boss z (`40`)!
+	var kf_srv_geo: Dictionary = WmrClsTb.load_server_map_geometry("kirin_field")
+	var kf_flora_node: Node2D = arena.get("_foreground_flora")
+	var kf_clouds_node: Node2D = arena.get("_ambient_wind_debris_layer")
+	var kf_hero_eff_z: int = int(arena.fighters_layer.z_index) + int(p_kf.z_index)
+	var kf_rail_layer_ok: bool = kf_flora_node != null and kf_flora_node.z_index == 42 and kf_flora_node.z_index > kf_hero_eff_z and kf_flora_node.get_child_count() >= 12 and kf_clouds_node != null and kf_clouds_node.z_index == 43 and kf_clouds_node.z_index > kf_flora_node.z_index
+	var kf_solo_ok: bool = bool(kf_srv_geo.get("personal_instance", false)) and (not bool(kf_srv_geo.get("zoned", true))) and int(kf_srv_geo.get("zone_count", 0)) == 1 and int(kf_srv_geo.get("max_players_per_zone", 0)) == 1 and bool(kf_srv_geo.get("peaceful_zone", false)) and (kf_srv_geo.get("platforms", []) as Array).size() == 9 and kf_rail_layer_ok
+	# Verify all 9 SOLID (`one_way = false`) Korin Tower Tile Boxes (`image copy 5/7/8/9.png`):
+	#   1) No drop-through when pressing DOWN (keyboard OR mobile analog DOWN) on dome roof (golden band + cap), balcony floor, left ledge, staircase slope, lower doorway (-1241.0), or lotus base terrace (582.0)!
+	#   2) On lotus base terrace (582.0), central flared pillar blocks walking through column from left & right shelves; flying ABOVE 1st lotus collar cutoff (y < 225.0) crosses freely with NO tile on upper shaft!
+	#   3) Upward flight BLOCKED under lotus base terrace, staircase/ledge/doorway, from lower doorway up into balcony floor, & from balcony up into dome golden-band underside (-1959.5) — forcing detour around left/right edges!
+	#   4) Smooth 2-way walking BOTH down AND up the exterior staircase with zero snag at stairwell/balcony seam, and unobstructed walking on meadow floor (878.0) below base terrace!
+	var kf_plats_arr: Array = kf_srv_geo.get("platforms", []) as Array
+	var kf_all_solid_flag: bool = kf_plats_arr.size() == 9
+	for kp in kf_plats_arr:
+		if not (kp is Dictionary) or bool((kp as Dictionary).get("one_way", true)):
+			kf_all_solid_flag = false
+	# (a) Dome roof peak (~2340, -2198.0) + press DOWN must NOT drop through!
+	p_kf.position = Vector2(2340.0, -2230.0)
+	p_kf.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _k1 in range(25):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0)
+	var kf_dome_land_ok: bool = absf(p_kf.position.y - (-2198.0)) < 6.0
+	for _k1d in range(20):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0, 1, false, true, false, Vector2(0.0, 1.0))
+	var kf_dome_ok: bool = kf_dome_land_ok and absf(p_kf.position.y - (-2198.0)) < 6.0
+	# (b) Open balcony veranda floor (x=2500, y=-1494.0) + press DOWN must NOT drop through!
+	p_kf.position = Vector2(2500.0, -1525.0)
+	p_kf.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _k2 in range(25):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0)
+	var kf_bal_land_ok: bool = absf(p_kf.position.y - (-1494.0)) < 4.0
+	for _k2d in range(20):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0, 1, false, true, false, Vector2(0.0, 1.0))
+	var kf_balcony_ok: bool = kf_bal_land_ok and absf(p_kf.position.y - (-1494.0)) < 4.0
+	# (c) Left curved exterior staircase: walk DOWN from top ledge (1520 -> >1950), press DOWN on doorway (-1241.0) & slope (NO drop-through!), then walk BACK UP to top ledge (<1560)!
+	p_kf.position = Vector2(1520.0, -1515.0)
+	p_kf.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _k3 in range(20):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0)
+	var kf_stair_top_ok: bool = absf(p_kf.position.y - (-1494.0)) < 4.0
+	for _k3d in range(15):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0, 1, false, true, false, Vector2(0.0, 1.0))
+	kf_stair_top_ok = kf_stair_top_ok and absf(p_kf.position.y - (-1494.0)) < 4.0
+	for _k4 in range(145):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	var kf_stair_descend_ok: bool = p_kf.position.x > 1950.0 and absf(p_kf.position.y - (-1241.0)) < 5.0
+	# Press DOWN at lower doorway (-1241.0) -> must NOT drop through!
+	for _k4d in range(20):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0, 1, false, true, false, Vector2(0.0, 1.0))
+	var kf_door_nodrop_ok: bool = absf(p_kf.position.y - (-1241.0)) < 4.0
+	# Walk UP the staircase back to top-left ledge (2050 -> <1560), testing no-drop halfway up slope too!
+	p_kf.position = Vector2(2050.0, -1241.0)
+	p_kf.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _k4u1 in range(90):
+		arena.call(&"step_player_movement", 1.0 / 60.0, -1)
+	var kf_mid_slope_y: float = p_kf.position.y
+	for _k4ud in range(18):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0, 1, false, true, false, Vector2(0.0, 1.0))
+	var kf_slope_nodrop_ok: bool = absf(p_kf.position.y - kf_mid_slope_y) < 4.0
+	for _k4u2 in range(75):
+		arena.call(&"step_player_movement", 1.0 / 60.0, -1)
+	var kf_stair_ascend_ok: bool = p_kf.position.x > 1450.0 and p_kf.position.x < 1560.0 and absf(p_kf.position.y - (-1494.0)) < 5.0
+	# (c1b) Lotus Stone Base Terrace + Flared Column Base up to 1st Lotus Collar (`image copy 9.png` red outline):
+	#       - Stand on LEFT terrace shelf (x=2165, y=582.0), press DOWN (0 drop), walk RIGHT -> BLOCKED by plinth column (x < 2225)!
+	#       - Stand on RIGHT terrace shelf (x=2505, y=582.0), walk LEFT -> BLOCKED by plinth column (x > 2455)!
+	#       - Fly freely across shaft ABOVE 1st lotus collar cutoff (y=170.0 < 225.0) from x=2165 -> >2490 (NO tile on upper shaft!)
+	#       - Walking on meadow floor (y=878.0) underneath remains 100% unobstructed!
+	p_kf.position = Vector2(2165.0, 550.0)
+	p_kf.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _kb1 in range(25):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0)
+	var kf_base_terrace_land_ok: bool = absf(p_kf.position.y - 582.0) < 4.0
+	for _kb1d in range(20):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0, 1, false, true, false, Vector2(0.0, 1.0))
+	var kf_base_terrace_nodrop_ok: bool = kf_base_terrace_land_ok and absf(p_kf.position.y - 582.0) < 4.0
+	for _kb1r in range(60):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	var kf_base_col_blk_l: bool = p_kf.position.x < 2225.0 and absf(p_kf.position.y - 582.0) < 4.0
+	p_kf.position = Vector2(2505.0, 582.0)
+	p_kf.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _kb1l in range(60):
+		arena.call(&"step_player_movement", 1.0 / 60.0, -1)
+	var kf_base_col_blk_r: bool = p_kf.position.x > 2455.0 and absf(p_kf.position.y - 582.0) < 4.0
+	p_kf.position = Vector2(2050.0, 878.0)
+	p_kf.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	for _kbw in range(130):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1)
+	var kf_base_meadow_walk_ok: bool = p_kf.position.x > 2400.0 and absf(p_kf.position.y - 878.0) < 4.0
+	# (c2) Upward flight BLOCKED under lotus base terrace, staircase slope, lower doorway, balcony floor, AND dome golden-band ceiling — while flying above 1st lotus collar (y=170) crosses freely!
+	p_kf.set("is_ssj", true)
+	p_kf.set("ki", 50.0)
+	p_kf.set("ki_exhausted", false)
+	# (c2-0a) Flying horizontally ABOVE 1st lotus collar cutoff (y=170 < 225) crosses pillar freely (NO tile above red line!)
+	p_kf.position = Vector2(2165.0, 170.0)
+	p_kf.set("flight_state", "flying")
+	arena.set("_flight_vel", Vector2.ZERO)
+	for _kabove in range(90):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 1, 0)
+	var kf_above_collar_free: bool = p_kf.position.x > 2490.0
+	# (c2-0) Flying UP from directly under lotus stone base terrace (x=2340, y=840) MUST stop below terrace underside (614 + 125 = 739)!
+	p_kf.position = Vector2(2340.0, 840.0)
+	p_kf.set("flight_state", "flying")
+	arena.set("_flight_vel", Vector2.ZERO)
+	for _ku0 in range(60):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0, -1)
+	var kf_blk_base_up: bool = p_kf.position.y >= 734.0 and p_kf.position.y < 780.0
+	# (c2-1) Flying UP from below staircase slope (x=1750, y=-1100) MUST stop below stair underside (~ -1203)!
+	p_kf.position = Vector2(1750.0, -1100.0)
+	p_kf.set("flight_state", "flying")
+	arena.set("_flight_vel", Vector2.ZERO)
+	for _ku1 in range(60):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0, -1)
+	var kf_blk_stair_up: bool = p_kf.position.y >= -1212.0 and p_kf.position.y < -1135.0
+	# (c2-2) Flying UP from below lower doorway (x=2050, y=-980) MUST stop below doorway underside (-1207 + 125 = -1082)!
+	p_kf.position = Vector2(2050.0, -980.0)
+	p_kf.set("flight_state", "flying")
+	arena.set("_flight_vel", Vector2.ZERO)
+	for _ku2 in range(60):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0, -1)
+	var kf_blk_door_under: bool = p_kf.position.y >= -1088.0 and p_kf.position.y < -1030.0
+	# (c2-3) Flying UP from lower doorway standing spot (x=2050, y=-1241.0) MUST be blocked by balcony floor underside (-1345)!
+	p_kf.position = Vector2(2050.0, -1241.0)
+	p_kf.set("flight_state", "flying")
+	arena.set("_flight_vel", Vector2.ZERO)
+	for _ku3 in range(60):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0, -1)
+	var kf_blk_balcony_up: bool = p_kf.position.y >= -1350.0 and p_kf.position.y < -1300.0
+	# (c2-4) Flying UP from balcony floor (x=2340, y=-1494.0) MUST be blocked by dome golden-band underside (-1959.5 + 125 = -1834.5)!
+	p_kf.position = Vector2(2340.0, -1494.0)
+	p_kf.set("flight_state", "flying")
+	arena.set("_flight_vel", Vector2.ZERO)
+	for _ku4 in range(120):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0, -1)
+	var kf_blk_dome_up: bool = p_kf.position.y >= -1840.0 and p_kf.position.y < -1780.0
+	# (c2-5) Flying AROUND outside the left eave (x=1400) clears both staircase & dome roof freely!
+	p_kf.position = Vector2(1400.0, -1350.0)
+	p_kf.set("flight_state", "flying")
+	arena.set("_flight_vel", Vector2.ZERO)
+	for _ku5 in range(150):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0, -1)
+	var kf_detour_left_ok: bool = p_kf.position.y < -2150.0
+	# (c2-6) Flying DOWN onto balcony floor (x=2500, y=-1560) lands solidly on -1494.0!
+	p_kf.position = Vector2(2500.0, -1560.0)
+	p_kf.set("flight_state", "flying")
+	arena.set("_flight_vel", Vector2.ZERO)
+	for _kd1 in range(40):
+		arena.call(&"step_player_movement", 1.0 / 60.0, 0, 1)
+	var kf_fly_land_ok: bool = absf(p_kf.position.y - (-1494.0)) < 4.0 and str(p_kf.get("flight_state")) == "ground"
+	var kf_solid_tower_ok: bool = kf_all_solid_flag and kf_base_terrace_nodrop_ok and kf_base_col_blk_l and kf_base_col_blk_r and kf_above_collar_free and kf_base_meadow_walk_ok and kf_blk_base_up and kf_door_nodrop_ok and kf_slope_nodrop_ok and kf_stair_ascend_ok and kf_blk_stair_up and kf_blk_door_under and kf_blk_balcony_up and kf_blk_dome_up and kf_detour_left_ok and kf_fly_land_ok
+	# (d) Top flight portal `Cung điện Thiên Đàn`: hidden down on balcony, reveals & triggers pending notice when flying up to touch top ceiling at upper sky pillar (x=2341.6, y=-2780)!
+	p_kf.position = Vector2(2341.6, -1494.0)
+	arena.call(&"_update_map_transition_header")
+	var kf_top_far_hidden: bool = not bool(arena.call(&"is_portal_header_visible", "top", kf_top_spec))
+	p_kf.position = Vector2(2341.6, -2780.0)
+	p_kf.set("flight_state", "flying")
+	arena.set("player_vy", 0.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.set("_wish_notice_timer_s", 0.0)
+	arena.set("_pending_portal_notice_shown", false)
+	arena.call(&"_update_map_transition_header")
+	var kf_top_near_vis: bool = bool(arena.call(&"is_portal_header_visible", "top", kf_top_spec))
+	arena.call(&"_step_portal_character_touch", 0, true)
+	var kf_top_trigger_ok: bool = kf_top_far_hidden and kf_top_near_vis and float(arena.get("_wish_notice_timer_s")) > 0.0 and str(arena.get("current_map_id")) == "kirin_field"
+	# (e) 40 translucent bidirectional drifting clouds (`z=26`, incl. >= 18 high-altitude clouds above balcony y < -1400!)
+	var kf_cl0: Dictionary = arena.call(&"get_ambient_wind_debris_states")
+	arena.call(&"step_ambient_wind_debris", 1.0)
+	var kf_cl1: Dictionary = arena.call(&"get_ambient_wind_debris_states")
+	var cl0_items: Array = kf_cl0.get("items", [])
+	var cl1_items: Array = kf_cl1.get("items", [])
+	var cl_moved_pos: bool = false
+	var cl_moved_neg: bool = false
+	var cl_high_cnt: int = 0
+	var cl_sheer_ok: bool = not cl0_items.is_empty()
+	for ci_k in range(mini(cl0_items.size(), cl1_items.size())):
+		var p0_c: Vector2 = cl0_items[ci_k]["pos"] as Vector2
+		var p1_c: Vector2 = cl1_items[ci_k]["pos"] as Vector2
+		if p1_c.x - p0_c.x > 5.0:
+			cl_moved_pos = true
+		elif p1_c.x - p0_c.x < -5.0:
+			cl_moved_neg = true
+		if p0_c.y < -1400.0:
+			cl_high_cnt += 1
+		if float(cl0_items[ci_k]["alpha"]) > 0.50:
+			cl_sheer_ok = false
+	var kf_clouds_ok: bool = bool(kf_cl0.get("enabled", false)) and int(kf_cl0.get("item_count", 0)) == 40 and cl_moved_pos and cl_moved_neg and cl_sheer_ok and cl_high_cnt >= 18
+	# (f) Below-floor click-only return portal on-map at (40, 878): walking ignores it; header sits below floor (y > 890) & clicking returns to city_outskirts @x=3480!
+	p_kf.position = Vector2(40.0, 878.0)
+	p_kf.set("flight_state", "ground")
+	arena.set("player_vy", 0.0)
+	arena.set("_map_transition_cooldown_s", 0.0)
+	arena.call(&"step_player_movement", 1.0 / 60.0, -1)
+	var kf_exit_walk_safe: bool = str(arena.get("current_map_id")) == "kirin_field"
+	p_kf.position = Vector2(40.0, 878.0)
+	arena.call(&"_update_map_transition_header")
+	var kf_exit_hdr: Rect2 = arena.call(&"get_portal_header_world_rect", "entrance:to_city_outskirts", kf_ents[0])
+	var kf_exit_below_ok: bool = kf_exit_hdr.position.y > 890.0
+	var kf_exit_clicked: bool = bool(arena.call(&"try_click_portal_header_at_world_pos", kf_exit_hdr.get_center()))
+	await process_frame
+	var p_co_back: Node2D = arena.player_node
+	var kf_return_ok: bool = kf_exit_walk_safe and kf_exit_below_ok and kf_exit_clicked and str(arena.get("current_map_id")) == "city_outskirts" and absf(p_co_back.position.x - 3480.0) < 2.0 and (not bool(arena.call(&"is_peaceful_zone_active")))
+	_check(kf_enter_ok and kf_solo_ok and kf_dome_ok and kf_balcony_ok and kf_stair_top_ok and kf_stair_descend_ok and kf_solid_tower_ok and kf_top_trigger_ok and kf_clouds_ok and kf_return_ok, "9.14o: Map #19 Cánh đồng Kirin v0.34.0 official (3600x4096 +20%% tower + sky pillar + trail, enter=%s, soloPersonal+z42Rail>z%dHero+z43Clouds=%s, solid9(noDrop+upBlk:dome=%s/bal=%s/stTop=%s/stDn=%s/stUp=%s/doorNoDrop=%s/slopeNoDrop=%s/baseTer=%s/colBlkL=%s/colBlkR=%s/aboveFree=%s/baseWalk=%s/blkBase=%s/blkStair=%s/blkDoor=%s/blkBal=%s/blkDome=%s/detourL=%s/flyLand=%s), topPortalThienDan=%s, 40clouds(high=%d)=%s, belowFloorClickReturn=%s)" % [str(kf_enter_ok), kf_hero_eff_z, str(kf_solo_ok), str(kf_dome_ok), str(kf_balcony_ok), str(kf_stair_top_ok), str(kf_stair_descend_ok), str(kf_stair_ascend_ok), str(kf_door_nodrop_ok), str(kf_slope_nodrop_ok), str(kf_base_terrace_nodrop_ok), str(kf_base_col_blk_l), str(kf_base_col_blk_r), str(kf_above_collar_free), str(kf_base_meadow_walk_ok), str(kf_blk_base_up), str(kf_blk_stair_up), str(kf_blk_door_under), str(kf_blk_balcony_up), str(kf_blk_dome_up), str(kf_detour_left_ok), str(kf_fly_land_ok), str(kf_top_trigger_ok), cl_high_cnt, str(kf_clouds_ok), str(kf_return_ok)])
 
 	if _fails.is_empty():
 		print("=== ALL TAPION, GENKI & CELL ARENA CHECKS PASSED ===")

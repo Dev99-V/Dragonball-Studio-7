@@ -45,12 +45,12 @@
         "header_elev_px": 435.0,
         "portal_width_px": 130.0,
         "portal_height_px": 150.0,
-        "target_map_id": "",
-        "target_display_name": "Đường Vào Núi (Map 6)",
-        "pending_next_map": true,
-        "pending_notice": "◆ Lối vào Map 6 (Đường vào núi) sắp mở!",
-        "spawn_x": 0.0,
-        "facing_left": false
+        "target_map_id": "kirin_field",
+        "target_display_name": "Cánh đồng Kirin",
+        "pending_next_map": false,
+        "spawn_x": 40.0,
+        "facing_left": false,
+        "spawn_y": 878.0
       }
     ]
   },

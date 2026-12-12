@@ -248,8 +248,13 @@ func _terrain_blocks_segment_for_map(map_id: String, from_pos: Vector2, to_pos: 
 	return false
 
 
-func _zone_key(map_id: String, zone_id: int) -> String:
+func _zone_key(map_id: String, zone_id: int, owner_uid: String = "") -> String:
 	var geo := _get_map_geo(map_id)
+	if bool(geo.get("personal_instance", false)):
+		var solo_tag := owner_uid.strip_edges()
+		if solo_tag.is_empty():
+			solo_tag = "solo"
+		return "%s:solo:%s" % [map_id, solo_tag]
 	var zcnt := maxi(1, int(geo.get("zone_count", MAX_ZONES_PER_MAP)))
 	var zoned := bool(geo.get("zoned", true))
 	var zid := 0 if (not zoned or zcnt <= 1) else clampi(zone_id, 0, zcnt - 1)
@@ -258,6 +263,8 @@ func _zone_key(map_id: String, zone_id: int) -> String:
 
 func _resolve_available_zone_id(map_id: String, requested_zone: int, exclude_uid: String = "") -> int:
 	var geo := _get_map_geo(map_id)
+	if bool(geo.get("personal_instance", false)):
+		return 0
 	var zoned := bool(geo.get("zoned", true))
 	var zcnt := maxi(1, int(geo.get("zone_count", MAX_ZONES_PER_MAP)))
 	var cap := maxi(1, int(geo.get("max_players_per_zone", MAX_PLAYERS_PER_ZONE)))
@@ -439,12 +446,13 @@ func _assign_budokai_spectator(pid: int, preferred_side: String = "", requested_
 	}
 
 
-func _get_or_create_zone(map_id: String, zone_id: int) -> Dictionary:
+func _get_or_create_zone(map_id: String, zone_id: int, owner_uid: String = "") -> Dictionary:
 	var geo := _get_map_geo(map_id)
-	var zcnt := maxi(1, int(geo.get("zone_count", MAX_ZONES_PER_MAP)))
-	var zoned := bool(geo.get("zoned", true))
-	var zid := 0 if (not zoned or zcnt <= 1) else clampi(zone_id, 0, zcnt - 1)
-	var key := _zone_key(map_id, zid)
+	var is_personal := bool(geo.get("personal_instance", false))
+	var zcnt := 1 if is_personal else maxi(1, int(geo.get("zone_count", MAX_ZONES_PER_MAP)))
+	var zoned := (not is_personal) and bool(geo.get("zoned", true))
+	var zid := 0 if (is_personal or not zoned or zcnt <= 1) else clampi(zone_id, 0, zcnt - 1)
+	var key := _zone_key(map_id, zid, owner_uid)
 	if zones.has(key):
 		return zones[key]
 	var mons := {}
@@ -674,7 +682,7 @@ func _complete_peer_auth(pid: int, claims: Dictionary, req_map: String, req_zone
 	pinfo["map_id"] = map_id
 	pinfo["zone_id"] = zone_id
 
-	var z := _get_or_create_zone(map_id, zone_id)
+	var z := _get_or_create_zone(map_id, zone_id, uid)
 	pinfo["zone_key"] = str(z["key"])
 	if not (pid in z["peer_ids"]):
 		z["peer_ids"].append(pid)
@@ -1360,7 +1368,7 @@ func _switch_peer_zone(
 		_broadcast_zone(old_z, {"op": "zone_leave", "map_id": old_z["map_id"], "zone_id": old_z["zone_id"], "id": uid})
 		_hibernate_zone_if_empty(old_key)
 
-	var new_z := _get_or_create_zone(target_map, eff_zone)
+	var new_z := _get_or_create_zone(target_map, eff_zone, uid)
 	pinfo["map_id"] = target_map
 	pinfo["zone_id"] = eff_zone
 	pinfo["zone_key"] = str(new_z["key"])

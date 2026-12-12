@@ -1,0 +1,1733 @@
+{
+  "schema_version": "dr7.arena_stage.v1",
+  "stage_id": "kirin_field",
+  "display_name": "Cánh đồng Kirin",
+  "monsters_enabled": false,
+  "peaceful_zone": true,
+  "personal_instance": true,
+  "has_transition_header": true,
+  "transitions": {
+    "left": null,
+    "right": null,
+    "top": {
+      "target_map_id": "",
+      "target_display_name": "Cung điện Thiên Đàn",
+      "pending_next_map": true,
+      "pending_notice": "◆ Khu vực Cung điện Thiên Đàn sắp mở!",
+      "world_x": 2341.6,
+      "header_world_x": 2341.6,
+      "header_world_y": -2786.0,
+      "portal_y": -2956.0,
+      "portal_width_px": 260.0,
+      "portal_height_px": 200.0,
+      "reveal_distance_px": 20.0,
+      "arrow_dir": "up",
+      "subtitle": "Bay chạm đỉnh cột hoặc chạm bảng",
+      "spawn_x": 0.0,
+      "facing_left": false
+    },
+    "entrances": [
+      {
+        "id": "to_city_outskirts",
+        "target_map_id": "city_outskirts",
+        "target_display_name": "Ngoại ô thành phố",
+        "subtitle": "Chạm / bấm bảng để về Ngoại ô",
+        "world_x": 40.0,
+        "header_world_x": 110.0,
+        "header_below_floor": true,
+        "header_below_offset_px": 42.0,
+        "portal_width_px": 150.0,
+        "portal_height_px": 150.0,
+        "reveal_distance_px": 20.0,
+        "click_only": true,
+        "arrow_dir": "down",
+        "spawn_x": 3480.0,
+        "spawn_y": 878.0,
+        "facing_left": true
+      }
+    ]
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "aspect_ratio": "16:9",
+    "orientation": "landscape",
+    "stretch_mode": "canvas_items",
+    "stretch_aspect": "expand",
+    "stretch_scale_mode": "fractional",
+    "pixel_perfect_toggle_supported": true,
+    "pixel_perfect_min_height_px": 1080,
+    "renderer": "gl_compatibility",
+    "device_profiles_path": "assets/maps/rocky_plateau/device-profiles.json",
+    "handheld_orientation_code": 0,
+    "ppu_reference": 64,
+    "tile_px": 32
+  },
+  "map": {
+    "background_path": "assets/maps/kirin_field/kirin-field-bg.jpg",
+    "background_res_path": "res://assets/maps/kirin_field/kirin-field-bg.jpg",
+    "background_web_path": "/assets/maps/kirin_field/kirin-field-bg.jpg",
+    "source_size_px": [
+      1920,
+      1080
+    ],
+    "sha256": "769cae9a46fd762c1161f72f7931dae36f447582ef0df7f816b562eabab883f6",
+    "render_rect_px": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fit_mode": "cover_16_9",
+    "extended_map": {
+      "approved_by_owner": true,
+      "demo_status": "approved_official",
+      "art_source": "local:codex-cli",
+      "background_path": "assets/maps/kirin_field/kirin-field-extended.png",
+      "background_res_path": "res://assets/maps/kirin_field/kirin-field-extended.png",
+      "background_web_path": "/assets/maps/kirin_field/kirin-field-extended.png",
+      "sha256": "680a2c7022896ef6e18ec2ffe0580d8ee4ee3cd91cec5d3dd67450a97213bd32",
+      "image_size_px": [
+        3600,
+        4096
+      ],
+      "world_bounds": {
+        "left_x": -240,
+        "right_x": 3360,
+        "top_y": -2956,
+        "bottom_y": 1140
+      },
+      "camera_vertical_follow": {
+        "enabled": true,
+        "player_y_offset_px": -260.0,
+        "min_cam_y": -2416.0,
+        "max_cam_y": 600.0,
+        "sky_follow_ratio": 0.8,
+        "smooth_omega": 15.0
+      },
+      "steps": [],
+      "interactive_water": {
+        "enabled": false
+      },
+      "ambient_traffic": {
+        "enabled": false
+      },
+      "ambient_rain": {
+        "enabled": false
+      },
+      "ambient_electric": {
+        "enabled": false
+      },
+      "ambient_fire": {
+        "enabled": false
+      },
+      "ambient_lightning": {
+        "enabled": false
+      },
+      "ambient_sandstorm": {
+        "enabled": false
+      },
+      "ambient_ocean": {
+        "enabled": false
+      },
+      "ambient_smoke": {
+        "enabled": false
+      },
+      "ambient_fog_wave": {
+        "enabled": false
+      },
+      "ambient_wind_debris": {
+        "enabled": true,
+        "motion_mode": "drifting_clouds",
+        "atlas_path": "assets/maps/kirin_field/fx/kirin_clouds_atlas.png",
+        "atlas_res_path": "res://assets/maps/kirin_field/fx/kirin_clouds_atlas.png",
+        "atlas_web_path": "/assets/maps/kirin_field/fx/kirin_clouds_atlas.png",
+        "sha256": "e91c160721ac057181bfa4a153c06322e5e7af885c958cc622885bc302332dfd",
+        "atlas_size_px": [
+          1152,
+          640
+        ],
+        "direction": "bidirectional",
+        "min_world_x": -240.0,
+        "max_world_x": 3360.0,
+        "sync_inverse_fog_wave": false,
+        "z_index": 43,
+        "texture_filter": "linear_mipmap",
+        "sprites": {
+          "cloud_veil_long": [
+            16,
+            16,
+            540,
+            96
+          ],
+          "cloud_cumulus_tall": [
+            572,
+            16,
+            540,
+            191
+          ],
+          "cloud_puff_wide": [
+            16,
+            223,
+            540,
+            157
+          ],
+          "cloud_ribbon_drift": [
+            572,
+            223,
+            540,
+            140
+          ],
+          "cloud_tuft_soft": [
+            16,
+            396,
+            505,
+            197
+          ],
+          "cloud_bank_ethereal": [
+            572,
+            396,
+            540,
+            159
+          ]
+        },
+        "items": [
+          {
+            "id": "cld_b1_01",
+            "sprite_id": "cloud_veil_long",
+            "start_x": 340.0,
+            "base_y": 145.0,
+            "dir_sign": 1.0,
+            "speed_px_s": 22.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 10.0,
+            "bob_freq_hz": 0.09,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.45,
+            "scale_y": 1.08,
+            "max_alpha": 0.34,
+            "phase": 0.04,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b1_02",
+            "sprite_id": "cloud_bank_ethereal",
+            "start_x": 1920.0,
+            "base_y": 65.0,
+            "dir_sign": -1.0,
+            "speed_px_s": 26.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 12.0,
+            "bob_freq_hz": 0.08,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.55,
+            "scale_y": 1.15,
+            "max_alpha": 0.39,
+            "phase": 0.21,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b1_03",
+            "sprite_id": "cloud_ribbon_drift",
+            "start_x": 2780.0,
+            "base_y": 160.0,
+            "dir_sign": -1.0,
+            "speed_px_s": 19.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 9.0,
+            "bob_freq_hz": 0.1,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.42,
+            "scale_y": 1.05,
+            "max_alpha": 0.33,
+            "phase": 0.47,
+            "flip_x": true
+          },
+          {
+            "id": "cld_b1_04",
+            "sprite_id": "cloud_puff_wide",
+            "start_x": 1120.0,
+            "base_y": -65.0,
+            "dir_sign": 1.0,
+            "speed_px_s": 24.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 11.0,
+            "bob_freq_hz": 0.08,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.38,
+            "scale_y": 1.05,
+            "max_alpha": 0.37,
+            "phase": 0.7,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b1_05",
+            "sprite_id": "cloud_cumulus_tall",
+            "start_x": 2360.0,
+            "base_y": -140.0,
+            "dir_sign": 1.0,
+            "speed_px_s": 17.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 12.0,
+            "bob_freq_hz": 0.07,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.48,
+            "scale_y": 1.12,
+            "max_alpha": 0.38,
+            "phase": 0.16,
+            "flip_x": true
+          },
+          {
+            "id": "cld_b1_06",
+            "sprite_id": "cloud_veil_long",
+            "start_x": 3120.0,
+            "base_y": -245.0,
+            "dir_sign": -1.0,
+            "speed_px_s": 28.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 8.0,
+            "bob_freq_hz": 0.11,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.52,
+            "scale_y": 1.06,
+            "max_alpha": 0.35,
+            "phase": 0.62,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b1_07",
+            "sprite_id": "cloud_bank_ethereal",
+            "start_x": 780.0,
+            "base_y": -320.0,
+            "dir_sign": 1.0,
+            "speed_px_s": 27.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 14.0,
+            "bob_freq_hz": 0.08,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.65,
+            "scale_y": 1.2,
+            "max_alpha": 0.41,
+            "phase": 0.11,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b2_01",
+            "sprite_id": "cloud_ribbon_drift",
+            "start_x": 2140.0,
+            "base_y": -420.0,
+            "dir_sign": -1.0,
+            "speed_px_s": 32.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 12.0,
+            "bob_freq_hz": 0.09,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.65,
+            "scale_y": 1.15,
+            "max_alpha": 0.42,
+            "phase": 0.34,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b2_02",
+            "sprite_id": "cloud_cumulus_tall",
+            "start_x": 1520.0,
+            "base_y": -530.0,
+            "dir_sign": 1.0,
+            "speed_px_s": 21.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 15.0,
+            "bob_freq_hz": 0.07,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.58,
+            "scale_y": 1.16,
+            "max_alpha": 0.42,
+            "phase": 0.56,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b2_03",
+            "sprite_id": "cloud_puff_wide",
+            "start_x": 2560.0,
+            "base_y": -610.0,
+            "dir_sign": -1.0,
+            "speed_px_s": 25.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 13.0,
+            "bob_freq_hz": 0.08,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.62,
+            "scale_y": 1.18,
+            "max_alpha": 0.43,
+            "phase": 0.79,
+            "flip_x": true
+          },
+          {
+            "id": "cld_b2_04",
+            "sprite_id": "cloud_veil_long",
+            "start_x": 2020.0,
+            "base_y": -700.0,
+            "dir_sign": 1.0,
+            "speed_px_s": 34.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 10.0,
+            "bob_freq_hz": 0.1,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.75,
+            "scale_y": 1.12,
+            "max_alpha": 0.4,
+            "phase": 0.27,
+            "flip_x": true
+          },
+          {
+            "id": "cld_b2_05",
+            "sprite_id": "cloud_bank_ethereal",
+            "start_x": 3020.0,
+            "base_y": -785.0,
+            "dir_sign": -1.0,
+            "speed_px_s": 23.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 14.0,
+            "bob_freq_hz": 0.08,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.68,
+            "scale_y": 1.2,
+            "max_alpha": 0.43,
+            "phase": 0.88,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b2_06",
+            "sprite_id": "cloud_tuft_soft",
+            "start_x": 1840.0,
+            "base_y": -865.0,
+            "dir_sign": -1.0,
+            "speed_px_s": 36.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 11.0,
+            "bob_freq_hz": 0.11,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.32,
+            "scale_y": 1.05,
+            "max_alpha": 0.38,
+            "phase": 0.42,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b2_07",
+            "sprite_id": "cloud_ribbon_drift",
+            "start_x": 360.0,
+            "base_y": -920.0,
+            "dir_sign": 1.0,
+            "speed_px_s": 27.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 12.0,
+            "bob_freq_hz": 0.09,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.58,
+            "scale_y": 1.12,
+            "max_alpha": 0.39,
+            "phase": 0.67,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b2_08",
+            "sprite_id": "cloud_puff_wide",
+            "start_x": 2280.0,
+            "base_y": -985.0,
+            "dir_sign": 1.0,
+            "speed_px_s": 24.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 12.0,
+            "bob_freq_hz": 0.08,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.64,
+            "scale_y": 1.14,
+            "max_alpha": 0.42,
+            "phase": 0.19,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b2_09",
+            "sprite_id": "cloud_bank_ethereal",
+            "start_x": 1240.0,
+            "base_y": -1060.0,
+            "dir_sign": -1.0,
+            "speed_px_s": 29.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 13.0,
+            "bob_freq_hz": 0.09,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.7,
+            "scale_y": 1.18,
+            "max_alpha": 0.41,
+            "phase": 0.53,
+            "flip_x": true
+          },
+          {
+            "id": "cld_b3_01",
+            "sprite_id": "cloud_veil_long",
+            "start_x": 1740.0,
+            "base_y": -1180.0,
+            "dir_sign": 1.0,
+            "speed_px_s": 30.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 10.0,
+            "bob_freq_hz": 0.09,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.72,
+            "scale_y": 1.08,
+            "max_alpha": 0.4,
+            "phase": 0.08,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b3_02",
+            "sprite_id": "cloud_ribbon_drift",
+            "start_x": 2680.0,
+            "base_y": -1260.0,
+            "dir_sign": -1.0,
+            "speed_px_s": 26.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 11.0,
+            "bob_freq_hz": 0.08,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.68,
+            "scale_y": 1.08,
+            "max_alpha": 0.42,
+            "phase": 0.31,
+            "flip_x": true
+          },
+          {
+            "id": "cld_b3_03",
+            "sprite_id": "cloud_puff_wide",
+            "start_x": 1160.0,
+            "base_y": -1355.0,
+            "dir_sign": 1.0,
+            "speed_px_s": 23.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 12.0,
+            "bob_freq_hz": 0.08,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.56,
+            "scale_y": 1.1,
+            "max_alpha": 0.4,
+            "phase": 0.64,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b3_04",
+            "sprite_id": "cloud_bank_ethereal",
+            "start_x": 2240.0,
+            "base_y": -1440.0,
+            "dir_sign": -1.0,
+            "speed_px_s": 28.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 11.0,
+            "bob_freq_hz": 0.09,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.72,
+            "scale_y": 1.14,
+            "max_alpha": 0.41,
+            "phase": 0.17,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b3_05",
+            "sprite_id": "cloud_veil_long",
+            "start_x": 2880.0,
+            "base_y": -1525.0,
+            "dir_sign": 1.0,
+            "speed_px_s": 33.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 9.0,
+            "bob_freq_hz": 0.1,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.78,
+            "scale_y": 1.06,
+            "max_alpha": 0.39,
+            "phase": 0.49,
+            "flip_x": true
+          },
+          {
+            "id": "cld_b3_06",
+            "sprite_id": "cloud_cumulus_tall",
+            "start_x": 1660.0,
+            "base_y": -1620.0,
+            "dir_sign": -1.0,
+            "speed_px_s": 22.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 12.0,
+            "bob_freq_hz": 0.07,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.55,
+            "scale_y": 1.1,
+            "max_alpha": 0.4,
+            "phase": 0.77,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b3_07",
+            "sprite_id": "cloud_ribbon_drift",
+            "start_x": 2440.0,
+            "base_y": -1720.0,
+            "dir_sign": 1.0,
+            "speed_px_s": 31.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 10.0,
+            "bob_freq_hz": 0.09,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.7,
+            "scale_y": 1.08,
+            "max_alpha": 0.41,
+            "phase": 0.25,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b3_08",
+            "sprite_id": "cloud_tuft_soft",
+            "start_x": 1960.0,
+            "base_y": -1815.0,
+            "dir_sign": -1.0,
+            "speed_px_s": 27.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 10.0,
+            "bob_freq_hz": 0.1,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.38,
+            "scale_y": 1.02,
+            "max_alpha": 0.37,
+            "phase": 0.85,
+            "flip_x": true
+          },
+          {
+            "id": "cld_b3_09",
+            "sprite_id": "cloud_bank_ethereal",
+            "start_x": 860.0,
+            "base_y": -1890.0,
+            "dir_sign": 1.0,
+            "speed_px_s": 24.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 12.0,
+            "bob_freq_hz": 0.08,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.65,
+            "scale_y": 1.12,
+            "max_alpha": 0.39,
+            "phase": 0.41,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b3_10",
+            "sprite_id": "cloud_puff_wide",
+            "start_x": 2720.0,
+            "base_y": -1975.0,
+            "dir_sign": -1.0,
+            "speed_px_s": 25.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 11.0,
+            "bob_freq_hz": 0.08,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.6,
+            "scale_y": 1.1,
+            "max_alpha": 0.41,
+            "phase": 0.68,
+            "flip_x": true
+          },
+          {
+            "id": "cld_b3_11",
+            "sprite_id": "cloud_veil_long",
+            "start_x": 2140.0,
+            "base_y": -2065.0,
+            "dir_sign": 1.0,
+            "speed_px_s": 32.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 9.0,
+            "bob_freq_hz": 0.09,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.76,
+            "scale_y": 1.06,
+            "max_alpha": 0.4,
+            "phase": 0.12,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b3_12",
+            "sprite_id": "cloud_ribbon_drift",
+            "start_x": 1480.0,
+            "base_y": -2145.0,
+            "dir_sign": -1.0,
+            "speed_px_s": 28.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 10.0,
+            "bob_freq_hz": 0.09,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.66,
+            "scale_y": 1.05,
+            "max_alpha": 0.41,
+            "phase": 0.59,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b4_01",
+            "sprite_id": "cloud_bank_ethereal",
+            "start_x": 2320.0,
+            "base_y": -2240.0,
+            "dir_sign": 1.0,
+            "speed_px_s": 26.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 11.0,
+            "bob_freq_hz": 0.08,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.72,
+            "scale_y": 1.12,
+            "max_alpha": 0.42,
+            "phase": 0.06,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b4_02",
+            "sprite_id": "cloud_veil_long",
+            "start_x": 2960.0,
+            "base_y": -2315.0,
+            "dir_sign": -1.0,
+            "speed_px_s": 34.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 9.0,
+            "bob_freq_hz": 0.1,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.74,
+            "scale_y": 1.04,
+            "max_alpha": 0.39,
+            "phase": 0.38,
+            "flip_x": true
+          },
+          {
+            "id": "cld_b4_03",
+            "sprite_id": "cloud_puff_wide",
+            "start_x": 1740.0,
+            "base_y": -2385.0,
+            "dir_sign": 1.0,
+            "speed_px_s": 24.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 11.0,
+            "bob_freq_hz": 0.08,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.58,
+            "scale_y": 1.08,
+            "max_alpha": 0.41,
+            "phase": 0.72,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b4_04",
+            "sprite_id": "cloud_cumulus_tall",
+            "start_x": 2560.0,
+            "base_y": -2460.0,
+            "dir_sign": -1.0,
+            "speed_px_s": 21.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 12.0,
+            "bob_freq_hz": 0.07,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.56,
+            "scale_y": 1.12,
+            "max_alpha": 0.42,
+            "phase": 0.19,
+            "flip_x": true
+          },
+          {
+            "id": "cld_b4_05",
+            "sprite_id": "cloud_ribbon_drift",
+            "start_x": 2080.0,
+            "base_y": -2535.0,
+            "dir_sign": 1.0,
+            "speed_px_s": 30.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 10.0,
+            "bob_freq_hz": 0.09,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.68,
+            "scale_y": 1.06,
+            "max_alpha": 0.4,
+            "phase": 0.51,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b4_06",
+            "sprite_id": "cloud_tuft_soft",
+            "start_x": 2460.0,
+            "base_y": -2605.0,
+            "dir_sign": -1.0,
+            "speed_px_s": 29.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 9.0,
+            "bob_freq_hz": 0.1,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.38,
+            "scale_y": 1.0,
+            "max_alpha": 0.37,
+            "phase": 0.83,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b4_07",
+            "sprite_id": "cloud_bank_ethereal",
+            "start_x": 1420.0,
+            "base_y": -2670.0,
+            "dir_sign": 1.0,
+            "speed_px_s": 25.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 11.0,
+            "bob_freq_hz": 0.08,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.66,
+            "scale_y": 1.12,
+            "max_alpha": 0.41,
+            "phase": 0.28,
+            "flip_x": true
+          },
+          {
+            "id": "cld_b4_08",
+            "sprite_id": "cloud_veil_long",
+            "start_x": 2340.0,
+            "base_y": -2730.0,
+            "dir_sign": -1.0,
+            "speed_px_s": 32.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 9.0,
+            "bob_freq_hz": 0.09,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.76,
+            "scale_y": 1.04,
+            "max_alpha": 0.39,
+            "phase": 0.65,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b4_09",
+            "sprite_id": "cloud_puff_wide",
+            "start_x": 2840.0,
+            "base_y": -2795.0,
+            "dir_sign": 1.0,
+            "speed_px_s": 23.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 10.0,
+            "bob_freq_hz": 0.08,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.56,
+            "scale_y": 1.08,
+            "max_alpha": 0.4,
+            "phase": 0.14,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b4_10",
+            "sprite_id": "cloud_ribbon_drift",
+            "start_x": 1920.0,
+            "base_y": -2855.0,
+            "dir_sign": -1.0,
+            "speed_px_s": 27.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 8.0,
+            "bob_freq_hz": 0.09,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.66,
+            "scale_y": 1.04,
+            "max_alpha": 0.38,
+            "phase": 0.46,
+            "flip_x": true
+          },
+          {
+            "id": "cld_b4_11",
+            "sprite_id": "cloud_cumulus_tall",
+            "start_x": 680.0,
+            "base_y": -2490.0,
+            "dir_sign": 1.0,
+            "speed_px_s": 22.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 11.0,
+            "bob_freq_hz": 0.07,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.52,
+            "scale_y": 1.1,
+            "max_alpha": 0.36,
+            "phase": 0.77,
+            "flip_x": false
+          },
+          {
+            "id": "cld_b4_12",
+            "sprite_id": "cloud_bank_ethereal",
+            "start_x": 3160.0,
+            "base_y": -2620.0,
+            "dir_sign": -1.0,
+            "speed_px_s": 24.0,
+            "gust_amp_px": 0.0,
+            "gust_freq_hz": 0.1,
+            "bob_amp_px": 10.0,
+            "bob_freq_hz": 0.08,
+            "lift_amp_px": 0.0,
+            "lift_freq_hz": 0.1,
+            "spin_deg_s": 0.0,
+            "tilt_amp_deg": 0.0,
+            "tilt_freq_hz": 0.1,
+            "flutter_amp": 0.0,
+            "flutter_hz": 0.1,
+            "scale": 1.6,
+            "scale_y": 1.1,
+            "max_alpha": 0.37,
+            "phase": 0.91,
+            "flip_x": false
+          }
+        ]
+      },
+      "foreground_props": {
+        "enabled": true,
+        "atlas_path": "assets/maps/kirin_field/tiles/kirin_tower_props_atlas.png",
+        "atlas_res_path": "res://assets/maps/kirin_field/tiles/kirin_tower_props_atlas.png",
+        "atlas_web_path": "/assets/maps/kirin_field/tiles/kirin_tower_props_atlas.png",
+        "sha256": "9c483c970ea92b51937d56c0f12a169e5d92c0db9a62f0f94a020e1cea642372",
+        "atlas_size_px": [
+          1888,
+          1696
+        ],
+        "z_index": -16,
+        "texture_filter": "linear_mipmap",
+        "sprites": {
+          "tower_head": [
+            12,
+            12,
+            1152,
+            1024
+          ],
+          "tower_pillar_shaft": [
+            1176,
+            12,
+            91,
+            520
+          ],
+          "tower_pillar_base": [
+            1279,
+            12,
+            447,
+            725
+          ],
+          "tower_stair_rail_v2": [
+            12,
+            1048,
+            487,
+            231
+          ],
+          "flora_fg_daisy": [
+            511,
+            1048,
+            460,
+            266
+          ],
+          "flora_fg_poppy": [
+            983,
+            1048,
+            460,
+            278
+          ],
+          "flora_border_low": [
+            12,
+            1338,
+            460,
+            117
+          ],
+          "flora_base_pink": [
+            484,
+            1338,
+            457,
+            317
+          ],
+          "flora_stone_moss": [
+            953,
+            1338,
+            438,
+            201
+          ],
+          "flora_fg_mixed": [
+            1403,
+            1338,
+            460,
+            236
+          ],
+          "tower_pillar_shaft_low_1": [
+            1176,
+            12,
+            91,
+            194
+          ],
+          "tower_pillar_shaft_upper": [
+            1176,
+            28,
+            91,
+            504
+          ]
+        },
+        "placements": [
+          {
+            "id": "kirin_tower_shaft_1",
+            "sprite_id": "tower_pillar_shaft_low_1",
+            "world_x": 2340.0,
+            "world_y": -450.43,
+            "anchor_px": [
+              45.0,
+              194.0
+            ],
+            "scale": [
+              2.0408,
+              2.0408
+            ],
+            "flip_x": false
+          },
+          {
+            "id": "kirin_tower_upper_sky_pillar",
+            "sprite_id": "tower_pillar_shaft_upper",
+            "world_x": 2341.57,
+            "world_y": -2370.15,
+            "anchor_px": [
+              45.0,
+              504.0
+            ],
+            "scale": [
+              1.1946,
+              1.1946
+            ],
+            "flip_x": false
+          },
+          {
+            "id": "kirin_tower_base",
+            "sprite_id": "tower_pillar_base",
+            "world_x": 2340.0,
+            "world_y": 860.0,
+            "anchor_px": [
+              220.0,
+              725.0
+            ],
+            "scale": [
+              1.978,
+              1.978
+            ],
+            "flip_x": false
+          },
+          {
+            "id": "kirin_tower_head",
+            "sprite_id": "tower_head",
+            "world_x": 2340.0,
+            "world_y": -799.39,
+            "anchor_px": [
+              575.5,
+              1024.0
+            ],
+            "scale": [
+              1.5679,
+              1.5679
+            ],
+            "flip_x": false
+          },
+          {
+            "id": "base_flora_l1",
+            "sprite_id": "flora_base_pink",
+            "world_x": 1892.9626373626375,
+            "world_y": 864.0,
+            "anchor_px": [
+              228.5,
+              317.0
+            ],
+            "scale": [
+              0.72,
+              0.72
+            ],
+            "flip_x": false
+          },
+          {
+            "id": "base_flora_r1",
+            "sprite_id": "flora_base_pink",
+            "world_x": 2781.0373626373625,
+            "world_y": 864.0,
+            "anchor_px": [
+              228.5,
+              317.0
+            ],
+            "scale": [
+              0.7,
+              0.7
+            ],
+            "flip_x": true
+          },
+          {
+            "id": "base_stone_l",
+            "sprite_id": "flora_stone_moss",
+            "world_x": 1760.9626373626375,
+            "world_y": 866.0,
+            "anchor_px": [
+              219.0,
+              201.0
+            ],
+            "scale": [
+              0.62,
+              0.62
+            ],
+            "flip_x": false
+          },
+          {
+            "id": "base_stone_r",
+            "sprite_id": "flora_stone_moss",
+            "world_x": 2909.0373626373625,
+            "world_y": 866.0,
+            "anchor_px": [
+              219.0,
+              201.0
+            ],
+            "scale": [
+              0.58,
+              0.58
+            ],
+            "flip_x": true
+          }
+        ]
+      },
+      "foreground_trees": {
+        "path": "assets/maps/kirin_field/tiles/kirin_tower_props_atlas.png",
+        "res_path": "res://assets/maps/kirin_field/tiles/kirin_tower_props_atlas.png",
+        "web_path": "/assets/maps/kirin_field/tiles/kirin_tower_props_atlas.png",
+        "sha256": "9c483c970ea92b51937d56c0f12a169e5d92c0db9a62f0f94a020e1cea642372",
+        "z_index": -16,
+        "texture_filter": "linear_mipmap",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "placements": [
+          {
+            "region": [
+              953,
+              1338,
+              438,
+              201
+            ],
+            "trunk_source_x": 219.0,
+            "root_bottom_src_y": 201.0,
+            "trunk_world_x": 760.0,
+            "rear_grass_world_y": 774.0,
+            "scale": [
+              0.44,
+              0.44
+            ],
+            "flip_x": false
+          }
+        ],
+        "auxiliary_props": {
+          "path": "assets/maps/kirin_field/tiles/kirin_tower_props_atlas.png",
+          "res_path": "res://assets/maps/kirin_field/tiles/kirin_tower_props_atlas.png",
+          "web_path": "/assets/maps/kirin_field/tiles/kirin_tower_props_atlas.png",
+          "sha256": "9c483c970ea92b51937d56c0f12a169e5d92c0db9a62f0f94a020e1cea642372",
+          "z_index": 42,
+          "texture_filter": "linear_mipmap",
+          "placements": [
+            {
+              "region": [
+                12,
+                1048,
+                487,
+                231
+              ],
+              "anchor_src_px": [
+                0.0,
+                0.0
+              ],
+              "world_x": 1437.6,
+              "world_y": -1578.7,
+              "scale": [
+                1.5679,
+                1.5679
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                511,
+                1048,
+                460,
+                266
+              ],
+              "anchor_src_px": [
+                230.0,
+                266.0
+              ],
+              "world_x": -215.0,
+              "world_y": 1144.0,
+              "scale": [
+                0.64,
+                0.64
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                983,
+                1048,
+                460,
+                278
+              ],
+              "anchor_src_px": [
+                230.0,
+                278.0
+              ],
+              "world_x": 385.0,
+              "world_y": 1142.0,
+              "scale": [
+                0.82,
+                0.72
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                1403,
+                1338,
+                460,
+                236
+              ],
+              "anchor_src_px": [
+                230.0,
+                236.0
+              ],
+              "world_x": 670.0,
+              "world_y": 1148.0,
+              "scale": [
+                0.82,
+                0.78
+              ],
+              "flip_x": true
+            },
+            {
+              "region": [
+                511,
+                1048,
+                460,
+                266
+              ],
+              "anchor_src_px": [
+                230.0,
+                266.0
+              ],
+              "world_x": 955.0,
+              "world_y": 1154.0,
+              "scale": [
+                0.82,
+                0.84
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                983,
+                1048,
+                460,
+                278
+              ],
+              "anchor_src_px": [
+                230.0,
+                278.0
+              ],
+              "world_x": 1240.0,
+              "world_y": 1142.0,
+              "scale": [
+                0.82,
+                0.72
+              ],
+              "flip_x": true
+            },
+            {
+              "region": [
+                1403,
+                1338,
+                460,
+                236
+              ],
+              "anchor_src_px": [
+                230.0,
+                236.0
+              ],
+              "world_x": 1525.0,
+              "world_y": 1148.0,
+              "scale": [
+                0.82,
+                0.78
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                511,
+                1048,
+                460,
+                266
+              ],
+              "anchor_src_px": [
+                230.0,
+                266.0
+              ],
+              "world_x": 1810.0,
+              "world_y": 1154.0,
+              "scale": [
+                0.82,
+                0.84
+              ],
+              "flip_x": true
+            },
+            {
+              "region": [
+                983,
+                1048,
+                460,
+                278
+              ],
+              "anchor_src_px": [
+                230.0,
+                278.0
+              ],
+              "world_x": 2095.0,
+              "world_y": 1142.0,
+              "scale": [
+                0.82,
+                0.72
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                1403,
+                1338,
+                460,
+                236
+              ],
+              "anchor_src_px": [
+                230.0,
+                236.0
+              ],
+              "world_x": 2380.0,
+              "world_y": 1148.0,
+              "scale": [
+                0.82,
+                0.78
+              ],
+              "flip_x": true
+            },
+            {
+              "region": [
+                511,
+                1048,
+                460,
+                266
+              ],
+              "anchor_src_px": [
+                230.0,
+                266.0
+              ],
+              "world_x": 2665.0,
+              "world_y": 1154.0,
+              "scale": [
+                0.82,
+                0.84
+              ],
+              "flip_x": false
+            },
+            {
+              "region": [
+                983,
+                1048,
+                460,
+                278
+              ],
+              "anchor_src_px": [
+                230.0,
+                278.0
+              ],
+              "world_x": 2950.0,
+              "world_y": 1142.0,
+              "scale": [
+                0.82,
+                0.72
+              ],
+              "flip_x": true
+            },
+            {
+              "region": [
+                1403,
+                1338,
+                460,
+                236
+              ],
+              "anchor_src_px": [
+                230.0,
+                236.0
+              ],
+              "world_x": 3235.0,
+              "world_y": 1148.0,
+              "scale": [
+                0.82,
+                0.78
+              ],
+              "flip_x": false
+            }
+          ]
+        }
+      }
+    }
+  },
+  "gameplay": {
+    "ground_y": 878.0,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 878.0,
+        "walkable": true
+      },
+      {
+        "x": 3360.0,
+        "y": 878.0,
+        "walkable": true
+      }
+    ],
+    "walkable_bounds_x": [
+      -216,
+      3336
+    ],
+    "player_spawn_x": 40.0,
+    "player_spawn_y": 878.0,
+    "player_spawn_facing_left_x": 40.0,
+    "dummy_spawn_x": 960,
+    "character_scale_default": 2,
+    "character_scale_options": [
+      1,
+      2,
+      3
+    ],
+    "character_scale_min": 0.5,
+    "character_scale_max": 3.0,
+    "character_scale_step": 0.05,
+    "character_scale_presets": [
+      1,
+      1.25,
+      1.5,
+      1.75,
+      2,
+      2.5,
+      3
+    ],
+    "texture_filter": "nearest",
+    "screen_shake_enabled": false,
+    "ground_shadow_ellipse_enabled": false,
+    "burrow_dust_scale_default": 2.65,
+    "burrow_dust_scale_options": [
+      1,
+      1.5,
+      2.25,
+      2.65
+    ],
+    "flight": {
+      "min_y": -2780.0,
+      "max_y": 1060,
+      "default_y": 380,
+      "screen_middle_y": 460,
+      "middle_offset_px": -260,
+      "vertical_speed_px_per_s": 400
+    },
+    "jump_velocity_px_per_s": -780,
+    "gravity_px_per_s2": 2000,
+    "utility_ai": {
+      "enabled_by_default": false,
+      "distance_metric": "body_edge_2d",
+      "close_edge_px": 50,
+      "mid_max_edge_px": 200,
+      "heavy_max_edge_px": 200,
+      "attack_cooldown_s": 1.0,
+      "light_hits_before_heavy": 2,
+      "zone_width_max_px": 500,
+      "zone_width_default_px": 480,
+      "monster_count_per_map": [
+        0,
+        0
+      ],
+      "monster_spacing_max_px": 500
+    }
+  }
+}

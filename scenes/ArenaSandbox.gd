@@ -2259,6 +2259,9 @@ func _on_world_portal_layer_draw() -> void:
 	var r_val: Variant = tdict.get("right", null)
 	if r_val is Dictionary and not (r_val as Dictionary).is_empty():
 		_draw_single_world_frosted_portal(_world_portal_layer, "right", r_val as Dictionary, _active_transition_side == "right")
+	var t_val: Variant = tdict.get("top", null)
+	if t_val is Dictionary and not (t_val as Dictionary).is_empty():
+		_draw_single_world_frosted_portal(_world_portal_layer, "top", t_val as Dictionary, _active_transition_side == "top")
 	var extra_edges: Variant = tdict.get("extra_edges", [])
 	if extra_edges is Array:
 		for xi in range((extra_edges as Array).size()):
@@ -3259,8 +3262,12 @@ func _load_texture_2d(res_path: String) -> Texture2D:
 
 func _apply_stage_layout() -> void:
 	var map_cfg: Dictionary = stage_config.get("map", {})
-	var bg_path := str(map_cfg.get("background_res_path", "res://assets/maps/rocky_plateau/rocky-plateau-bg.jpg"))
-	var bg_tex := _load_texture_2d(bg_path)
+	var bg_tex: Texture2D = null
+	if _has_extended_terrain_steps() and not _extended_map_res_path.is_empty():
+		bg_tex = _load_texture_2d(_extended_map_res_path)
+	if bg_tex == null:
+		var bg_path := str(map_cfg.get("background_res_path", "res://assets/maps/rocky_plateau/rocky-plateau-bg.jpg"))
+		bg_tex = _load_texture_2d(bg_path)
 	if background_sprite != null and bg_tex != null:
 		background_sprite.texture = bg_tex
 		background_sprite.centered = false
@@ -3492,7 +3499,7 @@ func _update_background_cover() -> void:
 		return
 	var vis := _get_visible_logic_size()
 	if _has_extended_terrain_steps():
-		var extension := _load_texture_2d(_extended_map_res_path)
+		var extension := background_sprite.texture if (background_sprite.texture != null and background_sprite.texture.resource_path == _extended_map_res_path) else _load_texture_2d(_extended_map_res_path)
 		if extension != null:
 			background_sprite.texture = extension
 			background_sprite.scale = Vector2.ONE

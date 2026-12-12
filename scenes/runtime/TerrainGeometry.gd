@@ -688,6 +688,8 @@ static func resolve_solid_platforms_horizontal(
 				continue
 			var flat_mid := (span.x + span.y) * 0.5
 			if moving_right:
+				if bool(pd.get("open_left_edge", false)):
+					continue
 				if from_x >= flat_mid:
 					continue
 				var stop_l := span.x - eff_hw
@@ -696,6 +698,8 @@ static func resolve_solid_platforms_horizontal(
 				elif from_x > stop_l + 6.0 and from_x <= span.x + 6.0:
 					target_x = from_x
 			else:
+				if bool(pd.get("open_right_edge", false)):
+					continue
 				if from_x <= flat_mid:
 					continue
 				var stop_r := span.y + eff_hw

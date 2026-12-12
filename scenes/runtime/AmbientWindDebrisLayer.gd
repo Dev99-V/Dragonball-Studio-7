@@ -86,7 +86,8 @@ func configure(cfg: Dictionary, tex: Texture2D) -> void:
 				"region": _sprites[sid],
 				"start_x": float(it.get("start_x", 0.0)),
 				"base_y": float(it.get("base_y", 660.0)),
-				"speed_px_s": maxf(40.0, float(it.get("speed_px_s", 210.0))),
+				"dir_sign": float(it.get("dir_sign", 0.0)),
+				"speed_px_s": maxf(4.0, float(it.get("speed_px_s", 210.0))),
 				"gust_amp_px": float(it.get("gust_amp_px", 48.0)),
 				"gust_freq_hz": float(it.get("gust_freq_hz", 0.32)),
 				"bob_amp_px": float(it.get("bob_amp_px", 56.0)),
@@ -98,8 +99,9 @@ func configure(cfg: Dictionary, tex: Texture2D) -> void:
 				"tilt_freq_hz": float(it.get("tilt_freq_hz", 0.78)),
 				"flutter_amp": clampf(float(it.get("flutter_amp", 0.14)), 0.0, 0.35),
 				"flutter_hz": float(it.get("flutter_hz", 2.4)),
-				"scale": clampf(float(it.get("scale", 0.34)), 0.10, 2.0),
-				"max_alpha": clampf(float(it.get("max_alpha", 0.92)), 0.15, 1.0),
+				"scale": clampf(float(it.get("scale", 0.34)), 0.10, 4.5),
+				"scale_y": clampf(float(it.get("scale_y", it.get("scale", 0.34))), 0.10, 4.5),
+				"max_alpha": clampf(float(it.get("max_alpha", 0.92)), 0.06, 1.0),
 				"phase": float(it.get("phase", 0.0)),
 				"flip_x": bool(it.get("flip_x", false)),
 				"origin_x": float(it.get("origin_x", it.get("start_x", 0.0))),
@@ -222,7 +224,32 @@ func _eval_item(it: Dictionary) -> Dictionary:
 			"scale_y": sy,
 			"alpha": float(it["max_alpha"]) * _wind_gust_factor * env,
 		}
-	var dir_sign := 1.0 if _direction == "left_to_right" else -1.0
+	if _motion_mode == "drifting_clouds":
+		var item_dir := float(it.get("dir_sign", 0.0))
+		var c_dir := item_dir if absf(item_dir) > 0.01 else (1.0 if _direction == "left_to_right" else -1.0)
+		var c_pad := 480.0
+		var c_span := maxf(640.0, (_max_x - _min_x) + c_pad * 2.0)
+		var ct := _elapsed_s
+		var cph: float = float(it["phase"])
+		var c_raw_x: float = float(it["start_x"]) + c_dir * float(it["speed_px_s"]) * ct
+		var c_wx := (_min_x - c_pad) + fposmod(c_raw_x - (_min_x - c_pad), c_span)
+		var c_bob := sin((ct * float(it["bob_freq_hz"]) + cph * 1.73) * TAU) * float(it["bob_amp_px"])
+		var c_wy := float(it["base_y"]) + c_bob
+		var c_edge := 1.0
+		if c_wx < _min_x:
+			c_edge = _smoothstep01((c_wx - (_min_x - c_pad)) / c_pad)
+		elif c_wx > _max_x:
+			c_edge = _smoothstep01(((_max_x + c_pad) - c_wx) / c_pad)
+		var c_breath := 0.88 + 0.12 * sin((ct * 0.14 + cph * 2.3) * TAU)
+		return {
+			"pos": Vector2(c_wx, c_wy),
+			"rot_rad": 0.0,
+			"scale_x": float(it["scale"]),
+			"scale_y": float(it["scale_y"]),
+			"alpha": float(it["max_alpha"]) * _wind_gust_factor * c_edge * c_breath,
+		}
+	var item_dir_h := float(it.get("dir_sign", 0.0))
+	var dir_sign := item_dir_h if absf(item_dir_h) > 0.01 else (1.0 if _direction == "left_to_right" else -1.0)
 	var pad := 180.0
 	var span := maxf(320.0, (_max_x - _min_x) + pad * 2.0)
 	var t := _elapsed_s
@@ -300,7 +327,8 @@ func _get_camera_cull_range_x() -> Vector2:
 	var cam := vp.get_camera_2d()
 	if cam == null:
 		return Vector2(-1e9, 1e9)
-	var half_w := (vp.get_visible_rect().size.x * 0.5) / maxf(0.1, cam.zoom.x) + 240.0
+	var pad_cull := 560.0 if _motion_mode == "drifting_clouds" else 240.0
+	var half_w := (vp.get_visible_rect().size.x * 0.5) / maxf(0.1, cam.zoom.x) + pad_cull
 	var cx := cam.get_screen_center_position().x
 	return Vector2(cx - half_w, cx + half_w)
 

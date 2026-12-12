@@ -115,8 +115,9 @@ static func load_server_map_geometry(map_id: String) -> Dictionary:
 	var monsters_enabled := bool(entry.get("monsters_enabled", stage_doc.get("monsters_enabled", false)))
 	var peaceful_zone := bool(entry.get("peaceful_zone", stage_doc.get("peaceful_zone", false)))
 	var zoned := bool(entry.get("zoned", true))
-	var zone_count := maxi(1, int(entry.get("zone_count", 20 if zoned else 1)))
-	var max_players_per_zone := maxi(1, int(entry.get("max_players_per_zone", 20)))
+	var personal_instance := bool(entry.get("personal_instance", false))
+	var zone_count := 1 if personal_instance else maxi(1, int(entry.get("zone_count", 20 if zoned else 1)))
+	var max_players_per_zone := 1 if personal_instance else maxi(1, int(entry.get("max_players_per_zone", 20)))
 	var idle_zone_hibernation := bool(entry.get("idle_zone_hibernation", true))
 	var non_zoned_reason := str(entry.get("non_zoned_reason", ""))
 	var rain_ext: Variant = ext_cfg.get("ambient_rain", {})
@@ -180,6 +181,7 @@ static func load_server_map_geometry(map_id: String) -> Dictionary:
 		"monsters_enabled": monsters_enabled,
 		"peaceful_zone": peaceful_zone,
 		"zoned": zoned,
+		"personal_instance": personal_instance,
 		"zone_count": zone_count,
 		"max_players_per_zone": max_players_per_zone,
 		"idle_zone_hibernation": idle_zone_hibernation,

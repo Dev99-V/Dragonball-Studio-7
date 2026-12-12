@@ -35,6 +35,7 @@ const WORLD_MAP_REGISTRY = {
   teinan_slope: { minX: -216, maxX: 4536, defX: -140, defY: 515, minY: -140, maxY: 1060, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
   teinan_riverbank: { minX: -216, maxX: 4536, defX: -120, defY: 755, minY: -140, maxY: 1060, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
   city_outskirts: { minX: -216, maxX: 4536, defX: -120, defY: 878, minY: -140, maxY: 1060, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
+  kirin_field: { minX: -216, maxX: 3336, defX: 40, defY: 878, minY: -2780, maxY: 1060, monstersEnabled: false, peacefulZone: true, zoned: false, personalInstance: true, zoneCount: 1, maxPlayersPerZone: 1, idleZoneHibernation: true, nonZonedReason: "Map cá nhân riêng biệt (solo personal instance, 1 người/khu vực riêng) — mỗi user vào tách biệt hoàn toàn để làm nhiệm vụ riêng trên Cánh đồng & Tháp Kirin" },
   capsule_city: { minX: -216, maxX: 6936, defX: 3312, defY: 889, minY: -140, maxY: 1060, monstersEnabled: false, peacefulZone: true, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
   capsule_city_center: { minX: -216, maxX: 4536, defX: -120, defY: 889, minY: -140, maxY: 1060, monstersEnabled: false, peacefulZone: true, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
   city_back_alley: { minX: -216, maxX: 3336, defX: -120, defY: 889, minY: -140, maxY: 1060, monstersEnabled: false, peacefulZone: false, zoned: true, zoneCount: 20, maxPlayersPerZone: 20, idleZoneHibernation: true },
@@ -52,6 +53,17 @@ const WORLD_MAP_REGISTRY = {
 
 // Kept 1:1 with convex solid polygons/platforms in assets/maps/*/terrain.json (verified by test_worker_do_parity.mjs!)
 const WORLD_MAP_TERRAIN_SOLIDS = {
+  kirin_field: [
+    [[1569.5, -1959.5], [1641.5, -2014.5], [1790.5, -2090.0], [1908.0, -2135.5], [2041.5, -2170.0], [2174.5, -2190.0], [2284.5, -2195.5], [2341.0, -2198.0], [2397.0, -2195.5], [2507.0, -2188.5], [2640.5, -2168.0], [2773.5, -2133.5], [2891.0, -2088.0], [3040.0, -2013.0], [3112.0, -1959.5]],
+    [[1682.0, -1494.0], [3237.5, -1494.0], [3237.5, -1470.0], [1682.0, -1470.0]],
+    [[1444.0, -1494.0], [1572.5, -1494.0], [1572.5, -1470.0], [1444.0, -1470.0]],
+    [[1572.5, -1494.0], [1944.0, -1241.0], [1944.0, -1207.0], [1572.5, -1460.0]],
+    [[1944.0, -1241.0], [2193.5, -1241.0], [2193.5, -1207.0], [1944.0, -1207.0]],
+    [[2120.5, 582.0], [2560.5, 582.0], [2560.5, 614.0], [2120.5, 614.0]],
+    [[2235.0, 516.0], [2445.0, 516.0], [2458.5, 540.0], [2458.5, 582.0], [2223.5, 582.0], [2223.5, 540.0]],
+    [[2274.0, 310.0], [2408.0, 310.0], [2427.0, 516.0], [2255.0, 516.0]],
+    [[2276.5, 225.0], [2405.5, 225.0], [2423.0, 264.5], [2423.0, 280.5], [2408.0, 310.0], [2274.0, 310.0], [2259.0, 280.5], [2259.0, 264.5]],
+  ],
   teinan_back: [
     [[-60, 544], [-28, 514], [120, 422], [180, 399], [240, 387], [310, 382], [380, 386], [450, 399], [520, 424], [580, 459], [640, 506], [696, 554], [748, 622], [780, 712], [655, 844], [18, 844], [-132, 728], [-100, 628]],
     [[-6, 504], [16, 462], [40, 438], [64, 428], [92, 425], [118, 427], [124, 502], [6, 548]],
@@ -665,6 +677,7 @@ export class ZoneRoomDO {
 
   _resolveAvailableZoneId(mapId, requestedZone, excludeUserId = "") {
     const mb = getMapBoundsAndSpawn(mapId);
+    if (mb.personalInstance === true) return 0;
     const zoned = mb.zoned !== false;
     const zcnt = Math.max(1, Number(mb.zoneCount || 20));
     const cap = Math.max(1, Number(mb.maxPlayersPerZone || DEFAULT_MAX_PLAYERS_PER_ZONE));
@@ -941,20 +954,25 @@ export class ZoneRoomDO {
     }
   }
 
-  _zoneKey(mapId, zoneId) {
+  _zoneKey(mapId, zoneId, ownerUserId = "") {
     const m = mapId || "rocky_plateau";
     const mb = getMapBoundsAndSpawn(m);
+    if (mb.personalInstance === true) {
+      const soloTag = String(ownerUserId || "solo").trim() || "solo";
+      return `${m}:solo:${soloTag}`;
+    }
     const zcnt = Math.max(1, Number(mb.zoneCount || 20));
     const z = mb.zoned === false || zcnt <= 1 ? 0 : Math.max(0, Math.min(zcnt - 1, Number(zoneId) | 0));
     return `${m}:${z}`;
   }
 
-  _getZone(mapId, zoneId) {
+  _getZone(mapId, zoneId, ownerUserId = "") {
     const m = mapId || "rocky_plateau";
     const mb = getMapBoundsAndSpawn(m);
-    const zcnt = Math.max(1, Number(mb.zoneCount || 20));
-    const zid = mb.zoned === false || zcnt <= 1 ? 0 : Math.max(0, Math.min(zcnt - 1, Number(zoneId) | 0));
-    const key = this._zoneKey(m, zid);
+    const isPersonal = mb.personalInstance === true;
+    const zcnt = isPersonal ? 1 : Math.max(1, Number(mb.zoneCount || 20));
+    const zid = isPersonal || mb.zoned === false || zcnt <= 1 ? 0 : Math.max(0, Math.min(zcnt - 1, Number(zoneId) | 0));
+    const key = this._zoneKey(m, zid, ownerUserId);
     if (this.zones.has(key)) return this.zones.get(key);
     const monsters = new Map();
     const mapCfg = getMapBoundsAndSpawn(m);
@@ -1178,7 +1196,7 @@ export class ZoneRoomDO {
         try { ws.close(4003, "zone_full"); } catch {}
         return;
       }
-      const z = this._getZone(mapId, zoneId);
+      const z = this._getZone(mapId, zoneId, claims.user_id);
       info.authenticated = true;
       info.user_id = claims.user_id;
       info.display_name = claims.display_name;
@@ -1253,7 +1271,7 @@ export class ZoneRoomDO {
         this._broadcastZone(oldZ, { op: "zone_leave", map_id: oldZ.map_id, zone_id: oldZ.zone_id, id: info.user_id });
         this._hibernateZoneIfEmpty(oldZoneKey);
       }
-      const newZ = this._getZone(targetMap, targetZone);
+      const newZ = this._getZone(targetMap, targetZone, info.user_id);
       info.map_id = targetMap;
       info.zone_id = targetZone;
       info.zone_key = newZ.key;

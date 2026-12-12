@@ -275,8 +275,23 @@ func run_test() -> void:
 		return
 	ws_goku.close_connection("test_done")
 
+	# 8. Solo Personal Instance isolation on `kirin_field` (Map #19 Cánh đồng Kirin):
+	# Both Vinh and Thái join `kirin_field` -> each MUST get their own private isolated solo zone (1 player only)!
+	sync_vinh.request_zone_switch("kirin_field", 0)
+	sync_thai.request_zone_switch("kirin_field", 0)
+	_pump([ws_vinh, ws_thai], 24, 20)
+	if sync_vinh.current_map_id != "kirin_field" or sync_thai.current_map_id != "kirin_field":
+		fail("Both Vinh and Thái must enter kirin_field personal instance cleanly (vinh=%s thai=%s)" % [sync_vinh.current_map_id, sync_thai.current_map_id])
+		return
+	if sync_vinh.players_by_id.has("uid-thai") or sync_thai.players_by_id.has("uid-vinh"):
+		fail("kirin_field MUST isolate Vinh & Thái into separate personal instances (vinh_sees_thai=%s thai_sees_vinh=%s)" % [str(sync_vinh.players_by_id.has("uid-thai")), str(sync_thai.players_by_id.has("uid-vinh"))])
+		return
+	if sync_vinh.players_by_id.size() != 1 or sync_thai.players_by_id.size() != 1:
+		fail("Each personal kirin_field instance must contain exactly 1 player (vinh=%d thai=%d)" % [sync_vinh.players_by_id.size(), sync_thai.players_by_id.size()])
+		return
+
 	ws_vinh.close_connection("test_done")
 	ws_thai.close_connection("test_done")
 	_stop_server()
-	print("[OK] Real Godot 4.7.2 Headless Server 2-Client E2E (Vinh & Thái Drum, PvP, PvE, Zone Switch, Reconnect) PASSED!")
+	print("[OK] Real Godot 4.7.2 Headless Server 2-Client E2E (Vinh & Thái Drum, PvP, PvE, Zone Switch, Solo Personal Instance, Reconnect) PASSED!")
 	quit(0)

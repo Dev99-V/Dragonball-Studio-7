@@ -137,6 +137,35 @@
       "max_ground_y": 1060.0
     },
     {
+      "map_id": "kirin_field",
+      "display_name": "Cánh đồng Kirin",
+      "short_name": "Đồng Kirin",
+      "dropdown_label": "◆ Cánh đồng Kirin",
+      "region_id": "teinan",
+      "zone_order": 5,
+      "stage_json_path": "res://assets/maps/kirin_field/arena-stage.json",
+      "terrain_json_path": "res://assets/maps/kirin_field/terrain.json",
+      "zoned": false,
+      "personal_instance": true,
+      "zone_count": 1,
+      "max_players_per_zone": 1,
+      "idle_zone_hibernation": true,
+      "non_zoned_reason": "Map cá nhân riêng biệt (solo personal instance, 1 người/khu vực riêng) — mỗi user vào tách biệt hoàn toàn để làm nhiệm vụ riêng trên Cánh đồng & Tháp Kirin",
+      "monsters_enabled": false,
+      "peaceful_zone": true,
+      "fixed_single_view": false,
+      "use_stage_spawn_on_switch": true,
+      "walkable_bounds_x": [
+        -216.0,
+        3336.0
+      ],
+      "default_spawn_x": 40.0,
+      "default_spawn_y": 878.0,
+      "default_ground_y": 878.0,
+      "min_flight_y": -2780.0,
+      "max_ground_y": 1060.0
+    },
+    {
       "map_id": "capsule_city",
       "display_name": "Trung tâm thành phố Capsule",
       "short_name": "TP Capsule",

@@ -1,9 +1,9 @@
 {
   "schema": "dr7-studio.state.v1",
-  "updated_at": "2026-12-11T07:31:13Z",
+  "updated_at": "2026-12-12T07:57:22Z",
   "project": {
     "name": "DR7-Studio — Dragon Ball 2D",
-    "version": "0.33.0",
+    "version": "0.34.0",
     "version_history": [
       {
         "version": "0.1.0",
@@ -204,6 +204,11 @@
         "version": "0.33.0",
         "date": "2026-12-11T07:30:54Z",
         "summary": "Chốt chính thức Map #18 Sau lưng núi Teinan (teinan_back, 4950x1350 = 3/4 Núi Teinan, approved_official, 20 khu x 20 người/khu + ngủ đông khu trống, nối ngang 2 chiều về trái Núi Teinan): mặt nền phẳng 2D cel-ink cỏ ngắn bám đất xen phiến đá phẳng, phi thuyền Frieza 8 chân mở cửa gập chạm đất + 8 đèn đều + 2 lớp đất nứt trồi lên + Tile Box rắn 4 chiều đồng bộ worker.js, 6 loài cây cel-ink tán mở rộng (634..880x540px, thân 1.00x) lộ thân + 14 dải cỏ chân cây +10% + 38 cụm cỏ phủ kín 100% vách dưới + 45 lá xanh rơi 60FPS; dọn sạch work/ & tệp tạm sau audit 0 tham chiếu, đồng bộ SemVer v0.33.0 toàn stack."
+      },
+      {
+        "version": "0.34.0",
+        "date": "2026-12-12T07:57:22Z",
+        "summary": "Chốt chính thức Map #19 Cánh đồng Kirin (kirin_field, 3600x4096 = 3/4 bề rộng Ngoại ô thành phố, approved_official, Solo Personal Instance zoned=false / personal_instance=true / 1 người/khu + ngủ đông, hòa bình 0 quái, nối 2 chiều chạm/bấm <=20px với Ngoại ô thành phố mountain_path_map6 + header đặt dưới sàn + lối mòn đá bước & cổng bay đỉnh cột pending Cung điện Thiên Đàn) và tối ưu tải Godot Web Sân Tập (LRN-223/224): Tháp Kirin cao +20% (đỉnh vòm -2198, rộng 1800px) + 758px cột trời trên, bệ tượng đài vàng trước lan can trắng (phẫu thuật Codex CLI 0đ), mí cổ hoa sen khử 100% vết ghép thân cột, đồng bộ ánh nắng cỏ/bụi chân tháp, lan can cầu thang/cửa dưới z=42 nổi trên Hero/Boss, 40 mây bán trong suốt 2 chiều z=43 (1 Draw Call), 9 khối Tile Box rắn 4 chiều (mái vòm 15 đỉnh, ban công, bệ đầu thang, dốc thang, cửa dưới, bệ đài sen 582..614 & 3 khối lồi chân cột plinth/waist/lotus_collar dừng tại y=225.0 không dựng tile thân cột trên) đồng bộ 1:1 Client <-> Headless Server <-> Cloudflare worker.js; nén pck 78.56 -> 60.00 MB (-23.6%) & loader streaming 3x1 MiB getReader() + stall-only watchdog 20s + tiêm PCK_SIZE (0 HEAD) + doneMask; lưu trữ 9 nguồn Codex CLI + .gdignore trong assets/maps/kirin_field/source/, dọn sạch work/ & 11 ảnh tạm root sau audit 0 tham chiếu, đồng bộ SemVer v0.34.0 toàn stack."
       }
     ],
     "genre": "2D Dragon Ball Real-Time Mass Action / RPG",
@@ -261,19 +266,20 @@
     "version_file": "VERSION"
   },
   "current_focus": {
-    "active_task_id": "RELEASE_V0_33_0_TEINAN_BACK",
+    "active_task_id": "RELEASE_V0_34_0_KIRIN_FIELD_AND_WEB_STREAMING",
     "status": "completed",
-    "summary": "Chot chinh thuc v0.33.0 — Map #18 Sau lung nui Teinan (teinan_back, 4950x1350, approved_official, 20 khu x 20 nguoi/khu + ngu dong khu trong): mat nen phang 2D cel-ink co ngan bam dat xen phien da phang, phi thuyen 8 chan mo cua gap cham dat + 8 den deu + 2 lop dat nut troi len + Tile Box ran 4 chieu dong bo worker.js, 6 loai cay cel-ink tan mo rong khong bet than + 14 dai co chan cay +10% + 38 cum co phu kin 100% vach duoi + 45 la roi 60FPS; don sach work/, 6 anh goc/feedback root + .import & 8 tam nguon v1-v4 thua, ghi LRN-212..218 & bien nhan docs/releases/v0.33.0-release-finalization.json, dong bo SemVer v0.33.0 toan stack.",
+    "summary": "Chốt chính thức v0.34.0: Map #19 Cánh đồng Kirin (kirin_field 3600x4096, Solo Personal Instance, Tháp Kirin +20% & 758px cột trời trên, bệ tượng đài trước lan can, mí cổ hoa sen liền mạch, đồng bộ ánh nắng bụi chân tháp, lan can z=42, 40 mây 2 chiều z=43, 9 khối Tile Box rắn 4 chiều đồng bộ 1:1 Client <-> Server <-> Cloudflare worker.js) + tối ưu tải Godot Web Sân Tập (-23.6% pck 78.56->60.00 MB & streaming 3x1 MiB getReader() + stall-only watchdog 20s + 0 HEAD); dọn sạch work/ & 11 ảnh tạm root sau audit 0 tham chiếu, nâng SemVer v0.34.0 toàn stack.",
     "next_steps_summary": [
-      "Sẵn sàng nhận yêu cầu map kế tiếp (VD: Nhà Son Goku / Map 7, tính năng trong 15 icon Danh mục hệ thống, hoặc quái/Boss cho các map chiến đấu mới).",
+      "Sẵn sàng nhận yêu cầu map kế tiếp (VD: Cung điện Thiên Đàn nối trực tiếp cổng đỉnh cột Tháp Kirin, Nhà Son Goku, tính năng trong 15 icon Danh mục hệ thống, hoặc quái/Boss/nhiệm vụ cho các map mới).",
       "Ghi chú PENDING theo chốt Owner: cơ chế chia nhánh & lịch vận hành Đại hội chính thức chờ đợt test nhiều player; xác thực Gmail 100% & WAF GeoIP JP/VN chờ mốc Pre-Beta."
     ],
     "review_artifacts": [
-      "docs/releases/v0.33.0-release-finalization.json",
-      "assets/maps/teinan_back/arena-stage.json",
-      "assets/maps/teinan_back/terrain.json",
-      "assets/maps/rocky_plateau/arena-stage.json",
+      "docs/releases/v0.34.0-release-finalization.json",
+      "assets/maps/kirin_field/arena-stage.json",
+      "assets/maps/kirin_field/terrain.json",
+      "assets/maps/city_outskirts/arena-stage.json",
       "assets/maps/world_registry.json",
+      "tools/preview/server.py",
       "pipelines.md",
       "lerning.md"
     ],
@@ -2057,6 +2063,30 @@
       "timestamp": "2026-12-11T07:31:13Z",
       "status": "completed",
       "summary": "Chot chinh thuc v0.33.0 — Map #18 Sau lung nui Teinan (teinan_back, 4950x1350, approved_official, 20 khu x 20 nguoi/khu + ngu dong khu trong): mat nen phang 2D cel-ink co ngan bam dat xen phien da phang, phi thuyen 8 chan mo cua gap cham dat + 8 den deu + 2 lop dat nut troi len + Tile Box ran 4 chieu dong bo worker.js, 6 loai cay cel-ink tan mo rong khong bet than + 14 dai co chan cay +10% + 38 cum co phu kin 100% vach duoi + 45 la roi 60FPS; don sach work/, 6 anh goc/feedback root + .import & 8 tam nguon v1-v4 thua, ghi LRN-212..218 & bien nhan docs/releases/v0.33.0-release-finalization.json, dong bo SemVer v0.33.0 toan stack."
+    },
+    {
+      "id": "MAP19_KIRIN_FIELD_DEMO_V1",
+      "timestamp": "2026-12-12T02:27:55Z",
+      "status": "in_progress",
+      "summary": "Dung Demo v1 Map #19 Canh dong Kirin (kirin_field, 3600x3520 = 3/4 Ngoai o thanh pho, Thap Kirin cao 2700px x vom rong 1800px, 100% local:codex-cli): duong dat phang 2D cel-ink chong ghep anh, cong nhanh cham/chon 2 chieu voi Ngoai o thanh pho o cuoi trai (-70, 878), map hoa binh + Solo Personal Instance (zoned=false, personal_instance=true, 1 nguoi/khu rieng + ngu dong 0 CPU toan stack Client/Headless/Worker), 24 dam may mo trong suot bay qua lai 2 chieu z=26, 3 tang line do one_way (mai vom, hanh lang ban cong, cau thang & san cua tang duoi). Da xuat Web & pass toan bo test, cho Owner nghiem thu tren localhost:8080."
+    },
+    {
+      "id": "MAP19_KIRIN_FIELD_DEMO_V2",
+      "timestamp": "2026-12-12T02:54:28Z",
+      "status": "in_progress",
+      "summary": "Nang cap Demo v2 Map #19 Canh dong Kirin (kirin_field, 3600x4096, 100% local:codex-cli): bo bien go mui ten, doi nen dat thanh co xanh phang dong mau ven duong, cong noi Ngoai o thanh pho tu duoi len tren map (header_below_floor=true, arrow_dir=down, x=40), tang do cao thap +20% (dome_peak_y=-2198, ti le dot tru 1:1), hang rao chinh dien ban cong nam lop sau 6 cot (z=-16) & hang rao trai-cau thang nam lop tren cung (z=25 tren nhan vat), thay cuc tron dinh bang thanh tru dai 758px len tran map (-2956) noi cong bay cham dinh Cung dien Thien Dan (transitions.top), 40 dam may mo trong suot 2 chieu phu kin ca tang cao (high=21). Pass 100% web-export, ./loop.sh test, Worker DO & Frontend E2E, cho Owner nghiem thu tren localhost:8080."
+    },
+    {
+      "id": "MAP19_KIRIN_FIELD_DEMO_V3",
+      "timestamp": "2026-12-12T06:13:01Z",
+      "status": "in_progress",
+      "summary": "Fix triet de loi do treo tai San Tap qua proxy Codespaces (LRN-224): sua loi 6x4MiB wall-clock 20s tu huy manh dang chay & roi xuong 11x60MB GET 200 -> tiem san PCK_SIZE (0 HEAD), streaming getReader() 3x1MiB voi stall-only watchdog 20s (khong huy manh dang chay, cap nhat tien do muot tung goi), resumable doneMask giu 100% manh da tai; live E2E + ./loop.sh test exit 0"
+    },
+    {
+      "id": "MAP19_KIRIN_FIELD_DEMO_V4",
+      "timestamp": "2026-12-12T07:24:51Z",
+      "status": "in_progress",
+      "summary": "Bo sung cum Tile Box ran 4 khoi loi bam sat net do chan cot thap Kirin (image copy 9.png, tong 9 khoi ran): base_terrace (2120.5..2560.5, y=582..614), base_plinth (2223.5..2458.5, y=516..582), base_waist (2255..2427, y=310..516), base_lotus_collar (2259..2423, y=225..310, dung han tai y=225.0 khong dung tile than cot tren); chan di xuyen cot tren buc trai/phai, bay vong qua moc dot hoa sen 1 tu do, dong bo 1:1 worker.js & pck=c39dfef4917b, 8 anh OpenGL3 QA & full test exit 0"
     }
   ],
   "quick_resume_commands": [
@@ -2428,11 +2458,11 @@
     "drum_clips": 11,
     "default_scale": 1.0,
     "arena_url": "http://localhost:8080",
-    "release_version": "0.33.0",
+    "release_version": "0.34.0",
     "owner_approved": true,
     "floating_camera_in_roster": true
   },
-  "last_updated_utc": "2026-12-11T07:31:13Z",
+  "last_updated_utc": "2026-12-12T07:57:22Z",
   "tasks": [
     {
       "id": "west-junkyard-v0.26.0",
@@ -2457,20 +2487,27 @@
       "status": "done",
       "notes": "Owner approved & finalized v0.30.0 official combat map Phia tay thi tran Kaisa (west_kaisa_town 5760x1350, natural city->bay->promenade->sea transition, red-line wy=830/904, 5 solid buildings, 3 craters, 6 sea reefs ~2x Goku, 6 palms + 9 live 60FPS fires + 14 smoke + Sandstorm -5%, Plan A + Batch 2 hardening), cleaned work/ & temp root images & 26 draft sources, synced SemVer & 4-platform builds",
       "timestamp": "2026-12-10T01:35:46Z"
+    },
+    {
+      "id": "kirin-field-v0.34.0",
+      "status": "done",
+      "notes": "Owner approved & finalized v0.34.0 official Map #19 Canh dong Kirin (kirin_field 3600x4096, Solo Personal Instance, +20% taller Korin Tower + 758px upper sky pillar, statue pedestal in front of balcony rail, seamless pillar collar joins, sunlit-harmonized meadow flora, z=42 foreground stair rail, 40 bidirectional translucent clouds z=43, 9 solid Tile Boxes synced 1:1 Client <-> Server <-> Cloudflare worker.js) + Godot Web Sân Tập streaming & -23.6% pck size optimization (LRN-223/224), archived 9 canonical sources, cleaned work/ & 11 root temp images, synced SemVer v0.34.0 & 4-platform builds",
+      "timestamp": "2026-12-12T07:57:22Z"
     }
   ],
   "review_artifacts": [
-    "docs/releases/v0.33.0-release-finalization.json",
-    "assets/maps/teinan_back/arena-stage.json",
-    "assets/maps/teinan_back/terrain.json",
-    "assets/maps/rocky_plateau/arena-stage.json",
+    "docs/releases/v0.34.0-release-finalization.json",
+    "assets/maps/kirin_field/arena-stage.json",
+    "assets/maps/kirin_field/terrain.json",
+    "assets/maps/city_outskirts/arena-stage.json",
     "assets/maps/world_registry.json",
+    "tools/preview/server.py",
     "pipelines.md",
     "lerning.md"
   ],
   "next_steps_summary": [
-    "Sẵn sàng nhận yêu cầu map kế tiếp (VD: Nhà Son Goku / Map 7, tính năng trong 15 icon Danh mục hệ thống, hoặc quái/Boss cho các map chiến đấu mới).",
+    "Sẵn sàng nhận yêu cầu map kế tiếp (VD: Cung điện Thiên Đàn nối trực tiếp cổng đỉnh cột Tháp Kirin, Nhà Son Goku, tính năng trong 15 icon Danh mục hệ thống, hoặc quái/Boss/nhiệm vụ cho các map mới).",
     "Ghi chú PENDING theo chốt Owner: cơ chế chia nhánh & lịch vận hành Đại hội chính thức chờ đợt test nhiều player; xác thực Gmail 100% & WAF GeoIP JP/VN chờ mốc Pre-Beta."
   ],
-  "updated_at_utc": "2026-12-11T07:31:13Z"
+  "updated_at_utc": "2026-12-12T07:57:22Z"
 }

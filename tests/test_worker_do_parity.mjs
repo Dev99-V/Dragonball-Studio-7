@@ -26,6 +26,7 @@ for (const [mid, rm] of Object.entries(regMaps)) {
   assert.equal(wm.maxY, rm.max_ground_y, `worker.js WORLD_MAP_REGISTRY.${mid}.maxY drifted`);
   assert.equal(wm.monstersEnabled, rm.monsters_enabled, `worker.js WORLD_MAP_REGISTRY.${mid}.monstersEnabled drifted`);
   assert.equal(wm.zoned, rm.zoned, `worker.js WORLD_MAP_REGISTRY.${mid}.zoned drifted`);
+  assert.equal(Boolean(wm.personalInstance), Boolean(rm.personal_instance), `worker.js WORLD_MAP_REGISTRY.${mid}.personalInstance drifted`);
   assert.equal(wm.zoneCount, rm.zone_count, `worker.js WORLD_MAP_REGISTRY.${mid}.zoneCount drifted`);
   assert.equal(wm.maxPlayersPerZone, rm.max_players_per_zone, `worker.js WORLD_MAP_REGISTRY.${mid}.maxPlayersPerZone drifted`);
   assert.equal(wm.idleZoneHibernation, rm.idle_zone_hibernation, `worker.js WORLD_MAP_REGISTRY.${mid}.idleZoneHibernation drifted`);
@@ -36,7 +37,7 @@ for (const [mid, rm] of Object.entries(regMaps)) {
 const solidsMatch = workerSrc.match(/const WORLD_MAP_TERRAIN_SOLIDS = (\{[\s\S]*?\n\});/);
 assert.ok(solidsMatch, "WORLD_MAP_TERRAIN_SOLIDS block must exist in worker.js");
 const workerSolids = Function(`"use strict"; return (${solidsMatch[1]});`)();
-for (const mid of ["teinan_back", "kaisa_town", "west_kaisa_town", "black_beach", "bungel_city", "power_substation", "west_junkyard"]) {
+for (const mid of ["kirin_field", "teinan_back", "kaisa_town", "west_kaisa_town", "black_beach", "bungel_city", "power_substation", "west_junkyard"]) {
   const tr = JSON.parse(fs.readFileSync(path.join(repoRoot, `assets/maps/${mid}/terrain.json`), "utf-8"));
   const expected = [];
   for (const p of (tr.platforms || [])) {
@@ -621,4 +622,30 @@ tbG.y = 310; tbT.y = 310;
 await b2Room._handleMessage(b2G, JSON.stringify({ op: "combat_action", action: "kamehameha", target_kind: "player", target_id: "u-t1" }));
 assert.equal(tbT.hp, 1140, "2t: Kamehameha in open air above Frieza Spaceship dome MUST hit cleanly!");
 
-console.log("[OK] Cloudflare worker.js ZoneRoomDO SSOT parity, 20-player zoning, hibernation, Budokai Bracket & 10+10 Spectator tests PASSED!");
+// 2u. Map #19 (kirin_field — Cánh đồng Kirin 3600x3520 Demo v1): SOLO PERSONAL INSTANCE (zoned=false, personalInstance=true, 1 player per private instance!), peaceful_zone=true (PK/skills locked by default), far-left spawn (-70, 878), minY=-2220 for 2700px Korin Tower flight, and immediate idle hibernation on leave!
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "join_zone", map_id: "kirin_field", zone_id: 0 }));
+await b2Room._handleMessage(b2T1, JSON.stringify({ op: "join_zone", map_id: "kirin_field", zone_id: 0 }));
+const kfGZone = b2Room.zones.get("kirin_field:solo:u-g1");
+const kfTZone = b2Room.zones.get("kirin_field:solo:u-t1");
+assert.ok(kfGZone && kfTZone && kfGZone !== kfTZone, "2u: Two users joining kirin_field MUST be placed in TWO separate personal instances!");
+assert.equal(kfGZone.players.size, 1, "2u: Goku personal kirin_field instance must contain ONLY Goku");
+assert.equal(kfTZone.players.size, 1, "2u: Tapion personal kirin_field instance must contain ONLY Tapion");
+assert.equal(kfGZone.monsters.size, 0, "2u: kirin_field must have 0 native monsters");
+const kfG = kfGZone.players.get("u-g1");
+assert.equal(kfG.x, 40, "2u: kirin_field default spawn_x must be 40 (below-floor on-map link)");
+assert.equal(kfG.y, 878, "2u: kirin_field default spawn_y must be 878");
+assert.equal(kfG.pk_tan_sat, false, "2u: Joining peaceful kirin_field MUST reset pk_tan_sat=false");
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "set_pk_mode", pk_tan_sat: true }));
+assert.equal(kfG.pk_tan_sat, false, "2u: set_pk_mode(true) MUST be blocked on peaceful kirin_field");
+// Verify Goku can fly all the way up the +20% taller tower & upper sky pillar to `Cung điện Thiên Đàn` (y=-2720, minY=-2780)!
+kfG.x = 2340; kfG.y = -2550;
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "intent", x: 2340, y: -2720, act: "fly" }));
+assert.ok(kfG.y <= -2700, `2u: kirin_field must allow upper sky pillar flight to Cung điện Thiên Đàn (got y=${kfG.y})`);
+// Leaving kirin_field MUST immediately hibernate each user's solo personal instance (0 CPU/RAM)!
+await b2Room._handleMessage(b2G, JSON.stringify({ op: "join_zone", map_id: "city_outskirts", zone_id: 0 }));
+assert.equal(b2Room.zones.has("kirin_field:solo:u-g1"), false, "2u: Goku's personal kirin_field instance MUST hibernate immediately when Goku leaves!");
+assert.equal(b2Room.zones.has("kirin_field:solo:u-t1"), true, "2u: Tapion's separate personal kirin_field instance MUST remain active until Tapion leaves!");
+await b2Room._handleMessage(b2T1, JSON.stringify({ op: "join_zone", map_id: "city_outskirts", zone_id: 0 }));
+assert.equal(b2Room.zones.has("kirin_field:solo:u-t1"), false, "2u: Tapion's personal kirin_field instance MUST hibernate immediately when Tapion leaves!");
+
+console.log("[OK] Cloudflare worker.js ZoneRoomDO SSOT parity, 20-player zoning, solo personal instance, hibernation, Budokai Bracket & 10+10 Spectator tests PASSED!");

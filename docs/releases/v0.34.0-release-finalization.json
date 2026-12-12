@@ -1,0 +1,120 @@
+{
+  "schema": "dr7-studio.release_finalization.v1",
+  "version": "0.34.0",
+  "approved_by_owner": true,
+  "finalized_at_utc": "2026-12-12T07:57:22Z",
+  "summary": "Chốt chính thức Map #19 Cánh đồng Kirin (kirin_field, 3600x4096 = 3/4 bề rộng Ngoại ô thành phố, approved_official, Solo Personal Instance zoned=false / personal_instance=true / zone_count=1 / max_players_per_zone=1 / idle_zone_hibernation=true, hòa bình 0 quái tới khi kích hoạt nhiệm vụ, nối 2 chiều chạm/bấm <=20px với Ngoại ô thành phố mountain_path_map6 kèm header đặt dưới sàn + lối mòn đá bước nối liền & cổng bay đỉnh cột pending Cung điện Thiên Đàn) & gói tối ưu tải Godot Web Sân Tập (LRN-223/224): (1) Tháp Kirin cao thêm +20% (đỉnh vòm wy=-2198, rộng 1800px) + 758px cột trời trên, phẫu thuật Codex CLI 0đ đặt bệ tượng đài vàng 4 tầng lên trước lan can trắng ban công, cắt khớp mí cổ hoa sen khử 100% vết ghép thân cột, đồng bộ ánh nắng 6 cụm bụi cỏ & chân tháp (dark<75: 38.0% -> 6.5%), lan can cầu thang/cửa dưới z=42 nổi trên Hero (eff z=30) & Boss (40), 40 đám mây bán trong suốt bay 2 chiều z=43 (1 Draw Call @ 60FPS); (2) Hệ 9 khối Tile Box rắn 4 chiều (one_way=false) đồng bộ 1:1 Client terrain.json <-> Headless Server <-> Cloudflare worker.js WORLD_MAP_TERRAIN_SOLIDS.kirin_field gồm mái vòm 15 đỉnh (bám dải vàng wy=-1959.5), sàn ban công (-1494), bệ đầu thang trái, dốc cầu thang cong, sàn cửa dưới (-1241), bệ đài sen chân tháp (582..614) & cụm 3 đa giác lồi chân cột (plinth 516..582, waist 310..516, lotus_collar 225..310 — dừng hẳn tại y=225.0 không dựng tile thân cột trên để bay vòng tự do); (3) Giảm index.pck 78.56 -> 60.00 MB (-23.6%, bỏ giải mã *-bg.jpg chưa dùng + WebP Q=0.90 trên 11 atlas linear_mipmap, giữ 100% Lossless pixel art/FX/UI) & loader streaming 3x1 MiB Range 206 dùng response.body.getReader() + stall-only watchdog 20s + tiêm PCK_SIZE (0 HEAD) + doneMask nối tiếp chống đơ treo trên Codespaces/mạng chậm; (4) Lưu trữ 9 nguồn Codex CLI chuẩn + .gdignore trong assets/maps/kirin_field/source/ (verify 100% SHA-256 rebuild độc lập), dọn sạch work/ & 11 ảnh tạm root + .import sau audit 0 tham chiếu, ghi LRN-223..225, đồng bộ SemVer v0.34.0 toàn stack.",
+  "maps": {
+    "kirin_field": {
+      "display_name": "Cánh đồng Kirin",
+      "approved_by_owner": true,
+      "demo_status": "approved_official",
+      "art_source": "local:codex-cli",
+      "size_px": [
+        3600,
+        4096
+      ],
+      "ratio_width_vs_city_outskirts": 0.75,
+      "peaceful_zone": true,
+      "monsters_enabled": false,
+      "zoned": false,
+      "personal_instance": true,
+      "zone_count": 1,
+      "max_players_per_zone": 1,
+      "idle_zone_hibernation": true,
+      "ground_y": 878.0,
+      "default_spawn_x": 40.0,
+      "default_spawn_y": 878.0,
+      "min_flight_y": -2780.0,
+      "tower_center_x": 2340.0,
+      "tower_top_pillar_x": 2341.6,
+      "tower_head_width_px": 1800.0,
+      "tower_height_to_dome_top_px": 3058.0,
+      "upper_sky_pillar_height_px": 758.0,
+      "dome_peak_y": -2198.0,
+      "balcony_y": -1494.0,
+      "lower_door_y": -1241.0,
+      "base_terrace_y": 582.0,
+      "base_lotus_collar_cutoff_y": 225.0,
+      "foreground_stair_rail_z_index": 42,
+      "drifting_clouds_z_index": 43,
+      "drifting_clouds_count": 40,
+      "solid_platforms_count": 9,
+      "solid_platform_ids": [
+        "kirin_tower_dome_roof",
+        "kirin_tower_balcony_floor",
+        "kirin_tower_stair_top_ledge",
+        "kirin_tower_stair_slope",
+        "kirin_tower_lower_door_floor",
+        "kirin_tower_base_terrace",
+        "kirin_tower_base_plinth",
+        "kirin_tower_base_waist",
+        "kirin_tower_base_lotus_collar"
+      ],
+      "dp_seam_mae": 3.552,
+      "sky_join_mae": 0.05,
+      "left_portal": null,
+      "right_portal": null,
+      "top_portal": {
+        "target_display_name": "Cung điện Thiên Đàn",
+        "pending_next_map": true,
+        "world_x": 2341.6,
+        "portal_y": -2956.0
+      },
+      "return_entrance": {
+        "id": "to_city_outskirts",
+        "target_map_id": "city_outskirts",
+        "world_x": 40.0,
+        "header_below_floor": true,
+        "click_only": true,
+        "spawn_x": 3480.0,
+        "spawn_y": 878.0,
+        "facing_left": true
+      },
+      "extended_bg_sha256": "680a2c7022896ef6e18ec2ffe0580d8ee4ee3cd91cec5d3dd67450a97213bd32",
+      "bg_jpg_sha256": "769cae9a46fd762c1161f72f7931dae36f447582ef0df7f816b562eabab883f6",
+      "stage_sha256": "34cf822ee9cc939b0d18e466422163b7ae4999220dd91302b5d34b0fddb1e886",
+      "terrain_sha256": "934ba508590387f8842b955ae80bfb1ba78ae2edc89f046cf9e9892659d74ded",
+      "tileset_sha256": "afbc3d40a38a6a0f1f38e151082a96108b6f99fda07fc990558e5eaff993ebfd",
+      "props_atlas_sha256": "9c483c970ea92b51937d56c0f12a169e5d92c0db9a62f0f94a020e1cea642372",
+      "clouds_atlas_sha256": "e91c160721ac057181bfa4a153c06322e5e7af885c958cc622885bc302332dfd"
+    },
+    "city_outskirts": {
+      "stage_sha256": "516aada1518122d1d4df47d9543c2660cdd2533b36c76250d24cd3120ca41b02",
+      "entrance_mountain_path_map6_live_to": "kirin_field",
+      "spawn_x": 40.0,
+      "spawn_y": 878.0
+    }
+  },
+  "web_loading_optimization": {
+    "lessons": [
+      "LRN-223",
+      "LRN-224"
+    ],
+    "pck_size_reduction_mb": {
+      "before": 78.56,
+      "after": 60.0,
+      "delta_pct": -23.6
+    },
+    "loader_strategy": "Server-injected PCK_SIZE (0 HEAD requests), 3x1 MiB HTTP Range 206 streaming via response.body.getReader(), 20s stall-only watchdog, resumable window.__dr7PckSession.doneMask, defensive caches guard"
+  },
+  "runtime_modules": {
+    "ArenaSandbox.gd": "a8e92f11d4a172430ac4b87a8f03c325849adb2bae0158b57b9ae29a601d084b",
+    "AmbientWindDebrisLayer.gd": "67d3e66901cc0b30b5a42f2db76244699f6fd34148e26cd0b913e41ef25bcc40",
+    "MapPortalController.gd": "bba613a471f845cb89b3475b79a867f907119a2881225be55e953b6015a09786",
+    "TerrainGeometry.gd": "5746a88ede2517b636acece74c1ec5097d2afd725a419a98703a73f1fa93a673",
+    "WorldMapModal.gd": "bb923d02f9784e310bbc7ac6ef465b7476322c64c98a97a16bdd2c0bce39c73d",
+    "WorldMapRegistry.gd": "169030cc31499532415247803de902ed03b2464c948b246f709e5fa68cdde9b6",
+    "headless_zone_server.gd": "a025f48c1a533d747e59b5759c1befa94a80ddcafd5df29b54d8d01583f270c7",
+    "world_registry.json": "5cb8a1a7511211373065cece2a6c5b6404319cf4c7854165ededf630e8561d1b",
+    "worker.js": "e71ebe9b690ddc77ec398a8a6db81a6efb14b65f23257b0790e5b0fe25e12e9c",
+    "build_kirin_field_map.py": "a96130dedb39bb46c92b3edf83aaee020a127d5064f0c24e6e4cbe2da25c0f73",
+    "server.py": "130a15b422aa7cc7bb11defa495d54aad96175b8f52271b8d0845d00eb5920b6"
+  },
+  "cleanup_performed": [
+    "Archived exact 9 canonical Codex CLI source PNGs + .gdignore into assets/maps/kirin_field/source/ (15 MB) and verified 100% bit-for-bit SHA-256 standalone rebuild with work/ removed",
+    "Removed temporary work/ directory (work/kirin_field_v1..v4/) after zero-reference audit (AGENTS.md Điều 2.4 / [PIPE-CLEANUP])",
+    "Removed 11 temporary root Owner reference & feedback images (65436b101a70919adb1084d3be5db729.jpg, image copy.png, image copy 2.png .. image copy 10.png) and all 11 .import sidecars",
+    "Removed stale 65436b101a70919adb1084d3be5db729.jpg entry from export_presets.cfg while retaining assets/maps/*/*-bg.jpg exclusion"
+  ]
+}

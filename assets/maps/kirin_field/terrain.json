@@ -1,0 +1,358 @@
+{
+  "schema_version": "dr7.terrain.v1",
+  "map_id": "kirin_field",
+  "display_name": "Cánh đồng Kirin",
+  "backdrop": {
+    "mode": "original_jpg",
+    "path": "assets/maps/kirin_field/kirin-field-bg.jpg",
+    "res_path": "res://assets/maps/kirin_field/kirin-field-bg.jpg",
+    "web_path": "/assets/maps/kirin_field/kirin-field-bg.jpg",
+    "sha256": "769cae9a46fd762c1161f72f7931dae36f447582ef0df7f816b562eabab883f6"
+  },
+  "tileset": {
+    "path": "assets/maps/kirin_field/tiles/ground_tileset.png",
+    "res_path": "res://assets/maps/kirin_field/tiles/ground_tileset.png",
+    "web_path": "/assets/maps/kirin_field/tiles/ground_tileset.png",
+    "sha256": "afbc3d40a38a6a0f1f38e151082a96108b6f99fda07fc990558e5eaff993ebfd",
+    "tile_px": 32,
+    "columns": 30,
+    "rows": 4,
+    "image_size_px": [
+      960,
+      128
+    ],
+    "alpha_hardness_pct": 100.0
+  },
+  "ground": {
+    "surface_y": 878.0,
+    "surface_top_y": 862.0,
+    "render_scale": 2.0,
+    "solid": true,
+    "floor_profile": [
+      {
+        "x": -240.0,
+        "y": 878.0,
+        "walkable": true
+      },
+      {
+        "x": 3360.0,
+        "y": 878.0,
+        "walkable": true
+      }
+    ]
+  },
+  "platforms_sheet": {},
+  "platforms": [
+    {
+      "id": "kirin_tower_dome_roof",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "x": 1569.5,
+      "y": -2198.0,
+      "w": 1542.5,
+      "thickness_px": 238.5,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          1569.5,
+          -1959.5
+        ],
+        [
+          1641.5,
+          -2014.5
+        ],
+        [
+          1790.5,
+          -2090.0
+        ],
+        [
+          1908.0,
+          -2135.5
+        ],
+        [
+          2041.5,
+          -2170.0
+        ],
+        [
+          2174.5,
+          -2190.0
+        ],
+        [
+          2284.5,
+          -2195.5
+        ],
+        [
+          2341.0,
+          -2198.0
+        ],
+        [
+          2397.0,
+          -2195.5
+        ],
+        [
+          2507.0,
+          -2188.5
+        ],
+        [
+          2640.5,
+          -2168.0
+        ],
+        [
+          2773.5,
+          -2133.5
+        ],
+        [
+          2891.0,
+          -2088.0
+        ],
+        [
+          3040.0,
+          -2013.0
+        ],
+        [
+          3112.0,
+          -1959.5
+        ]
+      ]
+    },
+    {
+      "id": "kirin_tower_balcony_floor",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "open_left_edge": true,
+      "x": 1682.0,
+      "y": -1494.0,
+      "y_left": -1494.0,
+      "y_right": -1494.0,
+      "w": 1555.5,
+      "thickness_px": 24.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0
+    },
+    {
+      "id": "kirin_tower_stair_top_ledge",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "open_right_edge": true,
+      "x": 1444.0,
+      "y": -1494.0,
+      "y_left": -1494.0,
+      "y_right": -1494.0,
+      "w": 128.5,
+      "thickness_px": 24.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0
+    },
+    {
+      "id": "kirin_tower_stair_slope",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "x": 1572.5,
+      "y": -1494.0,
+      "y_left": -1494.0,
+      "y_right": -1241.0,
+      "w": 371.5,
+      "thickness_px": 34.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0
+    },
+    {
+      "id": "kirin_tower_lower_door_floor",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "open_left_edge": true,
+      "x": 1944.0,
+      "y": -1241.0,
+      "y_left": -1241.0,
+      "y_right": -1241.0,
+      "w": 249.5,
+      "thickness_px": 34.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0
+    },
+    {
+      "id": "kirin_tower_base_terrace",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "x": 2120.5,
+      "y": 582.0,
+      "y_left": 582.0,
+      "y_right": 582.0,
+      "w": 440.0,
+      "thickness_px": 32.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0
+    },
+    {
+      "id": "kirin_tower_base_plinth",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "x": 2223.5,
+      "y": 516.0,
+      "w": 235.0,
+      "thickness_px": 66.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          2235.0,
+          516.0
+        ],
+        [
+          2445.0,
+          516.0
+        ],
+        [
+          2458.5,
+          540.0
+        ],
+        [
+          2458.5,
+          582.0
+        ],
+        [
+          2223.5,
+          582.0
+        ],
+        [
+          2223.5,
+          540.0
+        ]
+      ]
+    },
+    {
+      "id": "kirin_tower_base_waist",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "x": 2255.0,
+      "y": 310.0,
+      "w": 172.0,
+      "thickness_px": 206.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          2274.0,
+          310.0
+        ],
+        [
+          2408.0,
+          310.0
+        ],
+        [
+          2427.0,
+          516.0
+        ],
+        [
+          2255.0,
+          516.0
+        ]
+      ]
+    },
+    {
+      "id": "kirin_tower_base_lotus_collar",
+      "piece_id": "",
+      "render": false,
+      "elevated_beam": true,
+      "one_way": false,
+      "x": 2259.0,
+      "y": 225.0,
+      "w": 164.0,
+      "thickness_px": 85.0,
+      "solid_inset_left_px": 0.0,
+      "solid_inset_right_px": 0.0,
+      "solid_polygon": [
+        [
+          2276.5,
+          225.0
+        ],
+        [
+          2405.5,
+          225.0
+        ],
+        [
+          2423.0,
+          264.5
+        ],
+        [
+          2423.0,
+          280.5
+        ],
+        [
+          2408.0,
+          310.0
+        ],
+        [
+          2274.0,
+          310.0
+        ],
+        [
+          2259.0,
+          280.5
+        ],
+        [
+          2259.0,
+          264.5
+        ]
+      ]
+    }
+  ],
+  "dust_fx": {
+    "path": "assets/maps/kirin_field/fx/ground_dust.png",
+    "res_path": "res://assets/maps/kirin_field/fx/ground_dust.png",
+    "web_path": "/assets/maps/kirin_field/fx/ground_dust.png",
+    "sha256": "81708e1a469e8860bff5dfdb9df8ebb97da71ddf99ac5687d8b34b71e304b9dc",
+    "frame_size_1x_px": [
+      32,
+      20
+    ],
+    "frame_count": 6,
+    "tick_hz": 60,
+    "ticks_per_frame": 3,
+    "scale": 2.0,
+    "anchor_1x_px": [
+      16,
+      17
+    ]
+  },
+  "interactive_water": {
+    "enabled": false
+  },
+  "contact_shadow": {
+    "enabled": true,
+    "style": "dynamic_pixel_rect",
+    "ellipse_forbidden": true,
+    "base_half_w_px": 56,
+    "max_height_px": 320,
+    "min_half_w_px": 18,
+    "outer_rgba": [
+      24,
+      46,
+      14,
+      110
+    ],
+    "inner_rgba": [
+      12,
+      28,
+      8,
+      160
+    ]
+  }
+}

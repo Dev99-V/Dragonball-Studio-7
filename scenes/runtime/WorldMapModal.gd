@@ -237,7 +237,10 @@ func _rebuild_content() -> void:
 
 			var sub := Label.new()
 			var cap_p := int(m.get("max_players_per_zone", 20))
-			if bool(m.get("match_instance_non_zoned", false)):
+			var is_personal := bool(m.get("personal_instance", false))
+			if is_personal:
+				sub.text = "Khu cá nhân riêng biệt (1 người / khu riêng)"
+			elif bool(m.get("match_instance_non_zoned", false)):
 				var s_cap := int(m.get("spectator_balcony_cap_per_side", 10))
 				sub.text = "Sàn 1v1 · Khán đài %d khu (%d+%d)" % [zcnt, s_cap, s_cap]
 			else:
@@ -269,11 +272,15 @@ func _rebuild_content() -> void:
 				cur_map_cfg = m_entry
 				break
 		var is_cur_zoned := bool(cur_map_cfg.get("zoned", true))
+		var is_cur_personal := bool(cur_map_cfg.get("personal_instance", false))
 		var cfg_zone_count := int(cur_map_cfg.get("zone_count", 20))
 		var max_p_zone := int(cur_map_cfg.get("max_players_per_zone", 20))
 		var zsel: OptionButton = (arena.get("zone_selector") as OptionButton) if arena != null else null
 		var cur_zone := zsel.selected if (zsel != null and zsel.selected >= 0) else 0
-		if not is_cur_zoned:
+		if is_cur_personal:
+			if _zone_info_lbl != null:
+				_zone_info_lbl.text = "PHÂN KHU: Khu vực cá nhân riêng biệt (Mỗi người chơi 1 khu riêng · 1 người/khu)"
+		elif not is_cur_zoned:
 			if _zone_info_lbl != null:
 				_zone_info_lbl.text = "PHÂN KHU: Map hiện tại là khu vực dùng chung (Không phân khu · %d người/phòng)" % max_p_zone
 		else:

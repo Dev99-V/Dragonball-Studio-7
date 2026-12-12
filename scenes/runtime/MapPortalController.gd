@@ -103,16 +103,18 @@ static func _get_player_body_world_rect(arena: Node2D) -> Rect2:
 
 
 static func _resolve_edge_dir(side: String, spec: Dictionary) -> String:
-	if side == "left" or side == "right":
+	if side == "left" or side == "right" or side == "top":
 		return side
 	if side.begins_with("edge_extra:"):
 		var sd := str(spec.get("side", "right")).strip_edges().to_lower()
+		if sd == "top":
+			return "top"
 		return "left" if sd == "left" else "right"
 	return "entrance"
 
 
 static func _is_edge_portal_side(side: String) -> bool:
-	return side == "left" or side == "right" or side.begins_with("edge_extra:")
+	return side == "left" or side == "right" or side == "top" or side.begins_with("edge_extra:")
 
 
 static func get_player_portal_distance_px(arena: Node2D, side: String, spec: Dictionary) -> float:
@@ -125,7 +127,8 @@ static func get_player_portal_distance_px(arena: Node2D, side: String, spec: Dic
 		dx = prect.position.x - player_rect.end.x
 	elif player_rect.position.x > prect.end.x:
 		dx = player_rect.position.x - prect.end.x
-	if _is_edge_portal_side(side):
+	var edge_dir := _resolve_edge_dir(side, spec)
+	if _is_edge_portal_side(side) and edge_dir != "top":
 		# Horizontal edge portals reveal whether walking on ground or flying near the edge,
 		# UNLESS explicit `portal_y` pins the portal to a specific vertical catwalk/canal level.
 		if not spec.has("portal_y"):
@@ -157,7 +160,7 @@ static func get_visible_portal_header_sides(arena: Node2D) -> Array[String]:
 	if not (trans_cfg is Dictionary):
 		return out
 	var tdict := trans_cfg as Dictionary
-	for side_key in ["left", "right"]:
+	for side_key in ["left", "right", "top"]:
 		var val: Variant = tdict.get(side_key, null)
 		if val is Dictionary and not (val as Dictionary).is_empty():
 			if is_portal_header_visible(arena, side_key, val as Dictionary):
@@ -195,13 +198,19 @@ static func get_header_world_rect(arena: Node2D, side: String, spec: Dictionary)
 	var tw := float(spec.get("header_width_px", clampf(float(badge_txt.length()) * 11.8 + 96.0, min_w, max_w)))
 	var bx := 0.0
 	var gy := 0.0
+	var edge_dir := _resolve_edge_dir(side, spec)
+	if edge_dir == "top":
+		var cx_t := float(spec.get("header_world_x", spec.get("world_x", (left_x + right_x) * 0.5)))
+		bx = clampf(cx_t - tw * 0.5, left_x + 16.0, right_x - tw - 16.0)
+		var by_t := float(spec.get("header_world_y", top_y + 150.0))
+		return Rect2(bx, by_t, tw, th)
 	if is_branch:
 		var cx := float(spec.get("header_world_x", spec.get("world_x", 0.0)))
 		var sample_x := clampf(float(spec.get("world_x", cx)), float(arena.get("walkable_min_x")), float(arena.get("walkable_max_x")))
 		gy = float(spec.get("portal_y", float(arena.call("_ground_y_at", sample_x))))
 		bx = clampf(cx - tw * 0.5, left_x + 12.0, right_x - tw - 12.0)
 	else:
-		var is_right := (_resolve_edge_dir(side, spec) == "right")
+		var is_right := (edge_dir == "right")
 		var sample_x := clampf((right_x - 32.0) if is_right else (left_x + 32.0), float(arena.get("walkable_min_x")), float(arena.get("walkable_max_x")))
 		gy = float(spec.get("portal_y", float(arena.call("_ground_y_at", sample_x))))
 		bx = (right_x - tw - 16.0) if is_right else (left_x + 16.0)
@@ -265,6 +274,8 @@ static func _draw_frosted_glass_header_card(arena: Node2D, canvas: CanvasItem, s
 		text_x = rect.position.x + 12.0
 	elif edge_dir == "left":
 		_draw_vector_arrow_icon(canvas, Vector2(rect.position.x + 28.0, arrow_y), "left")
+	elif edge_dir == "top":
+		_draw_vector_arrow_icon(canvas, Vector2(rect.position.x + 28.0, arrow_y), "up")
 	else:
 		var custom_dir := str(spec.get("arrow_dir", "up")).strip_edges()
 		if custom_dir not in ["up", "down", "left", "right"]:
@@ -275,7 +286,7 @@ static func _draw_frosted_glass_header_card(arena: Node2D, canvas: CanvasItem, s
 	if font != null:
 		var badge_txt := _format_header_title(side, spec)
 		var is_interaction := not str(spec.get("interaction_action", "")).strip_edges().is_empty()
-		var default_sub := "Chạm / bấm bảng để tương tác" if is_interaction else ("Chạm / bấm bảng để sang map" if is_branch else "Chạm bảng hoặc đi hết mép")
+		var default_sub := "Chạm / bấm bảng để tương tác" if is_interaction else ("Chạm / bấm bảng để sang map" if is_branch else ("Bay chạm đỉnh cột hoặc chạm bảng" if edge_dir == "top" else "Chạm bảng hoặc đi hết mép"))
 		var sub_txt := str(spec.get("subtitle", default_sub))
 		canvas.draw_string_outline(font, Vector2(text_x, title_y), badge_txt, HORIZONTAL_ALIGNMENT_CENTER, text_w, 23, 6, Color(0.03, 0.08, 0.16, 0.92))
 		canvas.draw_string(font, Vector2(text_x, title_y), badge_txt, HORIZONTAL_ALIGNMENT_CENTER, text_w, 23, Color(0.98, 1.0, 1.0, 1.0))
@@ -300,7 +311,7 @@ static func hit_test_portal_header(arena: Node2D, world_pos: Vector2) -> Diction
 	if not (trans_cfg is Dictionary):
 		return {}
 	var tdict := trans_cfg as Dictionary
-	for side_key in ["left", "right"]:
+	for side_key in ["left", "right", "top"]:
 		var val: Variant = tdict.get(side_key, null)
 		if val is Dictionary and not (val as Dictionary).is_empty():
 			var spec := val as Dictionary
@@ -335,6 +346,14 @@ static func hit_test_portal_header(arena: Node2D, world_pos: Vector2) -> Diction
 
 
 static func get_portal_world_rect(arena: Node2D, side: String, spec: Dictionary) -> Rect2:
+	if _resolve_edge_dir(side, spec) == "top":
+		var pw_t := clampf(float(spec.get("portal_width_px", 240.0)), 64.0, 520.0)
+		var ph_t := clampf(float(spec.get("portal_height_px", 160.0)), 48.0, 360.0)
+		var left_t := float(arena.get("_map_left_x"))
+		var right_t := float(arena.get("_map_right_x"))
+		var cx_t := float(spec.get("world_x", (left_t + right_t) * 0.5))
+		var py_t := float(spec.get("portal_y", float(arena.get("_map_top_y"))))
+		return Rect2(cx_t - pw_t * 0.5, py_t, pw_t, ph_t)
 	if side.begins_with("entrance:"):
 		var pw_e := clampf(float(spec.get("portal_width_px", 120.0)), 48.0, 240.0)
 		var ph_e := clampf(float(spec.get("portal_height_px", 150.0)), 64.0, 260.0)
@@ -369,6 +388,10 @@ static func is_player_physically_touching_portal(arena: Node2D, side: String, sp
 		if spec.has("portal_y"):
 			return hit_r and player_rect.end.y >= prect.position.y - PORTAL_PROXIMITY_REVEAL_PX and player_rect.position.y <= prect.end.y + PORTAL_PROXIMITY_REVEAL_PX
 		return hit_r
+	if edge_dir == "top":
+		var x_overlap := player_rect.end.x >= prect.position.x and player_rect.position.x <= prect.end.x
+		var y_touch := player_rect.position.y <= prect.end.y or pnode.position.y <= float(arena.get("fly_min_y")) + 4.0
+		return x_overlap and y_touch
 	return player_rect.intersects(prect)
 
 
@@ -410,6 +433,13 @@ static func update_map_transition_header(arena: Node2D) -> void:
 				matched_side = "left"
 				matched_spec = lspec
 	if matched_side.is_empty():
+		var top_val: Variant = tdict.get("top", null)
+		if top_val is Dictionary and not (top_val as Dictionary).is_empty():
+			var tspec := top_val as Dictionary
+			if is_player_physically_touching_portal(arena, "top", tspec):
+				matched_side = "top"
+				matched_spec = tspec
+	if matched_side.is_empty():
 		var extra_edges: Variant = tdict.get("extra_edges", [])
 		if extra_edges is Array:
 			for xi in range((extra_edges as Array).size()):
@@ -448,7 +478,7 @@ static func update_map_transition_header(arena: Node2D) -> void:
 			wp.queue_redraw()
 
 
-static func step_portal_character_touch(arena: Node2D, move_dir_x: int, _move_up: bool = false) -> void:
+static func step_portal_character_touch(arena: Node2D, move_dir_x: int, move_up: bool = false) -> void:
 	var active_side := str(arena.get("_active_transition_side"))
 	var active_spec: Dictionary = arena.get("_active_transition_spec")
 	if bool(arena.get("_map_transition_in_progress")) or float(arena.get("_map_transition_cooldown_s")) > 0.0 or active_side.is_empty() or active_spec.is_empty():
@@ -456,7 +486,7 @@ static func step_portal_character_touch(arena: Node2D, move_dir_x: int, _move_up
 	# STRICT CONSTITUTION RULE (Owner 2026-12-01 / 2026-12-02):
 	# Mid-map branch entrances ("entrance:*") MUST NEVER transition via character touch, walk, run, jump, or flight!
 	# Players MUST explicitly tap on Mobile or click with mouse on PC directly on the visible frosted-glass header!
-	# Character touch auto-transition applies ONLY to far left/right end-of-map edge portals.
+	# Character touch auto-transition applies ONLY to far left/right/top end-of-map edge portals.
 	if active_side.begins_with("entrance:") or bool(active_spec.get("click_only", false)):
 		return
 	var pnode := arena.get("player_node") as Node2D
@@ -470,6 +500,8 @@ static func step_portal_character_touch(arena: Node2D, move_dir_x: int, _move_up
 		touching = move_dir_x > 0
 	elif edge_dir == "left":
 		touching = move_dir_x < 0
+	elif edge_dir == "top":
+		touching = move_up or pnode.position.y <= float(arena.get("fly_min_y")) + 4.0
 	if not touching:
 		return
 	if bool(active_spec.get("pending_next_map", false)) or str(active_spec.get("target_map_id", "")).strip_edges().is_empty():
